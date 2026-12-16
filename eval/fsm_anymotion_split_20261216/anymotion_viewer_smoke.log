@@ -1,0 +1,11 @@
+[run_anymotion] DISPLAY=:1  已关闭息屏/DPMS
+[run_anymotion] 启动 anymotion.py --clips 100,2 --cycles 1
+[any] preloaded 2 clip(s)  loop=off
+[any] gamepad: ok（R2+□△○×L1R1 直选；R2+方向键 上一下一/家族；R2+R3 重放；L2+R3 循环；X/PS/Select 停；Start 复位）
+[any] 官方 AnyMotion 104（独立脚本）scene=scene_323.xml | 起始锚点 (+0.00,+0.00) | 播完不回起点/位置累积 (anchor=当前 root xy)
+[any] keys: 编号+回车=播放/排队 | a=全部排队 | z=循环 r=重放 n/p=上一下一 f=下一家族 | s=停止并清空(留原地) space=暂停 | R=显式回起点(终端) | ?=列表 q/Esc=退出
+[any] start #100 Q2Q_jump (jump, 130f) at anchor (+0.00,+0.00)  queue=1 loop=off
+[any] done #100 Q2Q_jump: full=True strict=True drot=0.321 ori_end=0.322 z_max=0.0083 xy_end=0.0029 env=0.6173 | anchor=(+0.00,+0.00) end=(+0.03,-0.00) drift=(+0.03,-0.00) | runs=1 strict=1/1 full=1/1 queue=1 loop=off
+[any] start #2 F2F_back360 (pitch, 158f) at anchor (+0.03,-0.00)  queue=0 loop=off
+[any] done #2 F2F_back360: full=True strict=True drot=-0.278 ori_end=0.265 z_max=0.011 xy_end=0.0038 env=0.767 | anchor=(+0.03,-0.00) end=(-0.05,+0.00) drift=(-0.09,+0.00) | runs=2 strict=2/2 full=2/2 queue=0 loop=off
+[any] sequence done: 2 clips, strict 2/2, full 2/2 | stay at (-0.05,+0.00); travelled 0.64 m — no return to origin

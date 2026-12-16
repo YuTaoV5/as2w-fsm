@@ -1,0 +1,382 @@
+=== A) R1@1.0 L1@1.8 R1@2.6 (queued) ===
+[flip] launch BACKFLIP (rest v=0.00, stand 0.20s)
+[flip] next queued -> SIDEFLIP
+[flip] launch SIDEFLIP (rest v=0.07, stand 0.20s)
+  t= 5.50 SIDEFLIP      pos=( 5.66,-6.89,0.45) up= 0.99 rpy=(  -6.9,   2.7, -66.2) |w|= 0.15 phase=WAIT frame=116
+  t= 5.52 SIDEFLIP      pos=( 5.66,-6.89,0.45) up= 0.99 rpy=(  -7.0,   2.6, -66.2) |w|= 0.17 phase=WAIT frame=117
+  t= 5.54 SIDEFLIP      pos=( 5.66,-6.89,0.45) up= 0.99 rpy=(  -7.3,   2.6, -66.2) |w|= 0.19 phase=WAIT frame=118
+  t= 5.56 SIDEFLIP      pos=( 5.66,-6.89,0.45) up= 0.99 rpy=(  -7.5,   2.6, -66.3) |w|= 0.21 phase=WAIT frame=119
+  t= 5.58 SIDEFLIP      pos=( 5.66,-6.89,0.44) up= 0.99 rpy=(  -7.7,   2.5, -66.3) |w|= 0.23 phase=WAIT frame=120
+[flip] next queued -> BACKFLIP
+  t= 5.60 FACTORY_STAND pos=( 5.66,-6.89,0.44) up= 0.99 rpy=(  -6.6,   2.1, -66.3) |w|= 1.31 phase= frame=
+  t= 5.62 FACTORY_STAND pos=( 5.66,-6.89,0.44) up= 0.99 rpy=(  -6.5,   2.0, -66.4) |w|= 0.28 phase= frame=
+  t= 5.64 FACTORY_STAND pos=( 5.66,-6.88,0.44) up= 0.99 rpy=(  -7.0,   2.1, -66.4) |w|= 0.38 phase= frame=
+  t= 5.66 FACTORY_STAND pos=( 5.66,-6.88,0.44) up= 0.99 rpy=(  -7.3,   2.2, -66.4) |w|= 0.33 phase= frame=
+  t= 5.68 FACTORY_STAND pos=( 5.66,-6.88,0.44) up= 0.99 rpy=(  -7.7,   2.3, -66.3) |w|= 0.27 phase= frame=
+  t= 5.70 FACTORY_STAND pos=( 5.66,-6.88,0.44) up= 0.99 rpy=(  -7.9,   2.4, -66.3) |w|= 0.22 phase= frame=
+  t= 5.72 FACTORY_STAND pos=( 5.66,-6.87,0.44) up= 0.99 rpy=(  -8.1,   2.5, -66.3) |w|= 0.18 phase= frame=
+  t= 5.74 FACTORY_STAND pos=( 5.67,-6.87,0.44) up= 0.99 rpy=(  -8.3,   2.5, -66.2) |w|= 0.14 phase= frame=
+  t= 5.76 FACTORY_STAND pos=( 5.67,-6.87,0.44) up= 0.99 rpy=(  -8.4,   2.6, -66.2) |w|= 0.11 phase= frame=
+  t= 5.78 FACTORY_STAND pos=( 5.67,-6.87,0.44) up= 0.99 rpy=(  -8.5,   2.6, -66.2) |w|= 0.09 phase= frame=
+  t= 5.80 FACTORY_STAND pos=( 5.67,-6.86,0.44) up= 0.99 rpy=(  -8.6,   2.6, -66.3) |w|= 0.07 phase= frame=
+  t= 5.82 FACTORY_STAND pos=( 5.66,-6.86,0.44) up= 0.99 rpy=(  -8.7,   2.6, -66.3) |w|= 0.06 phase= frame=
+  t= 5.84 FACTORY_STAND pos=( 5.66,-6.86,0.44) up= 0.99 rpy=(  -8.7,   2.6, -66.3) |w|= 0.06 phase= frame=
+  t= 5.86 FACTORY_STAND pos=( 5.66,-6.86,0.44) up= 0.99 rpy=(  -8.8,   2.5, -66.4) |w|= 0.06 phase= frame=
+  t= 5.88 FACTORY_STAND pos=( 5.66,-6.86,0.43) up= 0.99 rpy=(  -8.8,   2.5, -66.5) |w|= 0.05 phase= frame=
+  t= 5.90 FACTORY_STAND pos=( 5.66,-6.86,0.43) up= 0.99 rpy=(  -8.8,   2.5, -66.5) |w|= 0.05 phase= frame=
+  t= 5.92 FACTORY_STAND pos=( 5.66,-6.86,0.43) up= 0.99 rpy=(  -8.8,   2.5, -66.6) |w|= 0.05 phase= frame=
+  t= 5.94 FACTORY_STAND pos=( 5.66,-6.86,0.43) up= 0.99 rpy=(  -8.7,   2.5, -66.6) |w|= 0.05 phase= frame=
+  t= 5.96 FACTORY_STAND pos=( 5.66,-6.85,0.43) up= 0.99 rpy=(  -8.7,   2.4, -66.7) |w|= 0.05 phase= frame=
+  t= 5.98 FACTORY_STAND pos=( 5.66,-6.85,0.43) up= 0.99 rpy=(  -8.7,   2.4, -66.7) |w|= 0.04 phase= frame=
+  t= 6.00 FACTORY_STAND pos=( 5.66,-6.85,0.43) up= 0.99 rpy=(  -8.7,   2.4, -66.7) |w|= 0.04 phase= frame=
+  t= 6.02 FACTORY_STAND pos=( 5.66,-6.85,0.43) up= 0.99 rpy=(  -8.6,   2.4, -66.8) |w|= 0.04 phase= frame=
+  t= 6.04 FACTORY_STAND pos=( 5.66,-6.85,0.43) up= 0.99 rpy=(  -8.6,   2.4, -66.8) |w|= 0.04 phase= frame=
+  t= 6.06 FACTORY_STAND pos=( 5.66,-6.85,0.43) up= 0.99 rpy=(  -8.5,   2.4, -66.8) |w|= 0.04 phase= frame=
+[flip] launch BACKFLIP (rest v=0.01, stand 0.20s)
+  t= 6.08 BACKFLIP      pos=( 5.66,-6.86,0.45) up= 0.99 rpy=(  -6.0,   2.0, -66.6) |w|= 2.53 phase=flip frame=1.0
+  t= 6.10 BACKFLIP      pos=( 5.65,-6.86,0.46) up= 1.00 rpy=(  -3.8,   1.0, -66.4) |w|= 1.82 phase=flip frame=2.0
+  t= 6.12 BACKFLIP      pos=( 5.64,-6.86,0.47) up= 1.00 rpy=(  -2.2,   0.1, -66.3) |w|= 1.57 phase=flip frame=3.0
+  t= 6.14 BACKFLIP      pos=( 5.64,-6.86,0.48) up= 1.00 rpy=(  -0.7,  -0.8, -66.2) |w|= 1.57 phase=flip frame=4.0
+  t= 6.16 BACKFLIP      pos=( 5.63,-6.86,0.48) up= 1.00 rpy=(   0.9,  -1.9, -66.1) |w|= 1.72 phase=flip frame=5.0
+  t= 6.18 BACKFLIP      pos=( 5.62,-6.86,0.47) up= 1.00 rpy=(   2.6,  -3.3, -66.1) |w|= 2.00 phase=flip frame=6.0
+  t= 6.20 BACKFLIP      pos=( 5.62,-6.86,0.46) up= 0.99 rpy=(   4.5,  -5.1, -66.2) |w|= 2.31 phase=flip frame=7.0
+  t= 6.22 BACKFLIP      pos=( 5.61,-6.87,0.44) up= 0.99 rpy=(   6.7,  -7.0, -66.3) |w|= 2.57 phase=flip frame=8.0
+  t= 6.24 BACKFLIP      pos=( 5.61,-6.87,0.42) up= 0.98 rpy=(   9.1,  -8.8, -66.6) |w|= 2.68 phase=flip frame=9.0
+  t= 6.26 BACKFLIP      pos=( 5.60,-6.87,0.39) up= 0.97 rpy=(  11.7, -10.5, -66.8) |w|= 2.74 phase=flip frame=10.0
+  t= 6.28 BACKFLIP      pos=( 5.60,-6.87,0.36) up= 0.95 rpy=(  14.5, -12.2, -67.2) |w|= 2.84 phase=flip frame=11.0
+  t= 6.30 BACKFLIP      pos=( 5.59,-6.87,0.34) up= 0.93 rpy=(  17.3, -14.1, -67.7) |w|= 2.46 phase=flip frame=12.0
+  t= 6.32 BACKFLIP      pos=( 5.59,-6.87,0.32) up= 0.92 rpy=(  17.3, -15.6, -68.7) |w|= 2.63 phase=flip frame=13.0
+  t= 6.34 BACKFLIP      pos=( 5.58,-6.86,0.32) up= 0.92 rpy=(  14.4, -17.7, -69.8) |w|= 4.22 phase=flip frame=14.0
+  t= 6.36 BACKFLIP      pos=( 5.58,-6.84,0.33) up= 0.92 rpy=(   9.9, -20.5, -70.5) |w|= 4.93 phase=flip frame=15.0
+  t= 6.38 BACKFLIP      pos=( 5.58,-6.82,0.34) up= 0.92 rpy=(   5.6, -23.4, -71.1) |w|= 4.40 phase=flip frame=16.0
+  t= 6.40 BACKFLIP      pos=( 5.58,-6.81,0.34) up= 0.90 rpy=(   3.1, -26.1, -72.3) |w|= 3.53 phase=flip frame=17.0
+  t= 6.42 BACKFLIP      pos=( 5.58,-6.79,0.36) up= 0.88 rpy=(   1.5, -29.0, -73.2) |w|= 2.78 phase=flip frame=18.0
+  t= 6.44 BACKFLIP      pos=( 5.58,-6.78,0.38) up= 0.86 rpy=(   0.3, -31.1, -73.6) |w|= 2.03 phase=flip frame=19.0
+  t= 6.46 BACKFLIP      pos=( 5.59,-6.76,0.40) up= 0.85 rpy=(  -0.8, -32.7, -73.7) |w|= 1.86 phase=flip frame=20.0
+  t= 6.48 BACKFLIP      pos=( 5.59,-6.75,0.42) up= 0.83 rpy=(  -1.9, -34.2, -73.8) |w|= 1.68 phase=flip frame=21.0
+  t= 6.50 BACKFLIP      pos=( 5.59,-6.74,0.43) up= 0.82 rpy=(  -3.0, -35.2, -74.0) |w|= 1.28 phase=flip frame=22.0
+  t= 6.52 BACKFLIP      pos=( 5.59,-6.74,0.44) up= 0.81 rpy=(  -3.8, -35.6, -74.5) |w|= 1.18 phase=flip frame=23.0
+  t= 6.54 BACKFLIP      pos=( 5.60,-6.75,0.45) up= 0.80 rpy=(  -4.2, -37.0, -75.4) |w|= 2.04 phase=flip frame=24.0
+  t= 6.56 BACKFLIP      pos=( 5.61,-6.76,0.47) up= 0.77 rpy=(  -4.4, -40.7, -76.2) |w|= 4.19 phase=flip frame=25.0
+  t= 6.58 BACKFLIP      pos=( 5.62,-6.78,0.49) up= 0.70 rpy=(  -4.7, -47.2, -76.6) |w|= 6.57 phase=flip frame=26.0
+  t= 6.60 BACKFLIP      pos=( 5.63,-6.80,0.52) up= 0.59 rpy=(  -5.5, -55.9, -76.7) |w|= 8.07 phase=flip frame=27.0
+  t= 6.62 BACKFLIP      pos=( 5.63,-6.81,0.56) up= 0.44 rpy=(  -7.2, -66.7, -76.1) |w|=10.29 phase=flip frame=28.0
+  t= 6.64 BACKFLIP      pos=( 5.64,-6.82,0.59) up= 0.24 rpy=( -12.4, -78.8, -72.6) |w|=10.48 phase=flip frame=29.0
+  t= 6.66 BACKFLIP      pos=( 5.65,-6.83,0.63) up= 0.04 rpy=( -90.5, -88.4,   3.4) |w|= 9.13 phase=flip frame=30.0
+  t= 6.68 BACKFLIP      pos=( 5.65,-6.83,0.65) up=-0.12 rpy=(-177.8, -80.9,  88.3) |w|= 7.56 phase=flip frame=31.0
+  t= 6.70 BACKFLIP      pos=( 5.66,-6.83,0.67) up=-0.25 rpy=( 175.0, -73.9,  93.3) |w|= 5.88 phase=flip frame=32.0
+  t= 6.72 BACKFLIP      pos=( 5.67,-6.83,0.68) up=-0.35 rpy=( 171.2, -67.5,  95.6) |w|= 6.05 phase=flip frame=33.0
+  t= 6.74 BACKFLIP      pos=( 5.67,-6.83,0.69) up=-0.46 rpy=( 168.8, -60.0,  96.7) |w|= 7.12 phase=flip frame=34.0
+  t= 6.76 BACKFLIP      pos=( 5.68,-6.84,0.70) up=-0.58 rpy=( 167.1, -51.2,  97.0) |w|= 8.14 phase=flip frame=35.0
+  t= 6.78 BACKFLIP      pos=( 5.69,-6.84,0.70) up=-0.70 rpy=( 165.8, -41.4,  97.0) |w|= 8.87 phase=flip frame=36.0
+  t= 6.80 BACKFLIP      pos=( 5.70,-6.85,0.70) up=-0.80 rpy=( 164.7, -31.0,  96.8) |w|= 9.35 phase=flip frame=37.0
+  t= 6.82 BACKFLIP      pos=( 5.70,-6.86,0.69) up=-0.89 rpy=( 163.7, -20.1,  96.4) |w|= 9.62 phase=flip frame=38.0
+  t= 6.84 BACKFLIP      pos=( 5.71,-6.87,0.69) up=-0.94 rpy=( 162.6,  -9.1,  96.0) |w|= 9.73 phase=flip frame=39.0
+  t= 6.86 BACKFLIP      pos=( 5.72,-6.88,0.68) up=-0.95 rpy=( 161.6,   2.0,  95.4) |w|= 9.73 phase=flip frame=40.0
+  t= 6.88 BACKFLIP      pos=( 5.72,-6.90,0.68) up=-0.93 rpy=( 160.4,  13.1,  94.7) |w|= 9.68 phase=flip frame=41.0
+  t= 6.90 BACKFLIP      pos=( 5.73,-6.91,0.67) up=-0.87 rpy=( 159.0,  24.0,  93.9) |w|= 9.61 phase=flip frame=42.0
+  t= 6.92 BACKFLIP      pos=( 5.74,-6.92,0.66) up=-0.78 rpy=( 157.3,  34.9,  92.7) |w|= 9.51 phase=flip frame=43.0
+  t= 6.94 BACKFLIP      pos=( 5.74,-6.92,0.64) up=-0.67 rpy=( 155.1,  45.5,  90.9) |w|= 9.39 phase=flip frame=44.0
+  t= 6.96 BACKFLIP      pos=( 5.75,-6.93,0.63) up=-0.53 rpy=( 151.8,  56.0,  88.2) |w|= 9.24 phase=flip frame=45.0
+  t= 6.98 BACKFLIP      pos=( 5.76,-6.93,0.61) up=-0.38 rpy=( 146.4,  66.1,  83.4) |w|= 9.03 phase=flip frame=46.0
+  t= 7.00 BACKFLIP      pos=( 5.76,-6.94,0.58) up=-0.22 rpy=( 134.9,  75.6,  72.4) |w|= 8.81 phase=flip frame=47.0
+  t= 7.02 BACKFLIP      pos=( 5.77,-6.94,0.55) up=-0.05 rpy=(  95.8,  82.9,  33.9) |w|= 8.61 phase=flip frame=48.0
+  t= 7.04 BACKFLIP      pos=( 5.77,-6.94,0.52) up= 0.11 rpy=(  23.5,  80.8, -37.9) |w|= 8.41 phase=flip frame=49.0
+  t= 7.06 BACKFLIP      pos=( 5.78,-6.94,0.49) up= 0.26 rpy=(   0.5,  72.7, -60.3) |w|= 8.21 phase=flip frame=50.0
+  t= 7.08 BACKFLIP      pos=( 5.79,-6.94,0.44) up= 0.40 rpy=(  -7.7,  64.0, -68.1) |w|= 8.01 phase=flip frame=51.0
+  t= 7.10 BACKFLIP      pos=( 5.79,-6.94,0.40) up= 0.53 rpy=( -11.6,  55.5, -71.6) |w|= 7.12 phase=flip frame=52.0
+  t= 7.12 BACKFLIP      pos=( 5.80,-6.94,0.37) up= 0.63 rpy=( -13.2,  47.9, -73.3) |w|= 6.45 phase=flip frame=53.0
+  t= 7.14 BACKFLIP      pos=( 5.81,-6.94,0.34) up= 0.71 rpy=( -14.9,  41.0, -74.9) |w|= 5.91 phase=flip frame=54.0
+  t= 7.16 BACKFLIP      pos=( 5.82,-6.93,0.31) up= 0.77 rpy=( -16.9,  34.8, -76.6) |w|= 5.46 phase=flip frame=55.0
+  t= 7.18 BACKFLIP      pos=( 5.83,-6.93,0.29) up= 0.81 rpy=( -18.4,  30.9, -78.2) |w|= 1.50 phase=flip frame=56.0
+  t= 7.20 BACKFLIP      pos=( 5.84,-6.94,0.28) up= 0.81 rpy=( -18.7,  32.1, -79.4) |w|= 1.97 phase=flip frame=57.0
+[guard] fall detected -> PASSIVE
+  END state=GETUP pos=[6.28, -7.17, 0.19] up=0.19 rpy=(-79.0,0.0,154.4)
+=== B) sideflip @1.0, backflip @6.5 ===
+[flip] launch SIDEFLIP (rest v=0.00, stand 0.20s)
+  t= 5.30 FACTORY_STAND pos=( 5.71,-7.03,0.45) up= 1.00 rpy=(  -3.5,   1.7, -67.2) |w|= 0.07 phase= frame=
+  t= 5.32 FACTORY_STAND pos=( 5.71,-7.03,0.45) up= 1.00 rpy=(  -3.4,   1.7, -67.2) |w|= 0.07 phase= frame=
+  t= 5.34 FACTORY_STAND pos=( 5.71,-7.03,0.45) up= 1.00 rpy=(  -3.3,   1.7, -67.2) |w|= 0.07 phase= frame=
+  t= 5.36 FACTORY_STAND pos=( 5.71,-7.03,0.45) up= 1.00 rpy=(  -3.2,   1.7, -67.2) |w|= 0.07 phase= frame=
+  t= 5.38 FACTORY_STAND pos=( 5.71,-7.04,0.45) up= 1.00 rpy=(  -3.1,   1.7, -67.2) |w|= 0.07 phase= frame=
+  t= 5.40 FACTORY_STAND pos=( 5.71,-7.04,0.45) up= 1.00 rpy=(  -3.1,   1.7, -67.2) |w|= 0.07 phase= frame=
+  t= 5.42 FACTORY_STAND pos=( 5.71,-7.04,0.45) up= 1.00 rpy=(  -3.0,   1.6, -67.2) |w|= 0.07 phase= frame=
+  t= 5.44 FACTORY_STAND pos=( 5.71,-7.04,0.45) up= 1.00 rpy=(  -2.9,   1.6, -67.2) |w|= 0.07 phase= frame=
+  t= 5.46 FACTORY_STAND pos=( 5.71,-7.04,0.45) up= 1.00 rpy=(  -2.8,   1.6, -67.2) |w|= 0.07 phase= frame=
+  t= 5.48 FACTORY_STAND pos=( 5.71,-7.04,0.45) up= 1.00 rpy=(  -2.8,   1.6, -67.2) |w|= 0.07 phase= frame=
+  t= 5.50 FACTORY_STAND pos=( 5.71,-7.04,0.45) up= 1.00 rpy=(  -2.7,   1.6, -67.2) |w|= 0.06 phase= frame=
+  t= 5.52 FACTORY_STAND pos=( 5.71,-7.04,0.45) up= 1.00 rpy=(  -2.6,   1.6, -67.2) |w|= 0.06 phase= frame=
+  t= 5.54 FACTORY_STAND pos=( 5.71,-7.04,0.45) up= 1.00 rpy=(  -2.5,   1.6, -67.2) |w|= 0.06 phase= frame=
+  t= 5.56 FACTORY_STAND pos=( 5.71,-7.04,0.45) up= 1.00 rpy=(  -2.4,   1.5, -67.2) |w|= 0.06 phase= frame=
+  t= 5.58 FACTORY_STAND pos=( 5.71,-7.04,0.45) up= 1.00 rpy=(  -2.4,   1.5, -67.2) |w|= 0.06 phase= frame=
+  t= 5.60 FACTORY_STAND pos=( 5.71,-7.04,0.45) up= 1.00 rpy=(  -2.3,   1.5, -67.2) |w|= 0.06 phase= frame=
+  t= 5.62 FACTORY_STAND pos=( 5.71,-7.04,0.45) up= 1.00 rpy=(  -2.2,   1.5, -67.2) |w|= 0.06 phase= frame=
+  t= 5.64 FACTORY_STAND pos=( 5.71,-7.04,0.45) up= 1.00 rpy=(  -2.2,   1.5, -67.2) |w|= 0.06 phase= frame=
+  t= 5.66 FACTORY_STAND pos=( 5.71,-7.05,0.45) up= 1.00 rpy=(  -2.1,   1.5, -67.2) |w|= 0.06 phase= frame=
+  t= 5.68 FACTORY_STAND pos=( 5.71,-7.05,0.45) up= 1.00 rpy=(  -2.0,   1.5, -67.2) |w|= 0.06 phase= frame=
+  t= 5.70 FACTORY_STAND pos=( 5.71,-7.05,0.45) up= 1.00 rpy=(  -1.9,   1.5, -67.2) |w|= 0.06 phase= frame=
+  t= 5.72 FACTORY_STAND pos=( 5.71,-7.05,0.45) up= 1.00 rpy=(  -1.9,   1.4, -67.2) |w|= 0.06 phase= frame=
+  t= 5.74 FACTORY_STAND pos=( 5.71,-7.05,0.45) up= 1.00 rpy=(  -1.8,   1.4, -67.2) |w|= 0.06 phase= frame=
+  t= 5.76 FACTORY_STAND pos=( 5.71,-7.05,0.45) up= 1.00 rpy=(  -1.7,   1.4, -67.2) |w|= 0.06 phase= frame=
+  t= 5.78 FACTORY_STAND pos=( 5.71,-7.05,0.45) up= 1.00 rpy=(  -1.7,   1.4, -67.2) |w|= 0.06 phase= frame=
+  t= 5.80 FACTORY_STAND pos=( 5.71,-7.05,0.45) up= 1.00 rpy=(  -1.6,   1.4, -67.2) |w|= 0.05 phase= frame=
+  t= 5.82 FACTORY_STAND pos=( 5.71,-7.05,0.45) up= 1.00 rpy=(  -1.5,   1.4, -67.2) |w|= 0.05 phase= frame=
+  t= 5.84 FACTORY_STAND pos=( 5.71,-7.05,0.45) up= 1.00 rpy=(  -1.5,   1.4, -67.2) |w|= 0.05 phase= frame=
+  t= 5.86 FACTORY_STAND pos=( 5.71,-7.05,0.45) up= 1.00 rpy=(  -1.4,   1.4, -67.2) |w|= 0.05 phase= frame=
+  t= 5.88 FACTORY_STAND pos=( 5.71,-7.05,0.45) up= 1.00 rpy=(  -1.4,   1.4, -67.2) |w|= 0.05 phase= frame=
+  t= 5.90 FACTORY_STAND pos=( 5.71,-7.05,0.45) up= 1.00 rpy=(  -1.3,   1.3, -67.2) |w|= 0.05 phase= frame=
+  t= 5.92 FACTORY_STAND pos=( 5.71,-7.05,0.45) up= 1.00 rpy=(  -1.2,   1.3, -67.2) |w|= 0.05 phase= frame=
+  t= 5.94 FACTORY_STAND pos=( 5.71,-7.05,0.45) up= 1.00 rpy=(  -1.2,   1.3, -67.2) |w|= 0.05 phase= frame=
+  t= 5.96 FACTORY_STAND pos=( 5.71,-7.05,0.45) up= 1.00 rpy=(  -1.1,   1.3, -67.2) |w|= 0.05 phase= frame=
+  t= 5.98 FACTORY_STAND pos=( 5.71,-7.06,0.45) up= 1.00 rpy=(  -1.1,   1.3, -67.2) |w|= 0.05 phase= frame=
+  t= 6.00 FACTORY_STAND pos=( 5.71,-7.06,0.45) up= 1.00 rpy=(  -1.0,   1.3, -67.2) |w|= 0.05 phase= frame=
+  t= 6.02 FACTORY_STAND pos=( 5.71,-7.06,0.45) up= 1.00 rpy=(  -1.0,   1.3, -67.2) |w|= 0.04 phase= frame=
+  t= 6.04 FACTORY_STAND pos=( 5.71,-7.06,0.45) up= 1.00 rpy=(  -0.9,   1.3, -67.2) |w|= 0.04 phase= frame=
+  t= 6.06 FACTORY_STAND pos=( 5.71,-7.06,0.45) up= 1.00 rpy=(  -0.9,   1.3, -67.2) |w|= 0.04 phase= frame=
+  t= 6.08 FACTORY_STAND pos=( 5.71,-7.06,0.45) up= 1.00 rpy=(  -0.8,   1.3, -67.2) |w|= 0.04 phase= frame=
+  t= 6.10 FACTORY_STAND pos=( 5.71,-7.06,0.45) up= 1.00 rpy=(  -0.8,   1.3, -67.2) |w|= 0.04 phase= frame=
+  t= 6.12 FACTORY_STAND pos=( 5.71,-7.06,0.45) up= 1.00 rpy=(  -0.7,   1.2, -67.2) |w|= 0.04 phase= frame=
+  t= 6.14 FACTORY_STAND pos=( 5.71,-7.06,0.45) up= 1.00 rpy=(  -0.7,   1.2, -67.2) |w|= 0.04 phase= frame=
+  t= 6.16 FACTORY_STAND pos=( 5.71,-7.06,0.45) up= 1.00 rpy=(  -0.6,   1.2, -67.2) |w|= 0.04 phase= frame=
+  t= 6.18 FACTORY_STAND pos=( 5.71,-7.06,0.45) up= 1.00 rpy=(  -0.6,   1.2, -67.2) |w|= 0.04 phase= frame=
+  t= 6.20 FACTORY_STAND pos=( 5.71,-7.06,0.45) up= 1.00 rpy=(  -0.5,   1.2, -67.2) |w|= 0.03 phase= frame=
+  t= 6.22 FACTORY_STAND pos=( 5.71,-7.06,0.45) up= 1.00 rpy=(  -0.5,   1.2, -67.2) |w|= 0.03 phase= frame=
+  t= 6.24 FACTORY_STAND pos=( 5.71,-7.06,0.45) up= 1.00 rpy=(  -0.5,   1.2, -67.2) |w|= 0.03 phase= frame=
+  t= 6.26 FACTORY_STAND pos=( 5.71,-7.06,0.45) up= 1.00 rpy=(  -0.4,   1.2, -67.2) |w|= 0.03 phase= frame=
+  t= 6.28 FACTORY_STAND pos=( 5.71,-7.06,0.45) up= 1.00 rpy=(  -0.4,   1.2, -67.2) |w|= 0.03 phase= frame=
+  t= 6.30 FACTORY_STAND pos=( 5.71,-7.06,0.45) up= 1.00 rpy=(  -0.4,   1.2, -67.2) |w|= 0.03 phase= frame=
+  t= 6.32 FACTORY_STAND pos=( 5.71,-7.06,0.45) up= 1.00 rpy=(  -0.3,   1.2, -67.2) |w|= 0.03 phase= frame=
+  t= 6.34 FACTORY_STAND pos=( 5.71,-7.06,0.45) up= 1.00 rpy=(  -0.3,   1.2, -67.2) |w|= 0.03 phase= frame=
+  t= 6.36 FACTORY_STAND pos=( 5.71,-7.06,0.45) up= 1.00 rpy=(  -0.3,   1.2, -67.2) |w|= 0.02 phase= frame=
+  t= 6.38 FACTORY_STAND pos=( 5.71,-7.06,0.45) up= 1.00 rpy=(  -0.2,   1.2, -67.1) |w|= 0.02 phase= frame=
+  t= 6.40 FACTORY_STAND pos=( 5.71,-7.06,0.45) up= 1.00 rpy=(  -0.2,   1.1, -67.1) |w|= 0.02 phase= frame=
+  t= 6.42 FACTORY_STAND pos=( 5.71,-7.07,0.45) up= 1.00 rpy=(  -0.2,   1.1, -67.1) |w|= 0.02 phase= frame=
+  t= 6.44 FACTORY_STAND pos=( 5.71,-7.07,0.45) up= 1.00 rpy=(  -0.2,   1.1, -67.1) |w|= 0.02 phase= frame=
+  t= 6.46 FACTORY_STAND pos=( 5.71,-7.07,0.45) up= 1.00 rpy=(  -0.1,   1.1, -67.1) |w|= 0.02 phase= frame=
+  t= 6.48 FACTORY_STAND pos=( 5.71,-7.07,0.45) up= 1.00 rpy=(  -0.1,   1.1, -67.1) |w|= 0.02 phase= frame=
+  t= 6.50 FACTORY_STAND pos=( 5.71,-7.07,0.45) up= 1.00 rpy=(  -0.1,   1.1, -67.1) |w|= 0.02 phase= frame=
+  t= 6.52 FACTORY_STAND pos=( 5.71,-7.07,0.45) up= 1.00 rpy=(  -0.1,   1.1, -67.1) |w|= 0.01 phase= frame=
+  t= 6.54 FACTORY_STAND pos=( 5.71,-7.07,0.45) up= 1.00 rpy=(  -0.1,   1.1, -67.1) |w|= 0.01 phase= frame=
+  t= 6.56 FACTORY_STAND pos=( 5.71,-7.07,0.45) up= 1.00 rpy=(  -0.1,   1.1, -67.1) |w|= 0.01 phase= frame=
+  t= 6.58 FACTORY_STAND pos=( 5.71,-7.07,0.45) up= 1.00 rpy=(  -0.0,   1.1, -67.1) |w|= 0.01 phase= frame=
+  t= 6.60 FACTORY_STAND pos=( 5.71,-7.07,0.45) up= 1.00 rpy=(  -0.0,   1.1, -67.1) |w|= 0.01 phase= frame=
+  t= 6.62 FACTORY_STAND pos=( 5.71,-7.07,0.45) up= 1.00 rpy=(  -0.0,   1.1, -67.1) |w|= 0.01 phase= frame=
+  t= 6.64 FACTORY_STAND pos=( 5.71,-7.07,0.45) up= 1.00 rpy=(  -0.0,   1.1, -67.1) |w|= 0.01 phase= frame=
+  t= 6.66 FACTORY_STAND pos=( 5.71,-7.07,0.45) up= 1.00 rpy=(  -0.0,   1.1, -67.1) |w|= 0.01 phase= frame=
+  t= 6.68 FACTORY_STAND pos=( 5.71,-7.07,0.45) up= 1.00 rpy=(  -0.0,   1.1, -67.1) |w|= 0.01 phase= frame=
+[flip] launch BACKFLIP (rest v=0.00, stand 0.20s)
+  t= 6.70 BACKFLIP      pos=( 5.71,-7.07,0.45) up= 1.00 rpy=(   0.2,   0.7, -67.1) |w|= 0.44 phase=flip frame=1.0
+  t= 6.72 BACKFLIP      pos=( 5.71,-7.07,0.46) up= 1.00 rpy=(   0.4,   0.3, -67.2) |w|= 0.39 phase=flip frame=2.0
+  t= 6.74 BACKFLIP      pos=( 5.71,-7.07,0.46) up= 1.00 rpy=(   0.6,   0.1, -67.3) |w|= 0.24 phase=flip frame=3.0
+  t= 6.76 BACKFLIP      pos=( 5.70,-7.07,0.46) up= 1.00 rpy=(   0.8,  -0.1, -67.5) |w|= 0.20 phase=flip frame=4.0
+  t= 6.78 BACKFLIP      pos=( 5.70,-7.07,0.45) up= 1.00 rpy=(   0.9,  -0.4, -67.6) |w|= 0.35 phase=flip frame=5.0
+  t= 6.80 BACKFLIP      pos=( 5.70,-7.07,0.44) up= 1.00 rpy=(   1.0,  -1.1, -67.7) |w|= 0.65 phase=flip frame=6.0
+  t= 6.82 BACKFLIP      pos=( 5.70,-7.07,0.43) up= 1.00 rpy=(   1.1,  -2.1, -67.8) |w|= 0.86 phase=flip frame=7.0
+  t= 6.84 BACKFLIP      pos=( 5.70,-7.07,0.40) up= 1.00 rpy=(   1.2,  -3.1, -68.0) |w|= 0.89 phase=flip frame=8.0
+  t= 6.86 BACKFLIP      pos=( 5.70,-7.07,0.37) up= 1.00 rpy=(   1.3,  -4.0, -68.1) |w|= 0.70 phase=flip frame=9.0
+  t= 6.88 BACKFLIP      pos=( 5.70,-7.07,0.34) up= 1.00 rpy=(   1.3,  -4.6, -68.3) |w|= 0.50 phase=flip frame=10.0
+  t= 6.90 BACKFLIP      pos=( 5.70,-7.07,0.31) up= 1.00 rpy=(   1.3,  -5.2, -68.5) |w|= 0.49 phase=flip frame=11.0
+  t= 6.92 BACKFLIP      pos=( 5.70,-7.07,0.29) up= 0.99 rpy=(   1.2,  -7.6, -68.7) |w|= 3.50 phase=flip frame=12.0
+  t= 6.94 BACKFLIP      pos=( 5.70,-7.07,0.28) up= 0.98 rpy=(   1.0, -13.4, -68.9) |w|= 5.47 phase=flip frame=13.0
+  t= 6.96 BACKFLIP      pos=( 5.69,-7.05,0.30) up= 0.95 rpy=(   0.8, -18.5, -69.0) |w|= 4.28 phase=flip frame=14.0
+  t= 6.98 BACKFLIP      pos=( 5.69,-7.03,0.32) up= 0.93 rpy=(   0.4, -22.7, -69.1) |w|= 3.53 phase=flip frame=15.0
+  t= 7.00 BACKFLIP      pos=( 5.68,-7.01,0.33) up= 0.90 rpy=(  -0.3, -26.3, -69.4) |w|= 2.86 phase=flip frame=16.0
+  t= 7.02 BACKFLIP      pos=( 5.67,-6.99,0.35) up= 0.88 rpy=(  -1.0, -29.1, -69.6) |w|= 2.51 phase=flip frame=17.0
+  t= 7.04 BACKFLIP      pos=( 5.67,-6.98,0.36) up= 0.85 rpy=(  -1.3, -32.1, -69.8) |w|= 2.85 phase=flip frame=18.0
+  t= 7.06 BACKFLIP      pos=( 5.66,-6.96,0.39) up= 0.83 rpy=(  -1.7, -34.9, -70.0) |w|= 2.51 phase=flip frame=19.0
+  t= 7.08 BACKFLIP      pos=( 5.66,-6.95,0.41) up= 0.80 rpy=(  -2.1, -37.6, -70.2) |w|= 2.59 phase=flip frame=20.0
+  t= 7.10 BACKFLIP      pos=( 5.66,-6.93,0.43) up= 0.77 rpy=(  -2.3, -40.2, -70.4) |w|= 2.35 phase=flip frame=21.0
+  t= 7.12 BACKFLIP      pos=( 5.66,-6.92,0.45) up= 0.74 rpy=(  -2.4, -42.4, -70.8) |w|= 1.85 phase=flip frame=22.0
+  t= 7.14 BACKFLIP      pos=( 5.66,-6.92,0.46) up= 0.72 rpy=(  -2.4, -44.1, -71.2) |w|= 1.60 phase=flip frame=23.0
+  t= 7.16 BACKFLIP      pos=( 5.66,-6.93,0.47) up= 0.70 rpy=(  -2.4, -46.7, -71.5) |w|= 3.00 phase=flip frame=24.0
+  t= 7.18 BACKFLIP      pos=( 5.67,-6.94,0.49) up= 0.64 rpy=(  -2.5, -51.8, -71.6) |w|= 5.35 phase=flip frame=25.0
+  t= 7.20 BACKFLIP      pos=( 5.67,-6.96,0.51) up= 0.54 rpy=(  -2.9, -59.9, -71.4) |w|= 8.00 phase=flip frame=26.0
+  t= 7.22 BACKFLIP      pos=( 5.68,-6.98,0.55) up= 0.38 rpy=(  -4.1, -70.1, -70.6) |w|= 9.72 phase=flip frame=27.0
+  t= 7.24 BACKFLIP      pos=( 5.69,-6.99,0.59) up= 0.18 rpy=( -10.2, -82.8, -64.9) |w|=11.49 phase=flip frame=28.0
+  t= 7.26 BACKFLIP      pos=( 5.69,-7.01,0.63) up=-0.04 rpy=(-168.9, -84.6,  92.9) |w|=10.30 phase=flip frame=29.0
+  t= 7.28 BACKFLIP      pos=( 5.69,-7.01,0.66) up=-0.24 rpy=(-177.9, -73.7, 100.8) |w|= 9.02 phase=flip frame=30.0
+  t= 7.30 BACKFLIP      pos=( 5.69,-7.01,0.68) up=-0.40 rpy=( 179.8, -64.6, 102.0) |w|= 7.31 phase=flip frame=31.0
+  t= 7.32 BACKFLIP      pos=( 5.69,-7.00,0.69) up=-0.51 rpy=( 178.2, -57.5, 102.8) |w|= 5.82 phase=flip frame=32.0
+  t= 7.34 BACKFLIP      pos=( 5.69,-7.00,0.70) up=-0.61 rpy=( 176.8, -50.4, 103.3) |w|= 6.69 phase=flip frame=33.0
+  t= 7.36 BACKFLIP      pos=( 5.69,-7.00,0.71) up=-0.72 rpy=( 175.7, -41.7, 103.7) |w|= 8.27 phase=flip frame=34.0
+  t= 7.38 BACKFLIP      pos=( 5.70,-7.00,0.71) up=-0.83 rpy=( 174.9, -31.3, 103.9) |w|= 9.63 phase=flip frame=35.0
+  t= 7.40 BACKFLIP      pos=( 5.70,-7.01,0.71) up=-0.92 rpy=( 174.2, -19.6, 104.0) |w|=10.55 phase=flip frame=36.0
+  END state=FACTORY_STAND pos=[5.65, -6.94, 0.44] up=1.00 rpy=(0.1,-1.3,-72.8)
+=== C) backflip from (5.69,-6.88) ===
+  t= 0.80 FACTORY_STAND pos=( 5.67,-6.88,0.45) up= 1.00 rpy=(   0.0,   0.0,  -0.0) |w|= 0.00 phase= frame=
+  t= 0.82 FACTORY_STAND pos=( 5.67,-6.88,0.45) up= 1.00 rpy=(   0.0,   0.0,  -0.0) |w|= 0.00 phase= frame=
+  t= 0.84 FACTORY_STAND pos=( 5.67,-6.88,0.45) up= 1.00 rpy=(   0.0,   0.0,  -0.0) |w|= 0.00 phase= frame=
+  t= 0.86 FACTORY_STAND pos=( 5.67,-6.88,0.45) up= 1.00 rpy=(   0.0,   0.0,  -0.0) |w|= 0.00 phase= frame=
+  t= 0.88 FACTORY_STAND pos=( 5.68,-6.88,0.45) up= 1.00 rpy=(   0.0,   0.0,  -0.0) |w|= 0.00 phase= frame=
+  t= 0.90 FACTORY_STAND pos=( 5.68,-6.88,0.45) up= 1.00 rpy=(   0.0,   0.0,  -0.0) |w|= 0.00 phase= frame=
+  t= 0.92 FACTORY_STAND pos=( 5.68,-6.88,0.45) up= 1.00 rpy=(   0.0,   0.0,  -0.0) |w|= 0.00 phase= frame=
+  t= 0.94 FACTORY_STAND pos=( 5.68,-6.88,0.45) up= 1.00 rpy=(   0.0,   0.0,  -0.0) |w|= 0.00 phase= frame=
+  t= 0.96 FACTORY_STAND pos=( 5.68,-6.88,0.45) up= 1.00 rpy=(   0.0,   0.0,  -0.0) |w|= 0.00 phase= frame=
+  t= 0.98 FACTORY_STAND pos=( 5.68,-6.88,0.45) up= 1.00 rpy=(   0.0,   0.0,  -0.0) |w|= 0.00 phase= frame=
+  t= 1.00 FACTORY_STAND pos=( 5.68,-6.88,0.45) up= 1.00 rpy=(   0.0,   0.0,  -0.0) |w|= 0.00 phase= frame=
+  t= 1.02 FACTORY_STAND pos=( 5.68,-6.88,0.45) up= 1.00 rpy=(   0.0,   0.0,   0.0) |w|= 0.00 phase= frame=
+  t= 1.04 FACTORY_STAND pos=( 5.68,-6.88,0.45) up= 1.00 rpy=(   0.0,   0.0,   0.0) |w|= 0.00 phase= frame=
+  t= 1.06 FACTORY_STAND pos=( 5.68,-6.88,0.45) up= 1.00 rpy=(   0.0,   0.0,   0.0) |w|= 0.00 phase= frame=
+  t= 1.08 FACTORY_STAND pos=( 5.68,-6.88,0.45) up= 1.00 rpy=(   0.0,   0.0,   0.0) |w|= 0.00 phase= frame=
+  t= 1.10 FACTORY_STAND pos=( 5.68,-6.88,0.45) up= 1.00 rpy=(   0.0,   0.0,   0.0) |w|= 0.00 phase= frame=
+  t= 1.12 FACTORY_STAND pos=( 5.68,-6.88,0.45) up= 1.00 rpy=(   0.0,   0.0,   0.0) |w|= 0.00 phase= frame=
+  t= 1.14 FACTORY_STAND pos=( 5.68,-6.88,0.45) up= 1.00 rpy=(   0.0,   0.0,   0.0) |w|= 0.00 phase= frame=
+  t= 1.16 FACTORY_STAND pos=( 5.68,-6.88,0.45) up= 1.00 rpy=(   0.0,   0.0,   0.0) |w|= 0.00 phase= frame=
+  t= 1.18 FACTORY_STAND pos=( 5.68,-6.88,0.45) up= 1.00 rpy=(   0.0,   0.0,   0.0) |w|= 0.00 phase= frame=
+[flip] launch BACKFLIP (rest v=0.00, stand 0.20s)
+  t= 1.20 BACKFLIP      pos=( 5.68,-6.88,0.45) up= 1.00 rpy=(   0.2,   0.0,  -0.0) |w|= 0.17 phase=flip frame=1.0
+  t= 1.22 BACKFLIP      pos=( 5.68,-6.88,0.46) up= 1.00 rpy=(   0.4,  -0.0,  -0.1) |w|= 0.25 phase=flip frame=2.0
+  t= 1.24 BACKFLIP      pos=( 5.67,-6.88,0.46) up= 1.00 rpy=(   0.6,  -0.1,  -0.2) |w|= 0.20 phase=flip frame=3.0
+  t= 1.26 BACKFLIP      pos=( 5.68,-6.88,0.46) up= 1.00 rpy=(   0.8,  -0.1,  -0.4) |w|= 0.18 phase=flip frame=4.0
+  t= 1.28 BACKFLIP      pos=( 5.68,-6.88,0.45) up= 1.00 rpy=(   0.9,  -0.4,  -0.5) |w|= 0.32 phase=flip frame=5.0
+  t= 1.30 BACKFLIP      pos=( 5.68,-6.88,0.44) up= 1.00 rpy=(   1.0,  -1.1,  -0.6) |w|= 0.62 phase=flip frame=6.0
+  t= 1.32 BACKFLIP      pos=( 5.68,-6.88,0.42) up= 1.00 rpy=(   1.1,  -2.0,  -0.7) |w|= 0.82 phase=flip frame=7.0
+  t= 1.34 BACKFLIP      pos=( 5.68,-6.89,0.40) up= 1.00 rpy=(   1.2,  -3.0,  -0.9) |w|= 0.84 phase=flip frame=8.0
+  t= 1.36 BACKFLIP      pos=( 5.68,-6.89,0.37) up= 1.00 rpy=(   1.3,  -3.8,  -1.0) |w|= 0.63 phase=flip frame=9.0
+  t= 1.38 BACKFLIP      pos=( 5.69,-6.89,0.34) up= 1.00 rpy=(   1.3,  -4.4,  -1.2) |w|= 0.42 phase=flip frame=10.0
+  t= 1.40 BACKFLIP      pos=( 5.69,-6.89,0.31) up= 1.00 rpy=(   1.3,  -4.8,  -1.4) |w|= 0.42 phase=flip frame=11.0
+  t= 1.42 BACKFLIP      pos=( 5.68,-6.89,0.29) up= 0.99 rpy=(   1.2,  -7.2,  -1.5) |w|= 3.48 phase=flip frame=12.0
+  t= 1.44 BACKFLIP      pos=( 5.68,-6.89,0.28) up= 0.98 rpy=(   1.0, -13.0,  -1.7) |w|= 5.48 phase=flip frame=13.0
+  t= 1.46 BACKFLIP      pos=( 5.66,-6.89,0.30) up= 0.96 rpy=(   0.7, -18.3,  -1.8) |w|= 4.43 phase=flip frame=14.0
+  t= 1.48 BACKFLIP      pos=( 5.64,-6.89,0.32) up= 0.93 rpy=(   0.3, -22.7,  -1.7) |w|= 3.78 phase=flip frame=15.0
+  t= 1.50 BACKFLIP      pos=( 5.62,-6.88,0.33) up= 0.90 rpy=(  -0.3, -26.6,  -1.6) |w|= 2.88 phase=flip frame=16.0
+  t= 1.52 BACKFLIP      pos=( 5.60,-6.88,0.35) up= 0.88 rpy=(  -0.8, -29.3,  -1.6) |w|= 2.42 phase=flip frame=17.0
+  t= 1.54 BACKFLIP      pos=( 5.59,-6.88,0.36) up= 0.85 rpy=(  -0.9, -32.2,  -1.7) |w|= 2.75 phase=flip frame=18.0
+  t= 1.56 BACKFLIP      pos=( 5.57,-6.88,0.39) up= 0.83 rpy=(  -1.2, -34.9,  -1.6) |w|= 2.40 phase=flip frame=19.0
+  t= 1.58 BACKFLIP      pos=( 5.56,-6.88,0.41) up= 0.80 rpy=(  -1.5, -37.5,  -1.6) |w|= 2.48 phase=flip frame=20.0
+  t= 1.60 BACKFLIP      pos=( 5.55,-6.88,0.43) up= 0.77 rpy=(  -1.8, -40.1,  -1.6) |w|= 2.36 phase=flip frame=21.0
+  t= 1.62 BACKFLIP      pos=( 5.54,-6.88,0.45) up= 0.75 rpy=(  -2.0, -42.3,  -1.6) |w|= 1.71 phase=flip frame=22.0
+  t= 1.64 BACKFLIP      pos=( 5.54,-6.88,0.46) up= 0.73 rpy=(  -2.1, -43.8,  -1.8) |w|= 1.49 phase=flip frame=23.0
+  t= 1.66 BACKFLIP      pos=( 5.55,-6.87,0.47) up= 0.70 rpy=(  -2.2, -46.4,  -1.9) |w|= 2.85 phase=flip frame=24.0
+  t= 1.68 BACKFLIP      pos=( 5.56,-6.87,0.49) up= 0.65 rpy=(  -2.4, -51.3,  -1.8) |w|= 5.21 phase=flip frame=25.0
+  t= 1.70 BACKFLIP      pos=( 5.58,-6.87,0.51) up= 0.55 rpy=(  -2.9, -59.2,  -1.4) |w|= 7.90 phase=flip frame=26.0
+  t= 1.72 BACKFLIP      pos=( 5.60,-6.87,0.55) up= 0.40 rpy=(  -4.1, -69.2,  -0.3) |w|= 9.37 phase=flip frame=27.0
+  t= 1.74 BACKFLIP      pos=( 5.62,-6.87,0.59) up= 0.20 rpy=( -10.2, -81.9,   5.5) |w|=11.54 phase=flip frame=28.0
+  t= 1.76 BACKFLIP      pos=( 5.63,-6.87,0.63) up=-0.03 rpy=(-164.0, -85.3, 158.6) |w|=10.28 phase=flip frame=29.0
+  t= 1.78 BACKFLIP      pos=( 5.64,-6.87,0.66) up=-0.22 rpy=(-176.3, -74.6, 170.1) |w|= 8.98 phase=flip frame=30.0
+  t= 1.80 BACKFLIP      pos=( 5.64,-6.87,0.68) up=-0.38 rpy=(-178.8, -65.4, 171.8) |w|= 7.26 phase=flip frame=31.0
+  t= 1.82 BACKFLIP      pos=( 5.63,-6.87,0.69) up=-0.50 rpy=( 179.8, -58.5, 172.6) |w|= 5.70 phase=flip frame=32.0
+  t= 1.84 BACKFLIP      pos=( 5.63,-6.86,0.70) up=-0.60 rpy=( 178.6, -51.5, 173.2) |w|= 6.54 phase=flip frame=33.0
+  t= 1.86 BACKFLIP      pos=( 5.63,-6.86,0.71) up=-0.70 rpy=( 177.7, -42.9, 173.6) |w|= 8.13 phase=flip frame=34.0
+  t= 1.88 BACKFLIP      pos=( 5.64,-6.86,0.71) up=-0.81 rpy=( 177.0, -32.6, 173.9) |w|= 9.50 phase=flip frame=35.0
+  t= 1.90 BACKFLIP      pos=( 5.65,-6.86,0.71) up=-0.91 rpy=( 176.4, -21.0, 174.1) |w|=10.44 phase=flip frame=36.0
+  t= 1.92 BACKFLIP      pos=( 5.66,-6.86,0.71) up=-0.98 rpy=( 176.1,  -8.6, 174.3) |w|=11.04 phase=flip frame=37.0
+  t= 1.94 BACKFLIP      pos=( 5.68,-6.86,0.71) up=-1.00 rpy=( 175.8,   4.3, 174.3) |w|=11.38 phase=flip frame=38.0
+  t= 1.96 BACKFLIP      pos=( 5.69,-6.86,0.71) up=-0.97 rpy=( 175.6,  17.4, 174.4) |w|=11.52 phase=flip frame=39.0
+  t= 1.98 BACKFLIP      pos=( 5.70,-6.86,0.71) up=-0.89 rpy=( 175.5,  30.7, 174.3) |w|=11.53 phase=flip frame=40.0
+  t= 2.00 BACKFLIP      pos=( 5.71,-6.86,0.70) up=-0.76 rpy=( 175.4,  43.8, 174.3) |w|=11.49 phase=flip frame=41.0
+  t= 2.02 BACKFLIP      pos=( 5.72,-6.86,0.70) up=-0.59 rpy=( 175.2,  57.0, 174.2) |w|=11.41 phase=flip frame=42.0
+  t= 2.04 BACKFLIP      pos=( 5.73,-6.86,0.69) up=-0.39 rpy=( 174.8,  70.0, 173.8) |w|=11.30 phase=flip frame=43.0
+  t= 2.06 BACKFLIP      pos=( 5.73,-6.86,0.68) up=-0.18 rpy=( 173.2,  82.8, 172.2) |w|=11.14 phase=flip frame=44.0
+  t= 2.08 BACKFLIP      pos=( 5.73,-6.86,0.67) up= 0.04 rpy=(  -0.7,  84.6,  -1.8) |w|=10.94 phase=flip frame=45.0
+  t= 2.10 BACKFLIP      pos=( 5.73,-6.85,0.65) up= 0.25 rpy=(  -3.1,  72.3,  -4.1) |w|=10.67 phase=flip frame=46.0
+  t= 2.12 BACKFLIP      pos=( 5.72,-6.85,0.62) up= 0.45 rpy=(  -3.4,  60.3,  -4.6) |w|=10.37 phase=flip frame=47.0
+  t= 2.14 BACKFLIP      pos=( 5.72,-6.85,0.59) up= 0.62 rpy=(  -3.6,  48.6,  -4.8) |w|=10.07 phase=flip frame=48.0
+  t= 2.16 BACKFLIP      pos=( 5.71,-6.85,0.56) up= 0.76 rpy=(  -3.6,  37.3,  -4.9) |w|= 9.77 phase=flip frame=49.0
+  t= 2.18 BACKFLIP      pos=( 5.70,-6.85,0.52) up= 0.87 rpy=(  -3.6,  26.3,  -5.0) |w|= 9.46 phase=flip frame=50.0
+  t= 2.20 BACKFLIP      pos=( 5.69,-6.84,0.47) up= 0.95 rpy=(  -3.6,  15.7,  -5.1) |w|= 9.15 phase=flip frame=51.0
+  t= 2.22 BACKFLIP      pos=( 5.68,-6.84,0.43) up= 0.99 rpy=(  -2.1,   3.9,  -5.3) |w|=11.02 phase=flip frame=52.0
+  t= 2.24 BACKFLIP      pos=( 5.66,-6.85,0.41) up= 1.00 rpy=(   0.6,  -3.8,  -4.9) |w|= 3.00 phase=flip frame=53.0
+  t= 2.26 BACKFLIP      pos=( 5.65,-6.85,0.42) up= 1.00 rpy=(   1.3,  -3.8,  -5.0) |w|= 0.72 phase=flip frame=54.0
+  t= 2.28 BACKFLIP      pos=( 5.64,-6.86,0.43) up= 1.00 rpy=(   1.5,  -3.1,  -5.1) |w|= 0.56 phase=flip frame=55.0
+  t= 2.30 BACKFLIP      pos=( 5.63,-6.87,0.44) up= 1.00 rpy=(   1.8,  -2.8,  -5.3) |w|= 0.30 phase=flip frame=56.0
+  t= 2.32 BACKFLIP      pos=( 5.62,-6.87,0.44) up= 1.00 rpy=(   2.0,  -2.6,  -5.5) |w|= 0.30 phase=flip frame=57.0
+  t= 2.34 BACKFLIP      pos=( 5.61,-6.87,0.44) up= 1.00 rpy=(   2.2,  -2.4,  -5.7) |w|= 0.24 phase=flip frame=58.0
+  t= 2.36 BACKFLIP      pos=( 5.60,-6.88,0.44) up= 1.00 rpy=(   2.3,  -2.3,  -5.8) |w|= 0.19 phase=flip frame=59.0
+  t= 2.38 BACKFLIP      pos=( 5.59,-6.88,0.44) up= 1.00 rpy=(   2.4,  -2.2,  -6.0) |w|= 0.21 phase=hold frame=60.0
+  t= 2.40 BACKFLIP      pos=( 5.59,-6.88,0.44) up= 1.00 rpy=(   2.5,  -2.2,  -6.2) |w|= 0.17 phase=hold frame=60.0
+  t= 2.42 BACKFLIP      pos=( 5.58,-6.88,0.44) up= 1.00 rpy=(   2.6,  -2.2,  -6.4) |w|= 0.12 phase=hold frame=60.0
+  t= 2.44 BACKFLIP      pos=( 5.58,-6.88,0.44) up= 1.00 rpy=(   2.6,  -2.1,  -6.4) |w|= 0.07 phase=hold frame=60.0
+  t= 2.46 BACKFLIP      pos=( 5.57,-6.88,0.44) up= 1.00 rpy=(   2.6,  -2.1,  -6.5) |w|= 0.05 phase=hold frame=60.0
+  t= 2.48 BACKFLIP      pos=( 5.57,-6.88,0.44) up= 1.00 rpy=(   2.5,  -2.1,  -6.5) |w|= 0.07 phase=hold frame=60.0
+  t= 2.50 BACKFLIP      pos=( 5.57,-6.88,0.44) up= 1.00 rpy=(   2.4,  -2.0,  -6.4) |w|= 0.09 phase=hold frame=60.0
+  t= 2.52 BACKFLIP      pos=( 5.57,-6.88,0.44) up= 1.00 rpy=(   2.3,  -2.0,  -6.4) |w|= 0.12 phase=hold frame=60.0
+  t= 2.54 BACKFLIP      pos=( 5.57,-6.87,0.44) up= 1.00 rpy=(   2.2,  -1.9,  -6.3) |w|= 0.13 phase=hold frame=60.0
+  t= 2.56 BACKFLIP      pos=( 5.57,-6.87,0.44) up= 1.00 rpy=(   2.1,  -1.9,  -6.2) |w|= 0.14 phase=hold frame=60.0
+  t= 2.58 BACKFLIP      pos=( 5.57,-6.87,0.44) up= 1.00 rpy=(   2.0,  -1.8,  -6.1) |w|= 0.14 phase=hold frame=60.0
+  t= 2.60 BACKFLIP      pos=( 5.57,-6.87,0.44) up= 1.00 rpy=(   1.9,  -1.7,  -6.1) |w|= 0.13 phase=hold frame=60.0
+  t= 2.62 BACKFLIP      pos=( 5.57,-6.87,0.44) up= 1.00 rpy=(   1.7,  -1.7,  -6.0) |w|= 0.13 phase=hold frame=60.0
+  t= 2.64 BACKFLIP      pos=( 5.57,-6.87,0.45) up= 1.00 rpy=(   1.6,  -1.6,  -5.9) |w|= 0.12 phase=hold frame=60.0
+  t= 2.66 BACKFLIP      pos=( 5.57,-6.87,0.45) up= 1.00 rpy=(   1.5,  -1.5,  -5.9) |w|= 0.11 phase=hold frame=60.0
+  t= 2.68 BACKFLIP      pos=( 5.57,-6.87,0.45) up= 1.00 rpy=(   1.4,  -1.5,  -5.9) |w|= 0.11 phase=hold frame=60.0
+  t= 2.70 BACKFLIP      pos=( 5.57,-6.87,0.45) up= 1.00 rpy=(   1.3,  -1.4,  -5.9) |w|= 0.10 phase=hold frame=60.0
+  t= 2.72 BACKFLIP      pos=( 5.57,-6.87,0.45) up= 1.00 rpy=(   1.2,  -1.4,  -5.9) |w|= 0.10 phase=hold frame=60.0
+  t= 2.74 BACKFLIP      pos=( 5.57,-6.87,0.45) up= 1.00 rpy=(   1.1,  -1.3,  -5.9) |w|= 0.09 phase=hold frame=60.0
+  t= 2.76 BACKFLIP      pos=( 5.58,-6.87,0.45) up= 1.00 rpy=(   1.0,  -1.3,  -5.9) |w|= 0.09 phase=hold frame=60.0
+  t= 2.78 BACKFLIP      pos=( 5.58,-6.87,0.45) up= 1.00 rpy=(   0.9,  -1.2,  -5.9) |w|= 0.08 phase=hold frame=60.0
+  t= 2.80 BACKFLIP      pos=( 5.58,-6.87,0.45) up= 1.00 rpy=(   0.8,  -1.2,  -5.9) |w|= 0.08 phase=hold frame=60.0
+  t= 2.82 BACKFLIP      pos=( 5.58,-6.87,0.45) up= 1.00 rpy=(   0.7,  -1.1,  -5.9) |w|= 0.07 phase=hold frame=60.0
+  t= 2.84 BACKFLIP      pos=( 5.58,-6.87,0.45) up= 1.00 rpy=(   0.7,  -1.1,  -5.9) |w|= 0.07 phase=hold frame=60.0
+  t= 2.86 BACKFLIP      pos=( 5.58,-6.87,0.45) up= 1.00 rpy=(   0.6,  -1.1,  -5.9) |w|= 0.06 phase=hold frame=60.0
+  t= 2.88 BACKFLIP      pos=( 5.58,-6.87,0.45) up= 1.00 rpy=(   0.5,  -1.1,  -5.9) |w|= 0.06 phase=hold frame=60.0
+  t= 2.90 BACKFLIP      pos=( 5.58,-6.87,0.45) up= 1.00 rpy=(   0.5,  -1.1,  -5.9) |w|= 0.05 phase=hold frame=60.0
+  t= 2.92 BACKFLIP      pos=( 5.58,-6.87,0.45) up= 1.00 rpy=(   0.4,  -1.0,  -5.9) |w|= 0.05 phase=hold frame=60.0
+  t= 2.94 BACKFLIP      pos=( 5.58,-6.87,0.45) up= 1.00 rpy=(   0.4,  -1.0,  -5.9) |w|= 0.04 phase=hold frame=60.0
+  t= 2.96 BACKFLIP      pos=( 5.58,-6.87,0.45) up= 1.00 rpy=(   0.3,  -1.0,  -5.9) |w|= 0.04 phase=hold frame=60.0
+  t= 2.98 FACTORY_STAND pos=( 5.58,-6.87,0.45) up= 1.00 rpy=(   0.3,  -1.0,  -5.9) |w|= 0.03 phase= frame=
+  t= 3.00 FACTORY_STAND pos=( 5.58,-6.87,0.45) up= 1.00 rpy=(   0.3,  -1.0,  -5.9) |w|= 0.04 phase= frame=
+  END state=FACTORY_STAND pos=[5.58, -6.87, 0.44] up=1.00 rpy=(0.0,-1.0,-6.1)
+=== D) sideflip alone ===
+[flip] launch SIDEFLIP (rest v=0.00, stand 0.20s)
+  t= 2.40 SIDEFLIP      pos=( 5.73,-7.60,0.54) up=-0.65 rpy=( 144.3,  40.6,  12.4) |w|=10.26 phase=WAIT frame=61
+  t= 2.42 SIDEFLIP      pos=( 5.73,-7.59,0.52) up=-0.50 rpy=( 130.0,  44.0,   7.2) |w|=10.32 phase=WAIT frame=62
+  t= 2.44 SIDEFLIP      pos=( 5.72,-7.57,0.50) up=-0.33 rpy=( 114.6,  46.6,   0.1) |w|=10.25 phase=WAIT frame=63
+  t= 2.46 SIDEFLIP      pos=( 5.72,-7.55,0.47) up=-0.14 rpy=(  98.3,  48.2,  -8.7) |w|= 9.99 phase=WAIT frame=64
+  t= 2.48 SIDEFLIP      pos=( 5.72,-7.54,0.45) up= 0.05 rpy=(  81.9,  48.3, -18.2) |w|= 9.61 phase=WAIT frame=65
+  t= 2.50 SIDEFLIP      pos=( 5.72,-7.52,0.41) up= 0.23 rpy=(  66.3,  47.2, -27.5) |w|= 9.24 phase=WAIT frame=66
+  t= 2.52 SIDEFLIP      pos=( 5.72,-7.50,0.38) up= 0.39 rpy=(  52.0,  45.2, -35.6) |w|= 8.92 phase=WAIT frame=67
+  t= 2.54 SIDEFLIP      pos=( 5.72,-7.47,0.34) up= 0.54 rpy=(  39.1,  42.6, -42.4) |w|= 8.65 phase=WAIT frame=68
+  t= 2.56 SIDEFLIP      pos=( 5.72,-7.45,0.29) up= 0.66 rpy=(  28.2,  39.2, -47.5) |w|= 6.32 phase=WAIT frame=69
+  t= 2.58 SIDEFLIP      pos=( 5.71,-7.43,0.26) up= 0.73 rpy=(  25.0,  34.2, -49.9) |w|= 5.06 phase=WAIT frame=70
+  t= 2.60 SIDEFLIP      pos=( 5.71,-7.41,0.24) up= 0.79 rpy=(  24.8,  28.1, -51.1) |w|= 5.70 phase=WAIT frame=71
+  t= 2.62 SIDEFLIP      pos=( 5.70,-7.40,0.23) up= 0.83 rpy=(  25.8,  21.5, -51.4) |w|= 5.79 phase=WAIT frame=72
+  t= 2.64 SIDEFLIP      pos=( 5.70,-7.39,0.23) up= 0.86 rpy=(  26.8,  15.4, -51.1) |w|= 4.08 phase=WAIT frame=73
+  t= 2.66 SIDEFLIP      pos=( 5.70,-7.38,0.24) up= 0.87 rpy=(  25.7,  13.7, -50.6) |w|= 1.81 phase=WAIT frame=74
+  t= 2.68 SIDEFLIP      pos=( 5.70,-7.37,0.25) up= 0.89 rpy=(  23.1,  13.8, -50.3) |w|= 2.44 phase=WAIT frame=75
+  t= 2.70 SIDEFLIP      pos=( 5.70,-7.36,0.27) up= 0.91 rpy=(  20.4,  14.1, -50.5) |w|= 2.31 phase=WAIT frame=76
+  t= 2.72 SIDEFLIP      pos=( 5.70,-7.36,0.30) up= 0.92 rpy=(  18.1,  14.5, -50.9) |w|= 1.82 phase=WAIT frame=77
+  t= 2.74 SIDEFLIP      pos=( 5.70,-7.35,0.32) up= 0.93 rpy=(  16.4,  14.9, -51.2) |w|= 1.43 phase=WAIT frame=78
+  t= 2.76 SIDEFLIP      pos=( 5.70,-7.34,0.35) up= 0.93 rpy=(  14.9,  15.4, -51.5) |w|= 1.35 phase=WAIT frame=79
+  t= 2.78 SIDEFLIP      pos=( 5.70,-7.33,0.37) up= 0.93 rpy=(  13.4,  16.0, -51.9) |w|= 1.41 phase=WAIT frame=80
+  t= 2.80 SIDEFLIP      pos=( 5.70,-7.32,0.40) up= 0.94 rpy=(  11.8,  16.6, -52.4) |w|= 1.45 phase=WAIT frame=81
+  t= 2.82 SIDEFLIP      pos=( 5.71,-7.31,0.43) up= 0.94 rpy=(  10.0,  17.3, -53.2) |w|= 1.58 phase=WAIT frame=82
+  t= 2.84 SIDEFLIP      pos=( 5.71,-7.30,0.45) up= 0.94 rpy=(   8.1,  17.9, -54.1) |w|= 1.81 phase=WAIT frame=83
+  t= 2.86 SIDEFLIP      pos=( 5.72,-7.29,0.47) up= 0.94 rpy=(   6.0,  18.4, -55.2) |w|= 1.77 phase=WAIT frame=84
+  t= 2.88 SIDEFLIP      pos=( 5.72,-7.28,0.48) up= 0.94 rpy=(   3.9,  18.9, -56.4) |w|= 1.90 phase=WAIT frame=85
+  t= 2.90 SIDEFLIP      pos=( 5.73,-7.27,0.49) up= 0.94 rpy=(   2.0,  19.3, -57.6) |w|= 1.63 phase=WAIT frame=86
+  t= 2.92 SIDEFLIP      pos=( 5.73,-7.26,0.50) up= 0.94 rpy=(   0.2,  19.5, -58.7) |w|= 1.44 phase=WAIT frame=87
+  t= 2.94 SIDEFLIP      pos=( 5.74,-7.25,0.51) up= 0.94 rpy=(  -1.3,  19.5, -59.8) |w|= 1.30 phase=WAIT frame=88
+  t= 2.96 SIDEFLIP      pos=( 5.74,-7.23,0.51) up= 0.94 rpy=(  -2.7,  19.2, -60.7) |w|= 1.24 phase=WAIT frame=89
+  t= 2.98 SIDEFLIP      pos=( 5.75,-7.22,0.51) up= 0.94 rpy=(  -3.9,  18.6, -61.7) |w|= 1.26 phase=WAIT frame=90
+  t= 3.00 SIDEFLIP      pos=( 5.75,-7.21,0.51) up= 0.95 rpy=(  -4.9,  17.5, -62.5) |w|= 1.38 phase=WAIT frame=91
+  t= 3.02 SIDEFLIP      pos=( 5.75,-7.20,0.50) up= 0.95 rpy=(  -5.6,  16.1, -63.4) |w|= 1.58 phase=WAIT frame=92
+  t= 3.04 SIDEFLIP      pos=( 5.76,-7.19,0.50) up= 0.96 rpy=(  -6.1,  14.3, -64.2) |w|= 1.83 phase=WAIT frame=93
+  t= 3.06 SIDEFLIP      pos=( 5.76,-7.18,0.49) up= 0.97 rpy=(  -6.3,  12.1, -64.9) |w|= 2.10 phase=WAIT frame=94
+  t= 3.08 SIDEFLIP      pos=( 5.76,-7.17,0.48) up= 0.98 rpy=(  -6.3,   9.6, -65.7) |w|= 2.37 phase=WAIT frame=95
+  t= 3.10 SIDEFLIP      pos=( 5.76,-7.15,0.48) up= 0.99 rpy=(  -6.2,   6.8, -66.4) |w|= 2.60 phase=WAIT frame=96
+  t= 3.12 SIDEFLIP      pos=( 5.76,-7.14,0.47) up= 0.99 rpy=(  -6.0,   3.8, -67.1) |w|= 2.79 phase=WAIT frame=97
+  t= 3.14 SIDEFLIP      pos=( 5.76,-7.13,0.45) up= 0.99 rpy=(  -5.8,   1.0, -67.9) |w|= 1.71 phase=WAIT frame=98
+  t= 3.16 SIDEFLIP      pos=( 5.75,-7.11,0.45) up= 0.99 rpy=(  -6.1,   0.9, -68.9) |w|= 0.82 phase=WAIT frame=99
+  t= 3.18 SIDEFLIP      pos=( 5.75,-7.10,0.45) up= 0.99 rpy=(  -6.3,   1.2, -69.6) |w|= 0.61 phase=WAIT frame=100
+  t= 3.20 SIDEFLIP      pos=( 5.75,-7.09,0.45) up= 0.99 rpy=(  -6.5,   1.2, -70.1) |w|= 0.38 phase=WAIT frame=101
+  t= 3.22 SIDEFLIP      pos=( 5.75,-7.08,0.45) up= 0.99 rpy=(  -6.6,   1.0, -70.4) |w|= 0.22 phase=WAIT frame=102
+  t= 3.24 SIDEFLIP      pos=( 5.75,-7.07,0.45) up= 0.99 rpy=(  -6.7,   1.0, -70.5) |w|= 0.13 phase=WAIT frame=103
+  t= 3.26 SIDEFLIP      pos=( 5.75,-7.06,0.45) up= 0.99 rpy=(  -6.7,   0.9, -70.4) |w|= 0.12 phase=WAIT frame=104
+  t= 3.28 SIDEFLIP      pos=( 5.74,-7.06,0.45) up= 0.99 rpy=(  -6.6,   0.9, -70.2) |w|= 0.21 phase=WAIT frame=105
+  t= 3.30 SIDEFLIP      pos=( 5.74,-7.05,0.45) up= 0.99 rpy=(  -6.5,   0.9, -69.9) |w|= 0.29 phase=WAIT frame=106
+  t= 3.32 SIDEFLIP      pos=( 5.74,-7.05,0.45) up= 0.99 rpy=(  -6.4,   1.0, -69.6) |w|= 0.31 phase=WAIT frame=107
+  t= 3.34 SIDEFLIP      pos=( 5.73,-7.04,0.45) up= 0.99 rpy=(  -6.3,   1.1, -69.3) |w|= 0.32 phase=WAIT frame=108
+  t= 3.36 SIDEFLIP      pos=( 5.73,-7.04,0.45) up= 0.99 rpy=(  -6.2,   1.3, -69.0) |w|= 0.33 phase=WAIT frame=109
+  t= 3.38 SIDEFLIP      pos=( 5.73,-7.04,0.45) up= 0.99 rpy=(  -6.1,   1.4, -68.7) |w|= 0.31 phase=WAIT frame=110
+  t= 3.40 SIDEFLIP      pos=( 5.72,-7.04,0.45) up= 0.99 rpy=(  -6.0,   1.5, -68.4) |w|= 0.28 phase=WAIT frame=111
+  t= 3.42 SIDEFLIP      pos=( 5.72,-7.04,0.45) up= 0.99 rpy=(  -5.9,   1.7, -68.1) |w|= 0.25 phase=WAIT frame=112
+  t= 3.44 SIDEFLIP      pos=( 5.72,-7.04,0.45) up= 0.99 rpy=(  -5.9,   1.8, -67.9) |w|= 0.23 phase=WAIT frame=113
+  t= 3.46 SIDEFLIP      pos=( 5.72,-7.03,0.45) up= 0.99 rpy=(  -6.0,   1.9, -67.6) |w|= 0.21 phase=WAIT frame=114
+  t= 3.48 SIDEFLIP      pos=( 5.72,-7.03,0.45) up= 0.99 rpy=(  -6.1,   2.0, -67.5) |w|= 0.20 phase=WAIT frame=115
+  t= 3.50 SIDEFLIP      pos=( 5.72,-7.03,0.45) up= 0.99 rpy=(  -6.3,   2.1, -67.3) |w|= 0.21 phase=WAIT frame=116
+  t= 3.52 SIDEFLIP      pos=( 5.72,-7.03,0.45) up= 0.99 rpy=(  -6.5,   2.2, -67.2) |w|= 0.24 phase=WAIT frame=117
+  t= 3.54 SIDEFLIP      pos=( 5.72,-7.03,0.45) up= 0.99 rpy=(  -6.8,   2.3, -67.1) |w|= 0.26 phase=WAIT frame=118
+  t= 3.56 SIDEFLIP      pos=( 5.72,-7.03,0.45) up= 0.99 rpy=(  -7.1,   2.4, -67.0) |w|= 0.28 phase=WAIT frame=119
+  t= 3.58 SIDEFLIP      pos=( 5.72,-7.03,0.45) up= 0.99 rpy=(  -7.4,   2.4, -67.0) |w|= 0.28 phase=WAIT frame=120
+  t= 3.60 FACTORY_STAND pos=( 5.72,-7.02,0.45) up= 0.99 rpy=(  -6.3,   2.1, -66.8) |w|= 1.21 phase= frame=
+  END state=FACTORY_STAND pos=[5.71, -7.06, 0.45] up=1.00 rpy=(-1.0,1.3,-67.2)

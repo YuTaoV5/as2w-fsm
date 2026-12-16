@@ -8,3 +8,5 @@
 - `official/`：官方对照脚本（`flat_sim.py`、`run_flat.py`、`as2w_fsm_test.py`、`hs_lib.py`、`s2s_common.py`）
 - `anymotion/`：AnyMotion 官方 as2w 104 技能复现证据（2026-12-16）：`official_skills.csv`、官方评估 JSON、`xml_scene_rerun.csv`（本仓库 runner 复跑，104/104）与 `repro-20261216-README.md`；详见 `eval/anymotion/README.md`
 - `real_course/`：实验室真实楼梯场景 `as2w_real_course.xml`（与 `flat/as2w_scene.xml` 内嵌的 lab_stairs 对应）
+- `migration_20261216/`：全局统一官方 mjlab 配置的迁移验证证据（统一模型/Sim/AnyMotion/翻旋转重调；AnyMotion 104 独立+in-world；**v449 楼梯/入口/石阶与部分 STUNT 未过门**；诊断脚本；归档分支 `unify-official-mjlab`）；结论见 `docs/global-unify-migrate-status-20261216.md`
+- `fsm_anymotion_split_20261216/`：**最终方案**（FSM 回原本体配置 + 官方 AnyMotion 独立长程脚本）验证日志：`verify_v441`、`test_flip_chain`、`test_stair_assist`（53 OK/0 FAIL）、`test_anymotion_long`（104/104 strict + 位置承接）、窗口 smoke；详见 `eval/fsm_anymotion_split_20261216/README.md`

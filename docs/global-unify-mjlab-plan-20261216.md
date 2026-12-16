@@ -1,5 +1,8 @@
 # 全局统一成官方 mjlab 配置 —— 迁移方案（2026-12-16）
 
+> **状态更新（2026-12-16 晚）**：本方案**未采用/已停止**。统一迁移在验收门失败（v449 楼梯/入口/旧石阶、STUNT 2/4/5/6/8/11；根因 primitive 碰撞机器人 + 训练合同失配）后，按用户决定回退：**FSM 用原本体配置**，**官方 AnyMotion 单独脚本（长程、不回起点）**。结果见 `docs/fsm-original-anymotion-split-20261216.md`，迁移证据见 `docs/global-unify-migrate-status-20261216.md`。
+
+
 > **状态**：用户 2026-12-16 决定"干脆全局统一成官方 mjlab 配置"；按要求**先完成官方配置/资产打包与总结**（`official_mjlab/README.md`、`official_mjlab/official_mjlab.json`、`official_mjlab/robot_as2w_official.xml`、`dist/as2w-official-mjlab-20261216.tar.gz`）。
 > **迁移尚未开始**：本文件是执行方案；开始前需确认 §7 前置决策。
 > **基线/回退**：`as2w-fsm` commit `fe16cae`（双合同：本机 Y23 机器人 + FSM 环境；AnyMotion 用官方 `robot/*` + 官方环境，世界地图内运行）；旧模型 `flat/as2w_scene.xml` 保留。当前 P3 GUI 运行基线（PID 2571425），基线回归全绿。

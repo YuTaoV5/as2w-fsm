@@ -1,0 +1,100 @@
+=== A) lab yaw offset at entry (x0=0.2,y=-2.96, v=1.08) ===
+[guard] tilt stop -> PASSIVE
+lab yaw  +0                                FAIL end=( 0.39,-2.91,0.26) up_min=0.43 zmax=0.49 xmax= 1.00 ymax=-2.82 trig=2 state=FLATWALK
+[guard] tilt stop -> PASSIVE
+lab yaw  +5                                FAIL end=( 0.77,-2.90,0.50) up_min=0.45 zmax=0.52 xmax= 0.98 ymax=-2.89 trig=4 state=FLATWALK
+lab yaw +10                                FAIL end=( 1.25,-3.18,0.48) up_min=0.55 zmax=0.54 xmax= 1.26 ymax=-2.94 trig=3 state=FLATWALK
+lab yaw +15                                FAIL end=( 0.80,-2.96,0.45) up_min=0.62 zmax=0.50 xmax= 0.85 ymax=-2.64 trig=5 state=FLATWALK
+[guard] tilt stop -> PASSIVE
+lab yaw +20                                FAIL end=( 0.57,-3.05,0.46) up_min=0.46 zmax=0.47 xmax= 1.00 ymax=-2.72 trig=4 state=FLATWALK
+[guard] tilt stop -> PASSIVE
+[guard] tilt stop -> PASSIVE
+lab yaw  -5                                FAIL end=( 0.47,-2.09,0.09) up_min=-0.99 zmax=0.51 xmax= 1.04 ymax=-2.09 trig=4 state=PASSIVE
+[guard] tilt stop -> PASSIVE
+lab yaw -10                                FAIL end=( 0.71,-2.87,0.26) up_min=0.43 zmax=0.50 xmax= 1.01 ymax=-2.82 trig=5 state=GETUP
+[guard] tilt stop -> PASSIVE
+lab yaw -15                                FAIL end=( 0.74,-2.94,0.45) up_min=0.46 zmax=0.49 xmax= 0.97 ymax=-2.86 trig=4 state=FLATWALK
+[guard] tilt stop -> PASSIVE
+lab yaw -20                                FAIL end=(-0.39,-3.22,0.30) up_min=-1.00 zmax=0.55 xmax= 0.81 ymax=-2.83 trig=6 state=GETUP
+=== B) lab close starts (10-25 cm before first step) ===
+[guard] tilt stop -> PASSIVE
+[guard] tilt stop -> PASSIVE
+lab x0=0.35 yaw  +0                        FAIL end=( 0.49,-3.89,0.10) up_min=-1.00 zmax=0.51 xmax= 0.97 ymax=-2.89 trig=3 state=GETUP
+[guard] tilt stop -> PASSIVE
+lab x0=0.35 yaw +10                        FAIL end=( 0.86,-3.11,0.55) up_min=0.51 zmax=0.55 xmax= 0.86 ymax=-2.94 trig=3 state=FLATWALK
+lab x0=0.35 yaw -10                        FAIL end=( 1.22,-2.96,0.48) up_min=0.88 zmax=0.55 xmax= 1.25 ymax=-2.93 trig=2 state=FLATWALK
+[guard] tilt stop -> PASSIVE
+lab x0=0.55 yaw  +0                        FAIL end=( 0.97,-3.07,0.46) up_min=0.46 zmax=0.55 xmax= 1.00 ymax=-2.90 trig=3 state=FLATWALK
+[guard] tilt stop -> PASSIVE
+lab x0=0.55 yaw +10                        FAIL end=( 0.78,-3.92,0.46) up_min=0.47 zmax=0.56 xmax= 1.10 ymax=-2.96 trig=2 state=FLATWALK
+[guard] tilt stop -> PASSIVE
+lab x0=0.55 yaw -10                        FAIL end=( 0.52,-2.62,0.24) up_min=-0.94 zmax=0.48 xmax= 0.96 ymax=-2.12 trig=1 state=GETUP
+[guard] tilt stop -> PASSIVE
+lab x0=0.65 yaw  +0                        FAIL end=( 0.77,-2.97,0.45) up_min=0.45 zmax=0.47 xmax= 1.02 ymax=-2.79 trig=4 state=FLATWALK
+lab x0=0.65 yaw +10                        FAIL end=( 1.23,-2.75,0.49) up_min=0.93 zmax=0.55 xmax= 1.26 ymax=-2.73 trig=2 state=FLATWALK
+[guard] tilt stop -> PASSIVE
+lab x0=0.65 yaw -10                        FAIL end=( 0.95,-2.99,0.53) up_min=0.44 zmax=0.54 xmax= 0.97 ymax=-2.83 trig=3 state=FLATWALK
+[guard] tilt stop -> PASSIVE
+lab x0=0.75 yaw  +0                        FAIL end=( 0.85,-3.28,0.52) up_min=0.47 zmax=0.55 xmax= 1.00 ymax=-2.87 trig=3 state=FLATWALK
+[guard] tilt stop -> PASSIVE
+lab x0=0.75 yaw +10                        FAIL end=( 0.93,-3.18,0.51) up_min=0.48 zmax=0.55 xmax= 1.00 ymax=-2.87 trig=3 state=FLATWALK
+[guard] tilt stop -> PASSIVE
+[guard] tilt stop -> PASSIVE
+lab x0=0.75 yaw -10                        FAIL end=( 0.85,-3.02,0.22) up_min=0.14 zmax=0.47 xmax= 1.10 ymax=-2.85 trig=2 state=PASSIVE
+=== C) lab residual turn/strafe on approach (from x=-0.5,y=-3.0) ===
+[guard] tilt stop -> PASSIVE
+v1.08 wz+0.3 0.4s then 0                   FAIL end=( 0.62,-2.99,0.29) up_min=0.43 zmax=0.49 xmax= 0.84 ymax=-2.92 trig=5 state=GETUP
+v1.08 wz-0.3 0.4s then 0                   FAIL end=( 0.76,-2.86,0.44) up_min=0.61 zmax=0.55 xmax= 0.87 ymax=-2.53 trig=4 state=FLATWALK
+[guard] tilt stop -> PASSIVE
+v1.08 vy+0.2 0.5s then 0                   FAIL end=( 0.58,-2.95,0.31) up_min=0.52 zmax=0.54 xmax= 0.84 ymax=-2.79 trig=4 state=GETUP
+v1.08 yaw -12                              FAIL end=( 0.81,-3.03,0.46) up_min=0.60 zmax=0.54 xmax= 0.83 ymax=-2.78 trig=8 state=FLATWALK
+=== D) on the steps: release/reverse/turn/strafe (auto-complete to platform) ===
+[guard] tilt stop -> PASSIVE
+lab 1.08 -> trigger@x>=1.10 -> release 0   FAIL end=( 0.70,-2.84,0.46) up_min=0.31 zmax=0.49 xmax= 1.09 ymax=-2.78 trig=4 state=FLATWALK
+[guard] tilt stop -> PASSIVE
+lab 1.08 -> trigger@x>=1.10 -> reverse -0.8 FAIL end=( 0.70,-2.84,0.46) up_min=0.31 zmax=0.49 xmax= 1.09 ymax=-2.78 trig=4 state=FLATWALK
+[guard] tilt stop -> PASSIVE
+lab 1.08 -> trigger@x>=1.10 -> turn wz -0.8 FAIL end=( 0.70,-2.84,0.46) up_min=0.31 zmax=0.49 xmax= 1.09 ymax=-2.78 trig=4 state=FLATWALK
+[guard] tilt stop -> PASSIVE
+lab 1.08 -> trigger@x>=1.10 -> strafe vy -0.4 FAIL end=( 0.70,-2.84,0.46) up_min=0.31 zmax=0.49 xmax= 1.09 ymax=-2.78 trig=4 state=FLATWALK
+[guard] tilt stop -> PASSIVE
+lab 1.08 -> trigger@x>=1.10 -> L2 0.44     FAIL end=( 0.70,-2.84,0.46) up_min=0.31 zmax=0.49 xmax= 1.09 ymax=-2.78 trig=4 state=FLATWALK
+[guard] tilt stop -> PASSIVE
+lab release @x>=2.6 (platform) -> stop     FAIL end=( 0.71,-2.87,0.44) up_min=0.31 zmax=0.49 xmax= 1.09 ymax=-2.78 trig=3 state=GETUP
+=== E) slow climbs (auto lifts to 1.0 on steps) ===
+lab x0=0.55 v=0.44                         FAIL end=( 0.93,-2.88,0.47) up_min=0.94 zmax=0.55 xmax= 1.01 ymax=-2.86 trig=7 state=FLATWALK
+lab x0=0.2 v=0.44 yaw +8                   FAIL end=( 0.63,-3.03,0.44) up_min=0.68 zmax=0.50 xmax= 0.89 ymax=-2.81 trig=10 state=FLATWALK
+lab x0=0.2 v=0.3                           FAIL end=( 1.23,-3.15,0.47) up_min=0.93 zmax=0.55 xmax= 1.26 ymax=-2.97 trig=3 state=FLATWALK
+=== F) flight B / C (start x=-11.2) ===
+[guard] tilt stop -> PASSIVE
+[guard] tilt stop -> PASSIVE
+flight y=-2.0 yaw  +0 v=1.0                FAIL end=(-10.13,-1.37,0.09) up_min=-0.98 zmax=0.60 xmax=-9.10 ymax=-1.37 trig=2 state=GETUP
+flight y=-2.0 yaw +10 v=1.0                FAIL end=(-8.41,-2.14,0.63) up_min=0.96 zmax=0.63 xmax=-8.41 ymax=-1.97 trig=13 state=FLATWALK
+[guard] tilt stop -> PASSIVE
+[guard] tilt stop -> PASSIVE
+flight y=-2.0 yaw -10 v=1.0                FAIL end=(-9.53,-2.56,0.30) up_min=0.14 zmax=0.55 xmax=-8.95 ymax=-1.95 trig=5 state=PASSIVE
+[guard] tilt stop -> PASSIVE
+[guard] tilt stop -> PASSIVE
+flight y=-2.0 v=0.44                       FAIL end=(-8.55,-1.86,0.26) up_min=0.39 zmax=0.58 xmax=-8.55 ymax=-1.64 trig=6 state=PASSIVE
+[guard] tilt stop -> PASSIVE
+[guard] tilt stop -> PASSIVE
+flight y=-6.2 yaw  +0 v=1.0                FAIL end=(-9.85,-6.87,0.11) up_min=-0.99 zmax=0.56 xmax=-9.18 ymax=-6.13 trig=3 state=PASSIVE
+flight y=-6.2 yaw +10 v=1.0                FAIL end=(-8.59,-6.40,0.63) up_min=0.96 zmax=0.67 xmax=-8.47 ymax=-6.18 trig=5 state=FLATWALK
+flight y=-6.2 yaw -10 v=1.0                FAIL end=(-8.61,-6.25,0.66) up_min=0.90 zmax=0.70 xmax=-8.49 ymax=-5.95 trig=9 state=FLATWALK
+flight y=-6.2 v=0.44                       FAIL end=(-8.50,-6.10,0.67) up_min=0.93 zmax=0.70 xmax=-8.46 ymax=-6.07 trig=14 state=FLATWALK
+=== G) old stone steps (+y, centre x=-4.2, from y=-0.6, now with down-ramp) ===
+[guard] tilt stop -> PASSIVE
+stones yaw  +0 v=1.0                       FAIL end=(-4.72, 1.88,0.30) up_min=-0.38 zmax=0.54 xmax=-4.18 ymax=1.91 trig=7 state=PASSIVE
+[guard] tilt stop -> PASSIVE
+stones yaw +10 v=1.0                       FAIL end=(-5.25, 2.03,0.09) up_min=-0.99 zmax=0.52 xmax=-4.18 ymax=2.04 trig=5 state=GETUP
+stones yaw -10 v=1.0                       FAIL end=(-4.21, 1.98,0.61) up_min=0.96 zmax=0.62 xmax=-4.07 ymax=2.01 trig=5 state=FLATWALK
+[guard] tilt stop -> PASSIVE
+stones v=0.6                               FAIL end=(-4.20, 0.50,0.41) up_min=0.42 zmax=0.46 xmax=-4.00 ymax=0.68 trig=3 state=FLATWALK
+stones v=1.0 release @t=2.0 (on steps) -> auto OK   end=(-4.47, 0.10,0.21) up_min=0.76 zmax=0.46 xmax=-4.18 ymax=0.55 trig=2 state=FLATWALK
+=== H) flat driving not hijacked; obstacle strip moved away ===
+flat y=-1.5 x0=-3 fwd 1.0                  OK   end=( 2.76,-1.59,0.46) up_min=1.00 zmax=0.46 xmax= 2.76 ymax=-1.47 trig=0 state=FLATWALK
+flat y=-2.10 x0=-3 fwd 1.0                 OK   end=( 2.76,-2.19,0.46) up_min=1.00 zmax=0.46 xmax= 2.76 ymax=-2.07 trig=1 state=FLATWALK
+flat x=-7 y=-4 fwd 1.0                     OK   end=(-1.24,-4.09,0.46) up_min=1.00 zmax=0.46 xmax=-1.24 ymax=-3.97 trig=0 state=FLATWALK
+spawn -> past old obs2 spot (0.6,-1.6) fwd 1.0 OK   end=( 5.76,-1.69,0.46) up_min=1.00 zmax=0.46 xmax= 5.76 ymax=-1.57 trig=0 state=FLATWALK
+corridor y=-3 reversing from 0.5           OK   end=(-2.85,-3.12,0.46) up_min=1.00 zmax=0.46 xmax= 0.48 ymax=-3.00 trig=0 state=FLATWALK
+obstacle strip hit test: fwd 1.0 into obs2 new (9.6,-7.2) OK   end=( 9.09,-7.21,0.45) up_min=0.68 zmax=0.61 xmax= 9.47 ymax=-7.17 trig=3 state=FLATWALK
