@@ -1,3 +1,5 @@
+> **状态：Stunt42 技能库已全部移除（2026-12-16）。** 这些记录仅作为历史复现证据保留：此前只按"末态稳定 / 交付包 functional"筛出 6 个，但中间动作（翻转/跟踪）不达标；FSM 已删除 `STUNTRUN`、`policies/stunt_runs/`、`assets/stunt_runs/` 以及全部键盘/手柄 Stunt42 组合键。
+
 # eval/stunt_mimic/ — Stunt42（交付包 42 个已有权重）复现证据（2026-12-16，P3）
 
 - `stunt42_repro_summary.csv` / `.json`：42 个 run 的复现汇总（与交付包 `eval.json` 逐项一致；`status=OK` 42/42；`pass=1`、`pass_functional=6`、`pass_track=1`、`pass_v2=1`、`stance_pass=7`、`limits_pass=19`）。

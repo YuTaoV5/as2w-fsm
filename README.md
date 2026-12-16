@@ -2,7 +2,7 @@
 
 轮足机器人 **AS2-W** 的 MuJoCo 仿真 FSM 演示平台：统一世界地图（实验室楼梯 / 台阶 B、C / 旧石阶 / 碎石路 / 圆锥 / 沙水泥 / 障碍测试带）+ 平地策略 **Y23 v449**（L28/D6 权重 + 楼梯前轮减速入口 + soft-gate）+ 后空翻 / 侧空翻 / 特技 + DualSense 手柄与键盘控制 + 运动日志 / 验收脚本。
 
-> 代码仓库：<https://github.com/YuTaoV5/as2w-fsm>（public；2026-12-16 整理版；同日加入 Stunt42(6 个成功)/AnyMotion(104) 技能库，键盘+手柄组合键触发）
+> 代码仓库：<https://github.com/YuTaoV5/as2w-fsm>（public；2026-12-16 整理版；同日加入 AnyMotion(104) 技能库，键盘+手柄组合键触发；Stunt42 因中间轨迹不达标已全部移除）
 > **SIM_ONLY**：本仓库是仿真侧代码与数据；真机动作必须按现场许可另行执行，仿真通过 ≠ 实机可用。
 > 本页顶部为**当前状态**；「历史记录」按时间追加（2026-12-08 起），其中旧文件名/路径按当时布局，当前布局以本页为准。
 
@@ -42,78 +42,59 @@
 - **键盘（焦点在终端）**：`W/S` vx、`A/D` vy、`Q/E` wz（可组合）；`空格`停、`0`被动、`1`起身、`2`走、`3/4/5/9`坐/摇/扭/跳、`6`后空翻、`t`旋转、`f`侧空翻、`j..p`特技、`8`官方站姿、`R`重置、`L`日志、`C`力矩配色；鼠标左键拖 = 转视角。
 - **手柄**：左摇杆走（满=+1.2/−0.8，vy ±0.4）、右摇杆转（±0.8）、`L2` 慢速、`X` 停、`O` 站（行走中会先刹停再站）、`△` 起身、`□` 走、`L1` 侧空翻、`R1` 后空翻、方向键 ↑跳 ↓坐 ←扭 →摇、`Select` 被动、`Start` 重置、`PS` 停；`--no-gamepad`、`--gamepad-dev`、`--gamepad-test`、`--gamepad-debug`。
 - 空翻进行中的 O/□/△/特技请求会被忽略（PASSIVE/`reset` 立即生效）；上台阶自动爬完期间同样忽略这些请求（可排队空翻，爬完到平台再翻）。
-- **组合键技能库（2026-12-16 晚新增）**：键盘 `x`+编号(1–6)+回车 = Stunt42（6 个成功技能）、`y`+编号(1–104)+回车 = AnyMotion 官方 104；**手柄** `L2`+`□△○×L1R1` = Stunt42 #1–6、`R2`+`□△○×L1R1` = AnyMotion 直选、`L2/R2`+`←/→` = 上/下一个、`R2`+`↑/↓` = 家族、`R2`+`R3` = 重放 AnyMotion、`R3` = 重放上一次。详见下方「Stunt42 / AnyMotion 技能库」。
+- **AnyMotion 组合键（2026-12-16）**：键盘 `y`+编号(1–104)+回车；**手柄** `R2`+`□△○×L1R1` = 直选 6 个代表、`R2`+`←/→` = 上/下一个、`R2`+`↑/↓` = 家族、`R2`+`R3` = 重放 AnyMotion、`R2`+`L3` = 列表、`R3` = 重放上次；`L2` 单独仍是精细速度。**Stunt42 已全部移除**（仅末态稳定、中间动作不达标）。详见下方「AnyMotion 技能库」。
 
-### Stunt42 / AnyMotion 技能库（键盘 + 手柄组合键，2026-12-16 晚加入）
+### AnyMotion 技能库（键盘 + 手柄组合键，2026-12-16 加入）
 
-两个"高动态动作模仿"库（每个技能 = 一段 1–4 s 的固定动作：从某姿态起、完成翻转/跳跃/换姿态、落到某姿态；不是连续行走/遥控）。
-**只保留本机仿真能成功的技能**：Stunt42 只保留交付包 `functional` 通过且本机复跑末态站定的 **6 个**；AnyMotion 官方 **104 个**全部通过（104/104 strict），全部保留。
+**高动态动作模仿库**：每个技能 = 一段 1–4 s 的固定动作（从某姿态起、完成翻转/跳跃/换姿态、落到某姿态；不是连续行走/遥控）。**104 个全部通过官方 strict**（含全程跟踪、旋转、位移、姿态，不是只看末态），因此全部保留。
 
-姿态字母：`Q`=四足（四轮蹲伏）、`H`=后腿站立（后轮着地、前腿抬起）、`F`=前腿倒立（前轮着地、后腿抬起）；`Q2Q_back360` = 四足起、后翻 360°、回四足。
+> **Stunt42 已全部移除（2026-12-16）**：此前只按"末态稳定 / 交付包 functional"留下 6 个，但中间动作（翻转/跟踪）并不达标，不能当技能库；42 个原始权重的复现记录仅存档于 `eval/stunt_mimic/`，FSM 不再加载任何 Stunt42 权重。
 
-#### 键盘组合键（前缀 + 编号 + 回车；终端或查看器窗口均可输入；`?` 列表、`Esc` 取消、`Backspace` 退格）
-| 组合键 | 库 | 说明 |
-|---|---|---|
-| `x` + 编号(1–6) + `Enter` | **Stunt42**（6 个成功技能） | 本 FSM 机器人 + 世界地图（进入时传送到 `(6,-8)` 空地）；`x?` 列表 |
-| `y` + 编号(1–104) + `Enter` | **AnyMotion 官方**（104 个） | 官方 mjlab 模型 + 场景，**独立窗口**回放；`y?` 列表 |
+姿态字母：`Q`=四足（四轮蹲伏）、`H`=后腿站立（后轮着地、前腿抬起）、`F`=前腿倒立（前轮着地、后腿抬起）；`Q2Q_back360` = 四足起、后翻 360°、回四足；`F2H` = 前腿倒立 → 后腿站立。
 
-> 键盘组合键可在**终端**或**查看器窗口**里输入（点一下查看器窗口后：字母/数字直接可用，Enter/Esc/Backspace/`?` 已做 GLFW 键码映射；`/` 视为 `?`）。
+**家族（104 个）**：pitch 35（前后空翻 180–810°）、twist 18（空翻+转体 180°）、roll 18（左/右侧滚 360°）、jump 27（原地跳 + yaw 180°/360°）、transition 6（F2H/F2Q/H2F/H2Q/Q2F/Q2H）；完整编号见 `y?` / `--list-skills` / `assets/anymotion/clips.json`。
 
-#### 手柄组合键（按住修饰键再按；**直达触发，无需先选**；组合键期间该按钮原功能被替换）
+#### 键盘组合键
+| 组合键 | 说明 |
+|---|---|
+| `y` + 编号(1–104) + `Enter` | 官方 mjlab 模型 + 场景，**独立窗口**回放；`y?` 列表；`Esc` 取消；`Backspace` 退格；终端或查看器窗口输入均可（查看器内 Enter/Esc/Backspace/`?` 已做 GLFW 键码映射，`/` 视为 `?`） |
+
+#### 手柄组合键（按住 `R2` 再按；**直达触发，无需先选**；`R2` 按下时这些按钮不再执行原功能）
 | 手柄组合键 | 效果 |
 |---|---|
-| `L2 + □` / `L2 + △` / `L2 + ○` / `L2 + ×` / `L2 + L1` / `L2 + R1` | **Stunt42 #1–#6**：`H2Q_jump_s0`、`Q2Q_back360_s436_warm_opt`、`Q2Q_jump_s0`、`Q2Q_jump_s0_100iter_redo`、`Q2Q_left360_s450_dr`、`control_backflip_s436` |
-| `L2 + ←` / `L2 + →` | Stunt42 上一个 / 下一个（6 个循环，直接触发） |
-| `L2 + R3` / `L2 + L3` | 重放上一次 Stunt42 / 打印 Stunt42 列表 |
-| `R2 + □` / `R2 + △` / `R2 + ○` / `R2 + ×` / `R2 + L1` / `R2 + R1` | **AnyMotion 直选**：`#2 F2F_back360`、`#100 Q2Q_jump`、`#103 Q2Q_left360`、`#1 F2F_back180_twist180_approx`、`#3 F2F_back720`、`#96 Q2Q_back720` |
-| `R2 + ←` / `R2 + →` | AnyMotion 上一个 / 下一个（104 个循环，直接触发） |
-| `R2 + ↑` / `R2 + ↓` | 上一个 / 下一个家族首项（pitch→twist→roll→jump→transition，直接触发） |
+| `R2 + □` / `R2 + △` / `R2 + ○` / `R2 + ×` / `R2 + L1` / `R2 + R1` | **直选 6 个代表**：`#2 F2F_back360`、`#100 Q2Q_jump`、`#103 Q2Q_left360`、`#1 F2F_back180_twist180_approx`、`#3 F2F_back720`、`#96 Q2Q_back720` |
+| `R2 + ←` / `R2 + →` | 上一个 / 下一个（104 个循环，直接触发） |
+| `R2 + ↑` / `R2 + ↓` | 上一 / 下一家族首项（pitch→twist→roll→jump→transition，直接触发） |
 | `R2 + R3` / `R2 + L3` | 重放上一次 AnyMotion / 打印 AnyMotion 列表 |
-| `R3`（不按修饰键） | 重放上一次选择（AnyMotion 或 Stunt42） |
-| `L2` 单独按住 + 摇杆 | 仍为精细速度 ×0.4（与原来一致）；`R2` 单独无功能 |
+| `R3`（不按 R2） | 重放上一次 AnyMotion |
+| `L2` 单独按住 + 摇杆 | 精细速度 ×0.4（与原行为一致）；`L2` 不再是组合键修饰 |
+| `Select` / `Start` / `PS` | 不受 `R2` 影响：被动 / 重置 / 停 |
 
-> 替换关系：按住 `L2` 时 `□/△/○/×/L1/R1` 不再执行 走/起身/站/停/侧空翻/后空翻，而是 Stunt42；按住 `R2` 时同理是 AnyMotion；`Select/Start/PS` 不受影响。`L2/R2` 阈值 = 行程 30%。
+> 提示：`R2+←/→`、`R2+↑/↓`、`R2+R3`、`R2+L3` 的选择/列表信息打印到终端或 `gui.log`（无屏幕 HUD）；6 个直选组合键无需看提示。
 
-#### Stunt42（保留 6 个；新编号 → 原名 / 原 42 编号）
-| 新# | 原# | run | 帧数 | 交付包判定 |
-|---|---|---|---|---|
-| 1 | 12 | `H2Q_jump_s0` | 58 | functional |
-| 2 | 29 | `Q2Q_back360_s436_warm_opt` | 122 | functional |
-| 3 | 32 | `Q2Q_jump_s0` | 92 | functional |
-| 4 | 33 | `Q2Q_jump_s0_100iter_redo` | 92 | **pass + track**（唯一全过） |
-| 5 | 39 | `Q2Q_left360_s450_dr` | 103 | functional |
-| 6 | 41 | `control_backflip_s436` | 120 | functional（`settle` 重置） |
-
-- 行为：进入按参考初始位姿重置（`ref`，传送到 `(6,-8)`）；`#6 control_backflip` 用 `settle`（名义站姿；warmstart 参考无 `init_qpos`）。参考跑完**保持最后目标 1.0 s**（对齐 `eval_closedloop --hold 1.0`），再判 `upright<0.80` → 自动 `GETUP`（~11 s）否则 `FACTORY_STAND`。6 个在本机 FSM 复跑均末态站定（upright ≥0.99）；运行中可 `0`/`R` 中止。
-- 已移除的 36 个：交付包判定未过（部分能站立但动作/跟踪未达标，其余摔倒）；原始 42 个的复现记录仍在 `eval/stunt_mimic/`（42/42 复现指标与交付包一致）。本 FSM 地图地面 µ=0.62 vs 交付包 µ=1.0，落点/姿态可能略有出入。
-- 数据：`policies/stunt_runs/`（6 个 onnx + `index.json`，含 `src_index` 原编号）、`assets/stunt_runs/`（5 个参考 npz）。
-
-#### AnyMotion 104（全部保留：官方 `best.pt` 重导出 ONNX 与 Release `web/policy.onnx` 均 104/104 strict）
-- 家族：**pitch 35**（前后空翻 180–810°）、**twist 18**（空翻+转体 180°）、**roll 18**（左/右侧滚 360°）、**jump 27**（原地跳 + yaw 180°/360°）、**transition 6**（F2H/F2Q/H2F/H2Q/Q2F/Q2H 姿态互转）；每个动作从 `Q`/`H`/`F` 姿态起止（完整列表 `assets/anymotion/clips.json` / `y?`）。
-- 实现：`tools/anymotion_run.py` 读官方 `policy.onnx` + 104 条 `reference/*.bin` + 官方 `scene.xml`（`meshdir`→`flat/meshes`；18 个 STL 与官方逐字节一致）+ `policy_spec.json`；`obs_hist[10,60] + goal[470] → action[16]`、PMSM 包络、`--hold 1.0`、严格指标，对齐官方 `export_web_reuse.py`/`eval.py`；**不依赖 anymotion-src/torch/mjlab**。P3 自动用 `venv supermimic`（mujoco 3.11.0 / ORT 1.32.0），`ANYMOTION_PY` 可覆盖。
-- 验证：本机复跑 `tracked_to_end 104/104`、`strict 104/104`，与 `official_skills.csv` 通过/失败 **104/104 一致**；数值非逐位（drot 中位差 0.04°/最大 2.95°，z_max 中位 2 mm/最大 19 mm，PMSM 包络中位差 0.003/最大 0.083；XML vs MJB + 浮点路径；官方复现自身 self-pen 9.253 vs 8.36 mm）。未做 self-collision 审计与 GPU strict。
-- 注意：AnyMotion 用**官方 mjlab 模型/场景**在独立窗口实时回放（不在 FSM 世界地图内）；其站姿/增益与 v449 不同，不并入 FLATWALK 合同；viewer 退出用 `os._exit(0)` 规避 MuJoCo 3.11 退出时段错误。
+**实现与验证**
+- `tools/anymotion_run.py` 读官方 `policy.onnx` + 104 条 `reference/*.bin` + 官方 `scene.xml`（`meshdir`→`flat/meshes`；18 个 STL 与官方逐字节一致）+ `policy_spec.json`；`obs_hist[10,60] + goal[470] → action[16]`、PMSM 包络、`--hold 1.0`、严格指标，对齐官方 `export_web_reuse.py`/`eval.py`；**不依赖 anymotion-src/torch/mjlab**。P3 自动用 `venv supermimic`（mujoco 3.11.0 / ORT 1.32.0），`ANYMOTION_PY` 可覆盖；独立窗口实时回放（50 Hz），关窗/放完自动退出；viewer 退出用 `os._exit(0)` 规避 MuJoCo 3.11 退出段错误。
+- 本机复跑：`tracked_to_end 104/104`、`strict 104/104`，与 `official_skills.csv` 通过/失败 **104/104 一致**；数值非逐位（drot 中位差 0.04°/最大 2.95°，z_max 中位 2 mm/最大 19 mm，PMSM 包络中位差 0.003/最大 0.083；XML vs MJB + 浮点路径；官方复现自身 self-pen 9.253 vs 8.36 mm）。未做 self-collision 审计与 GPU strict。
+- 注意：AnyMotion 用**官方 mjlab 模型/场景**（不在 FSM 世界地图内）；其站姿/增益与 v449 不同，不并入 FLATWALK 合同。
 - 数据与证据：`assets/anymotion/README.md`、`eval/anymotion/README.md`、`tools/anymotion_run.py`。
-
-- 无窗口：`./run.sh --headless --script "FACTORY_STAND:0.6,STUNTRUN:4:5,ANYMOTION:100:0"`（`STUNTRUN:编号:秒` 在本体模型跑；`ANYMOTION:编号` 调外部 runner，秒数忽略）。
-- 完整编号表与手柄说明：`./run.sh --list-skills`，或 `x?` / `y?`。
+- 无窗口：`./run.sh --headless --script "FACTORY_STAND:0.6,ANYMOTION:100:0"`（`ANYMOTION:编号` 调外部 runner，秒数忽略）；完整编号与手柄说明：`./run.sh --list-skills` 或 `y?`。
 
 ### 目录结构
 | 路径 | 内容 |
 |---|---|
-| `as2w_fsm.py`、`run.sh` | 入口（保持在根目录，`./run.sh` 直接可用）：MuJoCo 封装、地图/相机/配色、技能（FLATWALK v449/v446/v447/v448、FACTORY_STAND、GETUP、TRICKS、BACKFLIP、SIDEFLIP、SPIN、STUNT/STUNTRUN）、AnyMotion 外部技能库 + `MimicCombo` 组合键、FSM（混合/空翻队列/楼梯对正/倾倒保护/输入过滤）、手柄与键盘、运动日志 |
+| `as2w_fsm.py`、`run.sh` | 入口（保持在根目录，`./run.sh` 直接可用）：MuJoCo 封装、地图/相机/配色、技能（FLATWALK v449/v446/v447/v448、FACTORY_STAND、GETUP、TRICKS、BACKFLIP、SIDEFLIP、SPIN、STUNT 旧 11 个）、AnyMotion 外部技能库 + `MimicCombo` 组合键、FSM（混合/空翻队列/楼梯对正/倾倒保护/输入过滤）、手柄与键盘、运动日志 |
 | `flat/` | **唯一世界地图** `as2w_scene.xml`（14×12 m：实验室楼梯 17/15/15/13 cm+平台+坡道、台阶 B/C、旧石阶+下坡、碎石路、4 圆锥、沙/泥/水、障碍测试带、边界墙、5 个总览相机）；`make_world.py`（读 `flat/src/as2w_terrain_lab.xml` 生成，`python flat/make_world.py` 可逐字节复现当前地图）；`flat/src/` 生成源与旧地图；`flat/meshes/*.STL` 机器人网格（**运行必需**） |
-| `policies/` | ONNX 策略与运行时资产：`v449/v448/v447/v446/v441/v439/v398/v346`、`y22_kd1`、`y21`、`getup16/18`、`backflip`、`sideflip_actor.npz`、`stunt*.onnx`、`flatstep/landing/bipedstand/glide*/stair20/b22v3b2` 等；各版本 `*_MANIFEST.json` / `*_deploy.yaml` / `*_actual_runtime_flags.json` / `*_README.md`；**`stunt_runs/`**：Stunt42 保留的 6 个 `policy.onnx` + `index.json`（含原编号 `src_index`） |
-| `assets/` | 空翻/特技参考资产：`backflip-reference.npz`、`sideflip-reference.npz`、`spin_tapes.npz`、`sideflip/`（`actor_numpy.py`、`actor_weights.npz`、参考轨迹）、`stunt/*.npz`（11 个参考动作）——空翻/特技/旋转运行所需；**`anymotion/`**：AnyMotion 官方 104 技能（`policy.onnx` 30 MB、`reference/*.bin` 104 条、`scene.xml`、`policy_spec.json`、`clips.json`）；**`stunt_runs/`**：Stunt42 保留的 5 个参考 npz |
-| `tests/` | 回归与诊断：`verify_v441.py` / `verify_v398.py` / `verify_y22.py`、`test_entry_v447/448/449.py`、`test_flip_chain.py`、`test_stair_assist.py`、`test_stairs_lane.py`、`diag_stairs2.py`、`diag_stair_fail.py`、`diag_stair_fail449.py`、`test_gamepad_unit.py`、`test_v398_unit.py`、**`test_mimic_combo.py`**（键盘/手柄组合键 + 技能库索引 + 保留清单）、`pad_sim.py`、`replay_log449.py`、`extra449.py` |
+| `policies/` | ONNX 策略与运行时资产：`v449/v448/v447/v446/v441/v439/v398/v346`、`y22_kd1`、`y21`、`getup16/18`、`backflip`、`sideflip_actor.npz`、`stunt*.onnx`、`flatstep/landing/bipedstand/glide*/stair20/b22v3b2` 等；各版本 `*_MANIFEST.json` / `*_deploy.yaml` / `*_actual_runtime_flags.json` / `*_README.md` |
+| `assets/` | 空翻/特技参考资产：`backflip-reference.npz`、`sideflip-reference.npz`、`spin_tapes.npz`、`sideflip/`（`actor_numpy.py`、`actor_weights.npz`、参考轨迹）、`stunt/*.npz`（11 个参考动作）——空翻/特技/旋转运行所需；**`anymotion/`**：AnyMotion 官方 104 技能（`policy.onnx` 30 MB、`reference/*.bin` 104 条、`scene.xml`、`policy_spec.json`、`clips.json`）；|
+| `tests/` | 回归与诊断：`verify_v441.py` / `verify_v398.py` / `verify_y22.py`、`test_entry_v447/448/449.py`、`test_flip_chain.py`、`test_stair_assist.py`、`test_stairs_lane.py`、`diag_stairs2.py`、`diag_stair_fail.py`、`diag_stair_fail449.py`、`test_gamepad_unit.py`、`test_v398_unit.py`、**`test_mimic_combo.py`**（键盘/手柄组合键 + AnyMotion 索引 + Stunt42 已移除检查）、`pad_sim.py`、`replay_log449.py`、`extra449.py` |
 | `tools/` | **`anymotion_run.py`**（AnyMotion 官方 104 技能运行器：单条/`--all` 批量复验/`--compare`，需 mujoco≥3.11+ort）、`make448.py` / `make449.py`（v448/v449 ONNX 图手术，含逐字节回退自检）、`make_world_videos.py` / `make_demo_videos.py` / `make_stair_video.py`（视频生成，需 `imageio[ffmpeg]`）；`tools/patches/` 历史开发补丁脚本；`tools/legacy/` 旧脚本（侧空翻 hold 审计、stunt 扫描、旧地图生成等，按旧 P3 布局写死路径，仅存档） |
-| `eval/` | `eval/y23/`（v441 网格复现：`grid441.py`/`pair441.py`/`all441.csv` 等 + `entry_v446_v447_v448/` 入口日志与 4 版 grid CSV）、`eval/y22/`、`eval/official/`（官方对照脚本）、`eval/real_course/`（实验室真实楼梯 XML）、**`eval/anymotion/`**（AnyMotion 官方 104 技能复现证据 + 本仓库 XML 复跑 CSV + README）、**`eval/stunt_mimic/`**（Stunt42 原始 42 个的复现汇总与日志；库保留 functional 6 个）；详见 `eval/README.md` |
+| `eval/` | `eval/y23/`（v441 网格复现：`grid441.py`/`pair441.py`/`all441.csv` 等 + `entry_v446_v447_v448/` 入口日志与 4 版 grid CSV）、`eval/y22/`、`eval/official/`（官方对照脚本）、`eval/real_course/`（实验室真实楼梯 XML）、**`eval/anymotion/`**（AnyMotion 官方 104 技能复现证据 + 本仓库 XML 复跑 CSV + README）、**`eval/stunt_mimic/`**（已移除的 Stunt42 的历史复现记录，仅存档）；详见 `eval/README.md` |
 | `docs/` | 诊断/交付报告：后空翻落地、侧空翻失败修复/独立复核/两版对比、特技失败数据、执行层-vs-包内仿真对拍 |
 | `data/` | 诊断数据：`backflip_diag*.csv`、`sideflip_*` CSV/PNG/npz、`stunt_gui_*`、`stunt_run7_1325/`（特技 run7 交付包）、`glide*_contract.json` |
 | `logs/` | 关键评估日志：`entry447/448/449.log`、`flip_base.log`、`flip_after*.log`、`verify_v398_rerun_20261216.log` |
 | `videos/` | 演示视频与截图 |
 
-> 已移出仓库（保留在本地 `_workbench-temp/as2w_fsm_history/`，不随 repo）：运行日志 `motion-*.csv`（约 10.5 GB）、`v9/` 与根 `meshes/` 旧版重复网格、`stunt_scan/` 特技 DR 扫描 rollout、`frozen/`、备份 `as2w_fsm.py.bak-*` / `as2w_fsm_rebuilt.py`、旧场景 `as2w_scene.xml` / `as2w_unified.xml`、`model_14000.pt`、`reexport.onnx`、`flat/as2w_terrain.xml.bak-*` 等。仓库约 195 MB（`policies/` 74 MB、`assets/` 65 MB、`flat/meshes/` 29 MB、`videos/` 20 MB）。
+> 已移出仓库（保留在本地 `_workbench-temp/as2w_fsm_history/`，不随 repo）：运行日志 `motion-*.csv`（约 10.5 GB）、`v9/` 与根 `meshes/` 旧版重复网格、`stunt_scan/` 特技 DR 扫描 rollout、`frozen/`、备份 `as2w_fsm.py.bak-*` / `as2w_fsm_rebuilt.py`、旧场景 `as2w_scene.xml` / `as2w_unified.xml`、`model_14000.pt`、`reexport.onnx`、`flat/as2w_terrain.xml.bak-*` 等。仓库约 190 MB（`policies/` 69 MB、`assets/` 65 MB、`flat/meshes/` 29 MB、`videos/` 20 MB）。
 
 > 说明：`--script` 无窗口模式从出生点 (0,0) 朝 +x 走；0.6 m/s×2 s 后约在 x≈0.9 的空地做空翻；若用 1.0 m/s×2 s 会走到沙板边（x≈1.4），空翻可能被 4 cm 板边/沙面绊倒——这是场地位置问题，不是动作失败（空翻回归见 `tests/test_flip_chain.py`，在 (6,-8) 空地测试）。
 
@@ -121,15 +102,15 @@
 在**仓库根目录**执行（`tests/` 里的脚本会自行把仓库根加入 `sys.path`；`--model` 等相对路径以根目录为基准）：
 ```bash
 ./run.sh --headless --cmd 0.6,0,0 --script "FACTORY_STAND:0.5,FLATWALK:2,BACKFLIP:3,SIDEFLIP:3,FACTORY_STAND:3"
-python tests/test_mimic_combo.py    # 键盘/手柄组合键 + Stunt42(6)/AnyMotion(104) 索引与资产
+python tests/test_mimic_combo.py    # 键盘/手柄组合键 + AnyMotion(104) 索引 + Stunt42 已移除
 python tests/test_gamepad_unit.py
 python tests/test_v398_unit.py
 python tests/verify_v441.py          # 平地能力/停起/楼梯/台阶 B,C/碎石/圆锥/石阶
 python tests/test_stair_assist.py    # 楼梯对正、自动爬完、石阶、平地不接管
 python tests/test_flip_chain.py      # 空翻连续动作 18 场景
 python tests/test_entry_v449.py      # 上楼入口条件矩阵
-./run.sh --list-skills               # Stunt42 6 个 / AnyMotion 104 个编号表 + 手柄组合键说明
-./run.sh --headless --script "FACTORY_STAND:0.6,STUNTRUN:4:5,ANYMOTION:100:0"   # 组合键技能（无须窗口）
+./run.sh --list-skills               # AnyMotion 104 编号表 + 手柄组合键说明
+./run.sh --headless --script "FACTORY_STAND:0.6,ANYMOTION:100:0"   # 组合键技能（无须窗口）
 ```
 P3 上把 `python` 换成 `/home/robot/venvs/mujoco/bin/python`（`run.sh` 已自动使用 venv）。
 
@@ -141,7 +122,7 @@ P3 上把 `python` 换成 `/home/robot/venvs/mujoco/bin/python`（`run.sh` 已�
 - GETUP 在部分摔倒姿态较慢（实测约 11 s 才起身），不要 7 s 就重置。
 - 斜着从其他方向硬上/被侧向推上 1.2 m 宽实验室楼梯仍可能摔（入口对正只在楼梯走廊内生效）。
 - 真机/CPRO 部署与 C++ 对拍不在本仓库范围。
-- **Stunt42（6 个）**：只保留交付包 `functional` 通过的 6 个（`#4` 为唯一 pass+track）；其余 36 个已移除（记录留在 `eval/stunt_mimic/`）。6 个在本机 FSM 复跑均末态站定；世界地图地面 µ=0.62 与交付包标定 µ=1.0 不同，落点/姿态可能略有出入；`#6 control_backflip` 的 `settle` 用名义站姿近似。若演示中摔倒，`0`/`R` 可中止。
+- **Stunt42 已全部移除**（2026-12-16 按反馈）：只按"末态稳定 / 交付包 functional"筛的 6 个，中间动作（翻转/跟踪）并不达标，不能作为技能库；42 个原始权重的复现记录存档在 `eval/stunt_mimic/`，FSM 不再加载。旧的 `j..p` 11 个 STUNT 演示键（上一代交付）未动，如需一并清理说一声。
 - **AnyMotion**：在官方 mjlab 场景独立窗口运行（不在本 FSM 世界地图内），需 `mujoco>=3.11` + onnxruntime（P3 自动用 `venv supermimic`）；本机复跑未做 self-collision 审计与 GPU strict；XML 场景与官方 MJB 有毫米/小角度级差异，但 104/104 结论与官方一致；viewer 关闭后进程已用 `os._exit(0)` 规避 MuJoCo 3.11 退出时段错误。
 
 ---
