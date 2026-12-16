@@ -1,0 +1,17 @@
+mujoco=3.2.3 numpy=2.5.5 onnxruntime=1.23.2
+[PASS] dependency versions  — expected mujoco==3.2.3 (tolerances are calibrated on it)
+[PASS] data catalog  — refs=104 train_refs=104
+[PASS] weights catalog  — runs=42 missing=[]
+[PASS] replay Q2Q_jump RMSE  — 0.1182 vs 0.1182 ±0.03
+[PASS] replay Q2Q_jump net rotation  — +0.171 vs +0.171 ±0.15
+[PASS] Q2Q_jump policy pass flags  — functional=True track=True
+[PASS] Q2Q_jump policy RMSE  — 0.0906 m
+[PASS] Q2Q_back360(opt) flip winding  — +6.135 vs +6.135 ±0.25
+[PASS] Q2Q_back360(opt) landing stance  — stance_pass=True
+[PASS] Q2Q_back360(opt) speed ratio  — 0.922
+[PASS] Q2Q_back360(opt) functional flag  — pass_functional=True
+[PASS] control backflip winding  — +6.248 vs +6.248 ±0.25
+[PASS] ONNX catalog + actor parity  — 42 runs, worst|diff|=1.92e-06
+
+13/13 checks passed  (report: /home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/out/verify/verify_report.json)
+ALL CHECKS PASSED

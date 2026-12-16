@@ -1,0 +1,1976 @@
+[
+ {
+  "run": "F2F_back360_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/F2F_back360.npz",
+  "ref_sha": "460ff79be4598a83dd4bbbbec41a895f2bcaad363fedcb3dcdebe7f87c2eaaea",
+  "ref_sha_expected": "58fa61240cbd34defcb7cdf7a82d4015e0ada3c320c640bbc189ffae0a7c6fe2",
+  "ev_sha": "6898fb4e4573316b6e70e5d368eeb93a922b8144b0fe6e226607b1de56a92f0d",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.66,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/F2F_back360_s0.log"
+ },
+ {
+  "run": "F2F_back360_s0_warm",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/F2F_back360.npz",
+  "ref_sha": "460ff79be4598a83dd4bbbbec41a895f2bcaad363fedcb3dcdebe7f87c2eaaea",
+  "ref_sha_expected": "58fa61240cbd34defcb7cdf7a82d4015e0ada3c320c640bbc189ffae0a7c6fe2",
+  "ev_sha": "1ef83cb4df56b139413dd8f2563b0ac847fdff05a0f3da7156ae69c3fd5426ad",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.64,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/F2F_back360_s0_warm.log"
+ },
+ {
+  "run": "F2F_jump_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/F2F_jump.npz",
+  "ref_sha": "2c256f96008ad254e0ee8505399ab4222092279148d50feb859213a7fffb5d90",
+  "ref_sha_expected": "b721b3fc08bd5580cfe5142803accb71853e7cd41d790fd38a842974ca8b0363",
+  "ev_sha": "ac5a41b4a46f3bbd3d25896e7f5ad91c6f5c56d87b82b9a4c737fc0fec337fb5",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.57,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/F2F_jump_s0.log"
+ },
+ {
+  "run": "F2F_jump_yaw180_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/F2F_jump_yaw180.npz",
+  "ref_sha": "ec05e64b9633db004483344e138fe34b91a5fda1a3e36362df223281b33ff416",
+  "ref_sha_expected": "2402a428a93db220dd15fbbab1f1b73f9da3ec74afb99a2c457884e93cac3ea1",
+  "ev_sha": "a6e4995c941839b74d7881f65648202efc99705f7657a98695c9d2500bdbf1cc",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.54,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/F2F_jump_yaw180_s0.log"
+ },
+ {
+  "run": "F2H_jump_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/F2H_jump.npz",
+  "ref_sha": "5496fcce000fab6ce4d8c5033614fc6e0c0fa3d9f19d2616d4b68debed71c405",
+  "ref_sha_expected": "5f0bfcbf41b865fff1a23cb331a3cdaf8e20985b2b74f607b510fab870e6014c",
+  "ev_sha": "c92caeea388bf2c2575afe237f3786c70d63e3bed06b2966c52287cf4b1ba410",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.56,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/F2H_jump_s0.log"
+ },
+ {
+  "run": "F2H_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/F2H.npz",
+  "ref_sha": "82edc18747ea38036baa9ab3d296ba55ed8566a225da68f30858e00e79a9634e",
+  "ref_sha_expected": "b252d8c3c532ca608763c57fcd8471458d175ec359f9702127e6edb09f1f26a3",
+  "ev_sha": "263f65c08f24f8b320f3a5d2a628c5b80e80d76062fe771494efbfd82f28cd8a",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.75,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/F2H_s0.log"
+ },
+ {
+  "run": "F2Q_jump_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/F2Q_jump.npz",
+  "ref_sha": "dd7d19d6bcf2fb2d813645b80ada7eadb12351a1a5c15053354ea84bdea208b9",
+  "ref_sha_expected": "e2c517db8b09521f5c55d5363829e1ccccba1fc213ff8bf0e97cca68744bbc70",
+  "ev_sha": "edf9d4f89c82d56636df39ed9f8c585c23147dc80ff969ccda45711a23b238ed",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.53,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/F2Q_jump_s0.log"
+ },
+ {
+  "run": "F2Q_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/F2Q.npz",
+  "ref_sha": "2f88ecaf302ae298cccfaa1de3ca686642992063fb261ab21cfa2c4aa2e55a5b",
+  "ref_sha_expected": "c1647dbb9f2b03989dd16634522cc1f66f44e919f12fa6d9f304bf040aab11fc",
+  "ev_sha": "17a73bb07bd28441a1e8d3a02ccd45c6e8f7cbe7966b606f51639ed53223c272",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.6,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/F2Q_s0.log"
+ },
+ {
+  "run": "H2F_jump_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/H2F_jump.npz",
+  "ref_sha": "4e8cd788cb14121b4dc0ea7af4fc0c35561aaa99caa3425867a5feb77e4a3f25",
+  "ref_sha_expected": "42416f18cf4cfd70c3d35d8c6310c2218882cb37e16603a8f9df6844a916abf5",
+  "ev_sha": "6a4d9f3e8e2d751c34b0e86c07b430551160db52395002b50943bbd0af5f85e9",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.54,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/H2F_jump_s0.log"
+ },
+ {
+  "run": "H2F_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/H2F.npz",
+  "ref_sha": "f00dc1be8c2c2fe460dd70b03cf88ca16d7f9f66a230e9e88714e954d60b3848",
+  "ref_sha_expected": "0781692e8b515a0b9774753b5e296d52c05fc316eaca36f400d5498095697440",
+  "ev_sha": "52eb7aa2c642cbf66d4a08503f628ebdbac47935bc6716d6c49e74a484dad9c6",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.72,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/H2F_s0.log"
+ },
+ {
+  "run": "H2H_jump_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/H2H_jump.npz",
+  "ref_sha": "772710e89bff56dc9fd745dc3a9f5a21f0bf2db1a7f3d8b827aca22e1675d2e6",
+  "ref_sha_expected": "b49654d975b631d0874669c915f64648e87669b761ecb08cc4267906ae9b5d27",
+  "ev_sha": "211845a1ef6174c01556cdd86a4b3fdd338c10ef808fc7575974e1a394dfd1d1",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.58,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/H2H_jump_s0.log"
+ },
+ {
+  "run": "H2Q_jump_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/H2Q_jump.npz",
+  "ref_sha": "5465476656a0857966aa8122dc7d3ab689d4ee6a4ac62fe7f2cd2f07b66acac3",
+  "ref_sha_expected": "1bf94e81fd1286d7fbdc6a27be9bd79dc70a072ce0d0cd35b49b746c3239ef1a",
+  "ev_sha": "f12be37ea1575e03b9b38f6de31646b0bf2b20ef63997e25c2477493ade30fea",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": true,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": true,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.53,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/H2Q_jump_s0.log"
+ },
+ {
+  "run": "H2Q_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/H2Q.npz",
+  "ref_sha": "87669b833304f914012aaf90b3743b048490021c0ee2f3f6ebf0b744761edef4",
+  "ref_sha_expected": "1d1a8e7ea39a2529112a1d2b7e87d6dc3954d87dee18405f09876121da2268b9",
+  "ev_sha": "456857f5dd080750898d1d992a0777494bf2c284fc25e62d1a30035dfb590e61",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.55,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/H2Q_s0.log"
+ },
+ {
+  "run": "Q2F_back270_s0_warm",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/Q2F_back270.npz",
+  "ref_sha": "9b472a6bef6b4da6362f94b180e0c41f48ea197862bb401850ab86921fc9aba2",
+  "ref_sha_expected": "af5241357bc88bf5b87edb250322e43267b61fe36133aab7139251c502656f78",
+  "ev_sha": "1622f4aac10033c96f052efa83f4875910d1f3d35effa41b86005e7c33a0af8b",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.56,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2F_back270_s0_warm.log"
+ },
+ {
+  "run": "Q2F_front450_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/Q2F_front450.npz",
+  "ref_sha": "23c755547ab42f1cfd107868ecd12f3807b4d95fe88122ed36292f794a316bed",
+  "ref_sha_expected": "597c6e9a346871508af8e68f963c359a688f8f0ceef4d80ba1165e782c0d2eae",
+  "ev_sha": "0a8fe9870ad0bcf85ac873166487f8bb6371ecf27fad81463b23e684b0a5058f",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.67,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2F_front450_s0.log"
+ },
+ {
+  "run": "Q2F_front450_s0_warm",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/Q2F_front450.npz",
+  "ref_sha": "23c755547ab42f1cfd107868ecd12f3807b4d95fe88122ed36292f794a316bed",
+  "ref_sha_expected": "597c6e9a346871508af8e68f963c359a688f8f0ceef4d80ba1165e782c0d2eae",
+  "ev_sha": "6150fa558598db909286ee62724365ae346f5f5cd6a5a48de8f5a05ef945c0f1",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.65,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2F_front450_s0_warm.log"
+ },
+ {
+  "run": "Q2F_front450_s436_dr",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs_opt/Q2F_front450_opt2.measure.npz",
+  "ref_sha": "74a4e35f99ce3e247fd7778db14d3cc0f4e647b95f47cf2da5ea4c8e05740726",
+  "ref_sha_expected": "a6499306cac9886ed96b5a404968c6c3a31b87e6047585703383aac091758773",
+  "ev_sha": "2ae7cecc28ded84b03df34fefe5d80b98dc7e436f66c36b91804f3db525f7e04",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.66,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2F_front450_s436_dr.log"
+ },
+ {
+  "run": "Q2F_front450_s436_warm_opt",
+  "status": "OK",
+  "seed": 436,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs_opt/Q2F_front450.npz",
+  "ref_sha": "76afe8fe5a9747486002c3c61c19e4749fbcfde5355afcb92d2d0cb41e5bda9a",
+  "ref_sha_expected": "a51d00779213d747068d701cd62fbcd9745145896aae757c1caf5c1d694431e2",
+  "ev_sha": "c94773c79ac2f7baf3beeb7f2eb412ab6017de40f9f1d679941a0f94cdc6d11c",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.66,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2F_front450_s436_warm_opt.log"
+ },
+ {
+  "run": "Q2F_jump_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/Q2F_jump.npz",
+  "ref_sha": "c1dfe40dac8e082cb9bf4a0105cb7688358a3e6e7d69ea1e9cbd6dbb0f5026d5",
+  "ref_sha_expected": "36a218b8d0b7f35094564a6543abbc4d96e2f3aaa6f5a2e14cf8b5841868baf8",
+  "ev_sha": "ab7cf1c5523cd40c5090f95f166591c33e787930b38774b8dd81bbc501b0668b",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.59,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2F_jump_s0.log"
+ },
+ {
+  "run": "Q2F_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/Q2F.npz",
+  "ref_sha": "d978b472266b4c8b8a5c1be0ebf2643148b60ca6dfe83b22ab841fc4d391d08e",
+  "ref_sha_expected": "751ed3bc55fef0a1d4b6f6c125fed39f3af18c0b22411ce308dd1b5f3be17983",
+  "ev_sha": "80c9f390f098b62efecde2a75dc8930423fe1323a76fd1caefb493bad0bbf84d",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.62,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2F_s0.log"
+ },
+ {
+  "run": "Q2H_back450_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/Q2H_back450.npz",
+  "ref_sha": "a689f9bc92576c08b0322ba37a695c656169a9af80960db5d500a8d4e44e7912",
+  "ref_sha_expected": "fe9a4de4314909171044faa67ae997f232363cba94d55440c98c8bde14bc8af9",
+  "ev_sha": "861b27e2b8f6721bfd72f984660480344610f6152068318df06fd872f7e41d3d",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.65,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2H_back450_s0.log"
+ },
+ {
+  "run": "Q2H_back450_s0_warm",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/Q2H_back450.npz",
+  "ref_sha": "a689f9bc92576c08b0322ba37a695c656169a9af80960db5d500a8d4e44e7912",
+  "ref_sha_expected": "fe9a4de4314909171044faa67ae997f232363cba94d55440c98c8bde14bc8af9",
+  "ev_sha": "9a62730f70daa603236febf5231d97f5c297e26c921b8e629177c93eb74817e7",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.65,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2H_back450_s0_warm.log"
+ },
+ {
+  "run": "Q2H_back450_s436_warm_opt",
+  "status": "OK",
+  "seed": 436,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs_opt/Q2H_back450.npz",
+  "ref_sha": "d28a265f366f4a3361b3b0f8bbb6bf92777883561d2a89946856c13ad14174c3",
+  "ref_sha_expected": "1bb9df01753c0b2b20593910c973a18291f49bd54c353462d851dffefcb15f1c",
+  "ev_sha": "0a76e31a7b92f44d697605c510e6ffe3d524b8ca2ce7cf267df18538411bd0b4",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.63,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2H_back450_s436_warm_opt.log"
+ },
+ {
+  "run": "Q2H_jump_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/Q2H_jump.npz",
+  "ref_sha": "112c6c3c011e92dbdc7fe398f572ef32ded891ac0d48a82d7f342bc2a1d5329f",
+  "ref_sha_expected": "f839ab77c172e03f74dc41a7742360c04839675842d9c5604ca7ddf6b1517993",
+  "ev_sha": "be1b62332bdb3b9f4998d59b2ed4100683624d50f1b291367cd12245595a9620",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.62,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2H_jump_s0.log"
+ },
+ {
+  "run": "Q2H_jump_yaw180_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/Q2H_jump_yaw180.npz",
+  "ref_sha": "f10f2cab1dceb26e4950b9d5b5c9e5702229aaf2f24e1082974ef64ed080133f",
+  "ref_sha_expected": "b70c5702195be0754c11a2fc03c6e88b8f4fe5ed1b12d8f6049fa6552160bf3c",
+  "ev_sha": "aeed22f24adea7f1e3eabe0cf70fa08c303af37267d25c02970adabaf02a5aad",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.63,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2H_jump_yaw180_s0.log"
+ },
+ {
+  "run": "Q2H_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/Q2H.npz",
+  "ref_sha": "52e86ff3ebe3cc77f2592440bfd2194fc21aebb8003c1f22909bdbaee4033f42",
+  "ref_sha_expected": "9ce80cb036f787d077d31e702e6c6f427f26502898e3b405696ef81cbfb19981",
+  "ev_sha": "b7d5feeea64b7fa8b7b8c8d28dbdcee7167ff71525adfcd073531778ee3a521c",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.61,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2H_s0.log"
+ },
+ {
+  "run": "Q2Q_back360_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/Q2Q_back360.npz",
+  "ref_sha": "9023bf0112421a06c5bdab64bf3cf15cd60d3bda67b175334b17d8c4d3527ae3",
+  "ref_sha_expected": "a00983e7b0bbddcb07082ed2e80bcecd863e4a132390571cf216fdb508310cd3",
+  "ev_sha": "01e41e70d680f9649e0fc03377db50fca5c85778a91fb03d8c17a8d27e76f93c",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.62,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2Q_back360_s0.log"
+ },
+ {
+  "run": "Q2Q_back360_s0_warm",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/Q2Q_back360.npz",
+  "ref_sha": "9023bf0112421a06c5bdab64bf3cf15cd60d3bda67b175334b17d8c4d3527ae3",
+  "ref_sha_expected": "a00983e7b0bbddcb07082ed2e80bcecd863e4a132390571cf216fdb508310cd3",
+  "ev_sha": "c36730268454622f52f8c480b9519503948e46978c7e8b04cad8e81c7e970e77",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.63,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2Q_back360_s0_warm.log"
+ },
+ {
+  "run": "Q2Q_back360_s436_warm_opt",
+  "status": "OK",
+  "seed": 436,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs_opt/Q2Q_back360.npz",
+  "ref_sha": "fb180a00d468c41c000a19472d506d26c34ad0d6cfcf802c9447a76975e626f9",
+  "ref_sha_expected": "0706a40802d5b47f8ec392bfbf6a23de917fe891a74154ee88cf3b15146ef082",
+  "ev_sha": "3dcb2993891463474e045a854da7c8994e824387ef4d6218d780df359c612d5e",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": true,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": true,
+   "limits_pass": true
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": true,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": true,
+   "limits_pass": true
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.63,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2Q_back360_s436_warm_opt.log"
+ },
+ {
+  "run": "Q2Q_back720_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/Q2Q_back720.npz",
+  "ref_sha": "4cde74f136fb38cab7929582277cd712dfedb11780bf294d0c8033c5f114dbca",
+  "ref_sha_expected": "065db112e7998c8dbf0c17361bab650739099567ed38939744a2558929f08716",
+  "ev_sha": "2b556eb250985abbfca5f181d29e265ab548c7b28c6c1e2694234a65a0890a85",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.61,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2Q_back720_s0.log"
+ },
+ {
+  "run": "Q2Q_back720_s0_warm",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/Q2Q_back720.npz",
+  "ref_sha": "4cde74f136fb38cab7929582277cd712dfedb11780bf294d0c8033c5f114dbca",
+  "ref_sha_expected": "065db112e7998c8dbf0c17361bab650739099567ed38939744a2558929f08716",
+  "ev_sha": "7549da4e0f967d9fd1584cb1763c3a387e4c222afad87cce454efeac0ee64e12",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.62,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2Q_back720_s0_warm.log"
+ },
+ {
+  "run": "Q2Q_jump_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/Q2Q_jump.npz",
+  "ref_sha": "a293cb5d152cfd809f3502b9351fc7d1a83922be8e1208612536015566ff2e35",
+  "ref_sha_expected": "3b711746062c8248119550322ca50b126861329ddd2e3be859c618760ea85dc4",
+  "ev_sha": "7b1ad7b1f3411418532c55837708042858941d8537c88401fbf81bc8614c660b",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": true,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": true,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.58,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2Q_jump_s0.log"
+ },
+ {
+  "run": "Q2Q_jump_s0_100iter_redo",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/Q2Q_jump.npz",
+  "ref_sha": "a293cb5d152cfd809f3502b9351fc7d1a83922be8e1208612536015566ff2e35",
+  "ref_sha_expected": "3b711746062c8248119550322ca50b126861329ddd2e3be859c618760ea85dc4",
+  "ev_sha": "a31178d10b34b5152600320c31b6a7604441384a03e0e72d72e01639b5051238",
+  "old_pass": {
+   "pass": true,
+   "pass_functional": true,
+   "pass_track": true,
+   "pass_v2": true,
+   "stance_pass": true,
+   "limits_pass": true
+  },
+  "new_pass": {
+   "pass": true,
+   "pass_functional": true,
+   "pass_track": true,
+   "pass_v2": true,
+   "stance_pass": true,
+   "limits_pass": true
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.57,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2Q_jump_s0_100iter_redo.log"
+ },
+ {
+  "run": "Q2Q_jump_yaw180_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/Q2Q_jump_yaw180.npz",
+  "ref_sha": "3162944c8b5bc095b35925241f56a09637dbaf9bf4ec0256caa628e24c0c57a4",
+  "ref_sha_expected": "58b00c00c6357c7f9de48e7e0610cc9248e798ad95db8561ce6b85c72c5e579d",
+  "ev_sha": "493da1ce5f708d54a94790edd3910b4d698d0f50a62ba496da9dc5770dd2c3b6",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.54,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2Q_jump_yaw180_s0.log"
+ },
+ {
+  "run": "Q2Q_jump_yaw360_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/Q2Q_jump_yaw360.npz",
+  "ref_sha": "95096a5f68da9d56c8d5be472f3b63a287ee115c516c046f18dc84c1eb85b848",
+  "ref_sha_expected": "7e77bd333dd4054f1c57109693da7eb72ad34a7814683a8ce4c11f805a708704",
+  "ev_sha": "9c99fa58cf93fcd32c1ddd352e30bdc88ffba9fcad1cdb57ee14712d9be98f2f",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.61,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2Q_jump_yaw360_s0.log"
+ },
+ {
+  "run": "Q2Q_left360_s0",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/Q2Q_left360.npz",
+  "ref_sha": "17342a331c5ff236734cbe87cd73f1835802619fc8bbb31043c007dd318398a8",
+  "ref_sha_expected": "f8a40437bf2997682406440c09a8432485fc594ffea2218c84834985316f5793",
+  "ev_sha": "e0bc15af13d876233a99a710e8db642f830484d2489cae3c352cbc5e3fb76b50",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": true,
+   "limits_pass": true
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": true,
+   "limits_pass": true
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.6,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2Q_left360_s0.log"
+ },
+ {
+  "run": "Q2Q_left360_s0_warm",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/Q2Q_left360.npz",
+  "ref_sha": "17342a331c5ff236734cbe87cd73f1835802619fc8bbb31043c007dd318398a8",
+  "ref_sha_expected": "f8a40437bf2997682406440c09a8432485fc594ffea2218c84834985316f5793",
+  "ev_sha": "a29ccb7d55176d4757a01cc5914ba5e968e747b454f03f8f221a9278b8ce1723",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": true,
+   "limits_pass": false
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": true,
+   "limits_pass": false
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.59,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2Q_left360_s0_warm.log"
+ },
+ {
+  "run": "Q2Q_left360_s436_warm_opt",
+  "status": "OK",
+  "seed": 436,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs_opt/Q2Q_left360.npz",
+  "ref_sha": "26d5c8152579a08fc3705ce21e6098529d5e5629b8c033207101f3e258e43035",
+  "ref_sha_expected": "898cd88c781a3a8a4fc76557bbfceb9be9a10cecbb84cc0e52141ae49785e310",
+  "ev_sha": "09b4adb15ab17ffe350d1bd1aec3de2239118cb6f85d8d5d8964cec49e3e0fca",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": true,
+   "limits_pass": false
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": true,
+   "limits_pass": false
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.58,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2Q_left360_s436_warm_opt.log"
+ },
+ {
+  "run": "Q2Q_left360_s450_dr",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs_opt/Q2Q_left360.npz",
+  "ref_sha": "26d5c8152579a08fc3705ce21e6098529d5e5629b8c033207101f3e258e43035",
+  "ref_sha_expected": "950bed6bdf5eeedb522ce8588c1543d0df9dc81382ae090e82e0be16e682a7d4",
+  "ev_sha": "2feff4504be630910bd2bdc309e5e5f7502d30baa89a1995b2f782087b1147c1",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": true,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": true,
+   "limits_pass": true
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": true,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": true,
+   "limits_pass": true
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.6,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2Q_left360_s450_dr.log"
+ },
+ {
+  "run": "Q2Q_right360_s0_warm",
+  "status": "OK",
+  "seed": 0,
+  "reset_mode": "ref",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/refs/Q2Q_right360.npz",
+  "ref_sha": "fa6ab818011c662e39ad0de86ae881674b223ae09028705196c2ecd5db83f9fd",
+  "ref_sha_expected": "21fdd328c0256f34b3a0b4d9e648166e0f9f9b66fb4e56b925379a2f9f8f1b8a",
+  "ev_sha": "753a7c453bac88dffd64da34a40857eae9df1d1ce07f17a40129e5a74c21205f",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": false
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.6,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/Q2Q_right360_s0_warm.log"
+ },
+ {
+  "run": "control_backflip_s436",
+  "status": "OK",
+  "seed": 436,
+  "reset_mode": "settle",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/warmstarts/backflip-reference.npz",
+  "ref_sha": "14333945ce1db9d2530afcdc140900d81f0feeedf0865975603e1083e8303f77",
+  "ref_sha_expected": "14333945ce1db9d2530afcdc140900d81f0feeedf0865975603e1083e8303f77",
+  "ev_sha": "c14d85faecb53bd4fdccc6679c29c9ffb3e801756ea448bce4998594b8ec2fca",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": true,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": true,
+   "limits_pass": true
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": true,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": true,
+   "limits_pass": true
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.64,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/control_backflip_s436.log"
+ },
+ {
+  "run": "control_backflip_s437",
+  "status": "OK",
+  "seed": 437,
+  "reset_mode": "settle",
+  "ref": "/home/robot/as2w-stunt-mimic-20261210/delivery/as2w-stunt-mimic-sim-pkg-20261210/data/warmstarts/backflip-reference.npz",
+  "ref_sha": "14333945ce1db9d2530afcdc140900d81f0feeedf0865975603e1083e8303f77",
+  "ref_sha_expected": "14333945ce1db9d2530afcdc140900d81f0feeedf0865975603e1083e8303f77",
+  "ev_sha": "75d3f6cb9ce564d2e74826bbd9b5487d8db434866e3c9b7626c3e7505f4a930b",
+  "old_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "new_pass": {
+   "pass": false,
+   "pass_functional": false,
+   "pass_track": false,
+   "pass_v2": false,
+   "stance_pass": false,
+   "limits_pass": true
+  },
+  "core_diffs": {
+   "pass": 0,
+   "pass_functional": 0,
+   "pass_track": 0,
+   "pass_v2": 0,
+   "stance_pass": 0,
+   "limits_pass": 0,
+   "tracking/base_pos_rmse_m": 0.0,
+   "tracking/base_quat_rmse_rad": 0.0,
+   "rotation/sim_winding": 0.0,
+   "rotation/ref_winding": 0.0,
+   "limits/peak_q_limit_excess_rad": 0.0,
+   "limits/peak_speed_ratio": 0.0
+  },
+  "landing_diffs": {
+   "landing/final_upright": 0.0,
+   "landing/final_base_z": 0.0,
+   "landing/minimum_wheel_contact_fraction": 0.0
+  },
+  "seconds": 0.64,
+  "log": "/home/robot/anymotion-20261216/repro_stunt_pkg/control_backflip_s437.log"
+ }
+]
