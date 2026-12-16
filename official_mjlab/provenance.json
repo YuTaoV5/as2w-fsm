@@ -1,0 +1,40 @@
+{
+ "schema": "as2w-official-mjlab-provenance/v1",
+ "generated_at": "2026-12-16",
+ "any_motion": {
+  "project": "AnyMotion",
+  "tag": "v0.1.0",
+  "commit": "5c5a24ddf89998cc13be3d249146c6f9efbb98b3",
+  "policy_onnx_sha256": "6dd593acf9028d9e390d266f5d801d7cc5ccddc3a5dd65d886efa930fe4390a5",
+  "best_pt_sha256": "54b1a48d4c0f4cfd089890fe2c9403bfd0ee779cfdb29e308d4782b9d64f09e1",
+  "official_mujoco_version": "3.11.0",
+  "assets": {
+   "policy.onnx": "Release web/policy.onnx (SHA-256 verified)",
+   "reference/*.bin": "release to_trajectories.tar.gz -> outputs/anyflip/motions/as2w/*.npz -> 50 Hz reference .bin (515 float32/frame)",
+   "scene.xml": "Release scene.mjb/scene.xml; only meshdir changed to ../../flat/meshes (18 STL byte-identical to Release assets)",
+   "scene_323.xml": "scene.xml with mujoco-3.2.3-incompatible attrs removed: texture colorspace, light type, option ccd_iterations (behaviour equivalent; 104/104 strict in 3.2.3)",
+   "policy_spec.json / clips.json / golden.json / cpu_eval.json": "Release deploy/eval metadata"
+  },
+  "note": "official source scripts are NOT redistributed; contract re-implemented from the Release assets in tools/anymotion_core.py and verified against official CPU eval JSONs"
+ },
+ "repo": {
+  "url": "https://github.com/YuTaoV5/as2w-fsm",
+  "baseline_commit": "fe16cae",
+  "baseline_date": "2026-12-16",
+  "baseline": "dual-contract in-world AnyMotion: our Y23 robot + official robot/*; official robot/env only during AnyMotion clips"
+ },
+ "verification": {
+  "official_scene_323_mujoco_3_2_3": "104/104 tracked_to_end & strict; pass/fail agree 104/104 with eval/anymotion/official_skills.csv",
+  "in_world_single_session_104": "104/104 strict; agree 104/104 with standalone; max diff drot 0.0017 deg, ori_end 0.0046 deg, z_max 0, xy_end 0.0003 m; our robot upright 1.0; 37 s headless",
+  "combined_model_vs_standalone": "104/104 full & strict; agree 104/104; max diff drot 0.007 deg, ori_end 0.01 deg, z_max 0.3 mm, xy_end 3.6 mm (official env, our robot standing aside)",
+  "config_experiments": "A official 104/104 (diff <=0.007 deg / 3.6 mm); B official opts+FSM contacts 104/104 (diff 5.26 deg / 83.9 mm); C FSM opts+official contacts 104/104 (15.52 deg / 58.0 mm); D FSM all 104/104 (16.35 deg / 118.3 mm) -> dual-contract isolation chosen; see eval/anymotion/config_experiments_20261216/",
+  "fsm_skills_under_mjlab_env": "walk OK; backflip landing shifted 0.57 m; sideflip still in state at 3.6 s; stairs lateral 0.53 m -> FSM kept on its validated env in baseline",
+  "tests": "test_mimic_combo, test_anymotion_world, test_gamepad_unit, test_v398_unit, test_flip_chain (legacy+combined), test_stair_assist (legacy+combined), PTY keyboard E2E, virtual DualSense E2E"
+ },
+ "environment": {
+  "p3_fsm_venv": "/home/robot/venvs/mujoco: python 3.12, mujoco 3.2.3, onnxruntime 1.23.2, numpy 2.5.5",
+  "p3_any_venv": "/home/robot/venvs/supermimic: mujoco 3.11.0, onnxruntime 1.32.0 (used for initial official reproduction)",
+  "sim_only": "all results are MuJoCo simulation; no real-robot motion / LowCmd was issued; simulation pass != hardware"
+ },
+ "generated_by": "tools/pack_official_mjlab.py"
+}
