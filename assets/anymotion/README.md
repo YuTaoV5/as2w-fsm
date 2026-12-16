@@ -13,7 +13,7 @@
 | `golden.json`、`cpu_eval.json` | 官方导出的 golden 与 CPU 评估记录 |
 | `clips.json` | 104 个技能的编号表（index = `policy_spec.json reference.clips` 顺序；含家族/帧数/官方通过标记）——FSM 组合键 `y+编号+回车` 用它 |
 
-运行方式（FSM 内）：`y` + 编号(1–104) + 回车 → `tools/anymotion_run.py` 在官方 mjlab 模型/场景的独立窗口里回放；
+运行方式（FSM 内）：`y` + 编号(1–104) + 回车，或手柄 `R2 + □/△/○/×/L1/R1` 直选、`R2 + ←/→` 上/下一个、`R2 + ↑/↓` 家族、`R2 + R3` 重放 → `tools/anymotion_run.py` 在官方 mjlab 模型/场景的独立窗口里回放；
 依赖 `mujoco>=3.11` + `onnxruntime` + `numpy`（P3 自动用 `/home/robot/venvs/supermimic/bin/python`，或设置 `ANYMOTION_PY`）。
-离线批量复验：`python tools/anymotion_run.py --all --headless --compare eval/anymotion/official_skills.csv`。
+104 个全部通过官方 strict（无剔除）。离线批量复验：`python tools/anymotion_run.py --all --headless --compare eval/anymotion/official_skills.csv`。
 注意：AnyMotion 的机器人模型/默认站姿/PD 增益与 `flat/as2w_scene.xml`（Y23 v449 平地策略）不同，**不能**用 FLATWALK 的 obs/action 合同去跑。

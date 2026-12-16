@@ -1,6 +1,6 @@
-"""Unit tests for the Stunt42 / AnyMotion key-combo palette and asset indexes (no MuJoCo).
+"""Unit tests for the Stunt42 / AnyMotion libraries, key-combo palette and gamepad combos.
 
-Run from the repo root:  python tests/test_mimic_combo.py
+No MuJoCo needed.  Run from the repo root:  python tests/test_mimic_combo.py
 """
 import importlib.util
 import sys
@@ -19,6 +19,13 @@ spec = importlib.util.spec_from_file_location("as2w_fsm", p)
 A = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(A)
 
+KEPT = ["H2Q_jump_s0", "Q2Q_back360_s436_warm_opt", "Q2Q_jump_s0",
+        "Q2Q_jump_s0_100iter_redo", "Q2Q_left360_s450_dr", "control_backflip_s436"]
+SRC_INDEX = [12, 29, 32, 33, 39, 41]
+ANY_PAD_CLIPS = ["F2F_back360", "Q2Q_jump", "Q2Q_left360",
+                 "F2F_back180_twist180_approx", "F2F_back720", "Q2Q_back720"]
+FAMILY_FIRST = {"pitch": 2, "twist": 1, "roll": 10, "jump": 7, "transition": 12}
+
 
 def test_combo_parser():
     c = A.MimicCombo()
@@ -31,11 +38,10 @@ def test_combo_parser():
     assert c.feed("4")["buf"] == "14"
     assert c.feed("\r") == {"type": "run", "mode": "anymotion", "index": 14}
     assert not c.active and c.buf == ""
-    # Stunt: x + 42 + newline
+    # Stunt: x + 6 + newline
     assert c.feed("x") == {"type": "start", "mode": "stunt"}
-    assert c.feed("4")["buf"] == "4"
-    assert c.feed("2")["buf"] == "42"
-    assert c.feed("\n") == {"type": "run", "mode": "stunt", "index": 42}
+    assert c.feed("6")["buf"] == "6"
+    assert c.feed("\n") == {"type": "run", "mode": "stunt", "index": 6}
     # list
     assert c.feed("y") == {"type": "start", "mode": "anymotion"}
     assert c.feed("?") == {"type": "list", "mode": "anymotion"}
@@ -58,21 +64,28 @@ def test_combo_parser():
     print("combo parser OK")
 
 
-def test_indexes():
+def test_stunt42_library():
     idx = A.load_mimic_indexes(_ROOT)
     st, an = idx["stunt"], idx["anymotion"]
     assert st is not None and an is not None, "indexes missing"
-    assert len(st["runs"]) == 42 and len(an["clips"]) == 104
-    # anymotion families
-    fam = {}
-    for c in an["clips"]:
-        fam[c["family"]] = fam.get(c["family"], 0) + 1
-    assert fam == {"pitch": 35, "twist": 18, "roll": 18, "jump": 27, "transition": 6}, fam
-    for c in an["clips"]:
-        assert (_os.path.join(_ROOT, "assets/anymotion/reference", c["clip"] + ".bin")) and \
-               _os.path.isfile(_os.path.join(_ROOT, "assets/anymotion/reference", c["clip"] + ".bin")), c["clip"]
-    # stunt: files exist; refs carry targets; ref-mode refs carry init pose; control_* are settle
-    for r in st["runs"]:
+    runs = st["runs"]
+    # only the 6 delivery-functional (sim-successful) runs are kept, renumbered 1..6
+    assert len(runs) == 6, len(runs)
+    assert [r["run"] for r in runs] == KEPT, [r["run"] for r in runs]
+    assert [r["src_index"] for r in runs] == SRC_INDEX
+    assert [r["index"] for r in runs] == [1, 2, 3, 4, 5, 6]
+    assert all(r["eval_pass_functional"] for r in runs)
+    assert [r["run"] for r in runs if r["eval_pass"]] == ["Q2Q_jump_s0_100iter_redo"]
+    assert [r["run"] for r in runs if r["eval_pass_track"]] == ["Q2Q_jump_s0_100iter_redo"]
+    assert st["pass_counts"]["eval_pass"] == 1
+    assert st["pass_counts"]["eval_pass_functional"] == 6
+    assert st["pass_counts"]["eval_pass_track"] == 1
+    # files: 6 onnx, 5 refs; every kept run's onnx/ref exist; ref-mode refs carry init pose
+    onnx = sorted(f for f in _os.listdir(_os.path.join(_ROOT, "policies/stunt_runs")) if f.endswith(".onnx"))
+    refs = sorted(f for f in _os.listdir(_os.path.join(_ROOT, "assets/stunt_runs")) if f.endswith(".npz"))
+    assert len(onnx) == 6, onnx
+    assert len(refs) == 5, refs
+    for r in runs:
         assert _os.path.isfile(_os.path.join(_ROOT, r["onnx"])), r["onnx"]
         rp = _os.path.join(_ROOT, r["ref"])
         assert _os.path.isfile(rp), rp
@@ -82,20 +95,84 @@ def test_indexes():
             assert "init_qpos" in d.files and "init_qvel" in d.files, r["run"]
         else:
             assert r["run"].startswith("control_"), r["run"]
-    assert st["pass_counts"]["eval_pass"] == 1
-    assert st["pass_counts"]["eval_pass_functional"] == 6
-    assert st["pass_counts"]["eval_pass_track"] == 1
-    assert [r["run"] for r in st["runs"] if r["eval_pass"]] == ["Q2Q_jump_s0_100iter_redo"]
-    # lookups
-    assert A.find_stunt_run(st, 33)["run"] == "Q2Q_jump_s0_100iter_redo"
-    assert A.find_stunt_run(st, 0) is None and A.find_stunt_run(st, 43) is None
-    assert A.find_anymotion_clip(an, 100)["clip"] == "Q2Q_jump"
-    assert A.find_anymotion_clip(an, 0) is None and A.find_anymotion_clip(an, 105) is None
-    # anymotion scene uses the shared meshes (no duplicate 30 MB assets dir)
+    assert {r["ref"] for r in runs} == {
+        "assets/stunt_runs/refs__H2Q_jump.npz", "assets/stunt_runs/refs_opt__Q2Q_back360.npz",
+        "assets/stunt_runs/refs__Q2Q_jump.npz", "assets/stunt_runs/refs_opt__Q2Q_left360.npz",
+        "assets/stunt_runs/warmstarts__backflip-reference.npz"}
+    assert A.find_stunt_run(st, 4)["run"] == "Q2Q_jump_s0_100iter_redo"
+    assert A.find_stunt_run(st, 0) is None and A.find_stunt_run(st, 7) is None
+    for i, r in enumerate(runs, 1):
+        assert A.find_stunt_run(st, i)["run"] == r["run"]
+    print("Stunt42 library OK (6 runs, 6 onnx, 5 refs)")
+
+
+def test_anymotion_library_and_pad_map():
+    an = A.load_mimic_indexes(_ROOT)["anymotion"]
+    clips = an["clips"]
+    assert len(clips) == 104
+    fam = {}
+    for c in clips:
+        fam[c["family"]] = fam.get(c["family"], 0) + 1
+    assert fam == {"pitch": 35, "twist": 18, "roll": 18, "jump": 27, "transition": 6}, fam
+    for c in clips:
+        assert _os.path.isfile(_os.path.join(_ROOT, "assets/anymotion/reference", c["clip"] + ".bin")), c["clip"]
+    # gamepad R2 + □ △ ○ × L1 R1 highlights
+    assert A.ANYMOTION_PAD == (2, 100, 103, 1, 3, 96)
+    got = [A.find_anymotion_clip(an, i)["clip"] for i in A.ANYMOTION_PAD]
+    assert got == ANY_PAD_CLIPS, got
+    # family cursor jumps (R2 + ↑/↓) land on these first clips
+    for f_, i_ in FAMILY_FIRST.items():
+        assert A.find_anymotion_clip(an, i_)["family"] == f_, (f_, i_)
+        assert clips[i_ - 1]["family"] == f_
+        assert all(c["index"] >= i_ for c in clips if c["family"] == f_)  # first of family
+    assert len({0, 1}) == 2 and A.find_anymotion_clip(an, 0) is None and A.find_anymotion_clip(an, 105) is None
+    # scene uses the shared meshes (no duplicate 30 MB assets dir)
     scene = open(_os.path.join(_ROOT, "assets/anymotion/scene.xml"), encoding="utf-8").read()
     assert 'meshdir="../../flat/meshes"' in scene
     assert not _os.path.isdir(_os.path.join(_ROOT, "assets/anymotion/assets"))
-    print("indexes OK")
+    print("AnyMotion library + pad map OK (104 clips)")
+
+
+def test_pad_combo_tables():
+    gp = A.Gamepad(verbose=False)
+    gp.axes = {0: 128, 1: 127, 2: 0, 3: 128, 4: 127, 5: 0, 16: 0, 17: 0}
+    gp.hat = (0, 0)
+    # no modifier: original mapping
+    assert gp._button_press("square") == ("square", "walk")
+    assert gp._button_press("r3") == ("r3", "repeat_mimic")
+    assert gp._hat_action(0, -1) == ("d-pad", "jump")
+    # L2 held: Stunt42 combos
+    gp.axes[2] = 255
+    assert gp._button_press("square") == ("pad:l2+square", "stunt1")
+    assert gp._button_press("triangle") == ("pad:l2+triangle", "stunt2")
+    assert gp._button_press("circle") == ("pad:l2+circle", "stunt3")
+    assert gp._button_press("cross") == ("pad:l2+cross", "stunt4")
+    assert gp._button_press("l1") == ("pad:l2+l1", "stunt5")
+    assert gp._button_press("r1") == ("pad:l2+r1", "stunt6")
+    assert gp._button_press("l3") == ("pad:l2+l3", "stunt_list")
+    assert gp._button_press("r3") == ("pad:l2+r3", "stunt_repeat")
+    assert gp._button_press("select") == ("select", "passive")      # unmapped -> normal
+    assert gp._hat_action(-1, 0) == ("pad:l2+d-pad", "stunt_prev")
+    assert gp._hat_action(1, 0) == ("pad:l2+d-pad", "stunt_next")
+    assert gp._hat_action(0, -1) == ("pad:l2+d-pad", None)
+    # R2 held: AnyMotion combos
+    gp.axes[2] = 0
+    gp.axes[5] = 255
+    assert gp._button_press("square") == ("pad:r2+square", "any1")
+    assert gp._button_press("triangle") == ("pad:r2+triangle", "any2")
+    assert gp._button_press("circle") == ("pad:r2+circle", "any3")
+    assert gp._button_press("cross") == ("pad:r2+cross", "any4")
+    assert gp._button_press("l1") == ("pad:r2+l1", "any5")
+    assert gp._button_press("r1") == ("pad:r2+r1", "any6")
+    assert gp._button_press("l3") == ("pad:r2+l3", "any_list")
+    assert gp._button_press("r3") == ("pad:r2+r3", "any_repeat")
+    assert gp._hat_action(-1, 0) == ("pad:r2+d-pad", "any_prev")
+    assert gp._hat_action(1, 0) == ("pad:r2+d-pad", "any_next")
+    assert gp._hat_action(0, -1) == ("pad:r2+d-pad", "any_fam_prev")
+    assert gp._hat_action(0, 1) == ("pad:r2+d-pad", "any_fam_next")
+    gp.axes[5] = 0
+    assert gp._hat_action(0, -1) == ("d-pad", "jump")
+    print("pad combo tables OK")
 
 
 def test_reset_fallback_contract():
@@ -109,6 +186,8 @@ def test_reset_fallback_contract():
 
 if __name__ == "__main__":
     test_combo_parser()
-    test_indexes()
+    test_stunt42_library()
+    test_anymotion_library_and_pad_map()
+    test_pad_combo_tables()
     test_reset_fallback_contract()
-    print("ALL MIMIC COMBO/INDEX TESTS PASSED")
+    print("ALL MIMIC COMBO/INDEX/PAD TESTS PASSED")

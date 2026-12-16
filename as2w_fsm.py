@@ -2237,6 +2237,11 @@ def load_policy_mem(path):
 #             y + 编号(1-104) + 回车 -> AnyMotion official skills (own window, official mjlab scene)
 #             ? 列表；Esc / 其它字母 取消；Backspace 退格；gamepad R3 = 重放上一次选择
 # ---------------------------------------------------------------------------
+# Gamepad combos (2026-12-16): hold L2 = Stunt42 (6 sim-verified runs), hold R2 = AnyMotion 104.
+# R2 + □ △ ○ × L1 R1 -> these AnyMotion indexes (1-based order of assets/anymotion/clips.json):
+ANYMOTION_PAD = (2, 100, 103, 1, 3, 96)
+
+
 class MimicCombo:
     PREFIX = {"y": "anymotion", "x": "stunt"}
 
@@ -2328,9 +2333,10 @@ def print_stunt_runs(st, file=None):
         print("[mimic] policies/stunt_runs/index.json 缺失", file=f)
         return
     pc = st.get("pass_counts", {})
-    print(f"[mimic] Stunt42（as2w-stunt-mimic-sim-pkg-20261210 的 42 个权重；x+编号+回车）："
+    n = len(st.get("runs", []))
+    print(f"[mimic] Stunt42（保留 {n} 个 sim 成功技能：交付包 functional 通过；x+编号+回车；手柄 L2+□△○×L1R1 / L2+←→）："
           f"pass={pc.get('eval_pass', 0)} functional={pc.get('eval_pass_functional', 0)} "
-          f"track={pc.get('eval_pass_track', 0)}（P/F/T = pass/functional/track，未过的仅作演示）", file=f)
+          f"track={pc.get('eval_pass_track', 0)}（P/F/T = pass/functional/track）", file=f)
     for r in st.get("runs", []):
         flags = ("P" if r.get("eval_pass") else "-") + ("F" if r.get("eval_pass_functional") else "-") + ("T" if r.get("eval_pass_track") else "-")
         print(f"  {r['index']:2d}  {r['run']:<34} {r['family']:<8} {r['frames']:>3}f {flags}  {r['ref'].split('/')[-1]}", file=f)
@@ -2500,6 +2506,17 @@ class Gamepad:
         "r3": "repeat_mimic",          # replay last Stunt42 run / AnyMotion clip
     }
     DPAD_ACTION = {(0, -1): "jump", (0, 1): "sit", (-1, 0): "twist", (1, 0): "shake"}
+    # ---- combo modifiers (2026-12-16): hold L2 = Stunt42, hold R2 = AnyMotion ----
+    # Modifier + button replaces that button's normal action while held.
+    COMBO_BTN_L2 = {"square": "stunt1", "triangle": "stunt2", "circle": "stunt3",
+                    "cross": "stunt4", "l1": "stunt5", "r1": "stunt6",
+                    "l3": "stunt_list", "r3": "stunt_repeat"}
+    COMBO_BTN_R2 = {"square": "any1", "triangle": "any2", "circle": "any3",
+                    "cross": "any4", "l1": "any5", "r1": "any6",
+                    "l3": "any_list", "r3": "any_repeat"}
+    COMBO_DPAD_L2 = {(-1, 0): "stunt_prev", (1, 0): "stunt_next"}
+    COMBO_DPAD_R2 = {(-1, 0): "any_prev", (1, 0): "any_next",
+                     (0, -1): "any_fam_prev", (0, 1): "any_fam_next"}
     AX_X, AX_Y, AX_Z, AX_RX, AX_RY, AX_RZ = 0, 1, 2, 3, 4, 5
     AX_HATX, AX_HATY = 16, 17
     EV_KEY, EV_ABS = 1, 3
@@ -2592,7 +2609,7 @@ class Gamepad:
             print(f"[pad] {name} @ {path}", flush=True)
             print("[pad] LX/LY=move(vx +1.2/-0.8, vy ±0.4)  RX=turn(wz ±0.8)  L2=fine(x0.4) | X=stop  O=stand  "
                   "△=getup  □=walk | L1=sideflip  R1=backflip | "
-                  "D-pad: ↑jump ↓sit ←twist →shake | Select=passive  Start=reset  PS=stop | R3=重放上次 Stunt42/AnyMotion | R2/L3 unused",
+                  "D-pad: ↑jump ↓sit ←twist →shake | Select=passive  Start=reset  PS=stop | R3=重放上次 | L2+□△○×L1R1=Stunt42(#1-6), L2+←→=上一个/下一个, L2+L3=列表 | R2+□△○×L1R1=AnyMotion直选, R2+←→=上一个/下一个, R2+↑↓=家族, R2+R3=重放AnyMotion, R2+L3=列表",
                   flush=True)
         return True
 
@@ -2632,7 +2649,41 @@ class Gamepad:
                 elif typ == self.EV_KEY:
                     nm = self.BTN_NAMES.get(code)
                     if nm and val == 1:
-                        self._emit(nm, self.BTN_ACTION.get(nm))
+                        src, act = self._button_press(nm)
+                        self._emit(src, act)
+
+    def _modifier(self):
+        """Which combo modifier is held: 'l2' (Stunt42), 'r2' (AnyMotion) or ''."""
+        with self.lock:
+            l2 = float(self.axes.get(self.AX_Z, 0)) / 255.0
+            r2 = float(self.axes.get(self.AX_RZ, 0)) / 255.0
+        if l2 > 0.3:
+            return "l2"
+        if r2 > 0.3:
+            return "r2"
+        return ""
+
+    def _button_press(self, nm):
+        """(source, action) for a pressed button, honouring L2 / R2 combo modifiers."""
+        mod = self._modifier()
+        if mod == "l2":
+            act = self.COMBO_BTN_L2.get(nm)
+            if act:
+                return ("pad:l2+" + nm, act)
+        elif mod == "r2":
+            act = self.COMBO_BTN_R2.get(nm)
+            if act:
+                return ("pad:r2+" + nm, act)
+        return (nm, self.BTN_ACTION.get(nm))
+
+    def _hat_action(self, nx, ny):
+        """(source, action) for a d-pad position, honouring L2 / R2 combo modifiers."""
+        mod = self._modifier()
+        if mod == "l2":
+            return ("pad:l2+d-pad", self.COMBO_DPAD_L2.get((nx, ny)))
+        if mod == "r2":
+            return ("pad:r2+d-pad", self.COMBO_DPAD_R2.get((nx, ny)))
+        return ("d-pad", self.DPAD_ACTION.get((nx, ny)))
 
     def _hat_event(self):
         with self.lock:
@@ -2641,9 +2692,9 @@ class Gamepad:
             if (nx, ny) == self.hat:
                 return
             self.hat = (nx, ny)
-        act = self.DPAD_ACTION.get((nx, ny))
+        src, act = self._hat_action(nx, ny)
         if act:
-            self._emit("d-pad", act)
+            self._emit(src, act)
 
     def _emit(self, src, act):
         if not act:
@@ -2730,7 +2781,7 @@ def main():
     ap.add_argument("--no-input-filter", action="store_true",
                     help="disable the high-speed gamepad stick-noise filter (|vx|>=0.6: ignore |vy|<0.2 / |wz|<0.12)")
     ap.add_argument("--list-skills", action="store_true",
-                    help="print the Stunt42 (42) and AnyMotion (104) skill indexes with key numbers and exit")
+                    help="print the Stunt42 (6 verified) and AnyMotion (104) skill indexes with key numbers + gamepad combos and exit")
     ap.add_argument("--cmd", default="0,0,0")
     ap.add_argument("--log", default="", help="motion log CSV path (optional)")
     args = ap.parse_args()
@@ -2740,6 +2791,13 @@ def main():
         print_stunt_runs(indexes["stunt"])
         print("", flush=True)
         print_anymotion_clips(indexes["anymotion"])
+        an = indexes["anymotion"]
+        feat = [f"#{i}=" + ((find_anymotion_clip(an, i) or {}).get("clip", "?")) for i in ANYMOTION_PAD]
+        print("", flush=True)
+        print("[mimic] 手柄组合键（按住修饰键再按；组合键直达触发，无需先选）：")
+        print("  L2 + □ △ ○ × L1 R1 -> Stunt42 #1..6；L2 + ←/→ = 上一个/下一个；L2 + R3 = 重放 Stunt42；L2 + L3 = 列表")
+        print("  R2 + □ △ ○ × L1 R1 -> AnyMotion " + ", ".join(feat))
+        print("  R2 + ←/→ = 上一个/下一个（104 循环）；R2 + ↑/↓ = 上一/下一家族首项（pitch→twist→roll→jump→transition）；R2 + R3 = 重放 AnyMotion；R2 + L3 = 列表；R3 = 重放上次")
         return
 
     if args.gamepad_test > 0:
@@ -2832,7 +2890,7 @@ def main():
     v = {"vx": 0.0, "vy": 0.0, "wz": 0.0}
     last_move = [0.0]
     req = {"state": None, "reset": False, "trick": None, "colors": None,
-           "log": False, "trick_cycle": False, "repeat_mimic": False}
+           "log": False, "trick_cycle": False, "repeat_mimic": False, "mimic": None}
     trick_order = ["sit", "shake", "twist", "jump"]
 
     # ---- gamepad: auto-detect DualSense (or --gamepad-dev PATH) -----------
@@ -2843,7 +2901,9 @@ def main():
         gp.start()
 
     combo = MimicCombo()
-    last_mimic = [None]          # (mode, index) of the last Stunt42 / AnyMotion choice (gamepad R3)
+    last_mimic = [None]          # (mode, index) of the last Stunt42 / AnyMotion choice
+    any_sel = [2]                # AnyMotion cursor for gamepad R2+←/→, R2+↑/↓, R2+R3
+    last_stunt = [None]          # last Stunt42 index (1..6) for L2+←/→, L2+R3
 
     def _run_mimic(mode, idx):
         """Launch/replay a selected Stunt42 run or AnyMotion clip."""
@@ -2853,6 +2913,7 @@ def main():
                 print(f"[combo] Stunt42 编号无效: {idx}（x? 看列表）", flush=True)
                 return
             last_mimic[0] = ("stunt", idx)
+            last_stunt[0] = int(idx)
             skills["STUNTRUN"].set_run(run)
             if fsm.name == "STUNTRUN":
                 fsm.switch("FACTORY_STAND", blend=0.0)
@@ -2866,6 +2927,7 @@ def main():
                 print(f"[combo] AnyMotion 编号无效: {idx}（y? 看列表）", flush=True)
                 return
             last_mimic[0] = ("anymotion", idx)
+            any_sel[0] = int(idx)
             print(f"\n[combo] AnyMotion #{idx} -> {c['clip']} ({c['family']}, {c['frames']}f)  "
                   f"独立窗口回放；关闭窗口返回 FSM…", flush=True)
             rc = launch_anymotion(root, idx, headless=False)
@@ -2877,11 +2939,50 @@ def main():
             pad_suppress[0] = time.time() + 0.3
             print(f"[combo] AnyMotion #{idx} 结束（exit={rc.get('exit')}）", flush=True)
 
+    def _mimic_pad(kind, arg):
+        """Gamepad combos: L2+... = Stunt42, R2+... = AnyMotion (all trigger immediately)."""
+        if kind == "stunt_list":
+            print_stunt_runs(indexes["stunt"]); return
+        if kind == "any_list":
+            print_anymotion_clips(indexes["anymotion"]); return
+        if kind == "stunt":
+            _run_mimic("stunt", int(arg)); return
+        if kind == "anymotion":
+            _run_mimic("anymotion", int(arg)); return
+        if kind == "stunt_repeat":
+            _run_mimic("stunt", last_stunt[0] or 4); return
+        if kind == "any_repeat":
+            _run_mimic("anymotion", any_sel[0]); return
+        if kind in ("stunt_prev", "stunt_next"):
+            n = len(indexes["stunt"]["runs"]) if indexes["stunt"] else 0
+            if n <= 0:
+                print("[combo] Stunt42 技能库不可用", flush=True); return
+            cur = last_stunt[0] or 4
+            idx = ((cur - 1 + (1 if kind == "stunt_next" else -1)) % n) + 1
+            _run_mimic("stunt", idx); return
+        if kind in ("any_prev", "any_next"):
+            an = indexes["anymotion"]
+            n = len(an["clips"]) if an else 0
+            if n <= 0:
+                print("[combo] AnyMotion 技能库不可用", flush=True); return
+            idx = ((any_sel[0] - 1 + (1 if kind == "any_next" else -1)) % n) + 1
+            _run_mimic("anymotion", idx); return
+        if kind in ("any_fam_prev", "any_fam_next"):
+            an = indexes["anymotion"]
+            if not an:
+                print("[combo] AnyMotion 技能库不可用", flush=True); return
+            clips = an["clips"]
+            cur = next((c for c in clips if c["index"] == any_sel[0]), clips[0])
+            order = ["pitch", "twist", "roll", "jump", "transition"]
+            fam = order[(order.index(cur["family"]) + (1 if kind == "any_fam_next" else -1)) % len(order)]
+            first = next(c["index"] for c in clips if c["family"] == fam)
+            _run_mimic("anymotion", first); return
+
     def _combo_dispatch(act):
         kind = act.get("type")
         if kind == "start":
             mode = act["mode"]
-            n = len(indexes["stunt"]["runs"]) if mode == "stunt" and indexes["stunt"] else 42
+            n = len(indexes["stunt"]["runs"]) if mode == "stunt" and indexes["stunt"] else 6
             if mode == "anymotion" and indexes["anymotion"]:
                 n = len(indexes["anymotion"]["clips"])
             label = "AnyMotion 官方" if mode == "anymotion" else "Stunt42"
@@ -3028,7 +3129,7 @@ def main():
     win = make_viewer()
     print("[keys] 8=stand 1=getup 2=walk(v449) 3=sit 4=shake 5=twist 9=jump "
           "6=backflip t=spin f=sideflip j=jump k=back360 l=left360 b=back450 n=front450 m=front450d g=stand2handstand h=handstand2stand o=hjump u=hjump2 p=l360dr 0=passive "
-          "x+编号(1-42)+回车=Stunt42  y+编号(1-104)+回车=AnyMotion（x?/y? 列表，Esc 取消，手柄R3重放） "
+          "x+编号(1-6)+回车=Stunt42  y+编号(1-104)+回车=AnyMotion（x?/y? 列表，Esc 取消） 手柄: L2+□△○×L1R1=Stunt42, L2+←→=上一个/下一个, R2+□△○×L1R1=AnyMotion直选, R2+←→=上一个/下一个, R2+↑↓=家族, R2+R3=重放AnyMotion, L2+R3=重放Stunt42, R3=重放上次, L2+L3/R2+L3=列表 "
           "W/S=vx+1.2/-0.8 A/D=vy±0.4 Q/E=wz±0.8 (可组合,按 v398 能力满量程) space=stop R=reset  + 手柄DualSense(自动识别: 左摇杆走[满=+1.2/-0.8]/右摇杆转[满=±0.8]/L2慢速×0.4/X停/O站/△起身/□走/L1侧空翻/R1后空翻/方向键小动作)  鼠标左键拖动=旋转视角", flush=True)
     if sys.stdin.isatty():
         print("[keys] type in THIS terminal (no Enter); the viewer window steals WASD",
@@ -3043,6 +3144,9 @@ def main():
         na = len(indexes["anymotion"]["clips"]) if indexes["anymotion"] else 0
         print(f"[combo] 技能库: Stunt42={ns}（x+编号+回车，在本体模型/世界地图里跑）  "
               f"AnyMotion={na}（y+编号+回车，官方 mjlab 模型独立窗口）  列表: x? / y? 或 --list-skills", flush=True)
+        print("[combo] 手柄: L2+□△○×L1R1=Stunt42 #1-6 | L2+←/→=上一个/下一个 | "
+              "R2+□△○×L1R1=AnyMotion 直选(F2F_back360/Q2Q_jump/Q2Q_left360/F2F_back180_twist180/F2F_back720/Q2Q_back720) | "
+              "R2+←/→=上一个/下一个 | R2+↑/↓=家族 | R2+R3=重放AnyMotion | L2+R3=重放Stunt42 | R3=重放上次 | L2/L2+L3=列表", flush=True)
     try:
         while win.is_running():
             t0 = time.time()
@@ -3058,6 +3162,14 @@ def main():
                         req["trick_cycle"] = True
                     elif act == "repeat_mimic":
                         req["repeat_mimic"] = True
+                    elif act.startswith("stunt") and act[5:].isdigit():
+                        req["mimic"] = ("stunt", int(act[5:]))
+                    elif act.startswith("any") and act[3:].isdigit():
+                        req["mimic"] = ("anymotion", ANYMOTION_PAD[int(act[3:]) - 1])
+                    elif act in ("stunt_prev", "stunt_next", "stunt_repeat", "stunt_list",
+                                 "any_prev", "any_next", "any_fam_prev", "any_fam_next",
+                                 "any_repeat", "any_list"):
+                        req["mimic"] = (act, None)
                     elif act in ("jump", "sit", "twist", "shake"):
                         req["trick"] = act
                         req["state"] = "TRICKS"
@@ -3087,7 +3199,11 @@ def main():
                 if last_mimic[0] is not None:
                     _run_mimic(*last_mimic[0])
                 else:
-                    print("[combo] 还没有选过 Stunt42 / AnyMotion（键盘 x/y + 编号 + 回车）", flush=True)
+                    print("[combo] 还没有选过 Stunt42 / AnyMotion（键盘 x/y + 编号 + 回车，或手柄组合键）", flush=True)
+            if req.get("mimic"):
+                mk, ma = req["mimic"]
+                req["mimic"] = None
+                _mimic_pad(mk, ma)
             if req["trick"]:
                 tr, req["trick"] = req["trick"], None
                 skills["TRICKS"].cfg["trick"] = tr
