@@ -147,21 +147,28 @@ def test_pad_combo_tables():
 
 
 def test_inworld_defaults():
-    """The FSM default map is the combined world+official-robot map; AnyMotion runs
-    in-world (no external runner / window); queue/loop/repeat keys exist."""
+    """Unified migration (2026-12-16): default map = world + official robot ONLY; AnyMotion
+    runs in-world on the same robot/env (no dual robot, no env switching); queue/loop keys."""
     src = open(p, encoding="utf-8").read()
-    assert 'default="flat/as2w_scene_any.xml"' in src
+    assert 'default="flat/as2w_scene_official.xml"' in src
     assert "class AnyMotionWorld" in src
     assert "class MimicCombo" in src and 'PREFIX = {"y": "anymotion"}' in src
     for tok in ("any_loop_toggle", "any_loop", "any_repeat", "any_fam_prev", "suppress_move",
-                "ANYMOTION_PAD", "def toggle_loop", "def repeat_last"):
+                "ANYMOTION_PAD", "def toggle_loop", "def repeat_last", "_pmsm_clip"):
         assert tok in src, tok
-    assert not _os.path.exists(_os.path.join(_ROOT, "tools", "anymotion_run.py")) or \
-        "AnyMotionWorld" in src          # standalone runner may stay as a batch tool
-    assert _os.path.isfile(_os.path.join(_ROOT, "flat", "as2w_scene_any.xml"))
-    assert _os.path.isfile(_os.path.join(_ROOT, "flat", "make_any_scene.py"))
+    # dual-contract machinery / old robot must be gone from live code
+    for gone in ("set_official_robot", "official_geoms", "solref_changed", "enter_mode",
+                 "_force_stand_gains", "flat/as2w_scene_any.xml"):
+        assert gone not in src, gone
+    assert _os.path.isfile(_os.path.join(_ROOT, "flat", "as2w_scene_official.xml"))
+    assert _os.path.isfile(_os.path.join(_ROOT, "flat", "make_official_scene.py"))
+    assert _os.path.isfile(_os.path.join(_ROOT, "official_mjlab", "robot_as2w_official.xml"))
     assert _os.path.isfile(_os.path.join(_ROOT, "tools", "anymotion_core.py"))
-    print("in-world defaults OK (flat/as2w_scene_any.xml + AnyMotionWorld + queue/loop keys)")
+    # legacy baseline models stay for rollback (git tag baseline-dual-contract)
+    assert _os.path.isfile(_os.path.join(_ROOT, "flat", "as2w_scene_any.xml"))
+    assert _os.path.isfile(_os.path.join(_ROOT, "flat", "as2w_scene.xml"))
+    print("unified defaults OK (flat/as2w_scene_official.xml + single official robot/env + queue/loop keys)")
+
 
 if __name__ == "__main__":
     test_combo_parser()

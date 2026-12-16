@@ -28,10 +28,12 @@ Single unified world map: flat/as2w_scene.xml — flat/obstacle playground + lab
 4-step stairs (17/15/15/13 cm + platform + 3 m ramp) + extra stair flights
 (6/12/18->24 cm, 8/16/24->32 cm, small 10 cm stone steps) + gravel road
 (碎石子路) + 4 conical ramps (圆锥斜坡).  No map/scene switching.
-Default model: flat/as2w_scene_any.xml = the same world map + our Y23 robot + the
-official AnyMotion mjlab robot (`robot/*`); AnyMotion clips play IN this world in
-the SAME viewer (see class AnyMotionWorld; queue/loop/repeat; --model
-flat/as2w_scene.xml falls back to the world-only map with AnyMotion disabled).
+Unified model (2026-12-16 global unification to the official mjlab config):
+flat/as2w_scene_official.xml = the same world map + the official mjlab AS2-W robot
+(`robot/*`) ONLY, with official options/contact/PD/PMSM (see Sim).  AnyMotion clips
+play in this world in the SAME viewer on the SAME robot/env (AnyMotionWorld;
+queue/loop/repeat).  Old dual-contract baseline: git tag baseline-dual-contract /
+f38ea78.
 Flat policy: Y23 v449 (AS2W-v449-L28-D6 soft-gate, v449.onnx; --flat-policy v449|v448|v447|v446|v441|v439|v398|y22|y21|old).
 Mode switching (flat/stairs/slope/obstacle) is automatic inside the graph.
 v441..v448 run the raw graph (no heading assist, per package actual_runtime_flags);
@@ -93,125 +95,88 @@ def unpermute(v, order):
 
 
 # --------------------------------------------------------------------------
+_PMSM_KNEE = 0.70
+CANON_JOINT = ([f"{leg}_{j}_joint" for leg in ("FL", "FR", "RL", "RR")
+                for j in ("hip", "thigh", "calf")] + ["FL_foot_joint", "FR_foot_joint", "RL_foot_joint", "RR_foot_joint"])
+
+
+def _pmsm_clip(u_des, q, qd, kp, kd, vel, tau_max, w_max, knee=_PMSM_KNEE):
+    """Official PMSM torque/speed envelope clip (identical to tools/anymotion_core.py)."""
+    k_m = 1.0 - knee
+    fin = np.isfinite(w_max) & (w_max > 0.0)
+    w_r = np.where(fin, qd / np.where(fin, w_max, 1.0), 0.0)
+    tau_lo = tau_max * np.clip((-1.0 - w_r) / k_m, -1.0, 1.0)
+    tau_hi = tau_max * np.clip((1.0 - w_r) / k_m, -1.0, 1.0)
+    u_lo = np.where(vel, qd + tau_lo / np.maximum(kd, 1e-6), q + (tau_lo + kd * qd) / np.maximum(kp, 1e-6))
+    u_hi = np.where(vel, qd + tau_hi / np.maximum(kd, 1e-6), q + (tau_hi + kd * qd) / np.maximum(kp, 1e-6))
+    return np.clip(u_des, u_lo, u_hi)
+
+
 class Sim:
-    """MuJoCo wrapper supporting both position actuators and torque motors."""
+    """Unified MuJoCo wrapper: official mjlab AS2-W robot + official env/PD/PMSM contract.
+
+    2026-12-16 global unification: model = flat/as2w_scene_official.xml (our 14x12 m world
+    map + the official mjlab robot `robot/*` ONLY).  Control contract:
+      * `<general>` affine PD actuators: legs = position targets (hip/thigh kp 102.644
+        kd 6.53451; calf kp 150.018 kd 9.55044), wheels = velocity targets (kp 0, kd 0.5);
+      * 50 Hz control = 4 x 5 ms physics substeps; PMSM envelope clip every substep;
+      * gains are the FIXED official values: set_gains() ignores per-skill kp/kd and just
+        restores the official gains (e.g. after PASSIVE);
+      * PASSIVE safety state = limp damping-only (kp 0, kd legs 2 / wheels 0.5); it is not
+        an official gait; leaving PASSIVE restores the official gains.
+    No model masks / solref / friction / timestep tweaks: contact, self-collision and
+    options come straight from the unified XML (official contract).
+    """
 
     def __init__(self, xml, base_z=0.45):
         self.model = m = mujoco.MjModel.from_xml_path(str(xml))
-        # a combined model (flat/as2w_scene_any.xml) also contains the official
-        # AnyMotion robot (bodies/geoms named `robot/*`, 16 extra actuators).  It is
-        # controlled separately by the AnyMotion player, so all the FSM-side model
-        # tweaks below must only touch OUR robot + terrain and leave `robot/*` alone.
-        official = set()
-        for bi in range(m.nbody):
-            bn = mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, bi) or ""
-            if bn.startswith("robot/"):
-                official.add(bi)
-        self.official_bodies = official
-        # official AS2WSim model tweaks: zero wheel damping; collision masks so
-        # that ALL terrain (ground/sand/mud/obstacles/slopes/stairs/walls) is
-        # solid for the robot, while robot self-collision (leg-leg) stays off
-        # (matches the training/env contract) and wheels may touch the legs.
-        #   bits: 1 = terrain, 2 = robot links, 4 = wheels
-        try:
-            for nm in CANON[12:]:
-                jid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, nm)
-                if jid >= 0:
-                    m.dof_damping[int(m.jnt_dofadr[jid])] = 0.0
-            robot_bodies = {int(m.body("base_link").id)}
-            for nm in CANON:
-                bid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, nm)
-                if bid >= 0:
-                    robot_bodies.add(int(bid))
-            wheel_bodies = {int(m.body(nm).id) for nm in CANON[12:]}
-            orig_c = m.geom_contype.copy()
-            orig_a = m.geom_conaffinity.copy()
-            vis_only = (orig_c == 0) & (orig_a == 0)
-            for gi in range(m.ngeom):
-                if vis_only[gi]:
-                    continue                       # explicit visual-only geom
-                b = int(m.geom_bodyid[gi])
-                if b in official:
-                    continue                       # official AnyMotion robot: keep its own masks
-                if b in wheel_bodies:
-                    m.geom_contype[gi] = 4
-                    m.geom_conaffinity[gi] = 1 | 2      # terrain + links
-                elif b in robot_bodies:
-                    m.geom_contype[gi] = 2
-                    m.geom_conaffinity[gi] = 1 | 4      # terrain + wheels
-                else:
-                    m.geom_contype[gi] = 1
-                    m.geom_conaffinity[gi] = 1 | 2 | 4  # robot + terrain
-            # stiffer contacts where the scene left MuJoCo's soft defaults.
-            # During AnyMotion clips these are restored to the original (0.02, 1.0)
-            # so the official robot sees the same terrain contact stiffness as in the
-            # official scene; afterwards they go back to (0.007, 1.0).
-            self.solref_changed = []
-            for gi in range(m.ngeom):
-                if int(m.geom_bodyid[gi]) in official:
-                    continue                       # official robot keeps its solref
-                if (abs(m.geom_solref[gi, 0] - 0.02) < 1e-9
-                        and abs(m.geom_solref[gi, 1] - 1.0) < 1e-9):
-                    self.solref_changed.append((gi, m.geom_solref[gi].copy()))
-                    m.geom_solref[gi] = (0.007, 1.0)
-            # keep the official robot out of the contact solver while it is parked,
-            # so the FSM skills behave EXACTLY as in the single-robot map; the
-            # AnyMotion player turns its contacts back on for the duration of a clip.
-            self.official_geoms = np.array([gi for gi in range(m.ngeom)
-                                            if int(m.geom_bodyid[gi]) in official], int)
-            self.official_cont = (m.geom_contype.copy(), m.geom_conaffinity.copy())
-            self.set_official_robot(False)
-        except Exception:
-            pass
-        # keep the model's own timestep, derive the number of substeps
-        self.decim = max(1, int(round(CTRL_DT / float(m.opt.timestep))))
-        self.data = d = mujoco.MjData(m)
-        self.base = m.body("base_link").id
-        self.qadr = np.array([m.joint(n).qposadr[0] for n in CANON])
-        self.vadr = np.array([m.joint(n).dofadr[0] for n in CANON])
+        if mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_JOINT, "robot/root") < 0:
+            raise SystemExit(
+                f"[sim] {xml} 不是统一模型（缺少 robot/root）。全局统一后默认模型是 "
+                "flat/as2w_scene_official.xml；旧双合同基线恢复：git checkout baseline-dual-contract（f38ea78）。")
+        self.base = m.body("robot/base_link").id
+        self.qadr = np.array([m.joint("robot/" + n).qposadr[0] for n in CANON_JOINT])
+        self.vadr = np.array([m.joint("robot/" + n).dofadr[0] for n in CANON_JOINT])
         self.act = np.zeros(16, int)
         for i in range(m.nu):
             jid = m.actuator_trnid[i, 0]
             nm = mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_JOINT, jid)
-            if nm in CANON:
-                self.act[CANON.index(nm)] = i   # skip the official robot's actuators
-        # torque-mode detection must look at OUR 16 actuators only
-        self.torque = bool(np.all(m.actuator_biastype[self.act]
-                                  == int(mujoco.mjtBias.mjBIAS_NONE)))
-        self.kp16 = np.full(16, 55.0)
-        self.kd16 = np.full(16, 2.0)
-        self.effort16 = EFFORT.copy()
+            if nm and nm.startswith("robot/") and nm.endswith("_joint"):
+                base_nm = nm[len("robot/"):-len("_joint")]
+                if base_nm in CANON:
+                    self.act[CANON.index(base_nm)] = i
+        # official PD / limits straight from the model's 16 actuators
+        self.kp_off = np.array([float(m.actuator_gainprm[a, 0]) if m.actuator_biastype[a] == 1
+                                and m.actuator_biasprm[a, 1] != 0 else 0.0 for a in self.act])
+        self.kd_off = np.array([float(-m.actuator_biasprm[a, 2]) for a in self.act])
+        self.effort_off = np.array([float(m.actuator_forcerange[a, 1]) for a in self.act])
+        self.vel16 = np.array([i >= 12 for i in range(16)], bool)
+        self.wmax16 = SPEED.copy()
+        self.knee = _PMSM_KNEE
+        self.kp16 = self.kp_off.copy()
+        self.kd16 = self.kd_off.copy()
+        self.effort16 = self.effort_off.copy()
+        self._gain_save = [(int(a), m.actuator_gainprm[int(a)].copy(),
+                            m.actuator_biasprm[int(a)].copy(),
+                            m.actuator_forcerange[int(a)].copy()) for a in self.act]
+        self.passive = False
         self.target = STAND.copy()
         self.base_z = base_z
-        # force colouring: map each joint to the geoms of its body
+        self.decim = max(1, int(round(CTRL_DT / float(m.opt.timestep))))
+        self.data = d = mujoco.MjData(m)
         self.color_forces = True
         self._body_geoms = {}
         for i, nm in enumerate(CANON):
-            bid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, nm)
-            self._body_geoms[i] = [g for g in range(m.ngeom)
-                                   if int(m.geom_bodyid[g]) == bid]
+            bid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_BODY, "robot/" + nm)
+            self._body_geoms[i] = [g for g in range(m.ngeom) if int(m.geom_bodyid[g]) == bid]
         self._base_rgba = m.geom_rgba.copy()
         mujoco.mj_resetData(m, d)
-        d.qpos[2] = base_z
+        d.qpos[:3] = [0.0, 0.0, base_z]
+        d.qpos[3:7] = [1.0, 0.0, 0.0, 0.0]
         d.qpos[self.qadr] = STAND
+        d.qvel[:] = 0.0
+        d.ctrl[:] = 0.0
         mujoco.mj_forward(m, d)
-
-    def set_official_robot(self, active):
-        """Enable/disable the official AnyMotion robot's collisions (parked when off)."""
-        geoms = getattr(self, "official_geoms", None)
-        if geoms is None or len(geoms) == 0:
-            return
-        m = self.model
-        if active:
-            m.geom_contype[geoms] = self.official_cont[0][geoms]
-            m.geom_conaffinity[geoms] = self.official_cont[1][geoms]
-            for gi, old in getattr(self, "solref_changed", []):
-                m.geom_solref[gi] = old          # official terrain contact stiffness
-        else:
-            m.geom_contype[geoms] = 0
-            m.geom_conaffinity[geoms] = 0
-            for gi, old in getattr(self, "solref_changed", []):
-                m.geom_solref[gi] = (0.007, 1.0)
 
     # ---- state
     def q16(self):
@@ -228,74 +193,66 @@ class Sim:
         return R.T @ np.array([0.0, 0.0, -1.0])
 
     def angvel_b(self):
-        # official s2s_common uses the free joint angular velocity directly
-        # (NOT mj_objectVelocity local, which differs by the base orientation)
         return self.data.qvel[3:6].copy()
 
     def upright(self):
         return float(self.gravity_b()[2]) * -1.0
 
-    # ---- gains
-    def _write_actuators(self, gain, bias0, bias1, effort):
-        g = self.model.actuator_gainprm
-        b = self.model.actuator_biasprm
-        for i in range(self.model.nu):
-            a = int(self.act[i]) if False else i
-        for pos, aidx in enumerate(self.act):
-            g[aidx, 0] = gain[pos]
-            b[aidx, 1] = bias0[pos]
-            b[aidx, 2] = bias1[pos]
-            self.model.actuator_forcerange[aidx] = (-effort[pos], effort[pos])
-
-    def set_gains(self, kp16, kd16, effort16=None, wheels=4):
-        kp = np.asarray(kp16, float)
-        kd = np.asarray(kd16, float)
-        e = EFFORT if effort16 is None else np.asarray(effort16, float)
-        self.kp16, self.kd16, self.effort16 = kp.copy(), kd.copy(), e.copy()
-        if self.torque:
-            return
-        gain = kp.copy()
-        if wheels:
-            gain[-wheels:] = kd[-wheels:]
-        self._write_actuators(gain, -kp, -kd, e)
+    # ---- gains (official fixed PD; PASSIVE = damping-only safety state)
+    def set_gains(self, kp16=None, kd16=None, effort16=None, wheels=4):
+        """Restore the FIXED official affine PD gains.  Arguments are ignored: per-skill
+        kp/kd (v449 55/2, FS/GETUP 200/4, flip hold 120->200 ...) is not part of the
+        unified official mjlab configuration."""
+        m = self.model
+        for a, g, b, fr in self._gain_save:
+            m.actuator_gainprm[a] = g
+            m.actuator_biasprm[a] = b
+            m.actuator_forcerange[a] = fr
+        self.kp16 = self.kp_off.copy()
+        self.kd16 = self.kd_off.copy()
+        self.effort16 = self.effort_off.copy()
+        self.passive = False
 
     def set_damping_only(self, kd16):
+        """PASSIVE safety state: limp damping (kp=0, kd legs 2 / wheels 0.5)."""
         kd = np.asarray(kd16, float)
+        m = self.model
+        for a in self.act:
+            m.actuator_gainprm[a] = 0.0
+            m.actuator_biasprm[a, 0] = 0.0
+            m.actuator_biasprm[a, 1] = 0.0
+            m.actuator_biasprm[a, 2] = 0.0
+        for pos, a in enumerate(self.act):
+            m.actuator_biasprm[a, 2] = -float(kd[pos])
         self.kp16 = np.zeros(16)
         self.kd16 = kd.copy()
-        if self.torque:
-            return
-        self._write_actuators(kd, np.zeros(16), -kd, EFFORT)
+        self.effort16 = self.effort_off.copy()
+        self.passive = True
 
-    # ---- stepping
-    SPEED_K = np.array([25.0, 25.0, 16.67] * 4 + [98.47] * 4)
+    # ---- stepping (PMSM-clipped official affine PD)
+    def _u_applied(self):
+        if self.passive:
+            return np.zeros(16)
+        q, dq = self.q16(), self.dq16()
+        return _pmsm_clip(self.target, q, dq, self.kp16, self.kd16, self.vel16,
+                          self.effort16, self.wmax16, self.knee)
 
     def _torque(self):
-        q = self.q16()
-        dq = self.dq16()
-        tau = self.kp16 * (self.target - q) - self.kd16 * dq
-        tau[12:] = self.kd16[12:] * (self.target[12:] - dq[12:])
-        # delivery sim.cpp speed_k cut-off: no torque in the direction of motion
-        # once the joint exceeds its rated speed
-        over = (np.abs(dq) > self.SPEED_K) & (tau * dq > 0.0)
-        tau[over] = 0.0
-        return np.clip(tau, -self.effort16, self.effort16)
+        """Applied actuator force (for colouring/logging)."""
+        return self.data.actuator_force[self.act].copy()
 
     def apply(self, target16):
-        self.target = np.asarray(target16, float)
-        if not self.torque:
-            self.data.ctrl[self.act] = self.target
+        self.target = np.asarray(target16, float).copy()
 
     def display_torque(self):
-        """Approximate PD torque for visualisation (CANON order)."""
-        q = self.q16()
-        dq = self.dq16()
-        tau = self.kp16 * (self.target - q) - self.kd16 * dq
-        tau[12:] = self.kd16[12:] * (self.target[12:] - dq[12:])
-        return tau
+        if self.passive:
+            return -self.kd16 * self.dq16()
+        q, dq, tgt = self.q16(), self.dq16(), self.target
+        tau = self.kp16 * (tgt - q) - self.kd16 * dq
+        tau[12:] = self.kd16[12:] * (tgt[12:] - dq[12:])
+        return np.clip(tau, -self.effort16, self.effort16)
 
     def update_colors(self, tau=None):
-        """Colour each link by normalised |torque|: blue = free, red = saturated."""
         if not self.color_forces:
             return
         if tau is None:
@@ -304,58 +261,42 @@ class Sim:
         for i, geoms in self._body_geoms.items():
             if not geoms:
                 continue
-            # linear: 100% of rated effort is red; 55% is orange, not red.
-            # The old sqrt() mapped 55% to 0.74 and made it look saturated.
             frac = min(1.0, abs(float(tau[i])) / max(float(self.effort16[i]), 1e-6))
             rgba = (0.12 + 0.88 * frac, 0.90 * (1.0 - frac) + 0.06,
                     0.95 * (1.0 - frac) + 0.05, 1.0)
             for g in geoms:
                 m.geom_rgba[g] = rgba
 
-    def set_timestep(self, ts):
-        self.model.opt.timestep = float(ts)
-        self.decim = max(1, int(round(CTRL_DT / float(ts))))
-
     def step(self, n=None):
+        d = self.data
         for _ in range(self.decim if n is None else int(n)):
-            if self.torque:
-                self.data.ctrl[self.act] = self._torque()
-            mujoco.mj_step(self.model, self.data)
-        q = self.data.qpos[self.qadr[12:]]
+            d.ctrl[self.act] = self._u_applied()
+            mujoco.mj_step(self.model, d)
+        q = d.qpos[self.qadr[12:]]
         over = np.abs(q) > 2.0 * np.pi
         if over.any():
-            self.data.qpos[self.qadr[12:]] = np.where(over, q - 2.0 * np.pi * np.sign(q), q)
-
-    def _step_old(self):
-        if self.torque:
-            for _ in range(self.decim):
-                self.data.ctrl[self.act] = self._torque()
-                mujoco.mj_step(self.model, self.data)
-        else:
-            for _ in range(self.decim):
-                mujoco.mj_step(self.model, self.data)
-        # wheels are unbounded rotating joints: fold the angle so that skills
-        # which output "hold current angle" do not turn it into a big velocity
-        q = self.data.qpos[self.qadr[12:]]
-        over = np.abs(q) > 2.0 * np.pi
-        if over.any():
-            self.data.qpos[self.qadr[12:]] = np.where(
-                over, q - 2.0 * np.pi * np.sign(q), q)
+            d.qpos[self.qadr[12:]] = np.where(over, q - 2.0 * np.pi * np.sign(q), q)
 
     def reset(self):
         mujoco.mj_resetData(self.model, self.data)
+        self.set_gains()
         d = self.data
-        d.qpos[:3] = [0, 0, self.base_z]
-        d.qpos[3:7] = [1, 0, 0, 0]
+        d.qpos[:3] = [0.0, 0.0, self.base_z]
+        d.qpos[3:7] = [1.0, 0.0, 0.0, 0.0]
         d.qpos[self.qadr] = STAND
+        d.qvel[:] = 0.0
+        d.ctrl[:] = 0.0
         mujoco.mj_forward(self.model, d)
 
     def teleport(self, pose, z):
         mujoco.mj_resetData(self.model, self.data)
+        self.set_gains()
         d = self.data
-        d.qpos[:3] = [0, 0, z]
-        d.qpos[3:7] = [1, 0, 0, 0]
+        d.qpos[:3] = [0.0, 0.0, z]
+        d.qpos[3:7] = [1.0, 0.0, 0.0, 0.0]
         d.qpos[self.qadr] = pose
+        d.qvel[:] = 0.0
+        d.ctrl[:] = 0.0
         mujoco.mj_forward(self.model, d)
 
 
@@ -415,7 +356,7 @@ class FactoryStand(Skill):
         return STAND.copy()
 
     def status(self):
-        return "official stand kp200/kd4"
+        return "FACTORY_STAND (unified official PD kp102.6/150 kd6.53/9.55, fixed)"
 
 
 class GetUp(Skill):
@@ -929,7 +870,7 @@ class FlatWalkY23(Skill):
         return target
 
     def status(self):
-        return "%s 342/16 kp55/2 wheelkd1 mem%s" % (
+        return "%s 342/16 unified official PD (kp102.6/150 kd6.53/9.55, wheel kd0.5) mem%s" % (
             self.policy_name, "+hdg" if self.heading_assist else "")
 
 
@@ -1100,7 +1041,10 @@ class SideFlip(Skill):
     HIGH12 = np.array([[0.785, 3.492, -0.8133]] * 2
                       + [[0.785, 4.19, -0.8133]] * 2).ravel()
     # landing hold timings (runtime/landing_hold.py Timing)
-    H_START_FRAME = 70
+    # unified official env (2026-12-16): the official PD/PMSM cannot reproduce the old
+    # gain-scheduled catch/rise hold; instead follow the full 120-frame tape (its landing
+    # frames stand the robot up) and hand over to FACTORY_STAND when the tape ends.
+    H_START_FRAME = 120
     H_ENTRY_UP, H_ENTRY_Z = 0.90, 0.50
     H_CATCH_S, H_RISE_S, H_HOLD_S = 0.15, 0.35, 0.30
     H_KP_CATCH, H_KD_CATCH = 55.0, 2.0
@@ -1111,7 +1055,7 @@ class SideFlip(Skill):
     HOLD_MAX_S = 2.5
     # 2026-12-16: never stick in SIDEFLIP (WAIT/FAULT); hand over to FACTORY_STAND
     # only once really standing still (sway/speed settled).
-    H_WAIT_MAX_S = 2.5
+    H_WAIT_MAX_S = 0.05      # with H_START_FRAME=120: hand over right after the tape ends
     H_WAIT_ABORT_UP = 0.25
     SETTLE_UP = 0.95
     SETTLE_OMEGA = 0.8
@@ -1400,6 +1344,7 @@ class Spin(Skill):
     YAW_TARGET = 2.0 * np.pi
     # exit timings
     D_S, E0_S, E_S = 0.4, 0.3, 2.5
+    SUBSTEP = True           # unified: inner loop at 4x5 ms official physics (control 200 Hz)
 
     def _pitch(self):
         w, x, y, z = [float(v) for v in self.sim.data.qpos[3:7]]
@@ -1537,25 +1482,19 @@ class Spin(Skill):
             out[:12] = self.t_exit[-1]
         return out
 
-    FAST_DT = 0.002
-    SUBSTEPS = 2
-
     def step(self, cmd):
-        if not hasattr(self, "_fast_on"):
-            self._fast_on = False
-        if not self._fast_on:
-            self._saved_ts = float(self.sim.model.opt.timestep)
-            self.sim.set_timestep(0.001)
-            self._fast_on = True
+        # Unified official config: no custom 1 ms physics.  SUBSTEP=True runs the scripted
+        # inner loop at the official 5 ms physics (4 substeps per 50 Hz frame, control
+        # update every substep = 200 Hz); SUBSTEP=False updates once per 50 Hz frame.
+        if not self.SUBSTEP:
+            return self._tick(cmd, CTRL_DT)
         out = np.zeros(16)
-        for _ in range(10):
-            out = self._tick(cmd, self.FAST_DT)
+        dt = float(self.sim.model.opt.timestep)
+        for _ in range(self.sim.decim):
+            out = self._tick(cmd, dt)
             self.sim.apply(out)
-            self.sim.step(self.SUBSTEPS)
+            self.sim.step(1)
         self.sim.self_stepped = True
-        if self.done:
-            self.sim.set_timestep(self._saved_ts)
-            self._fast_on = False
         return out
 
     def auto_next(self):
@@ -1595,6 +1534,10 @@ class Backflip(Skill):
     SETTLE_SPEED = 0.10
     SETTLE_MAX_S = 1.2
     SCALE = np.array([0.125, 0.25, 0.25] * 4 + [5.0] * 4)
+    FRAME_STEP = 1.0          # tape playback speed (tunable under the unified model)
+    REF_SCALE = 1.2           # unified official env (2026-12-16): amplify tape targets around
+                              # STAND by 1.2 -> jump height 0.71 m & landing like old baseline
+                              # (1.0 under-rotates and falls backward with official PD/PMSM)
     RES_CLIP_LEG = 0.19
     RES_CLIP_WHEEL = 6.0
     WHEEL_CLIP = 65.0
@@ -1608,7 +1551,9 @@ class Backflip(Skill):
         # the npz rows are per-leg (hip,thigh,calf,foot) x FL,FR,RL,RR,
         # convert to CANON (12 legs then 4 wheels) once
         self.ref = np.stack([perleg_to_canon(r.reshape(4, 4)) for r in raw])
-        self.frame = 0
+        if self.REF_SCALE != 1.0:
+            self.ref = STAND[None, :] + self.REF_SCALE * (self.ref - STAND[None, :])
+        self.frame = 0.0
         self.phase = "flip"
         self.pt = 0.0
         self.done = False
@@ -1637,14 +1582,14 @@ class Backflip(Skill):
             obs = self._obs()
             a = np.clip(self.cfg["policy"](obs[None, :]), -100, 100)
             self.last = a.astype(np.float32)
-            ref = self.ref[min(self.frame, len(self.ref) - 1)].copy()
+            ref = self.ref[min(int(self.frame), len(self.ref) - 1)].copy()
             res = a * self.SCALE
             res[:12] = np.clip(res[:12], -self.RES_CLIP_LEG, self.RES_CLIP_LEG)
             res[12:] = np.clip(res[12:], -self.RES_CLIP_WHEEL, self.RES_CLIP_WHEEL)
             tgt = ref + res
             tgt[:12] = np.clip(tgt[:12], self.LO + 0.008, self.HI - 0.008)
             tgt[12:] = np.clip(tgt[12:], -self.WHEEL_CLIP, self.WHEEL_CLIP)
-            self.frame += 1
+            self.frame += self.FRAME_STEP
             if self.frame >= self.HOLD_FRAME:
                 self.phase = "hold"
                 self.pt = 0.0
@@ -1689,7 +1634,11 @@ class FSM:
     # flip safety (2026-12-16): backflip/sideflip tapes assume a standing start and
     # are handed to FACTORY_STAND only once the robot is really standing.
     FLIP_REST_V = 0.08        # m/s horizontal base speed to launch a flip
-    FLIP_REST_UP = 0.90       # upright to launch a flip
+    # unified official env (2026-12-16): after a sideflip the robot settles from a
+    # rolled pose (roll ~8 deg decays slowly under official PD); require a tighter
+    # upright (tilt < ~5.5 deg) before launching a queued flip, otherwise the launch
+    # inherits the residual roll and tips over.  Old baseline needed only 0.90.
+    FLIP_REST_UP = 0.995
     FLIP_SETTLE_S = 0.20      # FACTORY_STAND hold before launching the flip
     FLIP_QUEUE_MAX = 5        # queued consecutive flip requests
     # stair approach alignment + auto-climb (2026-12-16, from the 11:43 GUI log):
@@ -1969,21 +1918,16 @@ class FSM:
         self.sim.clear_solver() if hasattr(self.sim, "clear_solver") else None
 
     def _blend(self, out):
+        # Unified official config: gains are FIXED official affine PD values; per-skill
+        # kp/kd blending is gone.  Only the target hand-over blend remains.  PASSIVE keeps
+        # its damping-only safety state (set in Passive.enter); every other state restores
+        # the official gains each tick.
+        if self.name != "PASSIVE":
+            self.sim.set_gains()
         if self.blend_s <= 0 or self.blend_t >= self.blend_s:
-            # blend finished (or disabled): still apply the skill's current gains,
-            # otherwise per-phase gain changes (e.g. side-flip hold 55->120->200)
-            # would never reach the simulator
-            sk = self.skills[self.name]
-            self.kp_cur = np.asarray(sk.kp, float)
-            self.kd_cur = np.asarray(sk.kd, float)
-            self.sim.set_gains(self.kp_cur, self.kd_cur)
             return out
         a = min(1.0, self.blend_t / self.blend_s)
         a = a * a * (3 - 2 * a)
-        sk = self.skills[self.name]
-        self.kp_cur = self.kp_from + a * (sk.kp - self.kp_from)
-        self.kd_cur = self.kd_from + a * (sk.kd - self.kd_from)
-        self.sim.set_gains(self.kp_cur, self.kd_cur)
         self.blend_t += CTRL_DT
         return self.entry_q + a * (np.asarray(out) - self.entry_q)
 
@@ -2304,25 +2248,22 @@ def load_anymotion_core(root):
 
 
 class AnyMotionWorld:
-    """AnyMotion official skills played INSIDE the FSM world/viewer (2026-12-16).
+    """AnyMotion official skills in the unified world (official robot/env; 2026-12-16).
 
-    FSM model = flat/as2w_scene_any.xml: our world map + our Y23 robot + the official
-    mjlab AS2W robot (`robot/*`).  While a clip runs:
-      * options switch to the official contract (dt 0.005 implicitfast, iterations 10,
-        ls_iterations 20, tolerance 1e-8) and the ground friction to 1.0;
-      * our robot keeps standing (FSM FACTORY_STAND, kp200/kd4);
-      * the official robot is teleported to a clear pad in the world map and driven by
-        the AnyMotion policy (obs_hist 10x60 + goal 470 -> action 16, PMSM clip every
-        5 ms; 4 substeps per 50 Hz frame);
-      * the SAME viewer stays open (camera follows the official robot); after the clip
-        the official robot is parked far away with contacts off, options/friction are
-        restored, the camera returns to our robot and the FSM continues in FACTORY_STAND.
-    Long-horizon use: further triggers (keyboard y+idx, gamepad R2 combos, R3, y0) are
-    queued (<= QUEUE_MAX); z / L2+R3 toggles looping the current clip; a user state /
-    flip / movement request aborts the whole AnyMotion session (queue+loop cleared).
+    Unified model: flat/as2w_scene_official.xml = our 14x12 m world + official `robot/*`
+    robot (official options/contacts/affine PD/PMSM).  The robot IS the AnyMotion robot:
+    no second robot, no option/contact switching, no env changes.
+      * session start: save the robot pose/vel (it is standing in FACTORY_STAND at its
+        current place), teleport it to the clear pad (6,-8) at reference frame 0;
+      * each clip plays under the official contract (50 Hz, 4x5 ms PMSM-clipped
+        substeps; reference-frame-0 reset; hold 1.0 s);
+      * queue (<=24) / loop (z or L2+R3 or y0) / repeat (R3 / R2+R3) as before;
+      * queue/loop end or abort: restore the saved pose/vel and FSM continues in
+        FACTORY_STAND at the place it left (AnyMotion clips do not move the FSM robot);
+      * a user state/flip/move request aborts the session (queue+loop cleared).
     """
-    PAD_CANDIDATES = ((6.0, -8.0), (4.6, -7.2), (6.6, -5.8), (3.6, -8.8), (7.2, -9.0), (-6.6, -8.4))
-    MIN_PAD_DIST = 2.2
+    PAD = (6.0, -8.0)
+    PAD_CANDIDATES = (PAD, (4.6, -7.2), (6.6, -5.8), (3.6, -8.8), (7.2, -9.0), (-6.6, -8.4))
     QUEUE_MAX = 24
     START_REST_V = 0.08
     START_UP = 0.90
@@ -2340,25 +2281,22 @@ class AnyMotionWorld:
         self.loop = False
         self.last = None
         self.cur = None
-        self.cursor = 2            # selection cursor for R2+←/→ / R2+↑/↓
+        self.cursor = 2
         self.suppress_move = False
         self.pad = None
-        self._entered = False
+        self.saved_qpos = None
+        self.saved_qvel = None
         self.stats = {"runs": 0, "full": 0, "strict": 0}
         self.results = []
-        self._ground = None
         try:
-            self.sim.model.joint("robot/root")     # combined map must contain the official robot
+            self.sim.model.joint("robot/root")
         except Exception:
-            self.error = ("当前地图不含 AnyMotion 官方机器人（需默认 flat/as2w_scene_any.xml；"
-                          "--model flat/as2w_scene.xml 时 AnyMotion 不可用）")
+            self.error = ("当前模型不含官方机器人（需默认 flat/as2w_scene_official.xml；"
+                          "旧双合同基线请 git checkout baseline-dual-contract / f38ea78）")
             return
         try:
             self.core = load_anymotion_core(self.root)
             self.player = self.core.OfficialAnyMotion(mujoco, sim.model, sim.data, self.root)
-            self._ground = int(sim.model.geom("ground").id)
-            sim.set_official_robot(False)
-            self.player.park()
             self.ready = True
         except Exception as e:
             self.error = f"AnyMotion 初始化失败: {type(e).__name__}: {e}"
@@ -2373,22 +2311,27 @@ class AnyMotionWorld:
         return bool(self.active or self.queue)
 
     def _pick_pad(self):
-        p = self.sim.base_pos()
-        for c in self.PAD_CANDIDATES:
-            if (c[0] - p[0]) ** 2 + (c[1] - p[1]) ** 2 >= self.MIN_PAD_DIST ** 2:
-                return c
-        return self.PAD_CANDIDATES[0]
+        return self.PAD
 
-    def _force_stand_gains(self):
-        fsm, sim = self.fsm, self.sim
-        sk = fsm.skills["FACTORY_STAND"]
-        fsm.kp_cur = np.asarray(sk.kp, float).copy()
-        fsm.kd_cur = np.asarray(sk.kd, float).copy()
-        fsm.kp_from = fsm.kp_cur.copy()
-        fsm.kd_from = fsm.kd_cur.copy()
-        fsm.blend_s = 0.0
-        fsm.blend_t = 0.0
-        sim.set_gains(fsm.kp_cur, fsm.kd_cur)
+    def _save_pose(self):
+        d = self.sim.data
+        self.saved_qpos = d.qpos.copy()
+        self.saved_qvel = d.qvel.copy()
+
+    def _restore_pose(self):
+        if self.saved_qpos is None:
+            return
+        m, d = self.sim.model, self.sim.data
+        d.qpos[:] = self.saved_qpos
+        d.qvel[:] = self.saved_qvel
+        d.ctrl[:] = 0.0
+        d.qacc_warmstart[:] = 0.0
+        mujoco.mj_forward(m, d)
+        self.sim.set_gains()
+        if self.fsm.name != "FACTORY_STAND":
+            self.fsm.switch("FACTORY_STAND", _direct=True)
+        self.saved_qpos = None
+        self.saved_qvel = None
 
     # ---- requests / queue / loop
     def request(self, idx, front=False):
@@ -2433,11 +2376,8 @@ class AnyMotionWorld:
         idx = int(self.queue.pop(0))
         pad = self._pick_pad()
         try:
-            self._force_stand_gains()
             if not self.active:
-                self.sim.set_official_robot(True)
-                self.player.enter_mode(self._ground)
-                self._entered = True
+                self._save_pose()
             info = self.player.place(idx, pad)
         except Exception as e:
             print(f"[anymotion] 启动失败 #{idx}: {type(e).__name__}: {e}", flush=True)
@@ -2449,19 +2389,13 @@ class AnyMotionWorld:
         self.last = idx
         self.pad = pad
         print(f"[anymotion] start #{idx} {info['clip']} ({info['family']}, {info['frames']}f) "
-              f"at pad {pad}  queue={len(self.queue)} loop={'on' if self.loop else 'off'}", flush=True)
+              f"at pad {pad} (same robot/env)  queue={len(self.queue)} loop={'on' if self.loop else 'off'}",
+              flush=True)
         return True
 
     def _exit(self, clear=True):
-        if self._entered or self.active:
-            try:
-                self.sim.set_official_robot(False)
-                self.player.leave_mode()
-                self.player.park()
-            except Exception as e:
-                print(f"[anymotion] 退出清理异常: {type(e).__name__}: {e}", flush=True)
+        self._restore_pose()
         self.active = False
-        self._entered = False
         self.cur = None
         if clear:
             self.queue.clear()
@@ -2472,12 +2406,12 @@ class AnyMotionWorld:
             return
         if self.active or self.busy():
             print(f"[anymotion] abort{f' ({reason})' if reason else ''}  queue={len(self.queue)} "
-                  f"loop={'on' if self.loop else 'off'}", flush=True)
+                  f"loop={'on' if self.loop else 'off'} -> restore pose", flush=True)
         self._exit(clear=clear)
 
     # ---- main-loop hooks
     def poll(self, c=None):
-        """Waiting: brake to stand if needed, start the queue once our robot is at rest."""
+        """Waiting: brake to stand if needed, start the queue once the robot is at rest."""
         if not self.ready or self.active or not self.queue:
             return
         fsm, sim = self.fsm, self.sim
@@ -2492,23 +2426,15 @@ class AnyMotionWorld:
         # other states (flip / getup / tricks / passive): wait for FACTORY_STAND
 
     def tick(self):
-        """One 50 Hz frame while active: hold our robot + 4 official 5 ms substeps."""
-        fsm, sim = self.fsm, self.sim
-        out = fsm.step(np.zeros(3))
-        sim.apply(out)
+        """One 50 Hz frame while active: official contract on the (single) robot."""
+        sim = self.sim
         d = sim.data
         self.player.begin_frame()
         for _ in range(self.player.meta["dec"]):
-            d.ctrl[sim.act] = sim._torque()
             self.player.pre_step()
             mujoco.mj_step(sim.model, d)
             self.player.post_step()
         done = self.player.end_frame()
-        if fsm.name != "FACTORY_STAND" or float(sim.upright()) < 0.80:
-            print(f"[anymotion] abort: our robot state={fsm.name} upright={float(sim.upright()):.2f}",
-                  flush=True)
-            self._exit(clear=True)
-            return False
         if not done:
             return True
         m = self.player.metrics
@@ -2536,15 +2462,12 @@ class AnyMotionWorld:
         return False
 
     def cam_target(self):
-        if not self.active:
-            return self.sim.base_pos()
-        p = self.player.d.qpos[self.player.rq:self.player.rq + 3]
-        return p
+        return self.sim.base_pos()
 
 
 def build(args):
     root = Path(args.root)
-    model = getattr(args, "model", "flat/as2w_scene_any.xml")
+    model = getattr(args, "model", "flat/as2w_scene_official.xml")
     sim = Sim(root / model)
     cfg = {"auto_glide": not args.no_auto_glide, "trick": args.trick,
            "root": str(root),
@@ -2899,9 +2822,9 @@ def main():
     ap.add_argument("--script", default="")
     ap.add_argument("--no-auto-glide", action="store_true")
     ap.add_argument("--trick", default="sit")
-    ap.add_argument("--model", default="flat/as2w_scene_any.xml",
-                    help="scene XML (default flat/as2w_scene_any.xml = unified world map + official "
-                         "AnyMotion robot; flat/as2w_scene.xml = world only, AnyMotion disabled)")
+    ap.add_argument("--model", default="flat/as2w_scene_official.xml",
+                    help="scene XML (default flat/as2w_scene_official.xml = unified world map + official "
+                         "mjlab robot ONLY; legacy dual-contract baseline: git checkout baseline-dual-contract)")
     ap.add_argument("--flat-policy", choices=["v441", "v446", "v447", "v448", "v449", "v439", "v398", "y22", "y21", "old"],
                     default="v449",
                     help="flat walking policy: v449 = L28/D6 + entry patch + rolling/soft gates (default) | "
@@ -2945,7 +2868,7 @@ def main():
         print("[mimic] 长程反复调用：播放中再次触发（键盘 y+编号 / 手柄 R2 组合 / R3）→ 排队（≤24）；"
               "z 或 L2+R3 = 循环开/关；y0 = 循环开/关；R2+R3 / R3 = 重放；L3 / L2+L3 = 列表")
         print("[mimic] 键盘: y + 编号(1-104) + 回车（y? 列表，Esc 取消）；L2 单独按住 = 精细速度 ×0.4；"
-              "AnyMotion 在本体地图/同一窗口内运行（flat/as2w_scene_any.xml）")
+              "AnyMotion 在本体地图/同一窗口内运行（统一模型 flat/as2w_scene_official.xml；官方机器人+官方环境/PD/PMSM）")
         return
 
     if args.gamepad_test > 0:

@@ -20,7 +20,7 @@ class Args:
     pass
 
 
-SCENE = _os.environ.get("AS2W_TEST_SCENE", "flat/as2w_scene.xml")
+SCENE = _os.environ.get("AS2W_TEST_SCENE", "flat/as2w_scene_official.xml")
 
 
 def build(policy="v441", hdg=False):

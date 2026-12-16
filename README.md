@@ -2,7 +2,7 @@
 
 轮足机器人 **AS2-W** 的 MuJoCo 仿真 FSM 演示平台：统一世界地图（实验室楼梯 / 台阶 B、C / 旧石阶 / 碎石路 / 圆锥 / 沙水泥 / 障碍测试带）+ 平地策略 **Y23 v449**（L28/D6 权重 + 楼梯前轮减速入口 + soft-gate）+ 后空翻 / 侧空翻 / 特技 + DualSense 手柄与键盘控制 + 运动日志 / 验收脚本。
 
-> 代码仓库：<https://github.com/YuTaoV5/as2w-fsm>（public；2026-12-16 整理版；AnyMotion(104) 已并入 FSM 本体世界/窗口，可排队/循环/重放长程调用；Stunt42 因中间轨迹不达标已全部移除；**官方 mjlab 配置/资产包与全局统一迁移方案见 `official_mjlab/README.md` 与 `docs/global-unify-mjlab-plan-20261216.md`，迁移尚未开始**）
+> 代码仓库：<https://github.com/YuTaoV5/as2w-fsm>（public；2026-12-16 整理版；AnyMotion(104) 已并入 FSM 本体世界/窗口，可排队/循环/重放长程调用；Stunt42 因中间轨迹不达标已全部移除；官方 mjlab 配置/资产包见 `official_mjlab/README.md`；**全局统一迁移已开始（分支 `unify-official-mjlab`，进行中）**：核心/翻/旋转/起身/AnyMotion 通过，v449 楼梯与部分 STUNT 未过门（见 `docs/global-unify-migrate-status-20261216.md`）；`main` 与 P3 线上仍为双合同基线 `f38ea78` / tag `baseline-dual-contract`）
 > **SIM_ONLY**：本仓库是仿真侧代码与数据；真机动作必须按现场许可另行执行，仿真通过 ≠ 实机可用。
 > 本页顶部为**当前状态**；「历史记录」按时间追加（2026-12-08 起），其中旧文件名/路径按当时布局，当前布局以本页为准。
 
@@ -29,16 +29,18 @@
 
 ### 官方 mjlab 配置与资产包 + 全局统一计划（2026-12-16）
 
-- **决策**：全局统一成官方 mjlab 配置（机器人/环境/接触/控制/AnyMotion 全部用官方合同；14×12 m 世界地图保留）。**按要求先打包与总结，再迁移** → **迁移尚未开始**；当前默认仍是双合同基线（`fe16cae`，本机 Y23 机器人 + FSM 环境；AnyMotion 用官方 `robot/*` + 官方环境）。
+- **决策**：全局统一成官方 mjlab 配置（机器人/环境/接触/控制/AnyMotion 全部用官方合同；14×12 m 世界地图保留）。
+- **迁移状态（2026-12-16 更新）**：**已开始，进行中**（分支 `unify-official-mjlab`）。核心已迁移：默认模型 `flat/as2w_scene_official.xml`（世界 + 仅官方机器人 + 官方选项/接触/PD/PMSM）；AnyMotion/平走/后空翻/侧空翻/SPIN/FACTORY_STAND/GETUP/部分特技通过；**v449 楼梯/入口/石阶与部分 STUNT 未过门**（根因：官方 primitive 碰撞机器人 + 训练合同失配 → 需按新合同重训 v449/STUNT 残差）。**`main` 与 P3 线上仍为双合同基线 `f38ea78`（tag `baseline-dual-contract`）**，未合并、未切线上。详见 [`docs/global-unify-migrate-status-20261216.md`](docs/global-unify-migrate-status-20261216.md) 与 `eval/migration_20261216/`。
+- 下述 `official_mjlab/` 与归档为**迁移前冻结基线**（SHA 校验不变）；迁移后不重打包。
 - **总结文档**：`official_mjlab/README.md`（配置快照/资产清单/哈希/验证/使用/边界）；机器可读：`official_mjlab/official_mjlab.json`（约 74 KB）；官方机器人独立 MJCF：`official_mjlab/robot_as2w_official.xml`（`robot/*` + 官方选项/执行器/8 excludes/keyframe；无地形；`meshdir=../flat/meshes`）；`official_mjlab/provenance.json`；`official_mjlab/SHA256SUMS`（139 条）。
 - **归档**：`dist/as2w-official-mjlab-20261216.tar.gz`（42.3 MB，166 文件，自包含；SHA-256 `24dcb052bd795ff11d1f35c790b206d9aa2b4eb7e5120d25d2e63d91c1ca8053`，见 `.sha256`）。解压后根目录 `as2w-official-mjlab-20261216/`，`sha256sum -c SHA256SUMS` 可校验（165 条全过）；内含 `official_mjlab/`、`assets/anymotion/`（policy + 104 refs + scene/323/spec/...）、`flat/`（世界+组合模型+meshes+src）、`tools/`、`eval/anymotion/`（复跑与配置实验）、`docs/`。
-- **迁移方案**：`docs/global-unify-mjlab-plan-20261216.md`（S0–S5 阶段、逐技能影响、验收门、回退、AGENTS §1.2 训练合同/版本合规、D1–D6 前置决策）。**开始迁移前需确认 D1–D6**（回退保留、v449/GETUP 是否重训、迁移范围、AnyMotion 播完位置、世界保留、官方增益为唯一增益）。
+- **迁移方案**：`docs/global-unify-mjlab-plan-20261216.md`（S0–S5 阶段、逐技能影响、验收门、回退、AGENTS §1.2 训练合同/版本合规、D1–D6 前置决策）。用户已指示"开始迁移"，按建议默认执行 D1–D6（D1 保留回退 tag；D2 确认 v449/STUNT 需按新合同重训；D3 分阶段；D4 AnyMotion 播完回原位置；D5 保留世界；D6 官方固定增益为唯一增益）。
 - **重新生成**：`python tools/pack_official_mjlab.py`（确定性归档 mtime=0；`--no-archive` 只生成元数据）。
 
 ### 当前默认与开关
 | 项 | 默认 | 说明 |
 |---|---|---|
-| 地图模型 | **`flat/as2w_scene_any.xml`** | 统一世界地图 + 我们的 Y23 机器人 + 官方 AnyMotion 机器人（`robot/*`，同一模型/同一查看器）；`flat/as2w_scene.xml` 为仅世界地图（`--model flat/as2w_scene.xml` 可回退，AnyMotion 不可用） |
+| 地图模型 | **`flat/as2w_scene_official.xml`**（统一迁移分支） | 世界地图 + **仅官方 `robot/*` 机器人** + 官方选项/接触/affine PD/PMSM；AnyMotion 与全部 FSM 技能共用同一机器人/环境。**main/P3 基线**仍为 `flat/as2w_scene_any.xml`（世界+旧 Y23+官方机器人，双合同）；旧 `flat/as2w_scene.xml` 为仅世界地图 |
 | `--flat-policy` | **v449** | L28/D6 权重 + 前轮减速入口 + 起始滚动门控 + 软入口门控（`v449-L28-D6 soft-gate`）；包内 `UNEVALUATED`，仅本机联调 |
 | 速度包络 | vx **+1.2 / −0.8**，vy **±0.4**，wz **±0.8** | 满摇杆/满键即满能力；L2 慢速 ×0.4；R3=重放 AnyMotion、L3=列表、R2/L2 组合见 AnyMotion |
 | 航向辅助 | 关 | v441..v449 按包内合同跑 raw graph；`--heading-assist` 可开（v398 默认开） |
@@ -64,6 +66,8 @@
 **家族（104 个）**：pitch 35（前后空翻 180–810°）、twist 18（空翻+转体 180°）、roll 18（左/右侧滚 360°）、jump 27（原地跳 + yaw 180°/360°）、transition 6（F2H/F2Q/H2F/H2Q/Q2F/Q2H）；完整编号见 `y?` / `--list-skills` / `assets/anymotion/clips.json`。
 
 **并入 FSM 本体（2026-12-16 起；不再开独立窗口/外部进程）**
+- **统一迁移分支 `unify-official-mjlab`（2026-12-16，进行中）**：AnyMotion 与 FSM 技能**共用同一官方机器人/官方环境/官方 PD+PMSM**（`flat/as2w_scene_official.xml`）；不再有第二台机器人/环境/接触切换；触发时机器人到空地 (6,−8) 参考帧 0 播放，播完/打断**恢复原位置与姿态**并回到 FACTORY_STAND（D4）；in-world 单会话 104 clip：104/104 strict/full（51 s，结束 FS up 1.0）。当前阻塞/未过门项见 `docs/global-unify-migrate-status-20261216.md`。
+- 以下为**双合同基线（`main`/P3，tag `baseline-dual-contract` = `f38ea78`；历史/回退）**说明：
 - 默认模型 `flat/as2w_scene_any.xml` = **同一个世界地图 + 我们的 Y23 机器人 + 官方 mjlab AS2W 机器人（`robot/*`）**（`flat/make_any_scene.py` 从 `flat/as2w_scene.xml` + `assets/anymotion/scene.xml` 生成）。**同一进程、同一查看器窗口**；AnyMotion 播完自动回到 FACTORY_STAND，可继续用 v449 走、空翻等。
 - 触发时若在走：先刹停 → FACTORY_STAND → 站定；我们的机器人留在原地保持 FACTORY_STAND（kp200/kd4）；官方机器人瞬移到空地 (6,−8)（若我们的机器人靠近则换候选空地）按官方合同跑，相机跟随它，结束后相机回到我们的机器人；官方机器人停到 (40,0) 并关闭碰撞（不参与解算器）。**本体技能与单机器人地图等价**：实测平地/空翻 max|dpos| 1e-13–1e-8、状态逐帧一致（楼梯接触密集属混沌放大 ~cm 级，但爬顶状态/结果一致；回归见 `tests/test_anymotion_world.py`、`AS2W_TEST_SCENE`）。
 - 官方合同保真（**双合同隔离**，不是全局统一；差异与实验见 [`docs/anymotion-inworld-config-20261216.md`](docs/anymotion-inworld-config-20261216.md)）：AnyMotion 用**官方 `robot/*` 机器人模型**（primitive 碰撞 condim6 + 8 条 excludes、armature 0.026/0.038、affine PD kp≈102.6/150 kd≈6.53/9.55、轮 kd0.5、每 5 ms PMSM 包络裁剪）与**官方环境**（`dt=0.005 implicitfast iters=10 ls=20 tol=1e-8`；地形/本机 solref 从 FSM 的 0.007 临时恢复 0.02 → 官方机器人-地面接触 solref = avg(0.02, 0.01)=0.015；地面 µ 显式设 1.0，实际接触 µ=max(机器人 1.0, 地面 0.62)=1.0，两者本就一致）；播完恢复 FSM 的 `1.25 ms/Euler/(0.007,1)`。本机机器人（v449 kp55/2 等）**继续用已验收的 FSM 合同**：AnyMotion 播放时它只保持 FACTORY_STAND（kp200/kd4、接触 0.02、upright_min≈0.99–1.00）。PMSM 包络每 5 ms 子步裁剪、`--hold 1.0`、严格指标（`drot<30° / ori_end<30° / z_max<0.0874 m / xy_end<0.35 m / tracked_to_end`）全部对齐官方 `export_web_reuse.py`/`eval.py`。**不依赖 anymotion-src/torch/mjlab**；FSM 自身 venv（P3：mujoco 3.2.3 + ORT 1.23.2）即可运行，不再需要 supermimic/外部 runner。
@@ -105,13 +109,13 @@
 |---|---|
 | `as2w_fsm.py`、`run.sh` | 入口（保持在根目录，`./run.sh` 直接可用）：MuJoCo 封装、地图/相机/配色、技能（FLATWALK v449/v446/v447/v448、FACTORY_STAND、GETUP、TRICKS、BACKFLIP、SIDEFLIP、SPIN、STUNT 旧 11 个）、**AnyMotion 本体世界播放器 `AnyMotionWorld`**（队列/循环/重放 + `MimicCombo` 组合键 + 相机切换 + 选项/摩擦/solref/接触切换）、FSM（混合/空翻队列/楼梯对正/倾倒保护/输入过滤）、手柄与键盘、运动日志 |
 | `official_mjlab/`、`dist/` | **官方 mjlab 配置/资产包**：`README.md`（总结）、`official_mjlab.json`（机器可读配置）、`robot_as2w_official.xml`（官方机器人独立 MJCF）、`provenance.json`、`SHA256SUMS`；`dist/as2w-official-mjlab-20261216.tar.gz`（42.3 MB / 166 文件，自包含，SHA-256 `24dcb052…`）；生成脚本 `tools/pack_official_mjlab.py`；迁移方案 `docs/global-unify-mjlab-plan-20261216.md` |
-| `flat/` | **唯一世界地图** `as2w_scene.xml`（14×12 m：实验室楼梯 17/15/15/13 cm+平台+坡道、台阶 B/C、旧石阶+下坡、碎石路、4 圆锥、沙/泥/水、障碍测试带、边界墙、5 个总览相机）；`make_world.py`（读 `flat/src/as2w_terrain_lab.xml` 生成，`python flat/make_world.py` 可逐字节复现当前地图）；**`as2w_scene_any.xml`（FSM 默认模型 = 上述地图 + 官方 AnyMotion `robot/*` 机器人，`make_any_scene.py` 生成，可复现）**；`flat/src/` 生成源与旧地图；`flat/meshes/*.STL` 机器人网格（**运行必需**） |
+| `flat/` | **统一迁移模型** `as2w_scene_official.xml`（世界 + 仅官方机器人；`make_official_scene.py` 生成）；**唯一世界地图** `as2w_scene.xml`（14×12 m：实验室楼梯 17/15/15/13 cm+平台+坡道、台阶 B/C、旧石阶+下坡、碎石路、4 圆锥、沙/泥/水、障碍测试带、边界墙、5 个总览相机）；`make_world.py`（读 `flat/src/as2w_terrain_lab.xml` 生成，`python flat/make_world.py` 可逐字节复现当前地图）；**`as2w_scene_any.xml`（FSM 默认模型 = 上述地图 + 官方 AnyMotion `robot/*` 机器人，`make_any_scene.py` 生成，可复现）**；`flat/src/` 生成源与旧地图；`flat/meshes/*.STL` 机器人网格（**运行必需**） |
 | `policies/` | ONNX 策略与运行时资产：`v449/v448/v447/v446/v441/v439/v398/v346`、`y22_kd1`、`y21`、`getup16/18`、`backflip`、`sideflip_actor.npz`、`stunt*.onnx`、`flatstep/landing/bipedstand/glide*/stair20/b22v3b2` 等；各版本 `*_MANIFEST.json` / `*_deploy.yaml` / `*_actual_runtime_flags.json` / `*_README.md` |
 | `assets/` | 空翻/特技参考资产：`backflip-reference.npz`、`sideflip-reference.npz`、`spin_tapes.npz`、`sideflip/`（`actor_numpy.py`、`actor_weights.npz`、参考轨迹）、`stunt/*.npz`（11 个参考动作）——空翻/特技/旋转运行所需；**`anymotion/`**：AnyMotion 官方 104 技能（`policy.onnx` 30 MB、`reference/*.bin` 104 条、`scene.xml`、`scene_323.xml`（mujoco 3.2.3 兼容副本）、`policy_spec.json`、`clips.json`）；|
-| `tests/` | 回归与诊断：`verify_v441.py` / `verify_v398.py` / `verify_y22.py`、`test_entry_v447/448/449.py`、`test_flip_chain.py`、`test_stair_assist.py`、`test_stairs_lane.py`、`diag_stairs2.py`、`diag_stair_fail.py`、`diag_stair_fail449.py`、`test_gamepad_unit.py`、`test_v398_unit.py`、**`test_mimic_combo.py`**（键盘/手柄组合键 + AnyMotion 索引 + Stunt42 已移除检查）、**`test_anymotion_world.py`**（本体世界 AnyMotion：模型等价、strict、清理、队列/循环顺序）、`pad_sim.py`、`replay_log449.py`、`extra449.py` |
+| `tests/` | 回归与诊断：`verify_v441.py` / `verify_v398.py` / `verify_y22.py`、`test_entry_v447/448/449.py`、`test_flip_chain.py`、`test_stair_assist.py`、`test_stairs_lane.py`、`diag_stairs2.py`、`diag_stair_fail.py`、`diag_stair_fail449.py`、`test_gamepad_unit.py`、`test_v398_unit.py`、**`test_mimic_combo.py`**（键盘/手柄组合键 + AnyMotion 索引 + Stunt42 已移除检查）、**`test_anymotion_world.py`**（统一模型合同/官方机器人/环境 + in-world AnyMotion strict/姿态恢复/队列循环；迁移后重写）、`pad_sim.py`、`replay_log449.py`、`extra449.py` |
 | `tools/` | **`anymotion_core.py`**（AnyMotion 合同/指标 + 官方 `robot/*` 机器人玩家，FSM 与 runner 共用）、**`anymotion_run.py`**（独立 AnyMotion 批量复验/对照运行器：单条/`--all`/`--compare`，官方场景；mujoco≥3.11 用 `scene.xml`，否则回退 `scene_323.xml`）、**`pack_official_mjlab.py`**（官方 mjlab 配置/资产打包 + 归档生成）、`make448.py` / `make449.py`（v448/v449 ONNX 图手术，含逐字节回退自检）、`make_world_videos.py` / `make_demo_videos.py` / `make_stair_video.py`（视频生成，需 `imageio[ffmpeg]`）；`tools/patches/` 历史开发补丁脚本；`tools/legacy/` 旧脚本（侧空翻 hold 审计、stunt 扫描、旧地图生成等，按旧 P3 布局写死路径，仅存档） |
-| `eval/` | `eval/y23/`（v441 网格复现：`grid441.py`/`pair441.py`/`all441.csv` 等 + `entry_v446_v447_v448/` 入口日志与 4 版 grid CSV）、`eval/y22/`、`eval/official/`（官方对照脚本）、`eval/real_course/`（实验室真实楼梯 XML）、**`eval/anymotion/`**（AnyMotion 官方 104 技能复现证据 + 本仓库 XML 复跑 CSV + **本体世界单会话 104 复跑** `inworld_rerun.csv`/`.log` + **`config_experiments_20261216/`（AnyMotion/FSM 配置对比实验 4×104 + 本机技能双环境实验）** + README）、**`eval/stunt_mimic/`**（已移除的 Stunt42 的历史复现记录，仅存档）；详见 `eval/README.md` |
-| `docs/` | 诊断/交付报告：后空翻落地、侧空翻失败修复/独立复核/两版对比、特技失败数据、执行层-vs-包内仿真对拍、`anymotion-inworld-config-20261216.md`（官方 mjlab 配置 vs FSM 本体配置差异 + 实验结论）、**`global-unify-mjlab-plan-20261216.md`（全局统一成官方 mjlab 配置的迁移方案）** |
+| `eval/` | `eval/y23/`（v441 网格复现：`grid441.py`/`pair441.py`/`all441.csv` 等 + `entry_v446_v447_v448/` 入口日志与 4 版 grid CSV）、`eval/y22/`、`eval/official/`（官方对照脚本）、`eval/real_course/`（实验室真实楼梯 XML）、**`eval/anymotion/`**（AnyMotion 官方 104 技能复现证据 + 本仓库 XML 复跑 CSV + 本体世界单会话 104 复跑 `inworld_rerun.csv`/`.log` + `config_experiments_20261216/`）、**`eval/migration_20261216/`**（全局统一迁移验证日志 + 调参/诊断脚本）、**`eval/stunt_mimic/`**（已移除的 Stunt42 的历史复现记录，仅存档）；详见 `eval/README.md` |
+| `docs/` | 诊断/交付报告：后空翻落地、侧空翻失败修复/独立复核/两版对比、特技失败数据、执行层-vs-包内仿真对拍、`anymotion-inworld-config-20261216.md`（官方 mjlab 配置 vs FSM 本体配置差异 + 实验结论）、**`global-unify-mjlab-plan-20261216.md`（迁移方案）、**`global-unify-migrate-status-20261216.md`（迁移状态/阻塞项/下一步）** |
 | `data/` | 诊断数据：`backflip_diag*.csv`、`sideflip_*` CSV/PNG/npz、`stunt_gui_*`、`stunt_run7_1325/`（特技 run7 交付包）、`glide*_contract.json` |
 | `logs/` | 关键评估日志：`entry447/448/449.log`、`flip_base.log`、`flip_after*.log`、`verify_v398_rerun_20261216.log` |
 | `videos/` | 演示视频与截图 |
@@ -149,6 +153,7 @@ P3 上把 `python` 换成 `/home/robot/venvs/mujoco/bin/python`（`run.sh` 已�
 - 斜着从其他方向硬上/被侧向推上 1.2 m 宽实验室楼梯仍可能摔（入口对正只在楼梯走廊内生效）。
 - 真机/CPRO 部署与 C++ 对拍不在本仓库范围。
 - **Stunt42 已全部移除**（2026-12-16 按反馈）：只按"末态稳定 / 交付包 functional"筛的 6 个，中间动作（翻转/跟踪）并不达标，不能作为技能库；42 个原始权重的复现记录存档在 `eval/stunt_mimic/`，FSM 不再加载。旧的 `j..p` 11 个 STUNT 演示键（上一代交付）未动，如需一并清理说一声。
+- **全局统一迁移（进行中，分支 `unify-official-mjlab`）**：默认模型已切 `flat/as2w_scene_official.xml`（世界 + 仅官方机器人 + 官方环境/PD/PMSM）；平走/空翻/侧空翻/SPIN/FS/GETUP/AnyMotion/部分 TRICKS+STUNT 通过；**v449 楼梯/入口/旧石阶/慢速爬楼与 STUNT 2/4/5/6/8/11 未过门**（诊断：非增益/PMSM/自碰撞/armature/solref 单点，指向 primitive 碰撞机器人 + 训练合同失配 → 需按新合同重训 v449/STUNT 残差；`docs/global-unify-migrate-status-20261216.md`）。`main`/P3 仍为基线 `f38ea78`（tag `baseline-dual-contract`）。
 - **AnyMotion**（2026-12-16 起并入本体世界/窗口）：在 `flat/as2w_scene_any.xml` 同一世界/查看器内运行（官方 `robot/*` 机器人 + 我们的地图，官方机器人使用空地 (6,−8) 及候选空地），不再依赖 `mujoco>=3.11`/supermimic/外部进程；FSM venv（mujoco 3.2.3 + ORT 1.23.2）下官方场景与本体世界均复跑 104/104 strict/一致。未做 self-collision 审计与 GPU strict；XML 场景与官方 MJB 有毫米/小角度级差异（104/104 结论一致）；官方机器人只做固定动作播放，不并入 FLATWALK 合同；其存在时本机 FSM 行为与单机器人地图数值等价（接触密集楼梯混沌放大 ~cm 级）；`--model flat/as2w_scene.xml` 时 AnyMotion 不可用；`tools/anymotion_run.py` 独立 viewer 仍保留（3.11 退出用 `os._exit(0)` 规避段错误）。
 
 ---
@@ -1363,3 +1368,20 @@ cand        = (beforeRear | softCand449) & rearOk        # 下游不变
 **配置事实（官方 mjlab as2w）**：26 kg；16 个 affine 执行器：腿 hip/thigh kp 102.644 kd 6.53451、calf kp 150.018 kd 9.55044（±60/90），轮速度伺服 kd 0.5（±15）；每 5 ms PMSM 裁剪（knee 0.70、w_max 25/25/16.67/98.47）；选项 dt 0.005/implicitfast/iters 10/ls 20/tol 1e-8；地形 1.0 摩擦；机器人-地面接触 `dim 6、µ 1.0、solref 0.015`；`obs_hist[10,60]+goal[470]→action[16]`；strict `|drot|<30°、ori_end<30°、z_max<0.0874 m、xy_end<0.35 m、tracked_to_end`；hold 1.0 s。
 
 **状态**：打包/文档/方案完成；**迁移未开始**（按"做之前先打包总结"）。当前默认仍为双合同基线 `fe16cae`，P3 GUI 运行中；开始迁移前需确认 D1–D6（见迁移方案 §7）。
+
+### 2026-12-16（十三）开始全局统一官方 mjlab 配置（分支 `unify-official-mjlab`，进行中）
+
+**用户**：全局统一成官方 mjlab 配置，开始迁移（D1–D6 按建议默认）。
+
+**已完成（分支 `unify-official-mjlab`）**
+- 统一模型：`flat/make_official_scene.py` → `flat/as2w_scene_official.xml` = 我们的 14×12 m 地图 + **仅官方 `robot/*`**（31 primitive 碰撞 condim6 + 8 excludes、armature 0.026/0.038、16 官方 affine 执行器、官方选项 5 ms implicitfast 10/20、接触 dim6/µ1.0/solref 0.015）；无运行时掩码/solref/摩擦/增益改写；旧 Y23 机器人退役（模型保留回退）。
+- `Sim` 重写：官方 affine PD（kp 102.644/150.018、kd 6.5345/9.5504、轮 kd 0.5）固定；每 5 ms 子步 PMSM 裁剪；`set_gains()` 忽略技能增益；PASSIVE 保留阻尼安全态。
+- `AnyMotionWorld` 简化：唯一机器人即 AnyMotion 机器人；会话保存/恢复姿态；无环境切换/无第二机器人；队列/循环/打断保持；in-world 单会话 104 clip 104/104 strict（51 s）。
+- 技能在官方合同下的重调：`Backflip.REF_SCALE=1.2`（tape 绕 STAND 放大；zmax 0.712、落点 (5.89,−8.00)）；`SideFlip` 用完整 120 帧 tape（`H_START=120/WAIT=0.05`，旧 gain-scheduled hold 在固定增益下失效）；`FSM.FLIP_REST_UP=0.995`（侧空翻后残余 roll 衰减慢，避免排队后空翻带 roll 起飞）；`Spin.SUBSTEP=True`（官方 5 ms 物理 ×4 子步内环）。
+- 测试/默认：`tests/test_anymotion_world.py` 重写；`test_mimic_combo` 改统一断言；测试默认模型改 `flat/as2w_scene_official.xml`（`AS2W_TEST_SCENE` 可覆盖）；状态文案更新。
+- 证据：`eval/migration_20261216/`；总结：`docs/global-unify-migrate-status-20261216.md`。
+
+**验证（P3）**
+- 通过：统一模型合同（`test_anymotion_world`）；AnyMotion 统一模型 104/104（独立 runner + in-world 单会话）；姿态恢复/队列/循环/abort；**flip chain 17 OK + 1 故意 PASSIVE**；SPIN 通过；FACTORY_STAND/低姿态恢复/GUTUP(从 PASSIVE)/TRICKS 4 项/STUNT 1,3,7,9,10；平地 12 项+停 3 s、碎石、圆锥、障碍带/走廊；`test_mimic_combo`、`test_gamepad_unit`、`test_v398_unit` 通过。
+- **未过门（阻塞）**：实验室楼梯/旧石阶/入口/慢速爬楼（`test_stair_assist` 7 OK/46 FAIL；`verify_v441` lab 4/4、lab yaw 8/8 失败；`test_entry_v449` 11 FALL）；STUNT 2/4/5/6/8/11 失败。根因诊断（`diag_stairs_unified.py`）：旧增益/轮 kd/无自碰撞/无 armature/solref 0.007/无 PMSM/无楼梯辅助/变速全部无法上 lab 楼梯（最好 no-armature xmax 1.24）→ **primitive 碰撞机器人 + v449/STUNT 训练合同失配** → 需按官方机器人+官方环境/PD/PMSM 重训/重导 v449 家族与 STUNT 残差（新 policy_id，AGENTS §1.2）。
+- **状态**：`main` 与 P3 线上仍为双合同基线 `f38ea78`（tag `baseline-dual-contract`，GUI PID 2571425）；统一分支预览在 `/home/robot/as2w_fsm_unified`。未合并、未切线上；S4 重训后按全量门再合并。

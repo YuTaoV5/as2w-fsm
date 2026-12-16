@@ -12,7 +12,7 @@ class Args:
 
 
 def build(policy="v449", hdg=False):
-    a = Args(); a.root = "."; a.no_auto_glide = False; a.trick = "sit"; a.model = "flat/as2w_scene.xml"
+    a = Args(); a.root = "."; a.no_auto_glide = False; a.trick = "sit"; a.model = _os.environ.get("AS2W_TEST_SCENE", "flat/as2w_scene_official.xml")
     a.flat_policy = policy
     a.no_heading_assist = not hdg
     a.heading_assist = hdg
