@@ -54,6 +54,7 @@
 | `x?` / `y?` | 列表 | — | 终端 | 打印编号 + 名称 + 家族 + 帧数（Stunt42 带 P/F/T 通过标记） |
 | 手柄 `R3` | 重放 | — | — | 重放上一次用 `x`/`y` 选中的 Stunt42 / AnyMotion（选择本身在键盘输） |
 | `Esc` / 其它字母 | 取消 | — | — | `Backspace` 退格；编号最多 3 位 |
+- 组合键可在**终端**或**查看器窗口**里输入（点一下查看器窗口后：字母/数字直接可用，Enter/Esc/Backspace/`?` 已做 GLFW 键码映射；`/` 视为 `?`）。
 
 - 示例：按 `x` `3` `3` `回车` → Stunt42 #33（唯一 `pass`/`pass_track` 的 `Q2Q_jump_s0_100iter_redo`）；按 `y` `1` `0` `0` `回车` → AnyMotion #100（`Q2Q_jump`）在独立窗口回放。组合键占用 `x`/`y` 两个字母；`s` 仍是倒车。
 - 无窗口：`./run.sh --headless --script "FACTORY_STAND:0.6,STUNTRUN:33:5,ANYMOTION:100:0"`（`STUNTRUN:编号:秒` 在本体模型跑；`ANYMOTION:编号` 调外部 runner，秒数忽略）。

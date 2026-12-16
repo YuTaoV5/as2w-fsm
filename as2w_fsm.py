@@ -2953,8 +2953,15 @@ def main():
             req["log"] = True
 
     def key_cb(key):
+        # GLFW key codes from the viewer window: map the special keys used by the
+        # skill-combo palette so x/y + digits + Enter / ? / Esc / Backspace work
+        # there as well as in the terminal (letters/digits arrive as ASCII).
+        special = {256: "\x1b", 257: "\r", 258: "\r", 259: "\x7f", 47: "?"}
         try:
-            apply_key(chr(key))
+            if key in special:
+                apply_key(special[key])
+            else:
+                apply_key(chr(key))
         except Exception:
             pass
 
