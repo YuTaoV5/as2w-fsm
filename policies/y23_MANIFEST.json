@@ -1,0 +1,24 @@
+{
+  "policy_id": "AS2W-Y23-SIM",
+  "model_version": "v398-sim-r1",
+  "model": "v398.onnx",
+  "model_sha256": "27fa83f817ddc61a2384d1b5a6e0e400e601dfbff39d616d44984c8f9ad2fc16",
+  "motion_gate": "CLOSED",
+  "version_assertion": "manifest + SHA256 only, no embedded version",
+  "package_status": "SIM_ONLY",
+  "baseline_sha256": "983def5b2bff337dab82456806fef77c66f56b273b5dbdc1ee07b4620492c302",
+  "evidence": [
+    "shared398.md",
+    "shared_audit.csv",
+    "novel_audit.csv",
+    "post398.csv",
+    "near398.csv",
+    "slope398.csv",
+    "v398_switch_audit.json",
+    "Y23-progress.md"
+  ],
+  "opset": 17,
+  "cpp_parity": "missing",
+  "full_graph_torch_parity": "missing",
+  "checkpoint_chain": "partial, y23_export_d60/export.json describes stair subgraph only"
+}

@@ -1,0 +1,16 @@
+{
+  "history": "6 frames newest first, first frame repeated",
+  "frame": [
+    "0:3 body gyro *0.25",
+    "3:6 projected gravity",
+    "6:9 vx vy wz unscaled, no correction in grid441",
+    "9:25 joint error (wheel positions zero)",
+    "25:41 signed joint velocity *0.05 including wheels",
+    "41:57 previous raw action"
+  ],
+  "memory": "zeros on episode reset, feed next_memory unchanged each tick",
+  "mode": "automatic in graph, no manual selector",
+  "wrapper": "v441 interface retained. Optional heading assist is external. No v446 evaluation.",
+  "servo": "multiply raw action by [.5,1,1]*4+[.5]*4 before mj_strict.apply, clip scaled action +/-100, then leg default + .25*a and wheel 10*a",
+  "hardware_safety": "absent"
+}

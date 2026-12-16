@@ -1,0 +1,1250 @@
+# AS2-W MuJoCo FSM（as2w-fsm）
+
+轮足机器人 **AS2-W** 的 MuJoCo 仿真 FSM 演示平台：统一世界地图（实验室楼梯 / 台阶 B、C / 旧石阶 / 碎石路 / 圆锥 / 沙水泥 / 障碍测试带）+ 平地策略 **Y23 v449**（L28/D6 权重 + 楼梯前轮减速入口 + soft-gate）+ 后空翻 / 侧空翻 / 特技 + DualSense 手柄与键盘控制 + 运动日志 / 验收脚本。
+
+> 代码仓库：<https://github.com/YuTaoV5/as2w-fsm>（public；2026-12-16 整理版，单 commit 干净快照）
+> **SIM_ONLY**：本仓库是仿真侧代码与数据；真机动作必须按现场许可另行执行，仿真通过 ≠ 实机可用。
+> 本页顶部为**当前状态**；「历史记录」按时间追加（2026-12-08 起），其中旧文件名/路径按当时布局，当前布局以本页为准。
+
+## 快速开始（当前状态 2026-12-16）
+
+### 运行环境
+- Linux（P3 机：`robot@<P3-IP>`，venv `/home/robot/venvs/mujoco`，mujoco 3.2.3 / numpy / onnxruntime / onnx）
+- 图形：X11 `DISPLAY=:1`（`run.sh` 自动检测并关 DPMS）；无窗口可用 `--headless`
+- 手柄：DualSense（USB），纯 Python 读 `/dev/input/event*`（无需 ROS / evdev 包）
+- 安装依赖：`pip install -r requirements.txt`（视频导出另需 `imageio[ffmpeg]`）
+
+### 启动
+```bash
+# 图形界面 + 键盘 + 手柄（自动识别）
+./run.sh
+
+# 指定平地策略（默认 v449；可回退）
+./run.sh --flat-policy v448      # 或 v447 / v446 / v441 / v439 / v398 / y22 / y21 / old
+
+# 无窗口脚本模式（示例：走近 1.0 m/s → 后空翻 → 侧空翻）
+./run.sh --headless --cmd 0.6,0,0 --script "FACTORY_STAND:0.5,FLATWALK:2,BACKFLIP:3,SIDEFLIP:3,FACTORY_STAND:3"
+```
+同步到 P3：把**整个仓库**放到 `/home/robot/as2w_fsm`（入口仍是根目录的 `run.sh` / `as2w_fsm.py`；`flat/`、`policies/`、`assets/` 用相对路径引用）。新布局已在 P3 的 `/home/robot/as2w_fsm_new` 完整回归（smoke / gamepad / v398 / stair / flip 全过）；线上旧实例仍在旧布局目录，切换时停掉 GUI 后整体替换即可。
+
+### 当前默认与开关
+| 项 | 默认 | 说明 |
+|---|---|---|
+| `--flat-policy` | **v449** | L28/D6 权重 + 前轮减速入口 + 起始滚动门控 + 软入口门控（`v449-L28-D6 soft-gate`）；包内 `UNEVALUATED`，仅本机联调 |
+| 速度包络 | vx **+1.2 / −0.8**，vy **±0.4**，wz **±0.8** | 满摇杆/满键即满能力；L2 慢速 ×0.4；R2/R3/L3 不用 |
+| 航向辅助 | 关 | v441..v449 按包内合同跑 raw graph；`--heading-assist` 可开（v398 默认开） |
+| 楼梯辅助 | 开 | 入口对正/居中 + 上台阶自动爬完（`--no-stair-assist` 关闭对照） |
+| 手柄高速抖动过滤 | 开 | `|vx|≥0.6` 时忽略 `|vy|<0.2`、`|wz|<0.12`（`--no-input-filter` 关闭） |
+| 空翻 | 先刹停 → FACTORY_STAND 0.2 s → 起跳 | 走/滑行中按 L1/R1 也可以；连续按进入队列（≤5）；落地站定后才交回 FACTORY_STAND |
+| 倾倒保护 | 开 | 平地/站立倾倒 → PASSIVE（空翻/起身/SPIN 期间豁免） |
+
+### 按键与手柄
+- **键盘（焦点在终端）**：`W/S` vx、`A/D` vy、`Q/E` wz（可组合）；`空格`停、`0`被动、`1`起身、`2`走、`3/4/5/9`坐/摇/扭/跳、`6`后空翻、`t`旋转、`f`侧空翻、`j..p`特技、`8`官方站姿、`R`重置、`L`日志、`C`力矩配色；鼠标左键拖 = 转视角。
+- **手柄**：左摇杆走（满=+1.2/−0.8，vy ±0.4）、右摇杆转（±0.8）、`L2` 慢速、`X` 停、`O` 站（行走中会先刹停再站）、`△` 起身、`□` 走、`L1` 侧空翻、`R1` 后空翻、方向键 ↑跳 ↓坐 ←扭 →摇、`Select` 被动、`Start` 重置、`PS` 停；`--no-gamepad`、`--gamepad-dev`、`--gamepad-test`、`--gamepad-debug`。
+- 空翻进行中的 O/□/△/特技请求会被忽略（PASSIVE/`reset` 立即生效）；上台阶自动爬完期间同样忽略这些请求（可排队空翻，爬完到平台再翻）。
+
+### 目录结构
+| 路径 | 内容 |
+|---|---|
+| `as2w_fsm.py`、`run.sh` | 入口（保持在根目录，`./run.sh` 直接可用）：MuJoCo 封装、地图/相机/配色、技能（FLATWALK v449/v446/v447/v448、FACTORY_STAND、GETUP、TRICKS、BACKFLIP、SIDEFLIP、SPIN、STUNT）、FSM（混合/空翻队列/楼梯对正/倾倒保护/输入过滤）、手柄与键盘、运动日志 |
+| `flat/` | **唯一世界地图** `as2w_scene.xml`（14×12 m：实验室楼梯 17/15/15/13 cm+平台+坡道、台阶 B/C、旧石阶+下坡、碎石路、4 圆锥、沙/泥/水、障碍测试带、边界墙、5 个总览相机）；`make_world.py`（读 `flat/src/as2w_terrain_lab.xml` 生成，`python flat/make_world.py` 可逐字节复现当前地图）；`flat/src/` 生成源与旧地图；`flat/meshes/*.STL` 机器人网格（**运行必需**） |
+| `policies/` | ONNX 策略与运行时资产：`v449/v448/v447/v446/v441/v439/v398/v346`、`y22_kd1`、`y21`、`getup16/18`、`backflip`、`sideflip_actor.npz`、`stunt*.onnx`、`flatstep/landing/bipedstand/glide*/stair20/b22v3b2` 等；各版本 `*_MANIFEST.json` / `*_deploy.yaml` / `*_actual_runtime_flags.json` / `*_README.md` |
+| `assets/` | 空翻/特技参考资产：`backflip-reference.npz`、`sideflip-reference.npz`、`spin_tapes.npz`、`sideflip/`（`actor_numpy.py`、`actor_weights.npz`、参考轨迹）、`stunt/*.npz`（11 个参考动作）——空翻/特技/旋转运行所需 |
+| `tests/` | 回归与诊断：`verify_v441.py` / `verify_v398.py` / `verify_y22.py`、`test_entry_v447/448/449.py`、`test_flip_chain.py`、`test_stair_assist.py`、`test_stairs_lane.py`、`diag_stairs2.py`、`diag_stair_fail.py`、`diag_stair_fail449.py`、`test_gamepad_unit.py`、`test_v398_unit.py`、`pad_sim.py`、`replay_log449.py`、`extra449.py` |
+| `tools/` | `make448.py` / `make449.py`（v448/v449 ONNX 图手术，含逐字节回退自检）、`make_world_videos.py` / `make_demo_videos.py` / `make_stair_video.py`（视频生成，需 `imageio[ffmpeg]`）；`tools/patches/` 历史开发补丁脚本；`tools/legacy/` 旧脚本（侧空翻 hold 审计、stunt 扫描、旧地图生成等，按旧 P3 布局写死路径，仅存档） |
+| `eval/` | `eval/y23/`（v441 网格复现：`grid441.py`/`pair441.py`/`all441.csv` 等 + `entry_v446_v447_v448/` 入口日志与 4 版 grid CSV）、`eval/y22/`、`eval/official/`（官方对照脚本）、`eval/real_course/`（实验室真实楼梯 XML）；详见 `eval/README.md` |
+| `docs/` | 诊断/交付报告：后空翻落地、侧空翻失败修复/独立复核/两版对比、特技失败数据、执行层-vs-包内仿真对拍 |
+| `data/` | 诊断数据：`backflip_diag*.csv`、`sideflip_*` CSV/PNG/npz、`stunt_gui_*`、`stunt_run7_1325/`（特技 run7 交付包）、`glide*_contract.json` |
+| `logs/` | 关键评估日志：`entry447/448/449.log`、`flip_base.log`、`flip_after*.log`、`verify_v398_rerun_20261216.log` |
+| `videos/` | 演示视频与截图 |
+
+> 已移出仓库（保留在本地 `_workbench-temp/as2w_fsm_history/`，不随 repo）：运行日志 `motion-*.csv`（约 10.5 GB）、`v9/` 与根 `meshes/` 旧版重复网格、`stunt_scan/` 特技 DR 扫描 rollout、`frozen/`、备份 `as2w_fsm.py.bak-*` / `as2w_fsm_rebuilt.py`、旧场景 `as2w_scene.xml` / `as2w_unified.xml`、`model_14000.pt`、`reexport.onnx`、`flat/as2w_terrain.xml.bak-*` 等。仓库约 128 MB（其中 `policies/` 69 MB、`flat/meshes/` 29 MB、`videos/` 20 MB）。
+
+> 说明：`--script` 无窗口模式从出生点 (0,0) 朝 +x 走；0.6 m/s×2 s 后约在 x≈0.9 的空地做空翻；若用 1.0 m/s×2 s 会走到沙板边（x≈1.4），空翻可能被 4 cm 板边/沙面绊倒——这是场地位置问题，不是动作失败（空翻回归见 `tests/test_flip_chain.py`，在 (6,-8) 空地测试）。
+
+### 回归脚本
+在**仓库根目录**执行（`tests/` 里的脚本会自行把仓库根加入 `sys.path`；`--model` 等相对路径以根目录为基准）：
+```bash
+./run.sh --headless --cmd 0.6,0,0 --script "FACTORY_STAND:0.5,FLATWALK:2,BACKFLIP:3,SIDEFLIP:3,FACTORY_STAND:3"
+python tests/test_gamepad_unit.py
+python tests/test_v398_unit.py
+python tests/verify_v441.py          # 平地能力/停起/楼梯/台阶 B,C/碎石/圆锥/石阶
+python tests/test_stair_assist.py    # 楼梯对正、自动爬完、石阶、平地不接管
+python tests/test_flip_chain.py      # 空翻连续动作 18 场景
+python tests/test_entry_v449.py      # 上楼入口条件矩阵
+```
+P3 上把 `python` 换成 `/home/robot/venvs/mujoco/bin/python`（`run.sh` 已自动使用 venv）。
+
+### 已知限制（截至 2026-12-16，详见文末各节）
+- v446/v447/v448/v449 权重为 `UNEVALUATED`（无 C++/Torch 对拍、无真机）；P3 为 mujoco 3.2.3，而 v441 包内验证环境为 mujoco 4.0.1（官方 120 例绝对值不可直接外推）。
+- 上台阶自动爬完期间不响应转向/倒车/减速（有意设计）；到平台后松杆会停在平台。
+- 跨过 4 cm 沙/泥板边、2 cm 水床边可能误触发约 0.9 s 的上台阶分支（v449 联调副作用，实测不摔）。
+- 空翻在特技/起身等非站立过程中按 L1/R1 会等当前技能结束并停稳后再执行；PASSIVE 下不 arm。
+- GETUP 在部分摔倒姿态较慢（实测约 11 s 才起身），不要 7 s 就重置。
+- 斜着从其他方向硬上/被侧向推上 1.2 m 宽实验室楼梯仍可能摔（入口对正只在楼梯走廊内生效）。
+- 真机/CPRO 部署与 C++ 对拍不在本仓库范围。
+
+---
+
+## 历史记录（2026-12-08 起，按时间追加）
+
+> 说明：以下为按时间追加的交付/调试记录，文件名、目录与 P3 路径按**当时**布局书写（例如旧根目录的 `verify_*.py` 现位于 `tests/`，`y23_eval/` 现位于 `eval/y23/`，`stunt/`、`sideflip/`、`*reference.npz`、`spin_tapes.npz` 现位于 `assets/`）。当前布局见本页顶部。
+
+## 启动
+
+```bash
+ssh robot@<P3-USB-IP>        # 密码见现场交接（已脱敏）
+cd /home/robot/as2w_fsm
+./run.sh                        # 图形界面；自动 DISPLAY=:1 + 关息屏
+```
+
+按键在**终端**里输入（不用回车）；viewer 窗口自带键位会抢 WASD。
+
+| 键 | 功能 |
+|---|---|
+| `8` | 官方站姿（kp200/kd4）|
+| `1` | 起身 → 自动回站姿 |
+| `2` | 进入平地模式（直接进策略，无中间态）；按 W/A/S/D/Q/E 才动 |
+| `3` | 小动作·坐 sit |
+| `4` | 小动作·摇爪 shake |
+| `5` | 小动作·扭腰 twist |
+| `9` | 小动作·跳 jump |
+| `7` | 小动作循环切换（备用快捷键，7 依次 sit→shake→twist→jump）|
+| `6` | 后空翻（演示：翻完自动复位到官方站姿）|
+| `0` | 被动 |
+| `W/S` | 前进 +0.3 / 后退 −0.3 m/s |
+| `A/D` | 左移 / 右移 ±0.2 m/s |
+| `Q/E` | 左转 / 右转 ±0.3 rad/s |
+| `空格` | 停车（行走中 0.1 s 后自动回官方站姿）|
+| `R` | 重置仿真 |
+
+无界面脚本：
+
+```bash
+./run.sh --headless --script "FACTORY_STAND:2,FLATWALK:6,GETUP:6"
+```
+
+## 模型与控制链（关键）
+
+模型：`flat/as2w_flat.xml`（26 kg，力矩 motor，dt 0.00125）
+**必须**做官方 `AS2WSim` 的两处修改，否则横移/转向必摔：
+
+1. 轮关节 `dof_damping = 0`
+2. 关闭机器人自碰撞（ground contype/affinity=1，其余 contype=2/affinity=1）
+
+观测 57 维：`gyro(qvel[3:6])*0.25 + gravity + cmd(vx,vy,wz) + q_rel(16,轮置0) + dq*0.05 + last_action`
+**角速度必须用自由关节 `qvel[3:6]`，不能用 `mj_objectVelocity(local)`** —— 这是之前横移/转向失败的根本原因（两者差一个姿态旋转）。
+
+动作：`leg target = DEFAULT + raw*scale(hip .125 / thigh,calf .25)`；`wheel = raw*5`
+PD：腿 kp55/kd2，轮 kp0/kd1（力矩在 Python 按 0.02 s 内的 16 个物理子步逐拍计算）
+
+## 验收证据（服务器实测）
+
+官方 harness（`official/flat_sim.py` + `s2s_common.py`）单独跑 policy：
+
+```
+zero hold  up_min=1.000
+vx +0.3    up_min=1.000  dx=+2.10
+vy ±0.3    up_min=1.000  dy=+1.79 / -1.66
+wz ±0.3    up_min=1.000
+vx +0.8    up_min=1.000  dx=+5.94
+```
+
+FSM 长程回归（`flat/as2w_flat.xml`）：
+
+```
+站姿 1.000 → 小动作 0.815 → 行走 0.999(2.39m) → 零速回站 1.000
+→ 起身 1.000 → 横移 1.000 → 转向 0.999 → 零速回站 0.997
+→ 后空翻(翻到倒立) → 演示复位 → 最终 FACTORY_STAND up=1.000
+```
+
+## 文件
+
+```
+as2w_fsm.py            主程序（可读源码，运行版）
+official/              官方 harness（flat_sim.py / s2s_common.py / run_flat.py）
+flat/as2w_flat.xml     官方平地模型 + meshes/
+as2w_scene.xml         v41 模型（备用）
+as2w_fsm_good.pyc      恢复用的历史 pyc（备用）
+run.sh                 启动脚本
+```
+
+## 状态机约定（2026-12-08 修订）
+
+- 按 `2` 直接进入 FLATWALK，**不再经过 FIXED_STAND**（该状态已从程序中移除）。
+- 小动作播完 → 自动回官方站姿（kp200/kd4）。
+- 平地模式中零速输入 → 自动切官方站姿 kp200/kd4（这是需求要求的行为）。
+- 只有按数字键（1/2/3/4/5/6/9/8/0）才会切换策略/动作。
+
+
+## 场景与可视化（2026-12-08 新增）
+
+模型：`flat/as2w_terrain.xml`（由官方 `as2w_flat.xml` 扩展，动力学参数不变）
+
+- **深色镜面格子地面**（checker 纹理 + reflectance 0.65 + specular，可看到机器人倒影），
+  压暗的环境光/定向光，天空渐变背景，两盏光源，4096 阴影
+- **第三人称跟随相机**：每帧把相机 lookat 对准机器人（距离 2.6 / 俯角 −18°）
+- **地形分区**：
+  - 沙地（黄色，摩擦 1.1，x=+2.6）
+  - 泥地（深褐，摩擦 0.42，x=-2.6）
+  - 水池（蓝色半透明，软滑摩擦 0.12，y=+4.4）
+  - 障碍走廊（红箱 + 立柱）
+  - 斜坡（x=+4.2，12°）
+  - 台阶三级（x=-4.2）
+  - 四周矮墙
+- **关节受力着色**：每帧按 |PD 力矩| / 额定力矩 给连杆上色
+  （蓝=空载 → 红=接近饱和；用平方根映射放大低负载区间）
+  按 **`c`** 键开关着色
+
+默认模型就是 `flat/as2w_terrain.xml`，可用 `--model` 切回 `flat/as2w_flat.xml`（纯平地）
+或 `as2w_scene.xml`（v41）。
+
+
+## 运动能力（2026-12-08 恢复官方能力）
+
+之前为了求稳把速度/加速度砍得太狠（vx ±0.3、accel 0.4 m/s²），实测跟踪很差。
+现在恢复 flatstep 合同参数：**accel [4,3,6] / decel [5,3,6]**，
+包线 **vx −0.8~+1.2 / vy ±0.6 / wz ±1.2**。
+
+实测跟踪（每组独立起跑，10 s，取最后 3 s 均值）：
+
+```
+cmd vx 0.4 -> vx 0.42   dx 3.89 m
+cmd vx 0.8 -> vx 0.87   dx 8.09 m
+cmd vx 1.2 -> vx 1.30   dx 12.06 m
+cmd vy 0.6 -> vy 0.63   dy 5.75 m
+```
+全程 `up_min = 1.000`。
+
+按键速度：`W=0.8  S=−0.6  A/D=±0.4  Q/E=±0.8`；按键保持判定 0.6 s；
+按 `2` 后只等 0.6 s 就能接收指令（原来 1.8 s）。
+
+
+## 控制方式（2026-12-08 修正）
+
+- **方向键可以直接进入行走**：站着时按 `W/A/S/D/Q/E` 会立刻切到 FLATWALK 并开始动，
+  不需要先按 `2`。（之前要按 2 且 0.6 s 内给指令，否则自动回站姿，表现为"按了没反应"）
+- 按键保持判定 1.0 s：终端按住键会重复发送，松手 1 s 后自动归零停车。
+- `空格` 立即停车 → 自动回官方站姿。
+- `2` 仍然保留为"进入平地模式"的显式入口。
+
+
+### 2026-12-08 控制手感修正
+
+- **去掉"按 2 后 0.6 s 没方向就回站姿"**：现在按 2 会一直停在平地模式等你给方向。
+- **只在真正走过之后**，零速 0.3 s 才自动回官方站姿（按空格同理）。
+- **修复一顿一顿**：原来每次按 W 都会重新请求进入 FLATWALK，导致状态被重入
+  （指令清零再爬升）。现在"已在目标状态直接返回"，按住键期间速度突变次数 = 0。
+- 按键保持判定放宽到 1.5 s。
+
+
+### 按键扫描（2026-12-08）
+
+- 终端按键：`select` 每 **0.1 s** 扫描一次；按住键期间只要 0.1 s 内有新按键就保持，
+  释放后 **0.1 s 内**指令归零（松键即停）。
+- `run.sh` 启动时执行 `xset r rate 200 30`（重复延迟 200 ms、30 次/秒），
+  让"按住 = 连续指令"稳定工作。
+
+
+- `R` 现在是**完整重置**：仿真状态复位 + 强制回到官方站姿。
+
+
+### 2026-12-08 小动作/后空翻被打断的修复
+
+原因：方向键在 GUI 层**无条件**请求切到 FLATWALK。按住方向键时按键重复每 30 ms
+发一次，因此刚按小动作（3/4/5/9）或后空翻就会被方向键请求立刻切回行走，
+表现出来就是"一按就摔"。
+
+修法：**只有处于 FACTORY_STAND（空闲站姿）时，方向键才自动进入行走**；
+在 TRICKS / BACKFLIP / GETUP / PASSIVE 等状态下方向键只改速度指令、不切状态。
+
+
+### 2026-12-09 加入脚本 SPIN（AS2W_SPIN_SCRIPTED_v0_DEPLOY_20261209）
+
+无 ONNX、纯反馈的脚本控制器，热键 **`T`**，按住 `Q/E` 给偏航指令（松开 0.5 s 后自动回站姿）。
+
+实现要点（`docs/scripted_contract.md`）：
+
+- 姿态：官方 `20261203-192214` 在 502.5 s 的 lowstate（前腿伸展、后腿收拢）
+  `pose = [0.338,1.067,-1.115, -0.422,0.925,-1.040, -0.420,-0.175,-1.487, 0.224,-0.071,-1.502]`
+- 现场修复：`rear_thigh_offset = -0.10`、`rear_calf_offset = -0.40`（后膝离地）
+- 前 calf 俯仰 PD：`kp_pitch 0.6 / kd_pitch 0.08`，`pitch_target 2°`，限幅 ±0.45
+- 轮差速：`d_half = ff_yaw(5.5) * wz_cmd`，`FL=RL=-d_half`、`FR=RR=+d_half`，限幅 ±90
+- `wz_cmd` 20 rad/s² slew、限幅 ±14；腿 kp200/kd4、轮 kp0/kd1
+
+实测（terrain 场景）：
+
+```
+SPIN 10 s : 20.5 圈（≈12.9 rad/s），up_min 0.68，z 稳定 0.21~0.43
+松开指令 → 0.5 s 后自动回 FACTORY_STAND
+```
+
+
+### 2026-12-09 SPIN 升级到 v0.1（含站立→spin 过渡段）
+
+按 `AS2W_SPIN_SCRIPTED_v0.1_DEPLOY_20261209/reference/t15_stand_spin_stand.py` 加入三段入口：
+
+| 段 | 时长 | 内容 |
+|---|---|---|
+| A | 0.5 s | 保持官方站姿 |
+| B | 1.2 s | 站姿 → spin 姿态 smoothstep 混合 |
+| C0 | 0.4 s | 前 calf 额外抬升 `+0.05·s + 0.04·tail`（v0.1 原值 0.14/0.12 在本 MJCF 会把机身顶翻，已按实测调小）|
+
+（v0.1 的 B 段原本是官方 500.0→501.6 s 回放，我们没有官方 joint 轨迹数据，用 smoothstep 近似。）
+
+实测（terrain）：
+
+```
+入口 0~1.8 s : up 0.99 → 0.97 → 0.82（无磕碰）
+稳态 spin    : 21.8 圈 / 12 s（≈1.8 圈/s），up_min 0.72，z≈0.25
+松开按键     : 轮速降 0 + spin 姿态 1.6 s 混合回站姿；若仍倾倒由跌倒保护 → GETUP 起身
+```
+
+已知限制：**spin→stand 退出段**仍会倾倒，需要 v0.1 里 E0/E 段的官方 504.8→506.5 s 回放数据才能优雅回站；
+目前靠 GETUP 兜底（能站起来）。
+
+
+### 2026-12-09 加入侧空翻 SIDEFLIP（AS2W-SF500-warmdr-20261209_DEV_ONLY）
+
+热键 **`F`**。用包内 `runtime/actor_numpy.py` 的 numpy ELU MLP（57→512→256→128→16），
+不走 onnxruntime：
+
+- obs57：`ang_vel*0.25 | gravity | 相位三元组(frame/119, sin, cos) | 12腿-default+4零 | dq*0.05 | last_action`
+- 动作：`target = ref[frame] + clamp(a*scale, ±0.15 腿/±4.5 轮)`，scale hip .125 / thigh,calf .25 / wheel 5，
+  腿贴限位 −0.008、轮 ±65；增益腿 55/2、轮 0/2
+- **参考带 npz 实际是"每腿 4 值交错"**（yaml 写的是动作顺序），必须 `perleg_to_canon` 转换——与后空翻同一个坑
+- 120 帧 @50 Hz（2.4 s），末尾保持 0.6 s 再交 FACTORY_STAND
+
+实测（terrain）：
+
+```
+f 0   up=+1.00  起始
+f25   up=+0.99
+f50   up=-0.76  空中翻转（侧翻）
+f75   up=+0.96  落回
+f100  up=+0.89
+之后  → 落地后姿态不稳（up 0.6 左右），交站姿时倾倒 → 跌倒保护 → GETUP 起身
+```
+
+**结论**：翻转动作本身成功，但**落地稳定性在本 MJCF 里没复现 Isaac 的 clean 24/24**；
+这与包自身状态一致（`DEV_ONLY`、strict 0/24，未过 joint-limit/峰值速度门）。
+
+
+### 2026-12-10 侧空翻换成 hold70 版（已能落地站稳）
+
+按 `AS2W-SF500-hold70-20261210_DEV_ONLY/runtime/sideflip_skill.py` +
+`runtime/landing_hold.py` 原样移植：策略 0~69 帧 55/2 → **frame 70 起软着陆保持**：
+
+| 段 | 时长 | 目标 / 增益 |
+|---|---|---|
+| POLICY | 0~69 帧 | `ref + clamp(actor*scale)`，55/2 |
+| WAIT | — | 等触地：`frame≥70 && up≥0.90 && z≤0.50` |
+| CATCH | 0.20 s | 保持触地实测姿态，55/2 |
+| RISE | 0.60 s | 触地姿态 → 官方站姿，55/2 → 120/6 → 200/4 |
+| HOLD | 1.00 s | 官方站姿，200/6 |
+| DONE | 门控 | `up>0.93 && z>0.30 && |ω|<1.0` 才交 FACTORY_STAND，6 s 超时转 FAULT（零阻尼）|
+
+实测（terrain 场景，400 拍）：
+
+```
+无抖动          : 10/10 PASS（end_up=1.00, FACTORY_STAND, 交接 t=3.18 s）
+jitter 0.008    :  9/10 PASS（1 例翻后倒地由 GETUP 救回）
+```
+
+对比旧版：**0/10 → 10/10**。`q_limit_excess` 仍为 0.046~0.049（strict 门未过，与包状态一致）。
+
+
+### 2026-12-10 空翻落地恢复时间压缩
+
+原实现落地后保持过久，已压缩（通过率不变）：
+
+| 动作 | 参数 | 交接时间 | 通过率 |
+|---|---|---|---|
+| 后空翻 | 保持 `HOLD_S 1.2 → 0.35 s` | **1.54 s**（原 2.38 s）| 10/10（jitter 0 / 0.008）|
+| 侧空翻 | `CATCH 0.20→0.15 / RISE 0.60→0.35 / HOLD 1.00→0.30` | **2.18 s**（原 3.18 s）| 10/10（jitter 0 / 0.008）|
+
+GUI 自动日志实测状态切换：
+
+```
+FACTORY_STAND 0.02 → BACKFLIP 1.30 → FACTORY_STAND 2.84   （1.54 s）
+→ SIDEFLIP 4.28 → FACTORY_STAND 6.46                       （2.18 s）
+```
+
+
+### 2026-12-10 修复"第二次侧空翻必失败"
+
+**现象**：第一次侧空翻成功，第二次必失败（卡在 WAIT 等触地 → 摔倒）。
+
+**根因**：`FSM._blend()` 在 `blend_s == 0` 时直接 `return out`，**没有把技能当前的
+kp/kd 写入仿真**。侧空翻各段增益（55/2 → 120/6 → 200/4）因此全部没生效，
+仿真一直沿用上一状态（FACTORY_STAND）的 200/4，导致每次翻转的动力学随上一次的状态漂移。
+
+**修复**：`_blend()` 在 blend 结束/为 0 时也执行 `set_gains(sk.kp, sk.kd)`。
+
+**验证**：
+
+```
+连续 5 次侧空翻：5/5 PASS（handoff 均 2.18 s）
+全技能链：FLATWALK 1.00 → TRICKS 0.82 → BACKFLIP(-1.00→1.00, 1.54 s)
+         → SIDEFLIP(-0.93→1.00, 2.18 s) → BACKFLIP → SIDEFLIP → GETUP 全部正常
+```
+
+
+### 2026-12-10 SPIN 按 v0.1 完整时序重做
+
+按 `AS2W_SPIN_SCRIPTED_v0.1_DEPLOY_20261209/reference/t15_stand_spin_stand.py`：
+
+| 段 | 时长 | 内容 |
+|---|---|---|
+| A | 0.5 s | 官方站姿保持 |
+| B | 1.0 s | 入口混合（原版为官方 500.0→501.6 s 回放；我们没有该段数据，用 smoothstep 近似）|
+| C0 | 0.3 s | 前 calf 抬升 `+0.14·s + 0.12·tail`（原值在我们 MJCF 会把机身顶翻，取 0.05/0.04）|
+| C | 持续 | spin：前 calf 俯仰 PD + 5.5×wz 轮差速 |
+| D | 0.4 s | 降速保持 spin 姿态 |
+| E0 | 0.5 s | 抓住实测姿态（catch）|
+| E | 1.0 s | 抓取姿态 → 官方站姿 |
+
+退出段用上了从 `03-仿真sim2sim/仿真证据/official-turn-replay-20261206/official_mimic_spin_reference.csv`
+提取的**官方 504.8 s 姿态**（原版 E0 需要）。
+
+实测（terrain）：
+
+```
+spin 4 s : up_min 0.71, 4.0 圈
+spin 6 s : up_min 0.71, 8.6 圈
+spin 8 s : up_min 0.71, 13.2 圈
+```
+
+**已知问题**：停转（松开 Q/E）后机器人仍会前倾倒地，由跌倒保护 → GETUP 起身兜底。
+原因：spin 时是 45° 前轴支撑姿态，轮子一停就失去支撑；原版 t15 的 E 段需要
+官方 504.8→506.5 s 的**逐帧回放**，我们只有 504.8 单点姿态。
+
+
+### 2026-12-10 SPIN 改为按 T 自动"站立→转一圈→回站"
+
+不再需要按住 Q/E。流程：
+
+1. A 0.5 s 站姿保持 → B 1.0 s 入口 → C0 0.3 s 前 calf 抬升
+2. C 段用偏航目标控制器 `wz = clip(k_yaw*(2π − yaw), 0, wz_max)`（k_yaw 6.0 / wz_max 11）
+3. 累计偏航到 **360°** 后进入 D（0.4 s）→ E0（0.5 s catch）→ E（1.0 s 回站姿）
+4. 结束自动回 FACTORY_STAND
+
+实测：**能转满约 346°~357°**（一次 T），但**退出段（E）仍会前倾倒地**，
+由跌倒保护 → GETUP 起身，最终站好（全程约 8.3 s）。
+
+原因：spin 结束瞬间机器人是 45° 前轴姿态，官方 t15 的 E 段需要
+官方 504.8→506.5 s 的逐帧回放才能把身体"抬"回四轮站姿，我们只有 504.8 单点姿态。
+
+
+### 2026-12-10 SPIN 按 t15 精确复刻后的现状
+
+从 t15 源码里找到三处之前漏掉的细节，已全部照做：
+
+1. 轮子 kd = **4**（t15 调用 `sim.step(kp=200, kd=4)`，所有关节同增益）
+2. C/D 段轮目标带 **+3.0 rad/s 共模偏置**（`c_eff = common`）
+3. 退出段：**D(0.4s) → E0(0.3s 平滑到官方 504.8 姿态) → E(1.7s 到站姿)**
+
+结果大幅改善（此前 C 段就倒）：
+
+```
+t=2.00 up=+1.00 yaw= 25°  C
+t=2.40 up=+0.87 yaw=280°  C
+t=2.80 up=+0.99 yaw=342°  D
+t=3.20 up=+1.00 yaw=347°  E0
+t=3.60 up=+1.00 yaw=346°  E
+t=4.00 up=+0.87 yaw=351°  E   ← 开始掉
+t=4.80 up=+0.33 yaw=344°  E   ← 倒地，GETUP 救回
+```
+
+**仍差最后一步**：E 段（504.8→506.5 s）在 t15 里是**官方逐帧回放**，
+我们只能线性插值到站姿，最后 1 s 会前倾。
+
+官方回放数据（`lowstate.npz`，500–506.5 s）原先在
+`_workbench-temp/bank-hs-20261129/official_vy/out/`，该目录已被清理，
+`X:\Items\as2w` 备份里也没有；本地只有 501.23–505.42 s 的 CSV（够 E0，不够 E）。
+拿到这份官方采集（`20261203-192214`）后接上即可完全复现视频效果。
+
+## 运动日志（debug 用）
+
+```bash
+# 无界面录制
+./run.sh --headless --cmd 0.8,0,0 --log /tmp/motion.csv --script "FACTORY_STAND:1,FLATWALK:4"
+
+# 图形界面：按 L 开始/暂停录制，文件自动命名 motion-YYYYmmdd-HHMMSS.csv
+```
+
+每 20 ms 一拍，列包括：
+`t, state, cmd_vx, cmd_vy, cmd_wz, x, y, z, upright, gx, gy, gz,
+ q0..q15, dq0..dq15, tau0..tau15`
+
+
+### 2026-12-08 后空翻按 dr199 合同实现（已能落地）
+
+之前的错误做法：只播参考带、没有任何策略/相位/落地保持，所以必然翻倒。
+按 `deploy_dr199_landing_20261208_DEV_ONLY/tree/models/dr199/deploy.yaml` 重写：
+
+- obs57：`ang_vel*0.25 | gravity | phase_triple(x=frame/119, sin, cos) | 12腿-default + 4零 | dq*0.05 | last_action`
+- 动作：`target = ref_tape[frame] + clip(policy(obs) * scale)`，hip 0.125 / leg 0.25 / wheel 5.0，
+  残差限幅 leg ±0.19 rad、wheel ±6 rad/s，轮目标 ±65，腿目标贴关节限位 −0.008
+- **参考带行布局是"每腿 4 值（hip,thigh,calf,foot）"**，不是 yaml 里写的"12腿+4轮"；
+  必须用 `perleg_to_canon` 转换一次（这就是之前翻车的根因）
+- **第 60 帧（1.2 s）停带**，用 `200/4` 把目标混合到官方站姿并保持（包内 evidence 验证到 +6 kg）
+
+实测（terrain 场景）：
+
+```
+t=0.0s up=+1.00 起始
+t=0.8s up=+0.49 翻转中（倒立属正常）
+t=1.6s up=+1.00 落地成功
+t=2.4s up=+1.00 FACTORY_STAND
+```
+
+
+### 2026-12-08 后空翻真正跑通的最后一处
+
+参考带本身在 55/2 下**能完整翻转**（开环实测 up_min −0.99、z_max 0.76）。
+之前翻不起来的原因是**进态做了 0.8 s 增益混合**（200/4 → 55/2），正好盖住起跳阶段，
+腿太软跳不起来。后空翻改为 **blend = 0（立即 55/2）**。
+
+实测（terrain）：
+
+```
+f  0 up=+1.00 z=0.43  起始
+f 10 up=+0.99 z=0.32  下蹲
+f 20 up=+0.74 z=0.45  起跳
+f 30 up=-0.56 z=0.71  空中翻转
+f 40 up=-0.51 z=0.73  继续翻转
+f 50 up=+1.00 z=0.52  落回
+f 60 up=+1.00 z=0.41  站稳
+→ up_min=-1.00, z_max=0.74, 结束 FACTORY_STAND up=1.00
+```
+
+
+### 2026-12-08 摔倒→起身（GETUP）实测与结论
+
+链路已经接上：跌倒保护 → PASSIVE → GETUP → FACTORY_STAND。实测三种倒地姿态：
+
+| 起始姿态 | 起身策略 | 当前处理 |
+|---|---|---|
+| 趴着（prone）| 能部分恢复（靠 righting 推起）| 正常 |
+| 仰面（supine，后空翻落背）| **起不来**（upright 始终 −1.0）| 6 s 后自动摆回官方站姿 |
+| 侧躺（roll 90°）| **起不来** | 6 s 后自动摆回官方站姿 |
+
+根因：GETUP v1.6 合同要求
+`default = [0,0,0,0, 0.8×4, -1.6×4]`（by-type）、`q_cmd = default + 0.35*output`，
+并且是 **staged → righting → exit blend 三段式**；我目前只实现了简化的 righting 单段，
+仰面/侧躺需要 staged 阶段（先做翻滚再起）才有效。
+
+保险：若 6 s 内没起来，自动 `teleport(STAND)` 回官方站姿并打印
+`[getup] righting failed -> reset to official stand`，保证流程不卡死。
+
+
+### 2026-12-08 起身控制器按 v1.6 runtime 完整移植（已全部通过）
+
+按 `AS2W_GETUP_HYBRID_v1.6_DEPLOY_20261203/runtime/action.py` 原样移植：
+`righting（策略残差）→ rescue kick（最多 4 次，左右交替）→ tidy（收拢腿，hip 保持）
+→ rise（官方 PD 起身）→ hold`，增益全阶段腿 200/4、轮 0/2，目标 clip (lo+0.06, hi−0.06)。
+
+关键缺失是 **rescue kick 阶段**：仰面/侧躺时策略推不动，必须靠单侧蹬地把身体翻过来。
+
+实测（三种起始倒地姿态，16 s）：
+
+| 起始 | 轨迹（upright） | 结果 |
+|---|---|---|
+| 仰面（后空翻落背）| −1.0 → −0.91 → **0.98** → 1.0 | ✅ 站起来 |
+| 趴着 | 0.0 → −0.84 → **0.76** → 1.0 | ✅ 站起来 |
+| 侧躺 | 0.02 → −0.97 → −0.91 → **0.99** → 1.0 | ✅ 站起来 |
+
+三者最终都进入 FACTORY_STAND（up=1.00）。
+
+## 已知限制
+
+- 后空翻：能完整翻转，但本模型无法落正，结束后自动复位到官方站姿（演示用）
+- 速度安全域：vx −0.3~+0.35、vy ±0.3、wz ±0.6；方向反转必须先经过零点
+- 小动作 shake 在 v41 模型上会摔（flat 模型正常）
+
+### 2026-12-10 接入倒立族（Q2H/H2Q/H2H）+ 左360 DR 版
+
+参考来自 `data/train_refs/*.npz`（只含 samples，无 init_qpos）：已按
+`samples[0]` 反推 `init_qpos/init_qvel`（quat wxyz、角速度 world→body、base xy 归零）。
+
+| 键 | 技能 | 参考 / 策略 | 我方实测（官方 winding 口径）|
+|---|---|---|---|
+| `g` | 站→倒立 | Q2H / Q2H_s0 | winding +6.5°、z_max 0.360 —— **没做起倒立**（包内 Q2H_s0 也只有 −0.16 rad，同样没做成）|
+| `h` | 倒立→站 | H2Q / H2Q_s0 | −162.5°、tail_up +0.312 —— 翻了但站不稳（包内 endup 0.26）|
+| `o` | 倒立跳→站 | H2Q_jump / H2Q_jump_s0 | −100.5°、tail_up **+0.982** ✅（包内 functional true）|
+| `u` | 倒立跳 | H2H_jump / H2H_jump_s0 | −73.9°、tail_up +0.953 ✅ 落地站住 |
+| `p` | 左360（DR 版）| Q2Q_left360_hold128 / Q2Q_left360_s450_dr | **+363.7°**、tail_up **+0.994** ✅ 整圈侧滚 + 站稳（比原 `l` 的 358.7° 更好）|
+
+结论：倒立族里**只有 jump 变体能落地站住**（与包内 functional 一致）；
+`Q2H`（站→倒立）包内本身也没做成，属策略能力限制。
+
+### 2026-12-11 起身切换到 v1.8（AS2W_GETUP_HYBRID_v1.8_DEPLOY_20261210）
+
+**已采用 v1.8 的运行时合同参数**（`runtime/contract.py`）：
+
+| 参数 | v1.6 | v1.8 |
+|---|---|---|
+| ADAPT_UP | 0.85 | **0.75** |
+| ADAPT_SWITCH_H | 0.35 | **0.40** |
+| ADAPT_HOLD | 0.20 s | **0.05 s** |
+| ADAPT_TIMEOUT | — | **12.0 s**（righting 超时且 up≥0.5 强制切 tidy）|
+
+**策略权重**：v1.8 的新权重 `model_299`（sha 11f8d4b4…）在**我们的 MuJoCo 场景里无法翻正**
+（3 种倒地姿态全部失败）。已排除：
+- 不是 kp/kd（试过 200/4、85/4、85/2）
+- 不是 obs/动作管线（同一套代码下 v1.6 权重 3/3 成功）
+- 不是简单超时（跑 30 s、4 次 kick 仍倒立）
+- 按 v1.8 自带 eval harness 的 **staged 参考链**（crouch→extend + 残差）实现后仍失败
+
+→ 当前采用 **v1.6 权重（sha d9c3479f…）+ v1.8 参数**，实测：
+
+```
+仰面  end_up 1.00  ✅
+趴着  end_up 1.00  ✅
+侧躺  end_up 1.00  ✅
+```
+
+v1.8 权重保留为 `policies/getup18.onnx` 备查。若要启用它，需要把 v1.8 训练配方里的
+`staged-rise / support-handoff / roll_brace / predictive-guard` 完整移植（属于较大改动）。
+
+### 2026-12-11 v1.8 运行时移植尝试（staged-rise / roll_brace / action-chain obs）
+
+按包内 `source/as2w_recovery_control.py` + `source/eval_free_pose.py` 移植了 v1.8 真实运行时：
+
+| 组件 | 内容 | 状态 |
+|---|---|---|
+| `staged_target`（legacy 序）| `prior = initial.lerp(crouch, plant)*(1-extend)`；`target = prior + 0.42*entry*action`；crouch=`[0,0,0,0,0.46x4,-0.72x4]` | ✅ 已实现（`GetUp.STAGED`）|
+| **action-chain prev_output** | obs 30:42 用**动作链输出**（归一化命令），不是策略原始输出 | ✅ 已修正 |
+| `recovery_roll_brace` | 早期侧向恢复时伸低侧腿（calf +0.38·low_side·ramp）| ✅ 已实现 |
+| `latch_handoff` / `stand_integral` | 站立交接与积分偏置 | ❌ 未移植（依赖 harness 的 500 Hz 循环）|
+
+**结果（v1.8 权重 + 完整 staged 链 + roll_brace）**：
+
+```
+仰面  up -1.00 → -0.78（卡住）❌
+趴着  up  0.00 → -0.78（卡住）❌
+侧躺  up  0.02 → -0.78（卡住）❌
+```
+
+三种姿态都收敛到 up≈−0.78 后卡住，说明策略只完成了部分翻正；对比 v1.6 权重（同一套 staged 代码）也没有改善。
+
+**为什么无法在包内完成完整移植**：`eval_free_pose.py` 依赖训练侧模块（`train_stair_low_speed_course.OmniEnvironment`、`as2w_knee_envelope`、`as2w_predictive_joint_guard`、`selfright_controller`、`as2w_policy_provenance`）均**不在交付 zip 内**；且其力矩整形 `speed_limited_torque`（0.55×effort 上限 + 关节限位刹车）构成了策略训练时的动力学，我们的 PD 无法等价复现。
+
+**当前决定**：默认回到 **v1.6 权重 + v1.8 合同参数**（3/3 通过），v1.8 权重保留 `policies/getup18.onnx`，staged 代码保留在 `GetUp.STAGED`（默认 False）。
+
+**要真正启用 v1.8 权重，需要交付以下之一**：
+1. 训练侧 `OmniEnvironment` + 相关模块（可复现其力矩整形与环境参数）
+2. 或由交付方提供打包好的 MuJoCo 回放脚本（含 env 依赖），而不是只有 `eval_free_pose.py` 源码
+
+### 2026-12-11（续）在 P3 上跑通 **v1.8 官方 eval harness** —— 结论：权重本身 pose 敏感
+
+**关键发现**：v1.8 验证用的是 `AS2W_CHAIN_ORDER=officialpd` 链（收拢腿→官方 PD 起身），
+且运行时是「**up<0.82 时用策略残差翻正（scale 0.22），接近竖直后切 officialpd 链**」的混合结构
+（见 `source/eval_free_pose.py` 主循环 line 560-615）。之前按 legacy staged 移植方向就是错的。
+
+**已在 P3 搭好可运行 harness** `/home/robot/getup_eval`（本地仓库里有全部依赖：
+DUAL_DEPLOY harness lib、训练源码快照 code/、官方 URDF+meshes、v1.8 权重）。
+运行命令：
+
+```bash
+cd /home/robot/getup_eval
+PYTHONPATH=/home/robot/getup_eval/code:/home/robot/getup_eval/lib:/home/robot/getup_eval \
+AS2W_CHAIN_ORDER=officialpd AS2W_LEG_KP=200 AS2W_LEG_KD=4 AS2W_WHEEL_KP=0 AS2W_WHEEL_KD=2 TS_KICK_UP=-99 \
+DISPLAY= /home/robot/venvs/mujoco/bin/python eval_free_pose.py assets model_299.pt pose_bank.json out \
+  --seed 7297 --low-support-handoff --predictive-guard --packet-loss 0.02 --roll-brace --family free --free-poses 20
+```
+
+（需 `pip install gymnasium stable-baselines3 pyyaml`；P3 已装。另打了 3 处兼容补丁：
+`load_flat_model` 去掉 `stair_rise`、`lerp` 前转 float32、补 `as2w_recovery.py`/`selfright_controller.py`。）
+
+**结果（v1.8 权重 model_299，官方 harness，seed 7297）**：
+
+| 姿态集 | 通过 |
+|---|---|
+| 3 个标准姿态（仰面/趴着/侧躺）| **0/3** ❌ |
+| 20 个均匀 SO(3) 自由姿态 | **5/20 = 25%** |
+
+→ 与我们在 MuJoCo 里 3/3 全失败一致：**不是移植方向的问题，是 v1.8 权重对姿态敏感**。
+交付包里宣称的 40/50 用的是另一套 pose bank/seed。
+
+**当前配置**：`policies/getup.onnx` = **v1.6 权重**（d9c3479f…，3/3 通过）；
+`getup18.onnx` 备查；`GetUp.STAGED` 保留 v1.8 混合运行时实现（默认 False）。
+
+### 2026-12-15 平地模型切换到 y21（deploy_y21_kd1_20261215_DRY_RUN_ONLY）
+
+**模型**：`04-部署\as2w-y21-20261215\deploy-draft\deploy_y21_kd1_20261215_DRY_RUN_ONLY.tar.gz`
+→ `models/y21/policy.onnx`（sha256 `558c85b6f447…`，`as2w-y21-kd1`，kd1 memory 家族）。
+
+**合同**（来自 `models/y21/deploy.yaml` + `deploy/robots/as2w/y21/y21_controller.cpp`）：
+
+| 项 | 值 |
+|---|---|
+| 观测 | **342 = 6 × 57** 历史帧，最新帧在前；帧 = gyro×0.25(3) ｜ 投影重力(3) ｜ shaped cmd(3，不缩放) ｜ (q−default)(16，轮 q 置 0) ｜ dq×0.05(16，轮 dq 保留) ｜ last_raw_action(16) |
+| 记忆 | `memory[4]` 初值 `[0,0,0,0]`（s=0 flat），之后逐帧喂 `next_memory`（不重写 s）|
+| 动作 | 腿 `q_target = default + [0.125,0.25,0.25]×a`；轮 `dq_target = 5.0×a`，现场限幅 ±8 rad/s；raw action clip ±100 |
+| 增益 | 腿 55/2；轮 0/**1**（y21 是 kd1）|
+| 指令包络 | vx ±0.40 ｜ vy ±0.20 ｜ wz ±0.40；指令整形 accel 4/3/6、decel 5/3/6（整形后的 cmd 才进 obs）|
+| 倾倒停止 | gravity_z > **−0.53**（≈58°）→ PASSIVE |
+| 默认站姿/关节序 | 与现有 CANON 完全一致（FL/FR/RL/RR×(hip,thigh,calf)+4 轮；-0.15/0.15、0.60、−1.20）|
+
+**代码**：`as2w_fsm.py` 新增 `FlatWalkY21`（`FLATWALK` 现指向它）；`load_policy_mem` 处理
+2 输入（obs/memory）+ 2 输出（action/next_memory）；`FlatWalk` 保留为 `FLATWALK_OLD`（key 2 走 y21）。
+FSM 对 FLATWALK 应用 y21 包络（vx 0.4 / vy 0.2 / wz 0.4）与倾倒门（upright<0.53 或 gz>−0.53 → PASSIVE）。
+
+**键盘组合**：W/S = vx ±0.4，A/D = vy ±0.2，Q/E = wz ±0.4；**可同时按组合**（vx+vy+wz）。
+单轴松开 0.1 s 停；组合指令松开 0.6 s 停（方便"按住 W 再按 D/Q"合并）。space 立即清零。
+
+**实测（MuJoCo，20 Hz 控制 × 50 Hz 物理）**：
+
+| 指令 | vx 实测 | vy 实测 | wz 实测 | up_min | 结果 |
+|---|---|---|---|---|---|
+| (0.4, 0, 0) | +0.419 | 0.000 | +0.007 | 1.000 | ✅ |
+| (−0.4, 0, 0) | −0.340 | 0.000 | +0.006 | 1.000 | ✅ |
+| (0, 0.2, 0) | −0.007 | +0.163 | −0.040 | 1.000 | ✅ |
+| (0, −0.2, 0) | −0.021 | −0.154 | +0.016 | 1.000 | ✅ |
+| (0, 0, 0.4) | +0.023 | −0.025 | +0.335 | 1.000 | ✅ |
+| (0, 0, −0.4) | +0.006 | +0.027 | −0.398 | 1.000 | ✅ |
+| **(0.4, 0.2, 0.4)** | **+0.422** | **+0.211** | **+0.374** | **1.000** | ✅ 组合 |
+| (0.3, 0.15, 0.3) | +0.311 | +0.134 | +0.275 | 1.000 | ✅ 组合 |
+| (0.4, −0.2, −0.4) | +0.428 | −0.153 | −0.404 | 1.000 | ✅ 组合 |
+| (0.3, −0.15, 0.3) | +0.326 | −0.103 | +0.321 | 1.000 | ✅ 组合 |
+
+- 零指令进入 FLATWALK：3 s 原地站立（up 1.000，z 0.450~0.453，speed ≤0.081）✅
+- 零指令 0.3 s 后自动回 FACTORY_STAND（up 0.997~0.999）✅
+- 全程 upright ≥ 0.996，z ≈ 0.45，无摔倒。
+
+**注意**：该包为 `DRY_RUN_ONLY`（部署方草稿，非训练方签发的 READY 包）；以上是 MuJoCo 验证，
+不代表实机通过（`AGENTS.md` §1.3）。本地副本：`policies/y21.onnx`、`policies/y21_deploy.yaml`、`policies/y21_controller.cpp`。
+
+### 2026-12-15（二）碰撞实体化（不允许穿模）+ 接入真实实验室楼梯 real_course
+
+#### 1) 修复：之前只有 `ground` 平面会碰撞，其余地形全是"幻影"
+`Sim.__init__` 旧的掩码把 `ground` 设为 (contype=1, conaffinity=1)、其余 geom 全设为 (2,1)，
+而机器人也是 (2,1) → **机器人对 sand/mud/障碍/斜坡/楼梯/墙 一律无接触**（穿模的根因）。
+
+新掩码（bit: 1=terrain, 2=robot links, 4=wheels；显式 `contype=0&conaffinity=0` 的视觉件保持纯视觉）：
+
+| 类别 | contype | conaffinity | 效果 |
+|---|---|---|---|
+| terrain（所有非机器人 geom）| 1 | 1\|2\|4 = 7 | 与机器人/轮/其他地形都碰 |
+| robot links（机身/hip/thigh/calf/JT128）| 2 | 1\|4 = 5 | 只碰地形 + 轮子；**腿-腿自碰撞仍关闭**（与训练合同一致）|
+| wheels（4 个 foot 体）| 4 | 1\|2 = 3 | 碰地形 + 腿；轮-轮不碰 |
+
+另：场景里用 MuJoCo 默认软接触（solref 0.02 1）的 geom 统一收紧到 `0.007 1`。
+
+**验证**：
+- 撞墙：机器人走到 y=5.72 停住（墙前缘 5.92、机身半长 0.21）✅ 不穿墙
+- 撞 10 cm 台阶：停在 y=0.52（台阶前缘 0.70、前轮 0.73）✅ 不穿台阶
+- y21 走路最深穿透 1.5–3.7 mm；后空翻/侧空翻仍正常（up→1.00，回 FACTORY_STAND）✅
+
+#### 2) 真实实验室楼梯资产：`real_course/as2w_real_course.xml`
+- 4 级台阶 **17/15/15/13 cm**、踏面 0.30、平台 0.60、3 m 下坡；来源 P3 `as2w-evalmj-20261209/him/func_accept`
+- 改动仅 2 处：`base_link` 改为可碰撞（原为纯视觉）、`timestep` 0.005→0.0025（减瞬时穿透）
+- meshes 复用 `flat/meshes`（P3 上软链，逐字节一致）
+- **y21 平地策略 vx=0.30 实测能自己爬上 4 级台阶 → 平台 → 走下坡**：
+  up_min 0.911、平台 z≈1.01、最深穿透 7.5 mm（原 0.005 时刻 13.3 mm）
+- 视频：`videos/stairs_y21.mp4`（18 s, 960×540, 50 fps）
+
+**启动**：
+```bash
+cd /home/robot/as2w_fsm
+./run.sh --model real_course/as2w_real_course.xml      # 按 2 / W 开始走
+```
+说明见 `real_course/README.md`。`DRY_RUN_ONLY`：仅 MuJoCo 展示，不代表实机。
+
+
+#### 场景切换（GUI 内）
+- 键盘 **`X`**：`flat/as2w_terrain.xml`（平地+障碍）↔ `real_course/as2w_real_course.xml`（真实实验室楼梯 4 级 17/15/15/13 cm）
+- 命令行：`./run.sh --scene stairs` 或 `./run.sh --scene terrain`（默认 terrain）；`--model <path>` 可指定任意场景
+- 切换会重建仿真（sim/skills/FSM/相机），回到 FACTORY_STAND、清空指令；相机距离在楼梯场景自动拉远到 3.4
+- 已实测：GUI 启动 terrain → 按 X 切到 real_course → 按 W 行走 → 再按 X 切回 terrain，全部正常
+
+
+### 2026-12-15（三）场景合并：平地地形 + 真实实验室楼梯 同一场景
+
+**默认场景 = `flat/as2w_terrain_lab.xml`（`--scene combined`）**：
+在 `as2w_terrain.xml` 基础上加入真实实验室楼梯（橙色），位置 **y = −3.0、x = 1.15→5.6**：
+
+| 物件 | geom 名 | 尺寸/位置 |
+|---|---|---|
+| 4 级台阶 | `real_step_1..4` | 17/15/15/13 cm，踏面 0.30，宽 1.2 m |
+| 平台 | `real_platform` | 高 0.60 m，x=2.4 |
+| 3 m 下坡 | `real_ramp`（mesh）| x=2.6→5.6，高 0.60→0 |
+| 起点标记 | ~~`lab_start`~~ | 绿垫 (0.55, −3.0) —— **2026-12-16 已删除**（旧 Z 瞬移落点标记，见文末 (六)） |
+
+- 物理沿用 terrain 场景：torque 电机 + 腿 PD 55/2、轮 0/1、800 Hz 物理 / 50 Hz 控制
+- 楼梯 geom 用 `condim 4 / friction 1.0 / solref 0.007`，与 terrain 里原有分区（沙/泥/水/障碍/斜坡/旧台阶/墙）并存
+- 相机：默认 2.8（combined）/ 3.4（stairs-only）/ 2.6（terrain-only）
+
+**快捷键新增**：
+- `X`：场景循环 `combined → stairs(real_course) → terrain → combined`
+- `Z`：瞬移到实验室楼梯起点（combined/terrain 场景 → (0.55,−3.0)；stairs-only → 原点）
+- `Y`：瞬移回原点
+- 命令行：`--scene combined|terrain|stairs`（默认 combined）；`--model <path>` 仍可指定任意 XML
+
+**实测（combined 场景，y21，50 Hz）**：
+
+| 指令 | 结果 |
+|---|---|
+| Z 瞬移到楼梯起点 → `W`（vx 0.4）| 上 4 级台阶 → 平台 → 下坡 → 落地继续走；up_min 0.926，z_max 1.013，最深穿透 7.1 mm ✅ |
+| 同上 vx 0.30 | ✅ up_min 0.916，z_max 1.015，穿透 6.6 mm |
+| 原点 `W` | 平地/沙地正常行走 ✅ |
+| 撞墙 / 撞台阶 | 被挡住（不穿模）✅ |
+| GUI 全流程 | 启动 combined → Z → W 爬楼 → space → Y 回原点 → X→stairs → X→terrain，全部正常 ✅ |
+
+- 截图：`videos/combined_scene.png`（橙色楼梯 + 分区地形同框）
+- XML 本地副本：`flat/as2w_terrain.xml`、`flat/as2w_terrain_lab.xml`（meshes 仍在 P3 `/home/robot/as2w_fsm/flat/meshes`）
+
+
+### 2026-12-15（四）场景归一：只剩一个统一场景，不再切换
+
+按需求去掉场景切换，FSM 固定加载 **`flat/as2w_scene.xml`**（= 平地分区地形 + 真实实验室楼梯同屏）：
+
+- **删除**：`--scene` 参数、`X` 场景切换键、切场景时的重建逻辑
+- **保留**：`--model` 仍可显式指定别的 XML（调试用，默认不传即统一场景）；`Z`/`Y` 瞬移保留
+  - `Z` → 实验室楼梯起点（绿垫 0.55, −3.0）
+  - `Y` → 原点
+- 相机距离固定 3.0
+- 旧场景文件保留作历史：`flat/as2w_terrain.xml`（旧纯地形）、`flat/as2w_terrain_lab.xml`（与 scene 内容相同）、`real_course/`（原始实验室场景资产）
+- 实测（GUI pty）：默认启动 `flat/as2w_scene.xml` → `Z`→(0.55,−3.00) → `W` 爬楼 → space → `Y`→(0.0,0.0) → `X` 无任何反应（功能已移除）→ `W` 平地行走 ✅
+
+
+### 2026-12-15（五）平地策略升级为 Y22-r1 统一模型（y22_kd1.onnx）
+
+**来源**：`C:\Users\YuTao\Documents\ChatGPT\as2w\Y22-r1.zip`（AS2W-Y22 / y22_kd1.onnx，
+sha256 `ac6babd641adf527fa3ab30075080c34f8a9f27ce3f26b8fcd1ac09c92bb26ff`，与 summary.txt 首行、MANIFEST.json 一致）。
+已复制到 `policies/y22_kd1.onnx`（连同 `y22_deploy.yaml`、`y22_README.md`）。`policies/y21.onnx` 保留。
+
+**合同（deploy.yaml + README + build22.py + mj/mj_strict.py）**：
+
+| 项 | Y22-r1 |
+|---|---|
+| 观测/动作 | 342 (6×57 最新在前) + memory[4] → action[16] + next_memory[4]（与 Y21 相同帧布局）|
+| 帧 57 | gyro×0.25 ｜ 投影重力 ｜ **物理量 vx/vy/wz（不缩放）** ｜ (q−default)(16，轮 q=0) ｜ dq×0.05(16，轮保留) ｜ last_raw_action(16) |
+| memory[4] | `[0,0,armed,s]`；**s = -145 斜坡/平坡三轴（默认）｜ -81 LEGMODE14 上楼 ｜ 0 Y21 平地**；每帧回传 next_memory；换模式 = 重新 [0,0,0,s] |
+| 动作 | raw clip ±100；腿 `default + [0.125,0.25,0.25]×a`；轮 `5.0×a`（现场保护 ±8）；腿 55/2，轮 0/**1** |
+| 斜坡支路 | s=-145 内置重力投影/横移/角速度补偿（图内）；**横移时另加机身速度 PI 反馈**（lateral.py：滤波 .85/.15、Ki[.021,.035,.028]、Kp[.24,.35,.25]、目标限 ±[.65,.4,.65]）|
+| 倾倒门 | tilt > 58°（gravity_z > -0.53）→ PASSIVE |
+| 楼梯支路 | s=-81 为 LEGMODE14 m500 上行专家 + 图内停车交接（vx<0.05 切 flat 停车支路）|
+
+**FSM 改动**：
+- `FlatWalkY21` → **`FlatWalkY22`**（别名 `FlatWalkY21` 保留）：支持 memory mode / 重 arm / 横移速度 PI 反馈 / 自带指令整形（`OWN_SHAPER`，FSM 只做包络裁剪）
+- `--flat-policy {y22,y21,old}`（默认 y22）；`--mode {slope,stairs,flat}`（默认 slope=-145）；`--no-lateral-feedback`
+- 键 **`V`**：循环模式 `slope(-145) → stairs(-81) → flat(0)`；`Z` 跳楼梯起点并自动切 `stairs(-81)`；`Y` 回原点并切回默认模式
+- 反馈使用**仿真真值机身速度**（与 lateral.py 一致）；实机需速度估计，故默认仅用于仿真
+- 已通过本地单元测试（假 sim/假 policy：帧布局、history 复制、memory/re-arm、PI 反馈、整形、动作缩放）
+
+**待 P3 验证**（当前工作站不在 <P3-LAN> 网段，P3 不可达；回网后执行）：
+```bash
+# 上传：as2w_fsm.py / verify_y22.py / y22_kd1.onnx
+cd /home/robot/as2w_fsm && /home/robot/venvs/mujoco/bin/python verify_y22.py
+```
+脚本输出：A) 平地 5 配置×6 命令跟踪表；B) 楼梯 3 模式爬楼；C) 下坡 3 命令 × 反馈开/关；D) y21 对照。
+验收线：平地/斜坡三轴误差 ≤(0.10, 0.08, 0.10)；tilt ≤58°；楼梯能上平台；下坡不掉。
+
+
+#### Y22 自动模式（位置+指令）与 P3 验证结果（2026-12-15 实测）
+
+自动模式（`auto_mode`，默认开；`--no-auto-mode` 关闭，`V` 切手动并循环）：
+
+| 区域 | 条件 | Y22 模式 s |
+|---|---|---|
+| 实验室走廊（x 0.45–6.05, \|y+3\| ≤ 1.25；进模式后滞回 0.35–6.35 / ≤1.55）| 平台前 x<2.30 且**前进 vx>0.05** | **-81 上楼专家** |
+| 同上 | 已在上楼模式 | 保持 -81（松键由图内停车支路保持；按 S 反退才回 0）|
+| 同上 | x>2.55（平台+下坡）| **-145 斜坡三轴** |
+| 其它（原点/平地/障碍区/地形斜坡板）| — | **0 Y21 平地** |
+
+`verify_y22.py`（P3 实测，50 Hz）：
+
+| 项 | 结果 |
+|---|---|
+| 平地跟踪 `auto`（=s0）6 命令 | **6/6 PASS**：vx 0.399(0.001)、vy 0.178(0.022)、wz 0.325(0.075)、组合(0.4,0.2,0.4)→(0.424,0.221,0.381)、组合(0.4,-0.2,-0.4)→(0.373,-0.136,-0.383) |
+| 手动 s=-145 平地 | 5/6（组合 (0.4,-0.2,-0.4) 误差大 → 平地用 s0 更好）|
+| y21 对照 | 6/6 PASS（与 auto(s0) 基本一致）|
+| 实验室楼梯 `auto`（teleport→W 16 s）| z_max 1.044、up_min 0.906、自动切换 stairs@0.52→slope@2.55→flat@6.35，爬完平台下坡继续走 ✅ |
+| 楼梯模式对照 | stairs(−81) 爬上✅；flat(0) 也爬上；slope(−145) 卡在第 1 级 ❌ |
+| 下坡直线 | err=(0.014,0.000,0.002)、up_min 0.978 ✅ |
+| 下坡 3 轴小组合（fb 开）| (0.3,0.1,0)→err(0.067,0.011,0.005)； (0.3,0,0.2)→err(0.047,0.022,0.084) ✅ |
+| 下坡大幅横移 (0.2 m/s) | 1.2 m 宽坡道被开出边缘摔落（坡道宽度限制；Y22 官方 guarded 评测在坡上另加了航向/位置反馈）|
+| 松键保持 | 楼梯中段松键：原地站住 up 0.952、可再按 W 继续；平台/坡上松键：站住 up 0.987 ✅（**不切 FACTORY_STAND**，避免台阶上 200/4 对称站姿倾倒、坡上滚下）|
+| 楼梯前倒退 S | 切回 flat 分支正常倒退 ✅（up 1.000）|
+| 地形斜坡板（x3.3–5.1, 12.6°）| flat 模式下通过：z_max 0.891、up_min 0.776、保持直立 ✅ |
+| 键盘 GUI（pty 模拟长按）| Z→W 爬楼→auto slope→auto flat→Y→W 平地→X 无反应 全部正常 ✅ |
+
+注意：`--mode` 默认改为 `flat`（仅在 `--no-auto-mode` 或进模式前生效）；`Z` 瞬移自动设 stairs(-81)+auto on，`Y` 回原点设 flat(0)+auto on。
+
+
+### 2026-12-16 平地策略升级为 Y23 v398 + 单一世界地图（去掉切地形）
+
+**来源**：`C:\Users\YuTao\Documents\ChatGPT\as2w\AS2W-Y23\AS2W-v398-SIM.zip`（165.5 MB）
+→ `policies/v398.onnx`（sha `27fa83f8…`，与 deploy.yaml/MANIFEST 一致；v346 基线 `983def5b…` 存 `policies/v346.onnx`）。
+`SIM_ONLY`、`motion_gate=CLOSED`、8 项正式验收 0/8；已知缺陷保留（楼梯中途停车风险、斜入带转向跌落 12/96、后轮受阻修正仅改善一个配对工况、长程需图外航向辅助且初始航向已知）。
+
+**运行时合同**（deploy.yaml + actual_runtime_flags.json + novel398.py/conf_route.py）：
+| 项 | 值 |
+|---|---|
+| 观测/记忆 | 342 (6×57 新→旧) + memory[4] → action[16] + next_memory[4]；**memory 初值全零**；每帧回传 next_memory；**模式切换在图内自动完成（无手动 s）** |
+| 帧 57 | gyro×0.25 ｜ 投影重力 ｜ [vx,vy,wz] 不缩放（**当前帧 wz 加航向辅助修正**）｜ (q−default)(16，轮 q=0) ｜ dq×0.05(16，含轮) ｜ **上一拍 raw action**(16) |
+| 动作 | raw 原样回灌；`scaled = clip(raw*[.5,1,1]×4+[.5]×4, ±100)`；腿 `default + 0.25*scaled`；轮 `10*scaled`；腿 55/2、轮 0/1 |
+| 航向辅助（图外）| 参考航向 ref 由指令 wz 积分；修正 = clip(4*(ref−heading), ±0.25)（mem[0]==0 且 |mem[1]|≤100；或 0.5*err ±0.08 当 0<mem[0]<60）；加到当前帧 wz；vx_cmd≤0.17 时关闭。仿真用真值 yaw（包内用陀螺+重力偏置标定）；`--no-heading-assist` 关闭 |
+| 停止 | 零指令保持 FLATWALK（图内停车/保持；**不切 FACTORY_STAND**）；按 8 可强制站姿 |
+| 倾倒门 | tilt>58°（gravity_z>-0.53）→ PASSIVE |
+
+**单一世界地图 `flat/as2w_scene.xml`**（14×12 m，边界墙；不再有 Z/Y/V 切换/瞬移，只此一张）：
+- 平整区 + 沙/泥/水池 + 小障碍（obs1–5，圆柱/矮墙）
+- 真实实验室楼梯：4 级 17/15/15/13 cm + 平台 0.60 + 3 m 下坡（y=−3.0；旧绿垫标记 12-16 已删，起点按 0.55,−3.0 计）
+- 新增楼梯 B：小碎障入口（1/2.5/1.2/1.8 cm）+ 6/12/18 cm 台阶 + 24 cm 平台（y=−2.0）
+- 新增楼梯 C：小碎障入口 + 8/16/24 cm 台阶 + 32 cm 平台（y=−6.2）
+- 旧石阶：10/20/30 cm（x=−4.2，沿 +y）
+- **碎石子路**：y=7.2–9.6（宽 2.4 m，长 21 m）：170 颗小石子（r 1.2–3.4 cm）+ 14 颗大卵石（r 4–5.8 cm），下方碎石底板
+- **圆锥斜坡**：4 个圆锥（R/H：1.8/0.45、1.4/0.40、1.6/0.40、1.2/0.30），位于 (7.8,2.5)/(7.8,5.3)/(−7.5,2.8)/(−7.5,6.0)，任意方向可上
+- 相机：overview / overview_lab / overview_gravel / overview_cones / overview_flights
+
+**代码改动**：
+- 新增 `FlatWalkY23`（`FLATWALK` 默认策略 `--flat-policy v398|y22|y21|old`）；`HOLD_ON_ZERO=True`
+- 删除：`Z/Y` 瞬移键、`V` 模式键、`--mode`、`--no-auto-mode`、位置自动模式逻辑（v398 图内自动切）
+- 新增 `--no-heading-assist`；`verify_v398.py`（A 平地 7 命令 / B 停-起 / C 转向+直行航向辅助开对比 / D 实验室楼梯含中途停车 / E 新楼梯 B/C / F 碎石路 / G 圆锥 5 组 / H 旧石阶 / I 倒车）
+- 本地单元测试（假 sim/假 policy）通过：帧布局/首帧重复/raw 动作回灌/memory 回传/动作缩放与 ±100 截断/航向辅助（阈值、参考积分、仅当前帧）/关闭开关
+
+**待 P3 验证**（工作站当前不在 <P3-LAN>，P3 不可达；回网后执行）：
+```bash
+# 上传 as2w_fsm.py / verify_v398.py / flat/as2w_scene.xml / policies/v398.onnx
+cd /home/robot/as2w_fsm && /home/robot/venvs/mujoco/bin/python verify_v398.py
+./run.sh    # 单一地图；W/S A/D Q/E；8 站姿 2 平地 1 起身 6 后空翻 f 侧空翻 t SPIN ...
+```
+
+
+#### P3 实测结果（2026-12-16，`verify_v398.py`，50 Hz；地图 249 geoms）
+
+**地图修正（首轮测试发现后已改）**：① 楼梯 B/C 平台后加下坡道（B: 0.24 m 高、2 m 坡 6.8°；C: 0.32 m、2 m 坡 9.1°），否则直行下平台 24/32 cm 会翻；② 圆锥 1/2 原本重叠（cone1 y0.7–4.3 与 cone2 y3.9–6.7 相叠），已分开为 (7.8,2.2)/(7.8,5.6)/(−7.5,2.6)/(−7.5,5.8)；首轮"cone 飞天"是测试点把机器人**放在另一个圆锥内部**导致初始深穿透，不是控制器问题。
+
+| 项 | 命令/场景 | 结果 |
+|---|---|---|
+| A 平地跟踪 | (0.4,0,0) | v=(0.407,0.001,−0.002) err=(0.007,0.001,0.002) ✅ |
+| | (−0.4,0,0) | v=(−0.343,−0.003,0.007) err=(0.057,0.003,0.007) ✅ |
+| | (0,0.2,0) | v=(−0.026,0.251,−0.005) err=(0.026,0.051,0.005) ✅ |
+| | (0,0,0.4) | v=(0.009,−0.043,0.339) err=(0.009,0.043,0.061) ✅ |
+| | (0.4,0.2,0.4) | v=(0.440,0.237,0.394) err=(0.040,0.037,0.006) ✅ |
+| | (0.4,−0.2,−0.4) | v=(0.224,−0.219,−0.405) err=(0.176,0.019,0.005) ⚠ vx 偏慢（唯一超差） |
+| | (0,0,0) 从站姿 | 保持 FACTORY_STAND，v=0 ✅ |
+| B 停/保持/再起 | W 4 s → 0 3 s → W 3 s | 停后末 1 s \|v\|=(0.009,0.003,0.004)、up 0.996；再起 +0.438 ✅（状态保持 FLATWALK） |
+| C 转向+直行 | W2s→(0.4,0,0.4)1s→W5s | 转后 yaw 0.385；末 4 s yaw 漂移 0.007（辅助开）/ −0.001（关），均稳；up 0.998 ✅（仿真无陀螺漂移，辅助开关差别小；真机漂移时辅助兜底） |
+| D 实验室楼梯 | (0.55,−3) W 16 s | 爬完 4 级+平台+下坡：z_max 1.050、up_min 0.907、end (7.24,−2.95) ✅ |
+| | 中段停 2.5 s | 停在台阶 z=0.65 站住：\|v\|≈0.002、up_min 0.954、state FLATWALK ✅（不切站姿、不摔） |
+| | 再按 W 11 s | 续爬+下坡：up_min 0.924、end x=6.20 ✅ |
+| E 楼梯 B（6/12/18→24） | (−10.6,−2) W 13 s | z_max 0.697、up_min 0.942、end (−5.55,−1.93) 下完坡 ✅ |
+| E 楼梯 C（8/16/24→32） | (−10.6,−6.2) W 13 s | z_max 0.776、up_min 0.972、end (−5.53,−6.09) ✅ |
+| F 碎石路 | (−4,8.4) W 16 s | v=(0.417,0.005,0.002)、err=(0.017,0.005,0.002)、y 漂 0.05 m、up_min 0.999（最大倾角 1.9°）、end (2.53,8.45) ✅ |
+| G 圆锥 1 | (7.8,−0.3) 朝 +y W 9 s | 上锥：up_min 0.986、z_max 0.826、end (7.79,3.33,0.63) ✅ |
+| G 圆锥 2 | (5.0,5.6) 朝 +x W 9 s | up_min 0.983、z_max 0.767、end (8.68,5.61,0.61) ✅ |
+| G 圆锥 3 | (−7.5,0) 朝 +y W 9 s | up_min 0.986、z_max 0.777、end (−7.51,3.64,0.60) ✅ |
+| G 圆锥 1 侧向 | (4.8,2.2) 朝 +x W 9 s | up_min 0.987、z_max 0.826 ✅ |
+| G 圆锥 4 | (−9.8,5.8) 朝 +x W 9 s | up_min 0.986、z_max 0.680、end (−6.28,5.81,0.47) 越锥 ✅ |
+| H 旧石阶 10/20/30 | (−4.2,0) 朝 +y W 7 s | 上到 3 级：up_min 0.972、z_max 0.709、end (−4.15,2.30) ✅ |
+| I 倒车 | (0,0) S 3 s | v=(−0.369,0.001,0.009) err=(0.031,0.001,0.009) ✅ |
+| 键盘 GUI（pty 模拟长按） | W3.5s→S1.5s→A1.5s→E0.8s→W2s→8→2→W1.5s→z/y/v | 正常运行；日志 1323 行仅 FLATWALK/FACTORY_STAND 两态、up_min 0.982、x −0.02..2.02、y −0.20..0.42；z/y/v 无反应（已移除）✅ |
+
+**产出**：`videos/world_overview.png`、`world_overview_{lab,gravel,cones,flights}.png`、`world_v398_montage.jpg`、`world_{lab,gravel,cone,flightB}.mp4`、`make_world_videos.py`。
+**复跑**：`cd /home/robot/as2w_fsm && /home/robot/venvs/mujoco/bin/python verify_v398.py`；`./run.sh`（DISPLAY=:1）。
+
+**仍未过/注意**：① 平地组合命令 (0.4,−0.2,−0.4) vx 只到 0.224（0.4 目标的 56%）——v398 已知动态跟踪弱项（包内 regular/fast/dynamic 跟踪在 0.6–0.86）；② 长程斜入转向跌落 12/96、楼梯中途停车风险等包内缺陷未复现排除（本次短程全部直立通过）；③ 地图上楼梯 B/C 平台后坡道较窄（1.6 m 宽）且无护栏，用户侧向冲出仍可能掉下；④ 航向辅助用仿真真值 yaw（真机需按包内陀螺+重力偏置标定），且辅助≠防跌落。
+
+
+### 2026-12-16 加入手柄控制（P3 上的 PS5 DualSense）
+
+**硬件**：P3 USB 接 `054c:0ce6 Sony DualSense Wireless Controller` → `/dev/input/event19`（`robot` 用户经 udev uaccess ACL 可读；同手柄的 event20/21 无摇杆/按键能力，自动识别会跳过）。
+
+**实现**（`as2w_fsm.py` 内嵌 `Gamepad` 类，**纯 Python evdev，无 python-evdev/pygame 依赖**）：
+- 直接读 `/dev/input/event*`（`struct input_event` 24 B + `select` + `fcntl.ioctl` 能力探测）；守护线程读事件，主循环每拍取 `command()` + `take_actions()`。
+- 自动识别：要求 `ABS_X/ABS_RX/BTN_SOUTH/HAT0X` 能力 + 名称含 dualsense/sony/pad/...；支持热插拔重连；`--gamepad-dev PATH` 指定；`--no-gamepad` 关闭；`--gamepad-debug` 打印原始事件；`--gamepad-test SECS` 只监视手柄（不开 MuJoCo）。
+- 与键盘共存：摇杆有输入时覆盖速度指令并刷新按键活跃时间；松开 0.1 s 后归零；键盘 W/S/A/D/Q/E、space、8/2/... 照常工作。检测到真实手柄时自动启用（`/pad` 行会打印名称与映射）。
+
+**映射（DualSense evdev；死区 0.12；左/右摇杆比例）**：
+
+| 输入 | 作用 |
+|---|---|
+| 左摇杆 上/下 | vx +0.40 / −0.40（比例）|
+| 左摇杆 左/右 | vy +0.20 / −0.20（比例；右 = 右移 = −vy）|
+| 右摇杆 左/右 | wz +0.40 / −0.40（比例；右 = 右转 = −wz）|
+| R2（>0.3）| 加速：vx×1.5，上限 +0.60 |
+| L2（>0.3）| 慢速/精细：三轴 ×0.4（vx 0.16 / vy 0.08 / wz 0.16）|
+| ✕ Cross / PS | 停止（清速度 + 压制手柄 0.3 s，等同 space）|
+| ○ Circle | FACTORY_STAND（官方站姿，等同 8）|
+| △ Triangle | GETUP（起身，等同 1）|
+| □ Square | FLATWALK（平地行走，等同 2）|
+| L1 / R1 | **SIDEFLIP（侧空翻，f）** / **BACKFLIP（后空翻，6）** |
+| R3 / L3 | （不使用，按下无动作）|
+| D-pad ↑ / ↓ / ← / → | 小动作 jump（9） / sit（3） / twist（5） / shake（4）|
+| Select（Create）| PASSIVE（卸力，等同 0）|
+| Start（Options）| reset（回原点站姿，等同 R）|
+
+**P3 实测**：
+- 真实 DualSense：`./run.sh` 自动识别 `Sony … DualSense … @ /dev/input/event19`，静止时无任何动作；同时键盘 W→走、space→停、8→站、0→PASSIVE 均正常。
+- 虚拟手柄（`pad_sim.py` 经 `/dev/uinput` 造同款设备并脚本化回放；`./run.sh --gamepad-dev /dev/input/event22`）：日志 2246 行，状态仅 FACTORY_STAND / FLATWALK / TRICKS / SPIN，时间线：
+  - 左摇杆前推 → cmd vx=+0.40，x 0→0.20；松开 → cmd 0，停住（x 0.20→0.23 滑停）
+  - 左摇杆右推 → cmd vy=−0.20，y 0.01→−0.22；右摇杆右推 → cmd wz=−0.40
+  - 前推+R2 → cmd vx=+0.60（0.9 s 走 0.35 m）；反向+L2 → cmd vx=−0.16（0.8 s 退 0.09 m）
+  - ✕ 停 → ○ 站（FACTORY_STAND）→ □ 走（FLATWALK）→ 前推 0.40
+  - D-pad↑ jump：TRICKS 1.48 s → FACTORY_STAND，up_min 0.99，站住（x 0.84→0.76）
+  - L1→SIDEFLIP：2.18 s，up_min −0.923（完整侧翻），落回 FACTORY_STAND 直立（侧翻向机器人左侧位移约 1.4 m）
+  - Start 复位后 R1→BACKFLIP：1.54 s，up_min −0.995（完整后翻），落回 FACTORY_STAND 直立（−0.13,−0.04 原位附近）
+  - L3/R3 按下：原始按键事件已到达（`type=1 code=0x13d/0x13e`），但无 `[pad]` 动作、无状态变化（已去掉）
+  - 按键日志全部对应：`[pad] cross -> stop` / `circle -> stand` / `square -> walk` / `d-pad -> jump` / `l1 -> sideflip` / `r1 -> backflip` / `start -> reset`
+- 独立测试（无手柄）：BACKFLIP 1.54 s→FACTORY_STAND 站住（up_min −0.998）；SIDEFLIP 2.18 s→站住（up_min −0.920）；TRICKS sit/twist/jump 正常回站。
+- 说明：SIDEFLIP 会向机器人左侧位移约 1.4 m（技能本身特性），BACKFLIP 基本原地；连做两招时若侧翻落点旁有障碍会撞到（曾出现侧翻落到 obs1 旁、紧接后翻撞障碍→PASSIVE→GETUP 自动起身），请留 1.5 m 空地或先 Start 复位。
+- 本地（Windows）单元测试：`test_gamepad_unit.py` 覆盖死区/比例/方向/加速/慢速/D-pad/按键派发全部通过。
+
+**已知注意（均为原有行为，非手柄引入）**：
+1. SPIN 退出段会倾倒（README 前文已记录：靠 PASSIVE→GETUP 或 Start 复位兜底）——SPIN 现在只能用键盘 `t` 触发（手柄 L1 已改为侧空翻）。
+2. `shake` 小动作 6.2 s 播完回站时也会倒（对应键盘 4 / D-pad→；其余 sit/twist/jump 正常）。
+3. 200/4 官方站姿若停在 4 cm 沙地边缘或台阶边沿会倾倒（测试中 jump 小动作后退到沙地边缘后触发）——手柄开时避免把机器人停在台阶/沙地边缘；倾倒了按 △ 或 ○/□ 可恢复。
+4. 未接手柄 / `--no-gamepad` 时行为与纯键盘版本完全一致。
+
+**用法**：
+```bash
+cd /home/robot/as2w_fsm
+./run.sh                       # 图形界面；自动识别 DualSense（插着就能用）
+./run.sh --no-gamepad          # 纯键盘
+python as2w_fsm.py --gamepad-test 5   # 只监视手柄 5 s（看轴/按键事件），不开 MuJoCo
+# 无实物手柄时演示：终端 A（需 root 建 uinput 虚拟手柄）：
+sudo python3 pad_sim.py --pre 7
+# 终端 B：
+./run.sh --gamepad-dev $(cat pad_sim.dev)
+```
+
+
+### 2026-12-16（二）加速修复 + 默认视角对准实验室楼梯
+
+**问题 1：加不了速**。原因：`FSM.shape` 对 OWN_SHAPER 技能仍按旧平地包络 `[0.40, 0.20, 0.40]` 裁剪，手柄 R2 加速（当时 ×1.5→0.60）和键盘都被裁回 0.40，所以车速锁死在 ~0.44 m/s（v398 在 0.4 指令下已达 0.438，再大指令也没用）。
+修复：
+- `FlatWalkY23.LIMITS = [0.80, 0.40, 0.80]`（v398 包内 fast346 实测过 vx 0.8/1.2、vy 0.4、wz 0.8）
+- 手柄 **R2 加速改为 ×2**：vx 0.4→**0.8**、vy 0.2→0.4、wz 0.4→0.8；L2 慢速仍 ×0.4
+- 键盘新增 **Shift+W/S/A/D/Q/E = ×2 加速**（0.8/0.4/0.8）；不按 Shift 仍是 0.4/0.2/0.4
+- 移除包络后的实测（P3，v398，平地）：指令 0.4→0.438；0.6→0.602；**0.8→0.747**；1.0→0.913；1.2→1.095 m/s；组合 (0.8,0.4,0.8) 稳定 up_min 0.999；倒车 -0.8→-0.381（倒车本身偏慢，包内如此）
+- 虚拟手柄回放实测：R2 段指令 0.80，实际平均 0.59 m/s（含起步 0.2 s 加速段）；键盘 Shift+W 指令 0.80（普通 w 0.40）
+
+**问题 2：看不到实验室楼梯**。地形里**有**实验室楼梯（`real_step_1..4` + `real_platform` + `real_ramp`，在 y=−3.0，起点约 (0.55,−3.0)，出生点右前方 3 m；原绿垫标记 12-16 已删）；之前默认跟随相机 azimuth=135° 是朝 +y 方向（看锥/碎石路/水池），楼梯在相机背后，所以看不到（旧版靠 Z 瞬移过去）。
+修复：
+- 默认相机 **azimuth=315°**：出生即能看到右侧橙色实验室楼梯（4 级台阶+平台+下坡）
+- 鼠标左键拖动可自由旋转视角（跟随相机仍跟随机器人）；`[keys]` 帮助里已注明
+- 位置速查：出生点 (0,0) 面朝 +x → **实验室楼梯在右手边（y=−3）**：向右横移（手柄左摇杆右推 / A·D 的 D / `E` 右转 90° 后前进）约 3 m 到楼梯口（y=−3）；碎石路在 **+y 远处**（y≈8.4，朝右转 90° 直走）；楼梯 B/C 在 **左后方**（x≈−9.5, y=−2/−6.2，向左转 90° 走）；圆锥 4 个在 (7.8,2.2)/(7.8,5.6)/(−7.5,2.6)/(−7.5,5.8)
+
+
+### 2026-12-16（三）速度包络 = v398 权重能力，不再额外限速
+
+按用户要求「按照权重能力做速度包络，不多加限制」：
+- 包内 `deploy.yaml: command_envelope = null`（无对外包络）；fast346.csv 实测过的能力上限：**前进 vx 1.2、倒车 -0.8、横移 vy ±0.4、转向 wz ±0.8**，组合 (0.8,0.3,0.6)/(0.8,-0.3,-0.6)/(-0.6,0.25,-0.5)。
+- `FlatWalkY23`：`LIMITS=[1.20,0.40,0.80]`、`LIMITS_LO=[-0.80,-0.40,-0.80]`；`FSM.shape` 按非对称上下限裁剪（不再用对称 ±lim）。
+- 键盘：**W/S = +1.2 / -0.8，A/D = ±0.4，Q/E = ±0.8**（满键=能力上限，可组合）；去掉 Shift 加速（不再需要）。
+- 手柄：**左摇杆比例直达能力上限**（前推满=+1.2、后拉满=-0.8、横移满=±0.4），右摇杆满=±0.8；**L2 慢速 ×0.4**；**R2 不再加速（已移除）**，R2/R3/L3 均为空；其余按键同前。
+- 实测（P3，平地/地图）：
+  | 指令 | 实际 |
+  |---|---|
+  | vx 0.4 / 0.6 / 0.8 / 1.2 | 0.438 / 0.603 / 0.747 / **1.095** |
+  | vx -0.4 / -0.6 / -0.8 | -0.371 / -0.587 / **-0.795** |
+  | vy 0.4 | 0.406 |
+  | wz 0.8 | 0.813 |
+  | 组合 (1.2,0.4,0.8) / (1.2,-0.4,-0.8) / (1.2,0.4,0) / (1.2,0,0.8) | (1.081,0.293,0.902) / (1.136,-0.319,-0.898) / (0.851,0.393,0) / (1.127,-0.039,0.950)，up_min ≥0.994 |
+  | 包内组合 (0.8,0.3,0.6) / (0.8,-0.3,-0.6) / (-0.6,0.25,-0.5) | (0.731,0.288,0.601) / (0.775,-0.328,-0.598) / (-0.624,0.348,-0.531)，up_min ≥0.998 |
+  | 倒车组合 (-0.8,0.4,0.8) | (-0.870,0.328,0.801) up_min 0.996 |
+- 地形全速实测（1.2）：
+  - 碎石路：v=1.095、up_min **0.999** ✅
+  - 楼梯 B（碎障+6/12/18→24+下坡）：v=1.093、up_min **0.980** ✅
+  - 圆锥 1：1.121、up_min 0.985（直接飞越锥顶）✅
+  - 旧石阶 10/20/30：up_min 0.963，能上但变慢（0.42）✅
+  - **实验室楼梯 1.2**：能上到平台但很颠（up_min **0.760**，最大倾角约 40°）；0.8 时 up_min 0.908、完整上下坡 ✅ → 楼梯是包内按 0.4 训练的工况，全速属分布外；**强烈建议楼梯/台阶上降到 0.4–0.8**（手柄轻推或 L2 慢速），这不是限制、只是安全提示
+  - 虚拟手柄回放：满杆前推 → 指令 1.20；横移 -0.40；转向 -0.80；L2+倒车 → -0.32；D-pad 跳（up_min 0.995）、L1 侧空翻（-0.930）、R1 后空翻（-0.999）均回到站姿 ✅
+
+
+### 2026-12-16（四）平地策略换成 Y23 v441（AS2W-v441-SIM.zip）
+
+**来源**：`C:\Users\YuTao\Documents\ChatGPT\as2w\AS2W-Y23\AS2W-v441-SIM.zip`（19.9 MB）
+- 主图 `policies/v441.onnx`（SHA `5ff6a903…` 与 deploy/MANIFEST 一致）；对照基线 `policies/v439.onnx`（`9724b61e…`）
+- 包自检：`sha256sum -c SHA256SUMS` 全 OK；`verify_package.py` → `SIM_ONLY PASS 334 files, ORT max abs 0 motion CLOSED`
+- v441 = v439 + **高速首次触发时右前轮归一速度比左前低>0.08 则复用图内镜像分支**（不输入地形/朝向真值）；包内 120 例（14/18/20 cm、0/±10/±15°、0.85/1.0 m/s、碎障入口、四级/八级）：四级 **52/60**（跌倒 6）、八级 **44/60**（跌倒 8）；v439 对照 51/60、40/60
+- 已知缺陷（包内声明）：初始方向正负不对称、楼梯中途停车、斜坡故障、高速下楼、真实时延均未放行；`SIM_ONLY / motion_gate=CLOSED`；无 C++/Torch 对拍
+
+**运行时合同（与 v398 同 342+4，但注意图外辅助不同）**：
+- `actual_runtime_flags.json`：帧 6 帧新→旧；342 obs + memory[4]；**raw graph，无图外航向辅助**（`grid441.py` 直接喂原始观测）；memory 清零起步、逐拍回传、四维不可手改；动作 `raw*[.5,1,1]*4+[.5]*4` clip ±100 → 腿 `default+0.25*a`、轮 `10*a`；55/2、轮 kd1；控制 50 Hz、包内仿真 200 Hz
+- 因此 FSM 里 **v441/v439 默认关闭航向辅助**（`--heading-assist` 可开；v398 旧行为默认开）；其余（包络 vx +1.2/−0.8、vy ±0.4、wz ±0.8；摇杆满量程、L2 慢速、键盘满键；HOLD_ON_ZERO；倾倒门 58°）沿用上一版
+- `--flat-policy {v441,v439,v398,y22,y21,old}` 默认 **v441**；启动会打印 `[flat] v441-sim-r1 342/16 kp55/2 wheelkd1 mem`
+
+**P3 实测（mujoco 3.2.3，本机统一地图）**：
+- 平地能力（与 v398 同量级）：0.4→0.437；0.8→0.748；1.0→0.914；**1.2→1.094**；倒车 −0.4/−0.8→−0.376/−0.805；vy 0.4→0.404；wz 0.8→0.823；组合 (1.2,0.4,0.8)→(1.081,0.324,0.731)、(1.2,−0.4,−0.8)→(1.153,−0.353,−0.720)、(0.8,0.3,0.6)→(0.734,0.298,0.568)，up_min ≥0.998；停/保持 3 s |v|=0.002、再起 1.118 ✅
+- 楼梯 B/C（碎障+6/12/18→24、8/16/24→32+下坡）：0.4 / 0.8 / 1.2 全部通过（up_min 0.943–0.981）✅
+- 碎石路 1.2：1.117、up_min 0.999 ✅；圆锥 1 1.2：飞越、up_min 0.985 ✅；旧石阶 1.2：up_min 0.961 ✅
+- **实验室楼梯（17/15/15/13，踏面 30 cm）对“助跑距离×速度”敏感**（包内也提示楼梯中途停车/初始方向不对称未放行）：
+  - 从 **x≈0（出生点右移 3 m 到 y=−3 后直接前进）**：0.4 / 0.6 / 0.85 **都能上**（up_min 0.86–0.91，到顶下坡）；1.0 会从侧面滑出跑道（up_min 0.86）；1.2 未测（绿垫近距离 1.2 会摔）
+  - 从 **0.55 / 0.6 短助跑**（旧绿垫处，助跑仅 0.45 m）：**0.4 / 0.6 卡在第 1 级**（顶住台阶原地）；0.85 停在 1–2 级；**1.0 能上**（到顶下坡，up_min 0.908）；1.2 摔（PASSIVE→GETUP）
+  - 建议：**去实验室楼梯时从 y=−3 的 x≤0 开始上；或站到 0.55 处用 1.0 冲；楼梯上不要 1.2**（这是包内工况提示，不是额外限制）
+  - （注：以上 (四) 的实验室楼梯数据是在**旧绿垫仍在时**用 v441 测得；绿垫 12-16 已删、v441 之后被 v446–v448 取代；最新结果见 (六)）
+- 高速斜入（本机 ±10°/±15°、0.85/1.0 上实验室楼梯/楼梯 B）：本机地图与包内 14/18/20 cm、八级、35 cm 助跑不同，多数会摔（up_min 常 <0.7）；**以包内 120 例为准**
+- **官方 120 例在 P3 复跑**（`grid441.py`，/home/robot/as2w_v441_pkg）：P3 是 **mujoco 3.2.3 / ort 1.23.2**，包要求 **mujoco 4.0.1 / ort 1.32.0 / numpy 2.4.2** → 接触轨迹不同：v441 得 **54/120**（四级 21/60、八级 33/60；跌倒 30+20），v439 得 **45/120**（18+27）；**同环境下 v441 仍优于 v439（四级 +3、八级 +6、跌倒更少）**，与包内“v441 优于 v439”方向一致，但绝对值在本机环境不可复现（包内 96/120）。要复现包内数值需在 mujoco 4.0.1 环境跑；本机 FSM 联调仍用现有 3.2.3。
+
+
+### 2026-12-16（五）v446 上楼入口条件审计 + v447/v448 入口补丁验证
+
+**来源**：`C:\Users\YuTao\Documents\ChatGPT\as2w\AS2W-Y23\AS2W-v446-L28-D6`（v446，L28/D6 替换权重：上行 LEGMODE28 14 张量 + 下行 DOWN6 14 张量，底图 v441）与 `AS2W-v447-L28-D6`（v447 = v446 + 上楼前轮触发增量）。两者均为 `UNEVALUATED`、motion_gate=CLOSED；v446 包 SHA256SUMS/结构可核（`verify_package.py`）。
+本会话另做 **v448 = v447 + 原路径滚动门控**（`make448.py` 生成，sha `34967f62…`），并把 v446/v447/v448 接入 FSM：`--flat-policy v446|v447|v448`。
+
+**v446 原入口条件（从 ONNX `else_branch` 反推；轮速归一 0.05；obs[37]/[38]=FL/FR 前轮，[94]/[95]=上一帧前轮，[291]=5 帧前 vx，[6]=vx）**：
+- 低速（vx ≤ 0.55）：`keep434 = ~(vx>0.55) & blocked`，`blocked = min(前轮[t-1])<0.025 & min(前轮[t])<0.025` → **前轮连续两帧接近停转**（dq<0.5 rad/s）
+- 高速（vx > 0.55）：`impact434 = (avg434>0.31) & contact`，`avg434` = t-3/t-4/t-5 两前轮 6 个归一速度均值，`contact = min(前轮[t])<0.17` → **之前轮速足够高**（avg>0.31≈0.53 m/s）+ 当前接触
+- `hit434 = keep434 | impact434`；下游：`ready`(vx[t-5]>0.17 & cool<1)、`possible`(level 或 上仰+后轮堵；|wz|<0.12 & |vy|<0.08)、`rearOk`(后轮和 < 高速 1.52/低速 0.88)、`alignFront/pivot`(前轮差>0.18 走对轴)、`moving`(vx>0.17)、hold/resume（低速 45/38 帧、高速 59/59 帧）、cool=16
+- **确认漏检**：前轮短暂减速（0.07~0.25）后直接滚上台阶 → 未连续两帧 <0.025、高速时 avg434 未达 0.31 或前轮只降到 0.17~0.26 → `hit434=0`，不进入爬楼。
+
+**v447 做的事（与要求逐条一致）**：`softHit447 = (avg434>0.08) & (|vx-vx[t-5]|<0.04) & (min(前轮[t]) < min(0.55*avg434, 0.26))`；`frontHit447 = hit434 | softHit447`；其余（原路径、下游门、停车/对齐/镜像/限幅）不动。结构：在 `eitherBlock` 前插入 7 节点 + 3 常量（`minHist447=.08/ratio447=.55/ceil447=.26`），删掉即逐字节回到 v446。
+
+**审计发现的 v446 原有问题（v447 未解决）**：低速从静止起步（vx≤~0.48）时，上一帧轮速=0 → `blocked` 在 vx 刚过 0.17 时即成立 → **0.16 s 处误触发一次上楼**（mem[0]=45 保持 45 拍；`cool` 在 ttl 结束后再锁 16 拍≈0.32 s）。绿垫 0.55 起步 0.4/0.5 m/s 时 0.45 m 助跑约 1.0 s 到台阶，恰落在冷却窗内 → 真正接触被 `ready` 拒绝 → 卡第 1 级。v446/v447 都会；v447 只在 x≤0（助跑≥1 m、到达时间晚于冷却窗）时能补上。
+**v448（本会话）**：`roll448 = avg434 > 0.04`；`hit448 = hit434 & roll448`；`frontHit448 = hit448 | softHit447`（+3 节点 +1 常量，删掉逐字节回 v447）。静止起步 avg434=0 被挡掉，冷却不再被占用；soft447 原样保留。
+
+**P3 实测（mujoco 3.2.3，本机统一地图；下表为旧绿垫仍在时的数据，删垫后复测见 (六)）**：
+A) 实验室楼梯（17/15/15/13，30 cm 踏面）20 组 approach×speed（x0∈{0.55,0,−0.5,−1.5} × v∈{0.4,0.5,0.6,0.85,1.0}，14 s）：
+| 版本 | 上顶 | 卡住 blocked | 停在台阶 | 摔 |
+|---|---|---|---|---|
+| v446 | 6/20 | 7 | 6 | 1 |
+| v447 | 17/20 | 2（仅 0.55 短助跑 0.4/0.5）| 1（0.55 0.85）| 0 |
+| **v448** | **19/20** | 0 | 1（0.55 0.85）| 0 |
+  v447 修好了 x≤0 的 0.4/0.5 短暂减速入楼（6 例 blocked→CLIMBED）；v448 进一步修好 0.55 短助跑 0.4/0.5 与去掉了误触发，up_min 0.917~0.925。
+B) 平地/地形误触发：`flat 0.4 turn` 起步：v446/v447 误触发 1 次（mem0=45），**v448 0 次**；其余（1.2→停、横移、组合、碎石路、圆锥、泥/沙/水、旧石阶）三版一致（旧石阶 trig=2 为正当；`flat 0.8→reverse -0.8` 三版均摔，因测试从泥地(-2,0)起步并倒回泥地，低摩擦+倒车 0.8，属测试点问题）。
+C) 高速斜入（本机 lab/flightB，±10/15°，0.85/1.0）：v447 与 v448 完全相同（滚动门控只影响静止起步）；本机几何（短助跑、非 14/18/20 八级）下三版都多数摔，v447/448 部分 +10° 由 on-steps 变 FALL；此组为本机非标工况，以包内 120 例为准。**本机复跑官方 120 例（0.85/1.0）**：v446/v447/v448 均 12/60+20/60（falls 20+8 / 21+7 / 21+7）——本机环境（mujoco 3.2.3 vs 包要求 4.0.1）下与 v446 基线相当、无净退化；低/中速 72 例（0.4/0.5/0.6，14/18，0/±10，rough，4/8）：v446 9/36+20/36 → v447 10/36+20/36 → v448 同 v447（该网格起点离台阶远，误触发窗口在到达前已过期，rolling 门控不影响；v447 消除了 4 个“0 次触发”的漏检 case，也引入若干过触发/摔，净 +1）。
+
+**结论/建议**：入口补丁 v447 符合要求（原路径 + 前轮明显减速入口）；本机额外发现静止起步误触发并给出 v448（= v447 + avg434>0.04 滚动门控），短助跑/绿垫低速入楼由 0/2 变 19/20，且平地起步不再误入楼梯模式。建议采用 **v448**；如需“逐字节保留原触发路径”则用 v447。两者均未做 C++/Torch 对拍与真机；本机环境与包声明环境不同，绝对值不可外推。
+
+
+### 2026-12-16（六）FSM 平地策略默认改为 v448
+
+- `--flat-policy` 默认：`v448`（`v448-L28-D6 roll-gate` = v446 L28/D6 权重 + v447 前轮明显减速入口 + v448 起始滚动门控）；仍可 `--flat-policy v447|v446|v441|v439|v398|y22|y21|old` 回退。
+- 启动日志：`[flat] v448-L28-D6 roll-gate 342/16 kp55/2 wheelkd1 mem`（无图外航向辅助；`--heading-assist` 可开）；`[keys]` 行 2=walk(v448)。
+- 冒烟：`./run.sh --headless --cmd 0.4,0,0 --script "FACTORY_STAND:1,FLATWALK:4"`；GUI 直接 `./run.sh`。
+
+
+### 2026-12-16（六）绿垫（lab_start）是什么、为什么加、已删除
+
+**它是什么**：实验室楼梯入口处那小块**绿色垫子** = `lab_start`，`lab_stairs` body 里的一个 `box`：0.44 m × 0.44 m、高 **1.2 cm**、位置 (0.55, −3.0)、绿色（`startmat`），无其它作用。
+**为什么加**：12-15 把真实实验室楼梯（`real_course`）合并进地形场景时，为了方便「跳到楼梯起点」而加的**起点标记**：旧版 `Z` 瞬移的落点就是 (0.55,−3.0)，评测脚本也把机器人放在该点起步，所以叫「绿垫起点」。
+它不是真实实验室楼梯的一部分，也不是任何控制必需件。
+
+**为什么删**：现在 `Z` 瞬移早已移除，只剩视觉标记；更重要的是它是个 **1.2 cm 高的凸起**，正好在楼梯助跑段（x 0.33–0.77），相当于在台阶前多了一个人为小坎（把机器人放在 0.55 起步时还会有 1.2 cm 初始穿插/弹起），让「0.55 短助跑」的对比失真。v448 的入口补丁已经把短助跑 0.4/0.5 修好，这个标记没有存在必要 → **已从 `flat/as2w_scene.xml` 删除**（248 geoms，`flat/make_world.py` 同步）。
+
+**删垫后复测 v448（P3，mujoco 3.2.3，20 组 x0∈{0.55,0,−0.5,−1.5} × v∈{0.4,0.5,0.6,0.85,1.0}，14 s）**：
+
+| 版本 | 上顶 | blocked | 停在台阶 | 摔 | 说明 |
+|---|---|---|---|---|---|
+| v446 | 3/20 | 9 | 3 | 5 | 旧入口条件，短助跑/低速几乎全卡 |
+| v447 | 17/20 | 2（0.55 的 0.4/0.5）| 0 | 1（0.55 0.85）| 原入口 + 前轮减速触发 |
+| **v448** | **19/20** | 0 | 0 | 1（0.55 0.85）| + 静止起步滚动门控（默认）|
+
+- 上顶者 up_min 0.92–0.93；**x0∈{−1.5,−0.5,0} 全速度 0.4–1.0 全过**；0.55 短助跑 0.4/0.5/0.6/1.0 过，0.85 摔（删垫前是 stuck，属该点的混沌边界，建议短助跑用 0.4–0.6 或从 x≤0 起步）。
+- 与删垫前对比：v448 同为 **19/20**（0.55 0.4/0.5 均正常上顶），删掉的只是那个 1.2 cm 凸起/初始穿插；v446 由 6/20 降到 3/20、v447 仍 17/20（差异集中在 0.55 短助跑）。
+- 默认推荐操作不变：**在 y=−3 行、x≤0 处起步，vx 0.4–0.6（1.0 也可）上实验室楼梯**；楼梯 B/C 0.4–1.2 均可；楼梯上避免 1.2。
+- 同步更新：地图（已删 `lab_start`）、总览图/4 段视频（用 v448、无绿垫重录）、`flat/make_world.py`、本 README；图里原来的绿色小方块不再出现。
+
+
+### 2026-12-16（七）按 GUI 日志修上楼触发：v449（软入口门控）+ 手柄高速横移抖动过滤；FSM 默认 → v449
+
+**用户反馈**：不同速度上楼梯仍误判/不触发楼梯场景，只有按住 L2（慢速）能稳定上。查了 `motion-20261216-111906.csv`（~140 s）与 `diag_stair_fail.py`（把每个入口门拆开逐拍记录），结论如下：
+1. **`direct` 门**（`|vy|<0.08`、`|wz|<0.12`）把真实手柄前推挡掉：日志里前推时 vy 常为 0.04–0.18（杆没完全居中）、少量修正 wz 0.1–0.2 → `possible=level&direct` 失败 → 不触发。v448 的 soft 入口也过 `possible`，同样被挡。
+2. **`level` 门**（`|pitch|<0.14`≈8°、`|roll|<0.13`）与高速接触阈值太严：0.85–1.2 m/s 撞第一级（17 cm）时前轮只降到 ~0.27–0.35（未达 drop447 上限 0.26 / impact434 的 0.17），同时机身 pitch 立刻 >0.14 → hit434=0、soft447=0、even possible=0 → 卡在台阶前/推上去倾到 38°。
+3. L2 时 vx≈0.44：撞级轻、pitch 小、杆更直（vy 0.04–0.07）→ 能过门 → 稳定；**不是 L2 本身有特权，而是慢速同时绕开了上面两个门**。
+4. 另：v448 的 `avg434>0.04` 滚动门控仍保留（静止起步不再误触发）。
+
+**v449 = v448 + 给“前轮明显减速”新入口单独一套可行域**（原 `hit434` 路径与 `possible/direct/level` 原封不动；`ready(vx[t-5]>0.17,cool<1)`、`steady |vx-vx[t-5]|<0.04`、`rearOk`、align/pivot/hold/resume 全部保留）：
+```
+drop449     = min(front) < min(0.60*avg434, 0.40)
+softHit449  = (avg434>0.08) & (|vx-vx[t-5]|<0.04) & drop449
+softOK449   = (|wz|<0.45 & |vy|<0.30) & (|roll|<0.30 & |pitch|<0.60)
+softCand449 = softHit449 & ready & softOK449
+cand        = (beforeRear | softCand449) & rearOk        # 下游不变
+```
+（14 节点 + 6 常量；删掉可逐字节回 v448；sha `1bda23a2…`）
+
+**另加 FSM 侧输入过滤**（`--no-input-filter` 可关）：手柄高速前进（|vx|≥0.6）时忽略小抖动 **|vy|<0.20、|wz|<0.12**，让高速直线冲楼梯时不被杆的横向/小转向噪声带偏（≥0.2 横移 / ≥0.12 转向仍有效；低速不受影响）。
+
+**P3 实测（v449）**：
+- 实验室楼梯 20 组（x0∈{0.55,0,−0.5,−1.5} × v∈{0.4,0.5,0.6,0.85,1.0}，14 s）：**20/20 上顶**（up_min 0.89–0.93；v448 为 19/20、v446 6/20）
+- x0=0.2 短助跑速度扫：0.2/0.44/0.6/0.85/1.0/1.2 **全部上顶**（v448 在 0.85、1.2 失败）；x0=0.55：0.44–1.2 全部上顶
+- 横向杆噪声：x0=0.2 v=1.2 时 vy=±0.10/±0.14 均上顶（v448 在 vy≥0.10 因 direct 门失败）；vy=0.18 会因**横移把车带出 1.2 m 宽楼梯**而掉（物理/窄楼梯；包内 grid 楼梯宽 2 m）；wz 0.1–0.16 类似会侧向跑偏（触发已正常，是走向问题）
+- 平地误触发：清晰平地 0.44–1.0 无触发；**跨过 4 cm 沙/泥板边、2 cm 水床边时会在高速/中速下短暂进入 0.9 s 上楼分支**（步阶状边缘被当作台阶接触；实测不摔、继续走：origin+1.2s 过沙边 up_min 0.99、end x=3.6；mud 边同）；碎石路/圆锥/平地转向/组合/刹车/倒车：无触发（`0.8→倒车` 从泥地起步又倒回泥地的摔倒为测试点问题）
+- 官方 120 例（P3, mujoco 3.2.3）：v449 **15/60（4 级）+20/60（8 级）**（v448 12+20；v446 12+20）；低/中速 72 例：v449 **11/36+21/36**（v448 10+20；v446 9+20）→ 小幅净改善
+- 斜入 ±10/15° 本机 lab/flightB：多数仍摔（本机 1.2 m 宽楼梯+非 14/18/20 八级，与包内 2 m 宽网格不可比；v448→v449 该组无改善）
+- 真实日志重放（`replay_log449.py` on motion-111906）：attempt2 (1.2 m/s 短助跑，v448 无触发卡住) → v449 在 t=37.76s、x=0.74 触发并爬到平台 (z=1.04)；attempt3 → 触发并下完坡；其余段落重放因开环命令与原轨迹分叉不具判定意义
+- 冒烟/状态：默认 `--flat-policy v449`，`[flat] v449-L28-D6 soft-gate 342/16 kp55/2 wheelkd1 mem`；`2=walk(v449)`
+
+
+### 2026-12-16（八）侧空翻/后空翻的 FACTORY_STAND 接入修正 + 连续动作队列（修“连续动作容易失效摔倒”）
+
+**日志证据**（`motion-20261216-112831.csv` 5 个 session，`gui.log`）：
+- 失败的 3 次动作共性是**在机器人还在走/还在滑行时按下 L1/R1**：t=55.94 后空翻（触发时 cmd 0.41,0.19、实速 ~0.5 m/s）→ 落地翻滚 up 0.16 → PASSIVE；t=56.60 侧空翻（cmd 0.44→0.03 后 0.08 s 按下，实速仍 ~0.9 m/s）→ 侧向滚倒后停在 WAIT 卡 4 s；t=57.62 后空翻（cmd 1.2 刚松 0.1 s）→ 腾空后仰摔。从静止起的 4 次后空翻/3 次侧空翻全部正常。
+- 连续按 L1/R1 会**直接打断正在进行的空翻**（`switch` 无保护，`_reset_legs_to_stand()` 把腾空的腿瞬间复位）→ 摔；同键连按只执行一次（`if name == self.name: return`）。
+
+**修了 5 处**（`as2w_fsm.py`，仅 FSM 层，不动策略/权重）：
+1. **入翻前必须停稳并进 FIXED_STAND**：新增 `FSM.request(name)`（主循环 pad/键状态请求全部走它）：请求 BACKFLIP/SIDEFLIP 时先 `flip_arm`，强制 cmd=0 在 FLATWALK 里刹停 → 进 FACTORY_STAND → 静止保持 0.2 s（`FLIP_SETTLE_S`）→ 才起跳。条件：|base v|<0.08、up>0.90、|ω|<1.0。
+2. **连续动作队列**：空翻进行中再按 L1/R1 → 入队（最多 5 个），当前空翻结束并交接后逐个执行；空翻进行中的 O/□/△/特技请求忽略（PASSIVE、reset 仍立即生效）；待起跳（armed）时按其它状态键可取消；reset/guard 清空队列；PASSIVE 状态下不 arm。
+3. **交接时机**：后空翻落地保持改为**混合完成（0.6 s）且真正站定**（up>0.95、|ω|<1.0、|v|<0.10）后才 `done`→FACTORY_STAND，超时 1.2 s 兜底；侧空翻 DONE 同样加站定条件（up>0.95、|ω|<0.8、|v|<0.10，超时 2.5 s 兜底）；并修掉侧空翻 WAIT 永不退出（加 2.5 s / up<0.25 兜底，且只在 tape 结束后判定，避免翻转中 up 为负时误判）与 h_fault 卡死（改为交接给 FACTORY_STAND/guard，不再永久停在 SIDEFLIP 零增益）。
+4. **`entry_q` 轮速混合 bug（关键）**：`FSM.switch` 把 `sim.q16()` 当混合起点，但轮槽是**速度目标**不是位置——旧代码把轮子累计角度当轮速：后空翻后左右轮角度 -2.1/-2.3 vs +3.8/+3.9 → FACTORY_STAND 混合期间轮子左右/前后反向驱动（实测 dq=[-1.4,-1.3,+3.4,+3.5]），机器人扭动、up 掉到 0.85 后倒；走路后轮角 ~4.4 也会让 FACTORY_STAND 不刹停而是缓行。改为**轮槽从 0 起混合**（腿仍从当前位形混合）。
+5. **后空翻落地保持增益原本没生效**：`Backflip.step` 只写 `sim.set_gains(120→200/6)`，但 `FSM._blend` 每拍用 `sk.kp/sk.kd`（=55/2）覆盖它（实测 hold 期间 sim.kp=55/kd=2）。改为 hold 写入 `self.kp/self.kd` → 现为 kp 120→200、kd 6、轮 kd 4（与 README 原设计一致）；enter 时复位回 55/2。
+6. **O（stand）在行走中按下**：不再直接切 FACTORY_STAND（1.1 m/s 时切会 2.7 s 后倒），改为 `stand_arm`：FLATWALK 里先刹停（实测停距 0.42 m）→ 静止后进 FACTORY_STAND。
+
+**验证**（`test_flip_chain.py`，起点 (6,−8) 空地，50 Hz 循环喂 cmd + request）：
+| 场景 | 修前 | 修后 |
+|---|---|---|
+| 静止 R1 / L1 | OK / OK | OK / OK（起跳前多 0.2 s 停稳） |
+| 走 1.2 → R1 | **FAIL**（落地翻滚→PASSIVE）| **OK**（3.24 刹停→3.46 起跳→5.24 FIXED_STAND）|
+| 走 1.2 → L1 | **FAIL**（卡 SIDEFLIP/WAIT）| **OK**（3.46→5.64 FIXED_STAND）|
+| 走 0.5 → R1 | OK | OK |
+| 走 1.2 → 松杆 0.2 s → R1 | **FAIL** | **OK** |
+| 走 1.2 → R1（杆不松）| **FAIL** | OK（翻完接回 FLATWALK 继续走）|
+| R1→L1→R1（1.0/1.8/2.6）| **FAIL**（打断摔）| **OK**：3 个都执行，2.98→3.34→5.52→5.86→7.64 |
+| R1 @1.0 再 R1 @1.5 | 只执行 1 次 | **OK**：2 次（3.34 起第二个）|
+| R1/L1 连按 5 次（0.2 s 间隔）| 只最后一个执行 | **OK**：5 个依次执行（3 后空翻+2 侧空翻，12.28 结束）|
+| 走→L1→走→L1→走→L1 | OK 但航向被带偏（y −10.3..−5.8）| **OK** 每次 x 基本不变、y 每次 +1.4 m（−8→−6.6→−5.1）|
+| 空翻中按 O / □ | **FAIL**（打断摔）| **OK**：忽略，翻完自动 FIXED_STAND / 续走 |
+| armed 后按 O | 起跳后被打断 | **OK**：取消，未起跳 |
+| 空翻中按 PASSIVE | 立即倒 | 立即倒（按设计） |
+| 翻完 0.5 s 后走 | OK | **OK**（2.98 交接，3.5 走）|
+| 走→O | — | **OK**（先刹停 0.42 m 再 FIXED_STAND，up 1.0）|
+| 走→O→走 / 走→O→R1 | — | OK / OK |
+| 走 0.8→sit trick | OK | OK |
+
+**新时序**：后空翻 起跳→FIXED_STAND ≈1.8 s（原来 1.54 s，多 0.24 s 等站定）；侧空翻 ≈2.2 s（不变）；队列连翻间隔 0.34–0.36 s；后空翻落地保持现为 kp120→200/kd6/轮 kd4；侧空翻不变（55→120→200/6，轮 kd2）。
+文件：`test_flip_chain.py`、日志 `y23_eval/entry_v446_v447_v448/flip_{base,after5}.log`。
+
+补充（同一提交）：
+- `--script` headless 的状态切换也走 `request()`（含停稳/队列语义），并修掉 headless 循环里**多调一次 `sim.step()`**（此前 headless 仿真按 2× 速度跑，空翻/技巧在 `--script` 下必失败；交互循环本来就是单步，所以 GUI 日志里的时长是对的）。
+- 队列上限 5（连按 5 次 L1/R1 全部执行：3 后空翻 + 2 侧空翻）；PASSIVE 状态按 L1/R1 不 arm（提示先起身）。
+- headless 冒烟（走→R1→R1→L1→O）：`['FACTORY_STAND:0.5','FLATWALK:2','BACKFLIP:3','FACTORY_STAND:2','SIDEFLIP:3','FACTORY_STAND:3']` 无 `[guard]`，结束 up 1.0。
+- 交互验证（P3 `./run.sh`，default v449）已重启生效；建议实测：走 1.2 → 直接按 R1/L1（会先刹停 0.3–0.5 s 再翻）、连按 R1/L1 若干次（排队依次做）、空翻中按 O/□（忽略）、按 PASSIVE（立即生效）。
+
+
+### 2026-12-16（九）按 11:43 日志修“上楼梯失败”：对正/自动爬完 + 障碍物挪位 + 旧石阶加坡道
+
+**先看日志（`motion-20261216-114300.csv` 6 个 session + `gui.log`）**：这一轮**空翻全部成功**（6 次后空翻 1.76 s + 2 次侧空翻 2.2 s，全部落稳 up=1.0），失败**不在空翻**：
+| session | 现象 | 原因 |
+|---|---|---|
+| 0 | 爬到第 1 级后减速（cmd 1.0→0.14）→ 滑回地面 → 倒车 → 向后翻倒（(0.80,-3.03)） | 台阶上不能松油门/倒车（包内“楼梯中途停车/高速下楼未放行”）；上阶后需要 ≥1.0 m/s 持续前进 |
+| 1 | L2 0.48 上楼梯，进入时 y=-2.59（偏左 0.4 m）且此前 wz −0.30 → 爬 1 m 后从 y=-2.4 侧边滑落 | 1.2 m 宽实验室楼梯 + 入口横偏/偏航 |
+| 5 | 从 (0.75,-2.94) 静止起步 1.08 直行 → 上到 x=1.05 后向 +y 侧滑（-2.96→-2.25）→ 掉下 | 入口偏航（之前 0.8 转向后未对正），窄楼梯上斜着爬 |
+| 2 | 在 (1.4,-1.3) 倒车撞到 **obs5 立柱** (1.2,-1.2) → 翻倒 | 地图 spawn→楼梯通道上有 5 个小障碍（obs2 横杆 (0.6,-1.6)、obs5 立柱 (1.2,-1.2) 等），撞/压会翻 |
+| 5 尾 | 摔倒后 GETUP 跑了 6.9 s 仍未起（up −0.98），用户 reset | GETUP 有些姿态很慢（实测该姿态约 11 s 才起，见下），别急着 reset |
+
+**复现**（`diag_stairs2.py`，修前）：入口偏航 +10°/+15° → 摔；−15° → 摔；+10° 且离台阶仅 0.2~0.3 m → 摔；爬楼梯中给任何 wz（连 ±0.06！）→ 全部摔；台阶上松杆/倒车（视位置）→ 滑落/翻倒；撞 obs2 横杆 → 翻（up 0.13）；从 +x 侧撞 obs5 立柱 → 翻。
+
+**修法（FSM 层，默认开，`--no-stair-assist` 可关）**：
+1. **上楼梯入口对正 + 居中**（`_stair_context` / `_stair_assist`）：在 4 条楼梯的“入口走廊”（lab：x∈[-1.8,0.70], |y+3|≤0.62；flight B/C：x∈[-12.2,-9.6], |y+2/6.2|≤0.68；旧石阶：y∈[-0.9,0.45], |x+4.2|≤0.58）内且玩家给前进（vx≥0.2、|wz|≤0.45、|vy|≤0.45、|偏航|≤0.55 rad）时：把朝向 P 控制到楼梯轴向（+x；旧石阶 +y）、横向 P 控制到中线（vy = clip(-1.8·e,±0.4)）；**偏航误差 >0.12 rad 时只以 ≤0.12 m/s 蠕行并原地对正**（覆盖只差 10–25 cm 起步的情况）。玩家明显要转向/横移（|wz|>0.45 或 |vy|>0.45）或朝反方向时不接管。
+2. **上了台阶自动爬完**（`stair_locked`）：楼梯模式一触发（或进入台阶区）→ 强制 `vx ≥ 1.0`（玩家可更快到 1.2）、`wz=0`、小横向居中（vy≤±0.15），直到平台（lab x>2.35；B/C x>-8.02；旧石阶 y>4.55）。因此：**台阶上松杆/倒车/转向/横移都不会掉下去**，机器人会把这段楼梯走完；到平台后若已松杆就停在平台上（实测 x≈2.66, up 0.92+）。期间 O/□/△/特技请求被忽略（PASSIVE/ reset 仍生效），可照常按 R1/L1 排队空翻（先爬完到平台再翻）。
+3. **地图调整**（`flat/as2w_scene.xml` 与 `flat/make_world.py` 同步改）：把 5 个小障碍从 spawn→楼梯通道挪到**障碍测试带 (9.0–10.2, −8.2…−7.2)**（obs1 (9.0,-7.2) / obs2 (9.6,-7.2) / obs3 (10.2,-7.2) / obs4 (9.0,-8.2) / obs5 (9.8,-8.2)）；**旧石阶 st3 后加下坡 `st_ramp`**（y 3.7→4.9 降 0.30 m），石阶现在能上也能下（之前 30 cm 落差直接走下去会翻）。
+
+**验证**（`test_stair_assist.py`，修后）：
+- 实验室楼梯入口偏航 **0/±5/±10/±15/±20°**：9/9 全部上顶，up_min 0.86–0.93 ✅（修前 +10/+15/−15 全摔）
+- 近距起步 x0=0.35/0.55/0.65/0.75 × yaw 0/±10：12/12 全部上顶（x0=0.65,+10 时 up_min 0.75 但走完）✅
+- 接近中临时 wz±0.3×0.4 s / vy+0.2×0.5 s：全部上顶 ✅
+- **台阶上**（x≥1.10 后）松杆 / 倒车 −0.8 / 转 wz −0.8 / 横移 vy −0.4 / 降 L2 0.44 / 1.2 反向：全部**自动爬完并停到平台**（x≈2.64–2.67, z 0.97–0.98, up_min 0.92）✅（修前会滑落/翻倒）
+- 慢速 0.44/0.3 起步：自动在台阶段提速到 1.0 → 上顶 ✅
+- 楼梯 B/C：yaw 0/±10、v 1.0/0.44 全过（zmax 0.68/0.76 平台）✅
+- 旧石阶：yaw 0/±10、v 1.0/0.6 全过并顺新坡道下到地面（ymax 4.4–4.95, up_min 0.97）✅
+- 平地不受影响：y=-1.5/-2.1、x=-7,y=-4、原 obs2 位置直行、走廊内倒车/反向：全部平顺无触发；障碍带内仍可撞（(8.8,-7.2)→obs2：绕开继续走）✅
+- 空翻回归 `test_flip_chain.py` 18 项：除故意 PASSIVE 项外全部 OK ✅
+- GETUP：从楼梯摔落后的起立实测**约 11 s** 才完成（PASSIVE 1.2 s→GETUP→FACTORY_STAND），期间 up 一直 −1 属正常过程；不要 7 s 就 reset。
+**已知/限制**：入口对正只在我们 4 条楼梯走廊内生效；在台阶上不再响应转向/倒车（这是有意的）；跨过 4 cm 沙/泥板边仍可能误触发 0.9 s 上台阶分支（v449 旧行为）；斜着从别的方向硬上/被侧向推进台阶仍可能摔；`--no-stair-assist` 可完全关闭本辅助做对照。

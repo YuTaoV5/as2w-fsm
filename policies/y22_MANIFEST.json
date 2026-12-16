@@ -1,0 +1,22 @@
+{
+  "policy_id": "as2w_y22_slope",
+  "model_version": "Y22-r1",
+  "motion_gate": false,
+  "package_status": "SIM_ONLY",
+  "model": "y22_kd1.onnx",
+  "sha256": "ac6babd641adf527fa3ab30075080c34f8a9f27ce3f26b8fcd1ac09c92bb26ff",
+  "sources": {
+    "a/policy.onnx": "1adfdc24a79d5915b28962db4d652515de3aa0b52fdd7d1ad8d0d666cd0d8c20",
+    "flat.onnx": "0a2af185a821c1523adfeb3f7f6b82e51788afcb5f6c2a7b621a260b373ab1bb",
+    "y21.onnx": "558c85b6f447b46cf695f0f7aec6b9c223887b9e702f723bc13910bd5b4937af"
+  },
+  "new_ckpt": "5cd696b2d60954786f1c7b4eaefdd49f6ccedd9ca19e6ac4ca5669c43a5eef42  p1/B_lr/LEGMODE14_A_h0.16_1215_041658/train/model_500.pt",
+  "new_down_expert": false,
+  "simulation": [
+    "final.csv",
+    "lateral.csv",
+    "exit22.csv"
+  ],
+  "cpp_parity": null,
+  "signature": null
+}

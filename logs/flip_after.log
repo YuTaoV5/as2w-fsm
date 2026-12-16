@@ -1,0 +1,107 @@
+=== 1) from stand: backflip / sideflip ===
+[flip] arm BACKFLIP: brake -> FACTORY_STAND -> flip
+[flip] launch BACKFLIP (rest v=0.00, stand 0.20s)
+stand -> R1 @1.0                       OK   end=FACTORY_STAND up=1.00 flips={'BACKFLIP': 1, 'SIDEFLIP': 0} x[5.8,6.1] y[-8.0,-8.0]
+    states=[(0.02, 'FACTORY_STAND', 5.99, -8.0, 1.0), (1.2, 'BACKFLIP', 5.99, -8.0, 1.0), (3.16, 'FACTORY_STAND', 5.92, -8.03, 1.0)]
+[flip] arm SIDEFLIP: brake -> FACTORY_STAND -> flip
+[flip] launch SIDEFLIP (rest v=0.00, stand 0.20s)
+[guard] fall detected -> PASSIVE
+stand -> L1 @1.0                       FAIL end=FACTORY_STAND up=1.00 flips={'BACKFLIP': 0, 'SIDEFLIP': 1} x[5.6,6.0] y[-8.0,-6.4]
+    states=[(0.02, 'FACTORY_STAND', 5.99, -8.0, 1.0), (1.2, 'SIDEFLIP', 5.99, -8.0, 1.0), (2.14, 'FACTORY_STAND', 5.79, -7.62, -0.22), (2.54, 'PASSIVE', 5.57, -6.89, 0.48), (3.72, 'GETUP', 5.56, -6.39, 0.94), (6.56, 'FACTORY_STAND', 5.67, -6.41, 1.0)]
+=== 2) moving starts (the GUI-log failure mode; stick released at request) ===
+[flip] arm BACKFLIP: brake -> FACTORY_STAND -> flip
+[flip] launch BACKFLIP (rest v=0.02, stand 0.20s)
+[guard] fall detected -> PASSIVE
+walk1.2 -> R1 @3.0                     FAIL end=GETUP         up=0.99 flips={'BACKFLIP': 1, 'SIDEFLIP': 0} x[6.0,8.4] y[-8.0,-7.9]
+    states=[(0.02, 'FACTORY_STAND', 5.99, -8.0, 1.0), (0.3, 'FLATWALK', 5.99, -8.0, 1.0), (3.24, 'FACTORY_STAND', 8.28, -7.96, 1.0), (3.46, 'BACKFLIP', 8.28, -7.96, 1.0), (5.5, 'FACTORY_STAND', 8.16, -7.95, 1.0), (7.4, 'PASSIVE', 7.89, -7.94, 0.37), (8.58, 'GETUP', 7.91, -7.93, 0.89)]
+[flip] arm SIDEFLIP: brake -> FACTORY_STAND -> flip
+[flip] launch SIDEFLIP (rest v=0.02, stand 0.20s)
+[guard] fall detected -> PASSIVE
+walk1.2 -> L1 @3.0                     FAIL end=FACTORY_STAND up=1.00 flips={'BACKFLIP': 0, 'SIDEFLIP': 1} x[6.0,8.3] y[-8.0,-6.3]
+    states=[(0.02, 'FACTORY_STAND', 5.99, -8.0, 1.0), (0.3, 'FLATWALK', 5.99, -8.0, 1.0), (3.24, 'FACTORY_STAND', 8.28, -7.96, 1.0), (3.46, 'SIDEFLIP', 8.28, -7.96, 1.0), (4.4, 'FACTORY_STAND', 8.07, -7.58, -0.18), (4.8, 'PASSIVE', 7.84, -6.89, 0.51), (5.98, 'GETUP', 7.81, -6.38, 0.93), (8.82, 'FACTORY_STAND', 7.89, -6.41, 1.0)]
+[flip] arm BACKFLIP: brake -> FACTORY_STAND -> flip
+[flip] launch BACKFLIP (rest v=0.07, stand 0.20s)
+walk0.5 -> R1 @3.0                     OK   end=FACTORY_STAND up=1.00 flips={'BACKFLIP': 1, 'SIDEFLIP': 0} x[6.0,7.9] y[-8.0,-7.9]
+    states=[(0.02, 'FACTORY_STAND', 5.99, -8.0, 1.0), (0.3, 'FLATWALK', 5.99, -8.0, 1.0), (3.04, 'FACTORY_STAND', 7.04, -7.96, 1.0), (5.22, 'BACKFLIP', 7.68, -7.95, 1.0), (7.14, 'FACTORY_STAND', 7.69, -7.98, 1.0)]
+[flip] arm BACKFLIP: brake -> FACTORY_STAND -> flip
+[flip] launch BACKFLIP (rest v=0.02, stand 0.20s)
+[guard] fall detected -> PASSIVE
+walk1.2 -> stop -> R1 @3.0             FAIL end=GETUP         up=0.99 flips={'BACKFLIP': 1, 'SIDEFLIP': 0} x[6.0,8.4] y[-8.0,-7.9]
+    states=[(0.02, 'FACTORY_STAND', 5.99, -8.0, 1.0), (0.3, 'FLATWALK', 5.99, -8.0, 1.0), (3.24, 'FACTORY_STAND', 8.28, -7.96, 1.0), (3.46, 'BACKFLIP', 8.28, -7.96, 1.0), (5.5, 'FACTORY_STAND', 8.16, -7.95, 1.0), (7.4, 'PASSIVE', 7.89, -7.94, 0.37), (8.58, 'GETUP', 7.91, -7.93, 0.89)]
+[flip] arm BACKFLIP: brake -> FACTORY_STAND -> flip
+[flip] launch BACKFLIP (rest v=0.03, stand 0.20s)
+walk1.2 -> R1 @3.0 stick held          OK   end=FLATWALK      up=1.00 flips={'BACKFLIP': 1, 'SIDEFLIP': 0} x[6.0,10.8] y[-8.1,-8.0]
+    states=[(0.02, 'FACTORY_STAND', 5.99, -8.0, 1.0), (0.3, 'FLATWALK', 5.99, -8.0, 1.0), (3.44, 'FACTORY_STAND', 8.5, -7.96, 1.0), (5.52, 'BACKFLIP', 8.89, -7.96, 1.0), (7.46, 'FACTORY_STAND', 8.85, -7.98, 1.0), (7.48, 'FLATWALK', 8.85, -7.98, 1.0)]
+=== 3) consecutive requests (queue expected) ===
+[flip] arm BACKFLIP: brake -> FACTORY_STAND -> flip
+[flip] launch BACKFLIP (rest v=0.00, stand 0.20s)
+[flip] queued SIDEFLIP (#1)
+[flip] queued BACKFLIP (#2)
+[flip] next queued -> SIDEFLIP
+[flip] launch SIDEFLIP (rest v=0.03, stand 0.20s)
+[flip] next queued -> BACKFLIP
+[guard] fall detected -> PASSIVE
+R1@1.0 L1@1.8 R1@2.6                   FAIL end=FACTORY_STAND up=1.00 flips={'BACKFLIP': 1, 'SIDEFLIP': 1} x[5.8,6.1] y[-8.0,-6.3]
+    states=[(0.02, 'FACTORY_STAND', 5.99, -8.0, 1.0), (1.2, 'BACKFLIP', 5.99, -8.0, 1.0), (3.16, 'FACTORY_STAND', 5.92, -8.03, 1.0), (6.12, 'SIDEFLIP', 6.13, -8.04, 1.0), (7.06, 'FACTORY_STAND', 5.97, -7.63, -0.19), (7.46, 'PASSIVE', 5.83, -6.89, 0.49), (8.64, 'GETUP', 5.87, -6.38, 0.93), (11.48, 'FACTORY_STAND', 5.94, -6.43, 1.0)]
+[flip] arm BACKFLIP: brake -> FACTORY_STAND -> flip
+[flip] launch BACKFLIP (rest v=0.00, stand 0.20s)
+[flip] queued BACKFLIP (#1)
+[flip] next queued -> BACKFLIP
+[flip] launch BACKFLIP (rest v=0.03, stand 0.20s)
+R1@1.0 R1@1.5 (2 backflips)            OK   end=FACTORY_STAND up=1.00 flips={'BACKFLIP': 2, 'SIDEFLIP': 0} x[5.8,6.3] y[-8.1,-8.0]
+    states=[(0.02, 'FACTORY_STAND', 5.99, -8.0, 1.0), (1.2, 'BACKFLIP', 5.99, -8.0, 1.0), (3.16, 'FACTORY_STAND', 5.92, -8.03, 1.0), (6.12, 'BACKFLIP', 6.13, -8.04, 1.0), (8.08, 'FACTORY_STAND', 6.03, -8.03, 1.0)]
+[flip] arm BACKFLIP: brake -> FACTORY_STAND -> flip
+[flip] queued SIDEFLIP (#1)
+[flip] launch BACKFLIP (rest v=0.00, stand 0.20s)
+[flip] queued BACKFLIP (#2)
+[flip] queued SIDEFLIP (#3)
+[flip] queue full, ignored BACKFLIP
+[flip] next queued -> SIDEFLIP
+[flip] launch SIDEFLIP (rest v=0.03, stand 0.20s)
+[flip] next queued -> BACKFLIP
+[guard] fall detected -> PASSIVE
+R1@1.0 L1@1.2 R1@1.4 L1@1.6 R1@1.8     FAIL end=FACTORY_STAND up=1.00 flips={'BACKFLIP': 1, 'SIDEFLIP': 1} x[5.8,6.1] y[-8.0,-6.3]
+    states=[(0.02, 'FACTORY_STAND', 5.99, -8.0, 1.0), (1.2, 'BACKFLIP', 5.99, -8.0, 1.0), (3.16, 'FACTORY_STAND', 5.92, -8.03, 1.0), (6.12, 'SIDEFLIP', 6.13, -8.04, 1.0), (7.06, 'FACTORY_STAND', 5.97, -7.63, -0.19), (7.46, 'PASSIVE', 5.83, -6.89, 0.49), (8.64, 'GETUP', 5.87, -6.38, 0.93), (11.48, 'FACTORY_STAND', 5.94, -6.43, 1.0)]
+[flip] arm SIDEFLIP: brake -> FACTORY_STAND -> flip
+[flip] launch SIDEFLIP (rest v=0.02, stand 0.20s)
+[guard] tilt stop -> PASSIVE
+[flip] arm SIDEFLIP: brake -> FACTORY_STAND -> flip
+[flip] launch SIDEFLIP (rest v=0.03, stand 0.20s)
+[guard] tilt stop -> PASSIVE
+walk->L1->walk->L1->walk->L1           FAIL end=GETUP         up=0.04 flips={'BACKFLIP': 0, 'SIDEFLIP': 2} x[6.0,9.2] y[-8.0,-2.3]
+    states=[(0.02, 'FACTORY_STAND', 5.99, -8.0, 1.0), (0.3, 'FLATWALK', 5.99, -8.0, 1.0), (2.44, 'FACTORY_STAND', 7.38, -7.97, 1.0), (4.46, 'SIDEFLIP', 7.7, -7.98, 1.0), (5.4, 'FACTORY_STAND', 7.5, -7.59, -0.17), (5.42, 'PASSIVE', 7.51, -7.55, -0.51), (6.6, 'GETUP', 8.2, -5.32, -0.51), (13.22, 'FACTORY_STAND', 8.33, -5.23, 1.0), (13.44, 'SIDEFLIP', 8.32, -5.23, 1.0), (14.38, 'FACTORY_STAND', 8.16, -4.82, -0.18), (14.4, 'PASSIVE', 8.17, -4.78, -0.53), (15.58, 'GETUP', 8.96, -2.37, 0.58)]
+=== 4) cancel / other-state requests while flipping or armed ===
+[flip] arm BACKFLIP: brake -> FACTORY_STAND -> flip
+[flip] disarmed
+armed R1@1.0 then O@1.05               OK   end=FACTORY_STAND up=1.00 flips={'BACKFLIP': 0, 'SIDEFLIP': 0} x[6.0,6.0] y[-8.0,-8.0]
+    states=[(0.02, 'FACTORY_STAND', 5.99, -8.0, 1.0)]
+[flip] arm BACKFLIP: brake -> FACTORY_STAND -> flip
+[flip] launch BACKFLIP (rest v=0.00, stand 0.20s)
+[flip] busy, ignored request FACTORY_STAND
+R1@1.0 then O@1.6 (during flip)        OK   end=FACTORY_STAND up=1.00 flips={'BACKFLIP': 1, 'SIDEFLIP': 0} x[5.8,6.1] y[-8.0,-8.0]
+    states=[(0.02, 'FACTORY_STAND', 5.99, -8.0, 1.0), (1.2, 'BACKFLIP', 5.99, -8.0, 1.0), (3.16, 'FACTORY_STAND', 5.92, -8.03, 1.0)]
+[flip] arm BACKFLIP: brake -> FACTORY_STAND -> flip
+[flip] launch BACKFLIP (rest v=0.00, stand 0.20s)
+[flip] busy, ignored request FLATWALK
+R1@1.0 then W walk@1.6                 OK   end=FLATWALK      up=1.00 flips={'BACKFLIP': 1, 'SIDEFLIP': 0} x[5.8,10.4] y[-8.3,-8.0]
+    states=[(0.02, 'FACTORY_STAND', 5.99, -8.0, 1.0), (1.2, 'BACKFLIP', 5.99, -8.0, 1.0), (3.16, 'FACTORY_STAND', 5.92, -8.03, 1.0), (3.18, 'FLATWALK', 5.92, -8.03, 1.0)]
+[flip] arm BACKFLIP: brake -> FACTORY_STAND -> flip
+[flip] launch BACKFLIP (rest v=0.00, stand 0.20s)
+R1@1.0 then PASSIVE@1.6                FAIL end=GETUP         up=-0.98 flips={'BACKFLIP': 1, 'SIDEFLIP': 0} x[5.6,6.0] y[-8.0,-8.0]
+    states=[(0.02, 'FACTORY_STAND', 5.99, -8.0, 1.0), (1.2, 'BACKFLIP', 5.99, -8.0, 1.0), (1.6, 'PASSIVE', 5.82, -8.0, 0.71), (2.78, 'GETUP', 5.64, -8.0, -0.99)]
+=== 5) walk after flip handover ===
+[flip] arm BACKFLIP: brake -> FACTORY_STAND -> flip
+[flip] launch BACKFLIP (rest v=0.00, stand 0.20s)
+R1@1.0 then walk@3.5                   OK   end=FLATWALK      up=1.00 flips={'BACKFLIP': 1, 'SIDEFLIP': 0} x[5.6,9.7] y[-8.0,-7.8]
+    states=[(0.02, 'FACTORY_STAND', 5.99, -8.0, 1.0), (1.2, 'BACKFLIP', 5.99, -8.0, 1.0), (3.16, 'FACTORY_STAND', 5.92, -8.03, 1.0), (3.5, 'FLATWALK', 5.85, -8.03, 1.0)]
+[flip] arm SIDEFLIP: brake -> FACTORY_STAND -> flip
+[flip] launch SIDEFLIP (rest v=0.00, stand 0.20s)
+[guard] fall detected -> PASSIVE
+L1@1.0 then walk@3.5                   FAIL end=FLATWALK      up=1.00 flips={'BACKFLIP': 0, 'SIDEFLIP': 1} x[5.6,6.0] y[-8.0,-6.4]
+    states=[(0.02, 'FACTORY_STAND', 5.99, -8.0, 1.0), (1.2, 'SIDEFLIP', 5.99, -8.0, 1.0), (2.14, 'FACTORY_STAND', 5.79, -7.62, -0.22), (2.54, 'PASSIVE', 5.57, -6.89, 0.48), (3.72, 'GETUP', 5.56, -6.39, 0.94), (6.56, 'FACTORY_STAND', 5.67, -6.41, 1.0), (6.58, 'FLATWALK', 5.67, -6.41, 1.0)]
+=== 6) from FLATWALK hold (cmd 0, not yet stand) ===
+[flip] arm BACKFLIP: brake -> FACTORY_STAND -> flip
+[flip] launch BACKFLIP (rest v=0.03, stand 0.20s)
+[guard] fall detected -> PASSIVE
+walk0.5 1s -> cmd0 -> R1@2.0           FAIL end=GETUP         up=1.00 flips={'BACKFLIP': 1, 'SIDEFLIP': 0} x[5.8,6.3] y[-8.0,-7.9]
+    states=[(0.02, 'FACTORY_STAND', 5.99, -8.0, 1.0), (0.3, 'FLATWALK', 5.99, -8.0, 1.0), (2.0, 'FACTORY_STAND', 6.21, -7.99, 1.0), (2.22, 'BACKFLIP', 6.21, -7.98, 1.0), (4.26, 'FACTORY_STAND', 6.06, -7.96, 1.0), (6.12, 'PASSIVE', 5.79, -7.97, 0.39), (7.3, 'GETUP', 5.79, -7.97, 0.88)]

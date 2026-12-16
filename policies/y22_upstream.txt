@@ -1,0 +1,1 @@
+5cd696b2d60954786f1c7b4eaefdd49f6ccedd9ca19e6ac4ca5669c43a5eef42  p1/B_lr/LEGMODE14_A_h0.16_1215_041658/train/model_500.pt

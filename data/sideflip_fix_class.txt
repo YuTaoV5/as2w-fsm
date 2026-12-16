@@ -1,0 +1,85 @@
+class SideFlip(Skill):
+    """side flip policy (SF500) + stance-gated 200/4 landing hold.
+
+    The m500 policy is trained in Isaac/Newton; in this MuJoCo MJCF it reaches the
+    end of the 120-frame tape with the RL leg collapsed (q_thigh ~0.02 vs target
+    0.75) at upright 0.69-0.82. Holding the tape at 55/2 cannot recover; the fix
+    is the backflip-style official-stance hold: from frame 104 (2.08 s) blend to
+    STAND at 200/4, keep holding until upright>0.93, z>0.30, |w|<1.0, then hand to
+    FACTORY_STAND.
+    """
+
+    name = "SIDEFLIP"
+    kp = np.array([55.0] * 12 + [0.0] * 4)
+    kd = np.array([2.0] * 12 + [2.0] * 4)
+    order = None
+    SCALE = np.array([0.125, 0.25, 0.25] * 4 + [5.0] * 4)
+    RES_LEG, RES_WHEEL, WHEEL_CLIP = 0.15, 4.5, 65.0
+    LO = np.array([-0.785, -2.0, -2.7677] * 4)
+    HI = np.array([0.785, 3.492, -0.8133] * 4)
+    HOLD_START = 104
+    HOLD_S = 1.0
+    HOLD_KP, HOLD_KD, HOLD_WKD = 200.0, 4.0, 2.0
+
+    def enter(self):
+        super().enter()
+        root = Path(str(self.cfg.get("root", ".")))
+        raw = np.asarray(np.load(root / "sideflip-reference.npz")["targets"], float)
+        # rows are per-leg (hip,thigh,calf,foot) x FL,FR,RL,RR -> CANON
+        self.ref = np.stack([perleg_to_canon(r.reshape(4, 4)) for r in raw])
+        self.actor = _FlipActor(root / "policies" / "sideflip_actor.npz")
+        self.frame = 0
+        self.hold_t = 0.0
+        self._holding = False
+        self._hold_from = None
+        self.last = np.zeros(16, np.float32)
+
+    def _obs(self):
+        w = self.sim.angvel_b() * 0.25
+        g = self.sim.gravity_b()
+        x = float(self.frame) / max(1, len(self.ref) - 1)
+        ph = np.array([x, np.sin(2.0 * np.pi * x), np.cos(2.0 * np.pi * x)])
+        q = self.sim.q16()
+        dq = self.sim.dq16() * 0.05
+        qrel = q - FLAT_DEFAULT
+        qrel[12:] = 0.0
+        return np.concatenate([w, g, ph, qrel, dq, self.last]).astype(np.float32)
+
+    def step(self, cmd):
+        self.t += CTRL_DT
+        if self.frame < self.HOLD_START:
+            a = np.clip(self.actor(self._obs()), -100.0, 100.0).reshape(-1)
+            self.last = a.astype(np.float32)
+            ref = self.ref[min(self.frame, len(self.ref) - 1)].copy()
+            res = a * self.SCALE
+            res[:12] = np.clip(res[:12], -self.RES_LEG, self.RES_LEG)
+            res[12:] = np.clip(res[12:], -self.RES_WHEEL, self.RES_WHEEL)
+            tgt = ref + res
+            tgt[:12] = np.clip(tgt[:12], self.LO + 0.008, self.HI - 0.008)
+            tgt[12:] = np.clip(tgt[12:], -self.WHEEL_CLIP, self.WHEEL_CLIP)
+            self.frame += 1
+            return np.asarray(tgt, float)
+
+        if not self._holding:
+            self._holding = True
+            self._hold_from = self.sim.q16()[:12].copy()
+            self.sim.set_gains(np.array([self.HOLD_KP] * 12 + [0.0] * 4),
+                               np.array([self.HOLD_KD] * 12 + [self.HOLD_WKD] * 4))
+        self.hold_t += CTRL_DT
+        u = min(1.0, self.hold_t / max(self.HOLD_S, 1e-3))
+        s = u * u * (3.0 - 2.0 * u)
+        tgt = STAND.copy()
+        tgt[:12] = self._hold_from + s * (STAND[:12] - self._hold_from)
+        tgt[12:] = 0.0
+        return tgt
+
+    def auto_next(self):
+        if not self._holding or self.hold_t <= self.HOLD_S:
+            return None
+        up = float(self.sim.upright())
+        z = float(self.sim.base_pos()[2])
+        om = float(np.linalg.norm(self.sim.data.qvel[3:6]))
+        return "FACTORY_STAND" if (up > 0.93 and z > 0.30 and om < 1.0) else None
+
+    def status(self):
+        return f"sideflip frame={self.frame} hold={self.hold_t:.2f}"

@@ -1,0 +1,167 @@
+﻿<mujoco model="AS2W">
+  <compiler angle="radian" />
+
+  <option timestep="0.00125" /><asset>
+    <mesh name="base_link" content_type="model/stl" file="meshes/base_link.STL" />
+    <mesh name="FL_hip" content_type="model/stl" file="meshes/FL_hip.STL" />
+    <mesh name="FL_thigh" content_type="model/stl" file="meshes/FL_thigh.STL" />
+    <mesh name="FL_calf" content_type="model/stl" file="meshes/FL_calf.STL" />
+    <mesh name="FL_foot" content_type="model/stl" file="meshes/FL_foot.STL" />
+    <mesh name="FR_hip" content_type="model/stl" file="meshes/FR_hip.STL" />
+    <mesh name="FR_thigh" content_type="model/stl" file="meshes/FR_thigh.STL" />
+    <mesh name="FR_calf" content_type="model/stl" file="meshes/FR_calf.STL" />
+    <mesh name="FR_foot" content_type="model/stl" file="meshes/FR_foot.STL" />
+    <mesh name="RL_hip" content_type="model/stl" file="meshes/RL_hip.STL" />
+    <mesh name="RL_thigh" content_type="model/stl" file="meshes/RL_thigh.STL" />
+    <mesh name="RL_calf" content_type="model/stl" file="meshes/RL_calf.STL" />
+    <mesh name="RL_foot" content_type="model/stl" file="meshes/RL_foot.STL" />
+    <mesh name="RR_hip" content_type="model/stl" file="meshes/RR_hip.STL" />
+    <mesh name="RR_thigh" content_type="model/stl" file="meshes/RR_thigh.STL" />
+    <mesh name="RR_calf" content_type="model/stl" file="meshes/RR_calf.STL" />
+    <mesh name="RR_foot" content_type="model/stl" file="meshes/RR_foot.STL" />
+    <mesh name="JT128" content_type="model/stl" file="meshes/JT128.STL" />
+
+    <texture type="skybox" builtin="gradient" rgb1="0.42 0.55 0.72" rgb2="0.06 0.08 0.14" width="512" height="3072"/>
+    <texture type="2d" name="grid" builtin="checker" rgb1="0.20 0.22 0.25" rgb2="0.09 0.10 0.12" width="300" height="300"/>
+    <material name="gridmat" texture="grid" texrepeat="20 20" reflectance="0.65" specular="0.9" shininess="0.9"/>
+    <texture type="2d" name="sandtex" builtin="flat" rgb1="0.62 0.54 0.33" width="64" height="64"/>
+    <material name="sandmat" texture="sandtex" rgba="0.86 0.75 0.47 1"/>
+    <texture type="2d" name="mudtex" builtin="flat" rgb1="0.30 0.24 0.16" width="64" height="64"/>
+    <material name="mudmat" texture="mudtex" rgba="0.30 0.24 0.16 1"/>
+    <texture type="2d" name="obstex" builtin="flat" rgb1="0.72 0.28 0.24" width="64" height="64"/>
+    <material name="obstmat" texture="obstex" rgba="0.72 0.28 0.24 1"/>
+    <texture type="2d" name="watertex" builtin="flat" rgb1="0.20 0.48 0.75" width="64" height="64"/>
+    <material name="watermat" texture="watertex" rgba="0.20 0.48 0.75 0.45"/>
+    <texture type="2d" name="slopetex" builtin="flat" rgb1="0.45 0.52 0.60" width="64" height="64"/>
+    <material name="slopemat" texture="slopetex" rgba="0.45 0.52 0.60 1"/>
+  </asset>
+
+  <visual>
+    <headlight ambient="0.10 0.11 0.13" diffuse="0.30 0.30 0.32" specular="0.05 0.05 0.05"/>
+    <global offwidth="1600" offheight="900"/>
+    <map znear="0.02" zfar="80"/>
+    <quality shadowsize="4096"/>
+  </visual>
+  <worldbody>
+    <body name="base_link">
+      <inertial pos="0.0457069 -0.000700218 0.0204412" quat="0.0062695 0.618396 0.00673161 0.785813" mass="10.58" diaginertia="0.183177 0.165017 0.0454312" />
+      <joint name="floating_base" type="free" />
+      <geom pos="0 0 0" quat="1 0 0 0" type="mesh" rgba="0.79216 0.81961 0.93333 1" mesh="base_link" />
+      <body name="FL_hip" pos="0.2119 0.06 0">
+        <inertial pos="-0.0046547 -0.0088505 3.4235e-05" quat="0.554796 0.563104 0.425579 0.440452" mass="0.75" diaginertia="0.000628525 0.000593822 0.000482703" />
+        <joint name="FL_hip" range="-0.785 0.785" actuatorfrcrange="-60 60" axis="1 0 0" />
+        <geom quat="1 0 0 0" type="mesh" rgba="0.79216 0.81961 0.93333 1" mesh="FL_hip" />
+        <body name="FL_thigh" pos="0 0.1054 0">
+          <inertial pos="-0.0060187 -0.02408 -0.037399" quat="0.987996 0.129348 0.0616634 0.0577063" mass="1.41" diaginertia="0.00692733 0.00643541 0.00136751" />
+          <joint name="FL_thigh" range="-2 3.492" actuatorfrcrange="-60 60" axis="0 1 0" />
+          <geom quat="1 0 0 0" type="mesh" rgba="0.79216 0.81961 0.93333 1" mesh="FL_thigh" />
+          <body name="FL_calf" pos="0 0 -0.212">
+            <inertial pos="0.0015109 0.0022187 -0.16915" quat="0.728681 0.00543526 -0.00506219 0.684813" mass="1.1" diaginertia="0.0067683 0.00670586 0.000610281" />
+            <joint name="FL_calf" range="-2.7677 -0.8133" actuatorfrcrange="-90 90" axis="0 1 0" />
+            <geom pos="0 0 0" quat="1 0 0 0" type="mesh" rgba="0.79216 0.81961 0.93333 1" mesh="FL_calf" />
+            <body name="FL_foot" pos="0 0 -0.212">
+              <inertial pos="0 0.053412 0" quat="0.707107 0 0 0.707107" mass="0.595" diaginertia="0.0025769 0.0014579 0.0014579" />
+              <joint name="FL_foot" actuatorfrcrange="-15 15" axis="0 1 0" armature="0.02" damping="0.5" />
+              <geom pos="0 0 0" quat="1 0 0 0" type="mesh" rgba="0.79216 0.81961 0.93333 1" mesh="FL_foot" />
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="FR_hip" pos="0.2119 -0.06 0">
+        <inertial pos="-0.0046547 0.0088505 3.4234e-05" quat="0.44047 0.425595 0.563092 0.554781" mass="0.75" diaginertia="0.00062852 0.000593822 0.000482708" />
+        <joint name="FR_hip" range="-0.785 0.785" actuatorfrcrange="-60 60" axis="1 0 0" />
+        <geom quat="1 0 0 0" type="mesh" rgba="0.79216 0.81961 0.93333 1" mesh="FR_hip" />
+        <body name="FR_thigh" pos="0 -0.1054 0">
+          <inertial pos="-0.0060187 0.02408 -0.037399" quat="0.987997 -0.129346 0.0616623 -0.0577067" mass="1.41" diaginertia="0.00692749 0.00643557 0.00136751" />
+          <joint name="FR_thigh" range="-2 3.492" actuatorfrcrange="-60 60" axis="0 1 0" />
+          <geom type="mesh" rgba="0.79216 0.81961 0.93333 1" mesh="FR_thigh" />
+          <body name="FR_calf" pos="0 0 -0.212">
+            <inertial pos="0.0015111 -0.0022187 -0.16915" quat="0.684754 -0.00506199 0.00543356 0.728737" mass="1.1" diaginertia="0.0067681 0.00670566 0.000610292" />
+            <joint name="FR_calf" range="-2.7677 -0.8133" actuatorfrcrange="-90 90" axis="0 1 0" />
+            <geom pos="0 0 0" quat="1 0 0 0" type="mesh" rgba="0.79216 0.81961 0.93333 1" mesh="FR_calf" />
+            <body name="FR_foot" pos="0 0 -0.212">
+              <inertial pos="0 -0.053412 0" quat="0.707107 0 0 0.707107" mass="0.595" diaginertia="0.0025769 0.0014579 0.0014579" />
+              <joint name="FR_foot" actuatorfrcrange="-15 15" axis="0 1 0" armature="0.02" damping="0.5" />
+              <geom quat="1 0 0 0" type="mesh" rgba="0.79216 0.81961 0.93333 1" mesh="FR_foot" />
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="RL_hip" pos="-0.2119 0.06 0">
+        <inertial pos="0.0046637 -0.0088505 -3.8901e-05" quat="0.43915 0.426136 0.562712 0.555797" mass="0.75" diaginertia="0.000628556 0.000593767 0.000482587" />
+        <joint name="RL_hip" range="-0.785 0.785" actuatorfrcrange="-60 60" axis="1 0 0" />
+        <geom quat="1 0 0 0" type="mesh" rgba="0.79216 0.81961 0.93333 1" mesh="RL_hip" />
+        <body name="RL_thigh" pos="0 0.1054 0">
+          <inertial pos="-0.0068767 -0.022228 -0.039019" quat="0.990442 0.118949 0.0612547 0.0335053" mass="1.41" diaginertia="0.00701594 0.00654792 0.00134124" />
+          <joint name="RL_thigh" range="-1.3 4.19" actuatorfrcrange="-60 60" axis="0 1 0" />
+          <geom type="mesh" rgba="0.79216 0.81961 0.93333 1" mesh="RL_thigh" />
+          <body name="RL_calf" pos="0 0 -0.212">
+            <inertial pos="0.0010538 0.0023186 -0.18449" quat="0.71269 0.00663724 -0.00351246 0.701439" mass="1.1" diaginertia="0.00506087 0.00490464 0.000544755" />
+            <joint name="RL_calf" range="-2.7677 -0.8133" actuatorfrcrange="-90 90" axis="0 1 0" />
+            <geom pos="0 0 0" quat="1 0 0 0" type="mesh" rgba="0.79216 0.81961 0.93333 1" mesh="RL_calf" />
+            <body name="RL_foot" pos="0 0 -0.212">
+              <inertial pos="0 0.053412 0" quat="0.707107 0 0 0.707107" mass="0.595" diaginertia="0.0025769 0.0014579 0.0014579" />
+              <joint name="RL_foot" actuatorfrcrange="-15 15" axis="0 1 0" armature="0.02" damping="0.5" />
+              <geom pos="0 0 0" quat="1 0 0 0" type="mesh" rgba="0.79216 0.81961 0.93333 1" mesh="RL_foot" />
+            </body>
+          </body>
+        </body>
+      </body>
+      <body name="RR_hip" pos="-0.2119 -0.06 0">
+        <inertial pos="0.0046637 0.0088505 -3.89e-05" quat="0.555801 0.562716 0.426131 0.439145" mass="0.75" diaginertia="0.000628556 0.000593767 0.000482597" />
+        <joint name="RR_hip" range="-0.785 0.785" actuatorfrcrange="-60 60" axis="1 0 0" />
+        <geom quat="1 0 0 0" type="mesh" rgba="0.79216 0.81961 0.93333 1" mesh="RR_hip" />
+        <body name="RR_thigh" pos="0 -0.1054 0">
+          <inertial pos="-0.0068763 0.022228 -0.039019" quat="0.990443 -0.118946 0.0612538 -0.0335072" mass="1.41" diaginertia="0.00701605 0.00654802 0.00134121" />
+          <joint name="RR_thigh" range="-1.3 4.19" actuatorfrcrange="-60 60" axis="0 1 0" />
+          <geom quat="1 0 0 0" type="mesh" rgba="0.79216 0.81961 0.93333 1" mesh="RR_thigh" />
+          <body name="RR_calf" pos="0 0 -0.212">
+            <inertial pos="0.001054 -0.0023186 -0.18449" quat="0.701416 -0.00351313 0.00663671 0.712712" mass="1.1" diaginertia="0.00506077 0.00490454 0.000544755" />
+            <joint name="RR_calf" range="-2.7677 -0.8133" actuatorfrcrange="-90 90" axis="0 1 0" />
+            <geom pos="0 0 0" quat="1 0 0 0" type="mesh" rgba="0.79216 0.81961 0.93333 1" mesh="RR_calf" />
+            <body name="RR_foot" pos="0 0 -0.212">
+              <inertial pos="0 -0.053412 0" quat="0.707107 0 0 0.707107" mass="0.595" diaginertia="0.0025769 0.0014579 0.0014579" />
+              <joint name="RR_foot" actuatorfrcrange="-15 15" axis="0 1 0" armature="0.02" damping="0.5" />
+              <geom quat="1 0 0 0" type="mesh" rgba="0.79216 0.81961 0.93333 1" mesh="RR_foot" />
+            </body>
+          </body>
+        </body>
+      </body>
+      <frame pos="0.27666 0 0.078863" quat="0.669139 2.71809e-07 0.743137 2.71809e-07">
+        <geom type="mesh" rgba="0.79216 0.81961 0.93333 1" mesh="JT128" />
+      </frame>
+    </body>
+
+    <light directional="true" pos="0 0 8" dir="-0.35 -0.25 -1" diffuse="0.55 0.55 0.52"/>
+    <light pos="2 2 4" dir="-0.5 -0.5 -1" diffuse="0.22 0.24 0.30"/>
+    <geom name="ground" type="plane" size="10 10 .1" material="gridmat" friction=".62 .005 .0001"/>
+
+    <!-- sand zone (high friction, soft) -->
+    <geom name="sand" type="box" pos="2.6 0 0.02" size="1.2 1.2 0.02" material="sandmat" friction="1.1 0.03 0.002"/>
+    <!-- mud zone (low friction) -->
+    <geom name="mud" type="box" pos="-2.6 0 0.02" size="1.2 1.2 0.02" material="mudmat" friction="0.42 0.02 0.001"/>
+
+    <!-- obstacle corridor -->
+    <geom name="obs1" type="box" pos="0.0 1.6 0.10" size="0.06 0.30 0.10" material="obstmat" friction="0.7 0.01 0.001"/>
+    <geom name="obs2" type="box" pos="0.6 -1.6 0.12" size="0.06 0.30 0.12" material="obstmat" friction="0.7 0.01 0.001"/>
+    <geom name="obs3" type="box" pos="-0.7 1.9 0.08" size="0.20 0.06 0.08" material="obstmat" friction="0.7 0.01 0.001"/>
+    <geom name="obs4" type="cylinder" pos="1.2 1.2 0.25" size="0.03 0.25" material="obstmat" friction="0.7 0.01 0.001"/>
+    <geom name="obs5" type="cylinder" pos="1.2 -1.2 0.25" size="0.03 0.25" material="obstmat" friction="0.7 0.01 0.001"/>
+
+    <!-- slope -->
+    <geom name="slope" type="box" pos="4.2 0 0.30" size="0.9 1.0 0.04" euler="0 -0.22 0" material="slopemat" friction="0.75 0.01 0.001"/>
+    <!-- stairs -->
+    <geom name="st1" type="box" pos="-4.2 1.2 0.05" size="0.30 0.50 0.05" material="slopemat" friction="0.75 0.01 0.001"/>
+    <geom name="st2" type="box" pos="-4.2 2.0 0.10" size="0.30 0.30 0.10" material="slopemat" friction="0.75 0.01 0.001"/>
+    <geom name="st3" type="box" pos="-4.2 3.0 0.15" size="0.30 0.70 0.15" material="slopemat" friction="0.75 0.01 0.001"/>
+
+    <!-- water / shallow pool: soft slippery bed + translucent sheet -->
+    <geom name="waterbed" type="box" pos="0 4.4 0.01" size="1.4 1.0 0.02" material="watermat" friction="0.12 0.01 0.001" solref="0.02 1" solimp="0.9 0.99 0.002"/>
+    <geom name="watersurf" type="box" pos="0 4.4 0.06" size="1.4 1.0 0.002" material="watermat" contype="0" conaffinity="0"/>
+    <!-- low wall to keep the runtime bounded -->
+    <geom name="walln" type="box" pos="0 6 0.30" size="8 0.08 0.30" material="obstmat" friction="0.7 0.01 0.001"/>
+    <geom name="walls" type="box" pos="0 -6 0.30" size="8 0.08 0.30" material="obstmat" friction="0.7 0.01 0.001"/>
+
+    <camera name="overview" pos="5.5 -5.5 3.6" xyaxes="0.7 0.7 0 -0.25 0.25 0.93"/>
+  </worldbody>
+<actuator><motor name="FL_hip" joint="FL_hip" ctrllimited="true" ctrlrange="-60 60" /><motor name="FL_thigh" joint="FL_thigh" ctrllimited="true" ctrlrange="-60 60" /><motor name="FL_calf" joint="FL_calf" ctrllimited="true" ctrlrange="-90 90" /><motor name="FL_foot" joint="FL_foot" ctrllimited="true" ctrlrange="-15 15" /><motor name="FR_hip" joint="FR_hip" ctrllimited="true" ctrlrange="-60 60" /><motor name="FR_thigh" joint="FR_thigh" ctrllimited="true" ctrlrange="-60 60" /><motor name="FR_calf" joint="FR_calf" ctrllimited="true" ctrlrange="-90 90" /><motor name="FR_foot" joint="FR_foot" ctrllimited="true" ctrlrange="-15 15" /><motor name="RL_hip" joint="RL_hip" ctrllimited="true" ctrlrange="-60 60" /><motor name="RL_thigh" joint="RL_thigh" ctrllimited="true" ctrlrange="-60 60" /><motor name="RL_calf" joint="RL_calf" ctrllimited="true" ctrlrange="-90 90" /><motor name="RL_foot" joint="RL_foot" ctrllimited="true" ctrlrange="-15 15" /><motor name="RR_hip" joint="RR_hip" ctrllimited="true" ctrlrange="-60 60" /><motor name="RR_thigh" joint="RR_thigh" ctrllimited="true" ctrlrange="-60 60" /><motor name="RR_calf" joint="RR_calf" ctrllimited="true" ctrlrange="-90 90" /><motor name="RR_foot" joint="RR_foot" ctrllimited="true" ctrlrange="-15 15" /></actuator></mujoco>

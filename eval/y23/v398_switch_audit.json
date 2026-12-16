@@ -1,0 +1,73 @@
+{
+  "model": "v398",
+  "sha256": "27fa83f817ddc61a2384d1b5a6e0e400e601dfbff39d616d44984c8f9ad2fc16",
+  "0": {
+    "pass_by_height": [
+      16,
+      16,
+      10
+    ],
+    "fall": 3,
+    "pass_side": 7,
+    "pass_stairs_dy": 18,
+    "pass_rate": 0,
+    "valid": 48,
+    "sign": 0,
+    "transition_max": [
+      0.5293,
+      8.0,
+      23.0274
+    ],
+    "window_max": [
+      0.6471,
+      14.9948,
+      39.1571
+    ]
+  },
+  "0.2": {
+    "pass_by_height": [
+      12,
+      11,
+      6
+    ],
+    "fall": 6,
+    "pass_side": 12,
+    "pass_stairs_dy": 12,
+    "pass_rate": 18,
+    "valid": 48,
+    "sign": 44,
+    "transition_max": [
+      0.6645,
+      8.0,
+      29.4886
+    ],
+    "window_max": [
+      0.6645,
+      14.9948,
+      29.4886
+    ]
+  },
+  "-0.2": {
+    "pass_by_height": [
+      16,
+      16,
+      7
+    ],
+    "fall": 6,
+    "pass_side": 8,
+    "pass_stairs_dy": 24,
+    "pass_rate": 27,
+    "valid": 48,
+    "sign": 48,
+    "transition_max": [
+      0.35,
+      8.0,
+      20.7875
+    ],
+    "window_max": [
+      0.5322,
+      14.9948,
+      26.2066
+    ]
+  }
+}

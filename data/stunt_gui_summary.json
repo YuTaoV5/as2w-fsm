@@ -1,0 +1,131 @@
+{
+ "log": "motion-20261210-125220.csv",
+ "summary": [
+  {
+   "idx": 0,
+   "state": "FACTORY_STAND",
+   "t0": 0.02,
+   "dur": 1.28,
+   "up_min": 1.0,
+   "up_end": 1.0,
+   "z_max": 0.452
+  },
+  {
+   "idx": 1,
+   "state": "STUNT",
+   "t0": 1.32,
+   "dur": 1.8,
+   "up_min": 0.948,
+   "up_end": 0.984,
+   "z_max": 0.505
+  },
+  {
+   "idx": 2,
+   "state": "FACTORY_STAND",
+   "t0": 3.14,
+   "dur": 2.14,
+   "up_min": 0.921,
+   "up_end": 0.997,
+   "z_max": 0.419
+  },
+  {
+   "idx": 3,
+   "state": "STUNT2",
+   "t0": 5.3,
+   "dur": 2.4,
+   "up_min": -0.992,
+   "up_end": -0.966,
+   "z_max": 0.643
+  },
+  {
+   "idx": 4,
+   "state": "FACTORY_STAND",
+   "t0": 7.72,
+   "dur": 0.38,
+   "up_min": -0.968,
+   "up_end": -0.965,
+   "z_max": 0.115
+  },
+  {
+   "idx": 5,
+   "state": "PASSIVE",
+   "t0": 8.12,
+   "dur": 1.14,
+   "up_min": -0.988,
+   "up_end": -0.988,
+   "z_max": 0.104
+  },
+  {
+   "idx": 6,
+   "state": "STUNT3",
+   "t0": 9.28,
+   "dur": 2.02,
+   "up_min": -0.967,
+   "up_end": 0.99,
+   "z_max": 0.544
+  },
+  {
+   "idx": 7,
+   "state": "FACTORY_STAND",
+   "t0": 11.32,
+   "dur": 1.9,
+   "up_min": 0.98,
+   "up_end": 0.995,
+   "z_max": 0.425
+  },
+  {
+   "idx": 8,
+   "state": "STUNT4",
+   "t0": 13.24,
+   "dur": 2.8,
+   "up_min": 0.887,
+   "up_end": 0.999,
+   "z_max": 0.47
+  },
+  {
+   "idx": 9,
+   "state": "FACTORY_STAND",
+   "t0": 16.06,
+   "dur": 1.14,
+   "up_min": 0.998,
+   "up_end": 0.999,
+   "z_max": 0.43
+  },
+  {
+   "idx": 10,
+   "state": "STUNT5",
+   "t0": 17.22,
+   "dur": 2.96,
+   "up_min": -0.997,
+   "up_end": -0.97,
+   "z_max": 0.447
+  },
+  {
+   "idx": 11,
+   "state": "FACTORY_STAND",
+   "t0": 20.2,
+   "dur": 0.38,
+   "up_min": -0.988,
+   "up_end": -0.986,
+   "z_max": 0.122
+  },
+  {
+   "idx": 12,
+   "state": "PASSIVE",
+   "t0": 20.6,
+   "dur": 1.16,
+   "up_min": -0.988,
+   "up_end": -0.986,
+   "z_max": 0.106
+  },
+  {
+   "idx": 13,
+   "state": "GETUP",
+   "t0": 21.78,
+   "dur": 3.14,
+   "up_min": -0.986,
+   "up_end": -0.563,
+   "z_max": 0.476
+  }
+ ]
+}

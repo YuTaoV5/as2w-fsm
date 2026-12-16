@@ -1,0 +1,12 @@
+{
+  "ckpt": "dr_sideflip/run7/logs/rsl_rl/as2w_stunt_roll/2026-12-10_14-39-12/model_1325.pt",
+  "iter": 1325,
+  "onnx": "/home/robot/as2w_fsm/stunt_scan/run7_1325_onnx/policy.onnx",
+  "onnx_bytes": 785078,
+  "onnx_sha256": "88f2e4d0e2c92fa1a3c5c603721442842cd7483011b98481fff5f0dd56e45b0c",
+  "actor_npz": "/home/robot/as2w_fsm/stunt_scan/run7_1325_onnx/actor_weights.npz",
+  "obs_samples": 4096,
+  "max_abs_onnx_vs_torch": 2.384185791015625e-06,
+  "max_abs_onnx_vs_numpy": 3.814697265625e-06,
+  "max_abs_torch_vs_numpy": 3.814697265625e-06
+}

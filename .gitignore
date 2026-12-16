@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+*.tmp
+# runtime outputs (not tracked)
+gui.log
+pad_sim.log
+motion-*.csv
+MUJOCO_LOG.TXT

@@ -1,0 +1,87 @@
+{
+  "policy_id": "AS2W-Y23-SIM",
+  "model_version": "v448-l28-d6-r1",
+  "model": "v448.onnx",
+  "motion_gate": "CLOSED",
+  "model_sha256": "34967f620ee75a66cb04f65ad59c62d79768d68edbcb4d5355f7060c33026431",
+  "package_status": "UNEVALUATED",
+  "base_sha256": "46df129ab43e3f344f9bc2e1d52a6ce8056bd538580c3721a7c6f38941053a24",
+  "opset": 17,
+  "branches": {
+    "up": {
+      "source": "/home/robot/as2w-handoff-20261209/weights/goal_20261215/UP_LEGMODE28_m150.pt",
+      "checkpoint": "UP_LEGMODE28_m150.pt",
+      "sha256": "7a5158fe250fc2d93115e5c55c390e5e0771e73653fe496a868eb818f9b38872",
+      "iteration": 150,
+      "tensor_sha256": {
+        "pol.estimator.encoder.0.weight": "65459c79b6c8e589b8b7c146a05b57ee9b5c4720df578c09fc06aa464f07cefb",
+        "pol.estimator.encoder.0.bias": "d2d533caa7e7dc103042454e5d9acb67e26446dae72c4b4fda7254aeecb1193c",
+        "pol.estimator.encoder.2.weight": "c2c3d255eb7a6bf47c99dba7ef3008cb3bbb868adcfdc0439e6dc858a9baef06",
+        "pol.estimator.encoder.2.bias": "b4ca5a122bea6766e8496e65c1293088aad487dc32e6491ed129a36d80224081",
+        "pol.estimator.encoder.4.weight": "141cfc741c8a92b08f6e3679445969d234b1e74eeb461003d56aa36aeac0ba14",
+        "pol.estimator.encoder.4.bias": "cd59516a32982905191ec38dc7133327081b511f1d3e3478aebe6bb779daa57f",
+        "pol.actor.0.weight": "51824cb281f69715e863b0d7313f10bb3ca1135bcb06f2816ad7e34912e08950",
+        "pol.actor.0.bias": "b82848750d12bbaa5bb2c4f6dbafee6f173ea0797623ddc63615d0030005dcc5",
+        "pol.actor.2.weight": "f202e96fa508476405fd0b5f2269567e10327fd2526654c941162236dfe425a9",
+        "pol.actor.2.bias": "1c4ac7846a6f3c5e97f0c568d4c007c4eb284eb0a8c72d172478c452d45035d4",
+        "pol.actor.4.weight": "95f3cdc71d2eaaa86b7e2980766b78c5c76b5b7b2eb5158c5e0edf873795b3af",
+        "pol.actor.4.bias": "86aa9ef573e511a13151736dd6fd7a9739118c7d4bd1d151ab17b3c2dba53787",
+        "pol.actor.6.weight": "f07eb34bd498c45f17e49ad5fee43c1f72bd1b0bfc3f6d103971255c73fe0d36",
+        "pol.actor.6.bias": "78a8536f7b491dc500f85851af83eb66c3dd54116df1c12f08254473290c48f4"
+      },
+      "changed_in_v446": [
+        "estimator.encoder.0.weight",
+        "estimator.encoder.0.bias",
+        "estimator.encoder.2.weight",
+        "estimator.encoder.2.bias",
+        "estimator.encoder.4.weight",
+        "estimator.encoder.4.bias",
+        "actor.0.weight",
+        "actor.0.bias",
+        "actor.2.weight",
+        "actor.2.bias",
+        "actor.4.weight",
+        "actor.4.bias",
+        "actor.6.weight",
+        "actor.6.bias"
+      ],
+      "changed": []
+    },
+    "down": {
+      "source": "/home/robot/as2w-handoff-20261209/weights/goal_20261215/DOWN_DOWN6_m100.pt",
+      "checkpoint": "DOWN_DOWN6_m100.pt",
+      "sha256": "ff991f864769fc6b6bad3466572fa8644b24a23dae8a7887d9223ba4693ac150",
+      "iteration": 0,
+      "tensor_sha256": {
+        "pol.estimator.encoder.0.weight": "d4ae962e632d29c12b1e910114533ad7f00e30fffa2f83c348bba6c5bcee1d17",
+        "pol.estimator.encoder.0.bias": "128add972b8bc0c257b7a2ee6e182c8f88c56e48827a019636772f6d1f1a238f",
+        "pol.estimator.encoder.2.weight": "14d070c20723e06c132ce878cc4cd34cca271ea7f4e6bbf2abc274d7f1c7265b",
+        "pol.estimator.encoder.2.bias": "af6f9afedd2d5d1c99688b0a10ff309872d417d2e5e48301038ce8914946d727",
+        "pol.estimator.encoder.4.weight": "2b52b083ea478543e950097609adcf811141b733bb0f66e1eb3412627ee6837a",
+        "pol.estimator.encoder.4.bias": "431bd4e51cfc7a51f98630c1ebc8f1a2594b6f4d0ed698bfc1b5634b54ef096c",
+        "pol.actor.0.weight": "fecf93384c54851fd77ba87addee039e490bf6a4f5d7df3eed2511dab7bf3045",
+        "pol.actor.0.bias": "618693dc12ec50d9aa3e72e00a74ec43624816688bc54fee2d0f45f12fe9d760",
+        "pol.actor.2.weight": "1cc2eedd86b62e6391e3eb249ce1fe618a3d8490684b7cf079ccacf51ee87088",
+        "pol.actor.2.bias": "fdfc9f719b1fff20ebf842b383b9d9841a3d079c6565b5ed1da32023750c27c0",
+        "pol.actor.4.weight": "d6d4e69e1d7392ecb71106fe34123121aa9d726a01962ba1a5abad7dbe7dccf1",
+        "pol.actor.4.bias": "2e9f869f4dc6b6f4da6c4e4bec3db3351ce31f1332206d64637b25ffa8812826",
+        "pol.actor.6.weight": "6a00a94bbd6e7767636e09fae45d016bf75d974b6fd9fae033ce65bc96bb1f76",
+        "pol.actor.6.bias": "2b9276edf35934600dba5231b150666f53e70609d0f7e6cbc3a7c97117953342"
+      },
+      "changed_in_v446": [],
+      "changed": []
+    }
+  },
+  "parity": "not run",
+  "simulation": "not run",
+  "hardware": "not run",
+  "trigger_patch": {
+    "minHist447": 0.08,
+    "ratio447": 0.55,
+    "ceil447": 0.26
+  },
+  "rollgate_param": {
+    "minRoll448": 0.04,
+    "what": "avg434 > minRoll448 gates the ORIGINAL hit434 path (blocks standstill-start spurious stair entry); softHit447 unchanged"
+  }
+}

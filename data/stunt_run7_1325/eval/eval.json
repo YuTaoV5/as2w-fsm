@@ -1,0 +1,60 @@
+{
+  "motion": "Q2Q_left360",
+  "family": "roll",
+  "frames": 103,
+  "seed": 0,
+  "reset_mode": "ref",
+  "contract": {
+    "leg_res_limit": 0.19,
+    "wheel_res_limit": 6.0,
+    "hip_action_scale": 0.125,
+    "leg_action_scale": 0.25
+  },
+  "tracking": {
+    "base_pos_rmse_m": 0.14649942793811846,
+    "base_pos_max_m": 0.27448534018347187,
+    "base_quat_rmse_rad": 0.9038280587129041,
+    "base_quat_max_rad": 2.0494176051545163
+  },
+  "rotation": {
+    "sim_winding": 6.457354957865937,
+    "ref_winding": 6.283185307179586,
+    "sim_swing_max": 0.8007219624427216,
+    "turn_error_rad": 0.17416965068635104,
+    "turn_pass": true
+  },
+  "limits": {
+    "peak_q_limit_excess_rad": 0.00943833695915508,
+    "peak_speed_ratio": 0.9685252791936718
+  },
+  "landing": {
+    "final_upright": 0.9977740041293912,
+    "final_base_z": 0.4324738845051423,
+    "final_speed": 0.11561119339784617,
+    "final_omega": 0.06575710852784836,
+    "minimum_wheel_contact_fraction": 1.0
+  },
+  "warnings": 0,
+  "stance_pass": true,
+  "limits_pass": true,
+  "pass": false,
+  "relative": {
+    "ref_final_base_z": 0.3479824364185333,
+    "base_z_error_m": 0.08449144808660897,
+    "final_quat_error_rad": 0.06827714980966355,
+    "ref_final_upright": 1.0,
+    "stance_pass": false
+  },
+  "tail_stand": {
+    "upright_min": 0.9977740041293912,
+    "final_base_z": 0.4324738845051423,
+    "final_speed": 0.11561119339784617,
+    "final_omega": 0.03714984246461835,
+    "wheel_contact": 1.0
+  },
+  "tail_stand_pass": true,
+  "pass_v2": false,
+  "pass_functional": false,
+  "pass_functional_tail": false,
+  "pass_track": false
+}
