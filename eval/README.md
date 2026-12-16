@@ -6,4 +6,5 @@
   - 根目录：`all441.csv`、`grid441.csv`、`grid441.py`、`pair441.py` 与 v398 同期文件
 - `y22/`：Y22 旧评估（`mj_strict.py`、`lateral.py`、`slope.py` 等）
 - `official/`：官方对照脚本（`flat_sim.py`、`run_flat.py`、`as2w_fsm_test.py`、`hs_lib.py`、`s2s_common.py`）
+- `anymotion/`：AnyMotion 官方 as2w 104 技能复现证据（2026-12-16）：`official_skills.csv`、官方评估 JSON、`xml_scene_rerun.csv`（本仓库 runner 复跑，104/104）与 `repro-20261216-README.md`；详见 `eval/anymotion/README.md`
 - `real_course/`：实验室真实楼梯场景 `as2w_real_course.xml`（与 `flat/as2w_scene.xml` 内嵌的 lab_stairs 对应）

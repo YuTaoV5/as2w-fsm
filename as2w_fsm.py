@@ -1219,8 +1219,18 @@ class SideFlip(Skill):
 
 
 class StuntMimic(Skill):
-    """reference-tracking stunt policy (jump / back360 / ...) from the stunt package."""
+    """reference-tracking stunt policy (jump / back360 / ...) from the stunt package.
 
+    Two modes:
+    * legacy single-tape skills STUNT..STUNT11: fixed onnx in cfg['policy'] and tape
+      assets/stunt/<stunt_ref>.npz (the original 11 demonstrations);
+    * STUNTRUN library mode (cfg['run_mode']): cfg['run'] is one entry of
+      policies/stunt_runs/index.json (42 runs from as2w-stunt-mimic-sim-pkg-20261210,
+      29 motions).  The onnx is loaded lazily from run['onnx'] and the tape from
+      run['ref'] (assets/stunt_runs/...); reset_mode 'ref' = reference init pose
+      (teleported onto the clear pad (6,-8)); 'settle' (control_backflip_*) =
+      nominal stand with zero velocity (its warmstart tape has no init_qpos).
+    """
     name = "STUNT"
     kp = np.array([55.0] * 12 + [0.0] * 4)
     kd = np.array([2.0] * 12 + [2.0] * 4)
@@ -1233,26 +1243,72 @@ class StuntMimic(Skill):
     RES_LEG, RES_WHEEL, WHEEL_CLIP = 0.19, 6.0, 65.0
     LO = np.array([-0.785, -2.0, -2.7677] * 2 + [-0.785, -1.3, -2.7677] * 2)
     HI = np.array([0.785, 3.492, -0.8133] * 2 + [0.785, 4.19, -0.8133] * 2)
+    # STUNTRUN teleports onto the clear pad the flip regression tests use (6,-8):
+    # the spawn area has the sand slab at x=1.4..3.8 and the obstacle strip at
+    # (9..10.2, -8.2..-7.2), either of which can trip a rolling landing.
+    STUNT_PT = (6.0, -8.0)
+
+    def __init__(self, sim, cfg):
+        super().__init__(sim, cfg)
+        self.run_info = None
+        self.reset_mode = "ref"
+        self.stunt_pt = None
+
+    def set_run(self, run):
+        """STUNTRUN: select one library run (dict from policies/stunt_runs/index.json)."""
+        self.cfg["run"] = run
+        self.run_info = run
 
     def enter(self):
         super().enter()
         root = Path(str(self.cfg.get("root", ".")))
-        name = self.cfg.get("stunt_ref", "Q2Q_jump")
-        d = np.load(root / "assets" / "stunt" / f"{name}.npz")
-        self.ref = np.asarray(d["targets"], float)          # (T,16) interleaved
-        self.init_qpos = np.asarray(d["init_qpos"], float)
-        self.init_qvel = np.asarray(d["init_qvel"], float)
-        self.pol = self.cfg["policy"]
+        run = self.cfg.get("run") if self.cfg.get("run_mode", False) else None
+        if run:
+            self.run_info = run
+            d = np.load(root / run["ref"])
+            self.ref = np.asarray(d["targets"], float)          # (T,16) interleaved
+            self.init_qpos = np.asarray(d["init_qpos"], float) if "init_qpos" in d.files else None
+            self.init_qvel = np.asarray(d["init_qvel"], float) if "init_qvel" in d.files else None
+            self.pol = _load_policy_cached(root / run["onnx"])
+            self.reset_mode = str(run.get("reset_mode", "ref"))
+            self.stunt_pt = self.STUNT_PT
+        else:
+            self.run_info = None
+            name = self.cfg.get("stunt_ref", "Q2Q_jump")
+            d = np.load(root / "assets" / "stunt" / f"{name}.npz")
+            self.ref = np.asarray(d["targets"], float)          # (T,16) interleaved
+            self.init_qpos = np.asarray(d["init_qpos"], float)
+            self.init_qvel = np.asarray(d["init_qvel"], float)
+            self.pol = self.cfg["policy"]
+            self.reset_mode = "ref"
+            self.stunt_pt = None
         self.frame = 0
         self.last_action = np.zeros(16, np.float32)
         self.prev_cmd = None
         self.delay_f = float(self.cfg.get("act_delay_f", 0.0))
+        # hold phase after the tape (eval_closedloop --hold 1.0 s): keep the last
+        # reference target with zero residual so the landing is judged after it
+        # settles, not mid-crouch (Q2Q_jump ref ends at base z=0.348).
+        self.hold_n = 0
+        self.hold_frames = int(round(float(self.cfg.get("hold_s", 1.0 if self.cfg.get("run_mode") else 0.0)) / CTRL_DT))
         self._reset_robot()
         r0 = self.ref[0]
         self.entry_q = np.concatenate([r0[self.LEG_IDX], r0[self.WHEEL_IDX]])
 
     def _reset_robot(self):
         sim = self.sim
+        d = sim.data
+        bx, by = self.stunt_pt if self.stunt_pt is not None else (0.0, 0.0)
+        if self.reset_mode != "ref" or self.init_qpos is None or self.init_qvel is None:
+            # settle / legacy warmstart: nominal stand, zero velocity
+            q = np.zeros(16)
+            q[:12] = STAND[:12]
+            d.qpos[:3] = [bx, by, 0.455]
+            d.qpos[3:7] = [1.0, 0.0, 0.0, 0.0]
+            d.qpos[sim.qadr] = q
+            d.qvel[:] = 0.0
+            mujoco.mj_forward(sim.model, d)
+            return
         q = np.zeros(16)
         q[:12] = self.init_qpos[7:][self.LEG_IDX]
         q[12:] = self.init_qpos[7:][self.WHEEL_IDX]
@@ -1262,6 +1318,7 @@ class StuntMimic(Skill):
         d = sim.data
         d.qpos[:3] = self.init_qpos[:3]
         d.qpos[3:7] = self.init_qpos[3:7]
+        d.qpos[0], d.qpos[1] = bx, by
         d.qpos[sim.qadr] = q
         d.qvel[:6] = self.init_qvel[:6]
         d.qvel[sim.vadr] = dq
@@ -1281,6 +1338,13 @@ class StuntMimic(Skill):
 
     def step(self, cmd):
         self.t += CTRL_DT
+        if self.frame >= len(self.ref):
+            # hold phase: last reference target, zero residual, kp55/kd2
+            if self.hold_n < self.hold_frames:
+                self.hold_n += 1
+            self.last_action = np.zeros(16, np.float32)
+            r = self.ref[-1]
+            return np.concatenate([r[self.LEG_IDX], r[self.WHEEL_IDX]]).astype(float)
         obs = self._obs()
         a = np.clip(np.asarray(self.pol(obs[None, :])).reshape(-1), -100.0, 100.0)
         self.last_action = a.astype(np.float32)
@@ -1304,11 +1368,20 @@ class StuntMimic(Skill):
         return tgt
 
     def auto_next(self):
-        return "FACTORY_STAND" if self.frame >= len(self.ref) else None
+        if self.frame < len(self.ref) or self.hold_n < self.hold_frames:
+            return None
+        if self.cfg.get("auto_getup", False):
+            # failed demonstrations end lying / upside-down (upright ~ -1); successful
+            # jumps may end crouched (base z ~ 0.35) yet upright 1.0, so judge on
+            # upright only and let FACTORY_STAND rise from the crouch.
+            if float(self.sim.upright()) < 0.80:
+                return "GETUP"
+        return "FACTORY_STAND"
 
     def status(self):
-        return f"stunt {self.cfg.get('stunt_ref','?')} frame={self.frame}/{len(self.ref)}"
-
+        nm = self.run_info.get("run") if self.run_info else self.cfg.get("stunt_ref", "?")
+        hold = " hold" if self.frame >= len(self.ref) and self.hold_n < self.hold_frames else ""
+        return f"stunt {nm} frame={self.frame}/{len(self.ref)}{hold}"
 
 class Spin(Skill):
     """one-turn scripted spin: stand -> spin 360 deg -> stand (press T)."""
@@ -2114,6 +2187,20 @@ def load_policy(path):
     return run
 
 
+_POLICY_CACHE = {}
+_POLICY_CACHE_LIMIT = 8      # ORT sessions are heavy; evict the batch when > 8
+
+
+def _load_policy_cached(path):
+    """Load (and cache) a single-input ONNX policy used by STUNTRUN (42 runs)."""
+    key = str(path)
+    if key not in _POLICY_CACHE:
+        if len(_POLICY_CACHE) >= _POLICY_CACHE_LIMIT:
+            _POLICY_CACHE.clear()
+        _POLICY_CACHE[key] = load_policy(Path(key))
+    return _POLICY_CACHE[key]
+
+
 def load_policy_mem(path):
     """Load a 2-in/2-out memory policy (y21: obs[1,342]+memory[1,4] ->
     action[1,16]+next_memory[1,4])."""
@@ -2144,6 +2231,159 @@ def load_policy_mem(path):
     run.outputs = outs
     return run
 
+# ---------------------------------------------------------------------------
+# Stunt42 / AnyMotion skill library + key-combo palette (2026-12-16)
+#   keyboard: x + 编号(1-42) + 回车 -> STUNTRUN (42 stunt-mimic weights, in the FSM robot)
+#             y + 编号(1-104) + 回车 -> AnyMotion official skills (own window, official mjlab scene)
+#             ? 列表；Esc / 其它字母 取消；Backspace 退格；gamepad R3 = 重放上一次选择
+# ---------------------------------------------------------------------------
+class MimicCombo:
+    PREFIX = {"y": "anymotion", "x": "stunt"}
+
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.mode = None
+        self.buf = ""
+        self.pending_skip = 0
+
+    @property
+    def active(self):
+        return self.mode is not None
+
+    def start(self, mode):
+        self.mode = mode
+        self.buf = ""
+
+    def feed(self, ch):
+        """Feed one raw char.  Returns an action dict, or None when the key is not ours."""
+        if self.pending_skip > 0:            # swallow the tail of an ESC [ A / ESC O P sequence
+            self.pending_skip -= 1
+            return None
+        if not self.active:
+            if ch in self.PREFIX:
+                self.start(self.PREFIX[ch])
+                return {"type": "start", "mode": self.mode}
+            return None
+        mode = self.mode
+        if ch in ("\r", "\n"):
+            buf = self.buf
+            self.reset()
+            if not buf:
+                return {"type": "cancel"}
+            return {"type": "run", "mode": mode, "index": int(buf)}
+        if ch.isdigit():
+            if len(self.buf) < 3:
+                self.buf += ch
+            return {"type": "buf", "mode": mode, "buf": self.buf}
+        if ch in ("\x7f", "\b"):
+            self.buf = self.buf[:-1]
+            return {"type": "buf", "mode": mode, "buf": self.buf}
+        if ch == "\x1b":
+            self.reset()
+            self.pending_skip = 2
+            return {"type": "cancel"}
+        if ch == "?":
+            self.reset()
+            return {"type": "list", "mode": mode}
+        self.reset()
+        return {"type": "cancel"}
+
+
+def load_mimic_indexes(root):
+    """Load the Stunt42 run index and the AnyMotion 104-clip index (None if absent)."""
+    root = Path(root)
+    out = {"stunt": None, "anymotion": None}
+    for key, rel in (("stunt", "policies/stunt_runs/index.json"),
+                     ("anymotion", "assets/anymotion/clips.json")):
+        try:
+            out[key] = json.loads((root / rel).read_text(encoding="utf-8"))
+        except Exception:
+            out[key] = None
+    return out
+
+
+def find_stunt_run(st, idx):
+    if not st:
+        return None
+    for r in st.get("runs", []):
+        if int(r.get("index", -1)) == int(idx):
+            return r
+    return None
+
+
+def find_anymotion_clip(an, idx):
+    if not an:
+        return None
+    for c in an.get("clips", []):
+        if int(c.get("index", -1)) == int(idx):
+            return c
+    return None
+
+
+def print_stunt_runs(st, file=None):
+    f = file or sys.stdout
+    if not st:
+        print("[mimic] policies/stunt_runs/index.json 缺失", file=f)
+        return
+    pc = st.get("pass_counts", {})
+    print(f"[mimic] Stunt42（as2w-stunt-mimic-sim-pkg-20261210 的 42 个权重；x+编号+回车）："
+          f"pass={pc.get('eval_pass', 0)} functional={pc.get('eval_pass_functional', 0)} "
+          f"track={pc.get('eval_pass_track', 0)}（P/F/T = pass/functional/track，未过的仅作演示）", file=f)
+    for r in st.get("runs", []):
+        flags = ("P" if r.get("eval_pass") else "-") + ("F" if r.get("eval_pass_functional") else "-") + ("T" if r.get("eval_pass_track") else "-")
+        print(f"  {r['index']:2d}  {r['run']:<34} {r['family']:<8} {r['frames']:>3}f {flags}  {r['ref'].split('/')[-1]}", file=f)
+
+
+def print_anymotion_clips(an, file=None):
+    f = file or sys.stdout
+    if not an:
+        print("[mimic] assets/anymotion/clips.json 缺失", file=f)
+        return
+    print("[mimic] AnyMotion 官方 as2w（104 技能；y+编号+回车；官方 best.pt / Release ONNX 均 104/104 strict）：", file=f)
+    for c in an.get("clips", []):
+        print(f"  {c['index']:3d}  {c['family']:<10} {c['clip']:<34} {c['frames']:>3}f", file=f)
+
+
+def anymotion_python():
+    """Interpreter for the AnyMotion runner: needs mujoco >= 3.11 + onnxruntime."""
+    env = os.environ.get("ANYMOTION_PY", "").strip()
+    if env:
+        return env
+    p = "/home/robot/venvs/supermimic/bin/python"     # P3: mujoco 3.11.0 + onnxruntime 1.32.0
+    if os.path.isfile(p):
+        return p
+    return sys.executable
+
+
+def launch_anymotion(root, idx, headless=False, capture=False):
+    """Run one AnyMotion official clip in its own viewer window (blocking)."""
+    import subprocess
+    root = Path(root)
+    runner = root / "tools" / "anymotion_run.py"
+    cmd = [anymotion_python(), str(runner), "--index", str(idx), "--root", str(root)]
+    if headless:
+        cmd.append("--headless")
+    print(f"[anymotion] #{idx}: {' '.join(cmd)}", flush=True)
+    if capture:
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        txt = (r.stdout or "") + (r.stderr or "")
+        for ln in txt.splitlines():
+            print(ln, flush=True)
+        res = None
+        for ln in (r.stdout or "").splitlines():
+            if ln.startswith("[anymotion] {"):
+                try:
+                    res = json.loads(ln[len("[anymotion] "):])
+                except Exception:
+                    pass
+        if res is None:
+            res = {"index": idx, "error": f"runner exit={r.returncode}"}
+        return res
+    r = subprocess.run(cmd)
+    return {"index": idx, "exit": r.returncode}
+
 
 def build(args):
     root = Path(args.root)
@@ -2152,6 +2392,9 @@ def build(args):
     cfg = {"auto_glide": not args.no_auto_glide, "trick": args.trick,
            "root": str(root),
            "backflip_ref": str(root / "assets" / "backflip-reference.npz")}
+    _mimic = load_mimic_indexes(root)
+    cfg["mimic_index"] = _mimic
+    _first_stunt_run = (_mimic["stunt"]["runs"][0] if _mimic["stunt"] and _mimic["stunt"].get("runs") else None)
 
     def pol(name):
         return load_policy(root / "policies" / f"{name}.onnx")
@@ -2212,6 +2455,9 @@ def build(args):
         "STUNT9": StuntMimic(sim, dict(cfg, policy=pol("stunt_h2qjump"), stunt_ref="H2Qjump")),
         "STUNT10": StuntMimic(sim, dict(cfg, policy=pol("stunt_h2hjump"), stunt_ref="H2Hjump")),
         "STUNT11": StuntMimic(sim, dict(cfg, policy=pol("stunt_l360dr"), stunt_ref="L360dr")),
+        # STUNTRUN: library mode — x + 编号 + 回车 selects one of the 42 Stunt42 runs
+        "STUNTRUN": StuntMimic(sim, dict(cfg, policy=None, stunt_ref="", run_mode=True,
+                                         auto_getup=True, run=_first_stunt_run)),
     }
     return sim, skills
 
@@ -2251,6 +2497,7 @@ class Gamepad:
         "cross": "stop", "circle": "stand", "triangle": "getup",
         "square": "walk", "l1": "sideflip", "r1": "backflip",
         "select": "passive", "start": "reset", "ps": "stop",
+        "r3": "repeat_mimic",          # replay last Stunt42 run / AnyMotion clip
     }
     DPAD_ACTION = {(0, -1): "jump", (0, 1): "sit", (-1, 0): "twist", (1, 0): "shake"}
     AX_X, AX_Y, AX_Z, AX_RX, AX_RY, AX_RZ = 0, 1, 2, 3, 4, 5
@@ -2345,7 +2592,7 @@ class Gamepad:
             print(f"[pad] {name} @ {path}", flush=True)
             print("[pad] LX/LY=move(vx +1.2/-0.8, vy ±0.4)  RX=turn(wz ±0.8)  L2=fine(x0.4) | X=stop  O=stand  "
                   "△=getup  □=walk | L1=sideflip  R1=backflip | "
-                  "D-pad: ↑jump ↓sit ←twist →shake | Select=passive  Start=reset  PS=stop | R2/R3/L3 unused",
+                  "D-pad: ↑jump ↓sit ←twist →shake | Select=passive  Start=reset  PS=stop | R3=重放上次 Stunt42/AnyMotion | R2/L3 unused",
                   flush=True)
         return True
 
@@ -2482,9 +2729,18 @@ def main():
                     help="disable the stair approach alignment / auto-climb assist (FSM-level; default on)")
     ap.add_argument("--no-input-filter", action="store_true",
                     help="disable the high-speed gamepad stick-noise filter (|vx|>=0.6: ignore |vy|<0.2 / |wz|<0.12)")
+    ap.add_argument("--list-skills", action="store_true",
+                    help="print the Stunt42 (42) and AnyMotion (104) skill indexes with key numbers and exit")
     ap.add_argument("--cmd", default="0,0,0")
     ap.add_argument("--log", default="", help="motion log CSV path (optional)")
     args = ap.parse_args()
+    root = Path(args.root).resolve()
+    indexes = load_mimic_indexes(root)
+    if args.list_skills:
+        print_stunt_runs(indexes["stunt"])
+        print("", flush=True)
+        print_anymotion_clips(indexes["anymotion"])
+        return
 
     if args.gamepad_test > 0:
         gp = Gamepad(dev=args.gamepad_dev or None, debug=args.gamepad_debug, verbose=True)
@@ -2511,16 +2767,41 @@ def main():
     log = MotionLog(args.log, sim) if args.log else None
 
     if args.headless:
+        # --script entries: "STATE:SECS"; new combos: "STUNTRUN:<1-42>:SECS"
+        # (run in the FSM robot) and "ANYMOTION:<1-104>:SECS" (external runner, SECS ignored)
         plan = []
         for part in args.script.split(","):
-            if part.strip():
-                n, d = part.split(":")
-                plan.append((n.strip(), float(d)))
+            if not part.strip():
+                continue
+            seg = [x.strip() for x in part.split(":")]
+            if seg[0] in ("STUNTRUN", "ANYMOTION") and len(seg) == 3:
+                plan.append((seg[0], int(seg[1]), float(seg[2])))
+            else:
+                plan.append((seg[0], None, float(seg[1])))
         out = []
-        for name, dur in plan:
-            # go through request(): flips arm/brake first and consecutive requests
-            # queue exactly like pad/key presses in the interactive mode
-            fsm.request(name)
+        for name, arg, dur in plan:
+            req_name = name if arg is None else f"{name}#{arg}"
+            if name == "ANYMOTION":
+                res = launch_anymotion(root, arg, headless=True, capture=True)
+                row = {"state": fsm.name, "req": req_name, "anymotion": res}
+                print("[smoke]", json.dumps(row, ensure_ascii=False), flush=True)
+                out.append(row)
+                continue
+            if name == "STUNTRUN":
+                run = find_stunt_run(indexes["stunt"], arg)
+                if run is None:
+                    print(f"[combo] Stunt42 编号无效: {arg}", flush=True)
+                    continue
+                skills["STUNTRUN"].set_run(run)
+                if fsm.name == "STUNTRUN":
+                    fsm.switch("FACTORY_STAND", blend=0.0)
+                print(f"[combo] Stunt42 #{arg} -> {run['run']}  frames={run['frames']}  "
+                      f"functional={run['eval_pass_functional']} track={run['eval_pass_track']}", flush=True)
+                fsm.request("STUNTRUN")
+            else:
+                # go through request(): flips arm/brake first and consecutive requests
+                # queue exactly like pad/key presses in the interactive mode
+                fsm.request(name)
             for _ in range(int(round(dur / CTRL_DT))):
                 _out = fsm.step(cmd)
                 if getattr(fsm.sim, "self_stepped", False):
@@ -2531,7 +2812,7 @@ def main():
                 if log is not None:
                     log.write(sim.data.time, fsm, cmd)
             st = skills[fsm.name]
-            row = {"state": fsm.name, "req": name, "z": round(float(fsm.sim.base_pos()[2]), 4),
+            row = {"state": fsm.name, "req": req_name, "z": round(float(fsm.sim.base_pos()[2]), 4),
                    "upright": round(float(fsm.sim.upright()), 4),
                    "status": st.status()}
             print("[smoke]", json.dumps(row, ensure_ascii=False), flush=True)
@@ -2551,7 +2832,7 @@ def main():
     v = {"vx": 0.0, "vy": 0.0, "wz": 0.0}
     last_move = [0.0]
     req = {"state": None, "reset": False, "trick": None, "colors": None,
-           "log": False, "trick_cycle": False}
+           "log": False, "trick_cycle": False, "repeat_mimic": False}
     trick_order = ["sit", "shake", "twist", "jump"]
 
     # ---- gamepad: auto-detect DualSense (or --gamepad-dev PATH) -----------
@@ -2561,7 +2842,74 @@ def main():
         gp = Gamepad(dev=args.gamepad_dev or None, debug=args.gamepad_debug, verbose=True)
         gp.start()
 
+    combo = MimicCombo()
+    last_mimic = [None]          # (mode, index) of the last Stunt42 / AnyMotion choice (gamepad R3)
+
+    def _run_mimic(mode, idx):
+        """Launch/replay a selected Stunt42 run or AnyMotion clip."""
+        if mode == "stunt":
+            run = find_stunt_run(indexes["stunt"], idx)
+            if run is None:
+                print(f"[combo] Stunt42 编号无效: {idx}（x? 看列表）", flush=True)
+                return
+            last_mimic[0] = ("stunt", idx)
+            skills["STUNTRUN"].set_run(run)
+            if fsm.name == "STUNTRUN":
+                fsm.switch("FACTORY_STAND", blend=0.0)
+            print(f"\n[combo] Stunt42 #{idx} -> {run['run']}  frames={run['frames']}  "
+                  f"functional={run['eval_pass_functional']}  track={run['eval_pass_track']}  "
+                  f"({run['ref'].split('/')[-1]})", flush=True)
+            fsm.request("STUNTRUN")
+        else:
+            c = find_anymotion_clip(indexes["anymotion"], idx)
+            if c is None:
+                print(f"[combo] AnyMotion 编号无效: {idx}（y? 看列表）", flush=True)
+                return
+            last_mimic[0] = ("anymotion", idx)
+            print(f"\n[combo] AnyMotion #{idx} -> {c['clip']} ({c['family']}, {c['frames']}f)  "
+                  f"独立窗口回放；关闭窗口返回 FSM…", flush=True)
+            rc = launch_anymotion(root, idx, headless=False)
+            if gp is not None:
+                try:
+                    gp.take_actions()      # drop pad events queued while the runner had focus
+                except Exception:
+                    pass
+            pad_suppress[0] = time.time() + 0.3
+            print(f"[combo] AnyMotion #{idx} 结束（exit={rc.get('exit')}）", flush=True)
+
+    def _combo_dispatch(act):
+        kind = act.get("type")
+        if kind == "start":
+            mode = act["mode"]
+            n = len(indexes["stunt"]["runs"]) if mode == "stunt" and indexes["stunt"] else 42
+            if mode == "anymotion" and indexes["anymotion"]:
+                n = len(indexes["anymotion"]["clips"])
+            label = "AnyMotion 官方" if mode == "anymotion" else "Stunt42"
+            print(f"\n[combo] {label}：输入编号 1-{n} + 回车（? 列表，Esc 取消）", flush=True)
+        elif kind == "buf":
+            print(f"\r[combo] {act['mode']} #{act['buf']:<3}", end="", flush=True)
+        elif kind == "list":
+            print("", flush=True)
+            if act["mode"] == "anymotion":
+                print_anymotion_clips(indexes["anymotion"])
+            else:
+                print_stunt_runs(indexes["stunt"])
+        elif kind == "cancel":
+            print("\n[combo] 已取消", flush=True)
+        elif kind == "error":
+            print(f"\n[combo] {act.get('msg', '无效输入')}", flush=True)
+        elif kind == "run":
+            _run_mimic(act["mode"], act["index"])
+
     def apply_key(ch):
+        if combo.active or combo.pending_skip:
+            act = combo.feed(ch)
+            if act is not None:
+                _combo_dispatch(act)
+            return
+        if ch.lower() in MimicCombo.PREFIX:
+            _combo_dispatch(combo.feed(ch))
+            return
         ch = ch.lower()
         if ch in trick_keys:
             # dedicated key per trick
@@ -2673,6 +3021,7 @@ def main():
     win = make_viewer()
     print("[keys] 8=stand 1=getup 2=walk(v449) 3=sit 4=shake 5=twist 9=jump "
           "6=backflip t=spin f=sideflip j=jump k=back360 l=left360 b=back450 n=front450 m=front450d g=stand2handstand h=handstand2stand o=hjump u=hjump2 p=l360dr 0=passive "
+          "x+编号(1-42)+回车=Stunt42  y+编号(1-104)+回车=AnyMotion（x?/y? 列表，Esc 取消，手柄R3重放） "
           "W/S=vx+1.2/-0.8 A/D=vy±0.4 Q/E=wz±0.8 (可组合,按 v398 能力满量程) space=stop R=reset  + 手柄DualSense(自动识别: 左摇杆走[满=+1.2/-0.8]/右摇杆转[满=±0.8]/L2慢速×0.4/X停/O站/△起身/□走/L1侧空翻/R1后空翻/方向键小动作)  鼠标左键拖动=旋转视角", flush=True)
     if sys.stdin.isatty():
         print("[keys] type in THIS terminal (no Enter); the viewer window steals WASD",
@@ -2682,6 +3031,11 @@ def main():
         print(f"[flat] {skills['FLATWALK'].status()}", flush=True)
     except Exception:
         pass
+    if indexes["stunt"] or indexes["anymotion"]:
+        ns = len(indexes["stunt"]["runs"]) if indexes["stunt"] else 0
+        na = len(indexes["anymotion"]["clips"]) if indexes["anymotion"] else 0
+        print(f"[combo] 技能库: Stunt42={ns}（x+编号+回车，在本体模型/世界地图里跑）  "
+              f"AnyMotion={na}（y+编号+回车，官方 mjlab 模型独立窗口）  列表: x? / y? 或 --list-skills", flush=True)
     try:
         while win.is_running():
             t0 = time.time()
@@ -2695,6 +3049,8 @@ def main():
                         req["reset"] = True
                     elif act == "trick_cycle":
                         req["trick_cycle"] = True
+                    elif act == "repeat_mimic":
+                        req["repeat_mimic"] = True
                     elif act in ("jump", "sit", "twist", "shake"):
                         req["trick"] = act
                         req["state"] = "TRICKS"
@@ -2719,6 +3075,12 @@ def main():
                 nxt = trick_order[(trick_order.index(cur) + 1) % len(trick_order)]
                 req["trick"] = nxt
                 req["state"] = "TRICKS"
+            if req.get("repeat_mimic"):
+                req["repeat_mimic"] = False
+                if last_mimic[0] is not None:
+                    _run_mimic(*last_mimic[0])
+                else:
+                    print("[combo] 还没有选过 Stunt42 / AnyMotion（键盘 x/y + 编号 + 回车）", flush=True)
             if req["trick"]:
                 tr, req["trick"] = req["trick"], None
                 skills["TRICKS"].cfg["trick"] = tr

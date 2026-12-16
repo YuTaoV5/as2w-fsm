@@ -1,0 +1,123 @@
+{
+ "clips": {
+  "Q2Q_jump": {
+   "family": "jump",
+   "steps": 129,
+   "clip_frames": 130,
+   "failed_at": -1,
+   "seconds_cpu": 3.0,
+   "strict": {
+    "ref_turn": 0.00013548547228375463,
+    "drot": 0.3212639686083725,
+    "ori_max": 0.9119747094607251,
+    "ori_end": 0.32196795298319475,
+    "z_max": 0.008271366114428635,
+    "xy_end": 0.0029170861522874723,
+    "q_mean": 1.1899154818089037,
+    "max_dz_m": 0.08736565663669044,
+    "max_xy_m": 0.35,
+    "full": true,
+    "task_success": true
+   },
+   "pmsm": {
+    "max_tau_ratio": 0.5792,
+    "p99_tau_ratio": 0.3597,
+    "max_pmsm_env": 0.6173,
+    "p99_pmsm_env": 0.3104,
+    "pct_env_over_1": 0.0
+   },
+   "self_collision": {
+    "max_self_pen_mm": 0.0,
+    "n_frames_checked": 130,
+    "n_frames_over_5mm": 0,
+    "n_frames_over_10mm": 0,
+    "worst_pair": ""
+   },
+   "onnx_vs_torch_fp32_action_max_abs": 1.9073486328125e-06,
+   "fp32_vs_bf16_action_max_abs_same_inputs": 0.010943889617919922,
+   "cpu_fp32_vs_gpu_warp_bf16": null
+  },
+  "Q2Q_back360": {
+   "family": "pitch",
+   "steps": 155,
+   "clip_frames": 156,
+   "failed_at": -1,
+   "seconds_cpu": 1.77,
+   "strict": {
+    "ref_turn": 360.0000217395596,
+    "drot": 0.2981767714827179,
+    "ori_max": 2.5041720561125693,
+    "ori_end": 0.33123960603802577,
+    "z_max": 0.023814946194886166,
+    "xy_end": 0.010316984126318315,
+    "q_mean": 1.3516072959206167,
+    "max_dz_m": 0.08736565663669044,
+    "max_xy_m": 0.35,
+    "full": true,
+    "task_success": true
+   },
+   "pmsm": {
+    "max_tau_ratio": 1.0,
+    "p99_tau_ratio": 0.7523,
+    "max_pmsm_env": 0.5417,
+    "p99_pmsm_env": 0.4486,
+    "pct_env_over_1": 0.0
+   },
+   "self_collision": {
+    "max_self_pen_mm": 0.0,
+    "n_frames_checked": 156,
+    "n_frames_over_5mm": 0,
+    "n_frames_over_10mm": 0,
+    "worst_pair": ""
+   },
+   "onnx_vs_torch_fp32_action_max_abs": 3.814697265625e-06,
+   "fp32_vs_bf16_action_max_abs_same_inputs": 0.020750761032104492,
+   "cpu_fp32_vs_gpu_warp_bf16": null
+  },
+  "Q2Q_back360_twist180_approx": {
+   "family": "twist",
+   "steps": 159,
+   "clip_frames": 160,
+   "failed_at": -1,
+   "seconds_cpu": 1.86,
+   "strict": {
+    "ref_turn": 292.1210276954822,
+    "drot": -4.6338861895503864,
+    "ori_max": 5.8145697060809045,
+    "ori_end": 0.37796980807366515,
+    "z_max": 0.02858880860240104,
+    "xy_end": 0.03708626246007375,
+    "q_mean": 1.5434099677021829,
+    "max_dz_m": 0.08736565663669044,
+    "max_xy_m": 0.35,
+    "full": true,
+    "task_success": true
+   },
+   "pmsm": {
+    "max_tau_ratio": 1.0,
+    "p99_tau_ratio": 0.7229,
+    "max_pmsm_env": 1.0,
+    "p99_pmsm_env": 0.6921,
+    "pct_env_over_1": 0.0
+   },
+   "self_collision": {
+    "max_self_pen_mm": 0.0,
+    "n_frames_checked": 160,
+    "n_frames_over_5mm": 0,
+    "n_frames_over_10mm": 0,
+    "worst_pair": ""
+   },
+   "onnx_vs_torch_fp32_action_max_abs": 3.814697265625e-06,
+   "fp32_vs_bf16_action_max_abs_same_inputs": 0.03249359130859375,
+   "cpu_fp32_vs_gpu_warp_bf16": null
+  }
+ },
+ "onnx_check": 3.814697265625e-05,
+ "xml_vs_mjb_closed_loop": {
+  "clip": "Q2Q_back360",
+  "steps": 156,
+  "root_pos_diff_max_m": 0.006422745043490272,
+  "xml_strict": true,
+  "mjb_strict": true
+ }
+}
