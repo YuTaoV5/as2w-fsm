@@ -11,7 +11,7 @@ class Args:
 
 
 def build():
-    a = Args(); a.root = "."; a.no_auto_glide = False; a.trick = "sit"; a.model = "flat/as2w_scene.xml"
+    a = Args(); a.root = "."; a.no_auto_glide = False; a.trick = "sit"; a.model = _os.environ.get("AS2W_TEST_SCENE", "flat/as2w_scene.xml")
     a.flat_policy = "v449"; a.no_heading_assist = True; a.heading_assist = False; a.no_lateral_feedback = False
     sim, skills = A.build(a)
     return sim, skills, A.FSM(sim, skills, "FACTORY_STAND")

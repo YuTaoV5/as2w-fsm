@@ -20,11 +20,18 @@ Keys (type in the terminal, no Enter needed)
   right stick = wz (full ±0.8), L2 fine (x0.4);
   X stop, O stand, Triangle getup, Square walk, L1 sideflip, R1 backflip,
   D-pad: up jump/down sit/left twist/right shake, Select passive, Start reset,
-  PS stop.  L3/R3 unused.  (--gamepad-test SECS: monitor only)
+  PS stop.  L3 = AnyMotion list; R3 = replay last AnyMotion.
+  R2 (hold) = AnyMotion combos: R2+□△○×L1R1 direct (6 picks), R2+←/→ prev/next,
+  R2+↑/↓ family prev/next, R2+R3 repeat, R2+L3 list.  L2 (hold) = fine speed;
+  L2+R3 = AnyMotion loop on/off, L2+L3 = list.  (--gamepad-test SECS: monitor only)
 Single unified world map: flat/as2w_scene.xml — flat/obstacle playground + lab
 4-step stairs (17/15/15/13 cm + platform + 3 m ramp) + extra stair flights
 (6/12/18->24 cm, 8/16/24->32 cm, small 10 cm stone steps) + gravel road
 (碎石子路) + 4 conical ramps (圆锥斜坡).  No map/scene switching.
+Default model: flat/as2w_scene_any.xml = the same world map + our Y23 robot + the
+official AnyMotion mjlab robot (`robot/*`); AnyMotion clips play IN this world in
+the SAME viewer (see class AnyMotionWorld; queue/loop/repeat; --model
+flat/as2w_scene.xml falls back to the world-only map with AnyMotion disabled).
 Flat policy: Y23 v449 (AS2W-v449-L28-D6 soft-gate, v449.onnx; --flat-policy v449|v448|v447|v446|v441|v439|v398|y22|y21|old).
 Mode switching (flat/stairs/slope/obstacle) is automatic inside the graph.
 v441..v448 run the raw graph (no heading assist, per package actual_runtime_flags);
@@ -91,6 +98,16 @@ class Sim:
 
     def __init__(self, xml, base_z=0.45):
         self.model = m = mujoco.MjModel.from_xml_path(str(xml))
+        # a combined model (flat/as2w_scene_any.xml) also contains the official
+        # AnyMotion robot (bodies/geoms named `robot/*`, 16 extra actuators).  It is
+        # controlled separately by the AnyMotion player, so all the FSM-side model
+        # tweaks below must only touch OUR robot + terrain and leave `robot/*` alone.
+        official = set()
+        for bi in range(m.nbody):
+            bn = mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_BODY, bi) or ""
+            if bn.startswith("robot/"):
+                official.add(bi)
+        self.official_bodies = official
         # official AS2WSim model tweaks: zero wheel damping; collision masks so
         # that ALL terrain (ground/sand/mud/obstacles/slopes/stairs/walls) is
         # solid for the robot, while robot self-collision (leg-leg) stays off
@@ -114,6 +131,8 @@ class Sim:
                 if vis_only[gi]:
                     continue                       # explicit visual-only geom
                 b = int(m.geom_bodyid[gi])
+                if b in official:
+                    continue                       # official AnyMotion robot: keep its own masks
                 if b in wheel_bodies:
                     m.geom_contype[gi] = 4
                     m.geom_conaffinity[gi] = 1 | 2      # terrain + links
@@ -123,11 +142,25 @@ class Sim:
                 else:
                     m.geom_contype[gi] = 1
                     m.geom_conaffinity[gi] = 1 | 2 | 4  # robot + terrain
-            # stiffer contacts where the scene left MuJoCo's soft defaults
+            # stiffer contacts where the scene left MuJoCo's soft defaults.
+            # During AnyMotion clips these are restored to the original (0.02, 1.0)
+            # so the official robot sees the same terrain contact stiffness as in the
+            # official scene; afterwards they go back to (0.007, 1.0).
+            self.solref_changed = []
             for gi in range(m.ngeom):
+                if int(m.geom_bodyid[gi]) in official:
+                    continue                       # official robot keeps its solref
                 if (abs(m.geom_solref[gi, 0] - 0.02) < 1e-9
                         and abs(m.geom_solref[gi, 1] - 1.0) < 1e-9):
+                    self.solref_changed.append((gi, m.geom_solref[gi].copy()))
                     m.geom_solref[gi] = (0.007, 1.0)
+            # keep the official robot out of the contact solver while it is parked,
+            # so the FSM skills behave EXACTLY as in the single-robot map; the
+            # AnyMotion player turns its contacts back on for the duration of a clip.
+            self.official_geoms = np.array([gi for gi in range(m.ngeom)
+                                            if int(m.geom_bodyid[gi]) in official], int)
+            self.official_cont = (m.geom_contype.copy(), m.geom_conaffinity.copy())
+            self.set_official_robot(False)
         except Exception:
             pass
         # keep the model's own timestep, derive the number of substeps
@@ -140,8 +173,10 @@ class Sim:
         for i in range(m.nu):
             jid = m.actuator_trnid[i, 0]
             nm = mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_JOINT, jid)
-            self.act[CANON.index(nm)] = i
-        self.torque = bool(np.all(m.actuator_biastype
+            if nm in CANON:
+                self.act[CANON.index(nm)] = i   # skip the official robot's actuators
+        # torque-mode detection must look at OUR 16 actuators only
+        self.torque = bool(np.all(m.actuator_biastype[self.act]
                                   == int(mujoco.mjtBias.mjBIAS_NONE)))
         self.kp16 = np.full(16, 55.0)
         self.kd16 = np.full(16, 2.0)
@@ -160,6 +195,23 @@ class Sim:
         d.qpos[2] = base_z
         d.qpos[self.qadr] = STAND
         mujoco.mj_forward(m, d)
+
+    def set_official_robot(self, active):
+        """Enable/disable the official AnyMotion robot's collisions (parked when off)."""
+        geoms = getattr(self, "official_geoms", None)
+        if geoms is None or len(geoms) == 0:
+            return
+        m = self.model
+        if active:
+            m.geom_contype[geoms] = self.official_cont[0][geoms]
+            m.geom_conaffinity[geoms] = self.official_cont[1][geoms]
+            for gi, old in getattr(self, "solref_changed", []):
+                m.geom_solref[gi] = old          # official terrain contact stiffness
+        else:
+            m.geom_contype[geoms] = 0
+            m.geom_conaffinity[geoms] = 0
+            for gi, old in getattr(self, "solref_changed", []):
+                m.geom_solref[gi] = (0.007, 1.0)
 
     # ---- state
     def q16(self):
@@ -2242,48 +2294,257 @@ def print_anymotion_clips(an, file=None):
         print(f"  {c['index']:3d}  {c['family']:<10} {c['clip']:<34} {c['frames']:>3}f", file=f)
 
 
-def anymotion_python():
-    """Interpreter for the AnyMotion runner: needs mujoco >= 3.11 + onnxruntime."""
-    env = os.environ.get("ANYMOTION_PY", "").strip()
-    if env:
-        return env
-    p = "/home/robot/venvs/supermimic/bin/python"     # P3: mujoco 3.11.0 + onnxruntime 1.32.0
-    if os.path.isfile(p):
+def load_anymotion_core(root):
+    """Import tools/anymotion_core.py (shared AnyMotion contract + official-robot player)."""
+    tools = str(Path(root) / "tools")
+    if tools not in sys.path:
+        sys.path.insert(0, tools)
+    import anymotion_core
+    return anymotion_core
+
+
+class AnyMotionWorld:
+    """AnyMotion official skills played INSIDE the FSM world/viewer (2026-12-16).
+
+    FSM model = flat/as2w_scene_any.xml: our world map + our Y23 robot + the official
+    mjlab AS2W robot (`robot/*`).  While a clip runs:
+      * options switch to the official contract (dt 0.005 implicitfast, iterations 10,
+        ls_iterations 20, tolerance 1e-8) and the ground friction to 1.0;
+      * our robot keeps standing (FSM FACTORY_STAND, kp200/kd4);
+      * the official robot is teleported to a clear pad in the world map and driven by
+        the AnyMotion policy (obs_hist 10x60 + goal 470 -> action 16, PMSM clip every
+        5 ms; 4 substeps per 50 Hz frame);
+      * the SAME viewer stays open (camera follows the official robot); after the clip
+        the official robot is parked far away with contacts off, options/friction are
+        restored, the camera returns to our robot and the FSM continues in FACTORY_STAND.
+    Long-horizon use: further triggers (keyboard y+idx, gamepad R2 combos, R3, y0) are
+    queued (<= QUEUE_MAX); z / L2+R3 toggles looping the current clip; a user state /
+    flip / movement request aborts the whole AnyMotion session (queue+loop cleared).
+    """
+    PAD_CANDIDATES = ((6.0, -8.0), (4.6, -7.2), (6.6, -5.8), (3.6, -8.8), (7.2, -9.0), (-6.6, -8.4))
+    MIN_PAD_DIST = 2.2
+    QUEUE_MAX = 24
+    START_REST_V = 0.08
+    START_UP = 0.90
+
+    def __init__(self, root, sim, fsm):
+        self.root = Path(root)
+        self.sim = sim
+        self.fsm = fsm
+        self.ready = False
+        self.error = ""
+        self.core = None
+        self.player = None
+        self.active = False
+        self.queue = []
+        self.loop = False
+        self.last = None
+        self.cur = None
+        self.cursor = 2            # selection cursor for R2+←/→ / R2+↑/↓
+        self.suppress_move = False
+        self.pad = None
+        self._entered = False
+        self.stats = {"runs": 0, "full": 0, "strict": 0}
+        self.results = []
+        self._ground = None
+        try:
+            self.sim.model.joint("robot/root")     # combined map must contain the official robot
+        except Exception:
+            self.error = ("当前地图不含 AnyMotion 官方机器人（需默认 flat/as2w_scene_any.xml；"
+                          "--model flat/as2w_scene.xml 时 AnyMotion 不可用）")
+            return
+        try:
+            self.core = load_anymotion_core(self.root)
+            self.player = self.core.OfficialAnyMotion(mujoco, sim.model, sim.data, self.root)
+            self._ground = int(sim.model.geom("ground").id)
+            sim.set_official_robot(False)
+            self.player.park()
+            self.ready = True
+        except Exception as e:
+            self.error = f"AnyMotion 初始化失败: {type(e).__name__}: {e}"
+            self.core = None
+            self.player = None
+
+    # ---- helpers
+    def clip_info(self, idx):
+        return self.player.clip_info(idx) if self.ready else None
+
+    def busy(self):
+        return bool(self.active or self.queue)
+
+    def _pick_pad(self):
+        p = self.sim.base_pos()
+        for c in self.PAD_CANDIDATES:
+            if (c[0] - p[0]) ** 2 + (c[1] - p[1]) ** 2 >= self.MIN_PAD_DIST ** 2:
+                return c
+        return self.PAD_CANDIDATES[0]
+
+    def _force_stand_gains(self):
+        fsm, sim = self.fsm, self.sim
+        sk = fsm.skills["FACTORY_STAND"]
+        fsm.kp_cur = np.asarray(sk.kp, float).copy()
+        fsm.kd_cur = np.asarray(sk.kd, float).copy()
+        fsm.kp_from = fsm.kp_cur.copy()
+        fsm.kd_from = fsm.kd_cur.copy()
+        fsm.blend_s = 0.0
+        fsm.blend_t = 0.0
+        sim.set_gains(fsm.kp_cur, fsm.kd_cur)
+
+    # ---- requests / queue / loop
+    def request(self, idx, front=False):
+        if not self.ready:
+            print(f"[anymotion] 不可用: {self.error}", flush=True)
+            return False
+        info = self.player.clip_info(idx)
+        if info is None:
+            print(f"[anymotion] 编号无效: {idx}（y? 看列表）", flush=True)
+            return False
+        self.cursor = int(idx)
+        if len(self.queue) >= self.QUEUE_MAX:
+            print(f"[anymotion] 队列已满（{self.QUEUE_MAX}），忽略 #{idx}", flush=True)
+            return False
+        (self.queue.insert(0, int(idx)) if front else self.queue.append(int(idx)))
+        where = "queued" if self.active else "排队"
+        print(f"[anymotion] {where} #{idx} {info['clip']} ({info['family']}, {info['frames']}f)  "
+              f"queue={len(self.queue)} loop={'on' if self.loop else 'off'}"
+              + ("" if self.active else "  (站定后开始)"), flush=True)
+        return True
+
+    def toggle_loop(self):
+        if not self.ready:
+            print(f"[anymotion] 不可用: {self.error}", flush=True)
+            return
+        self.loop = not self.loop
+        if self.loop and not self.active and not self.queue:
+            self.queue.append(int(self.last or self.cursor or 2))
+        print(f"[anymotion] loop {'ON（循环当前/队列；z 或 L2+R3 关闭）' if self.loop else 'OFF'}"
+              + (f"  start #{self.queue[0]}" if self.loop and not self.active and self.queue else ""),
+              flush=True)
+
+    def repeat_last(self):
+        if not self.ready:
+            print(f"[anymotion] 不可用: {self.error}", flush=True)
+            return
+        self.request(self.last or self.cursor)
+
+    def _start_next(self):
+        if not self.queue:
+            return False
+        idx = int(self.queue.pop(0))
+        pad = self._pick_pad()
+        try:
+            self._force_stand_gains()
+            if not self.active:
+                self.sim.set_official_robot(True)
+                self.player.enter_mode(self._ground)
+                self._entered = True
+            info = self.player.place(idx, pad)
+        except Exception as e:
+            print(f"[anymotion] 启动失败 #{idx}: {type(e).__name__}: {e}", flush=True)
+            self.queue.clear()
+            self._exit(clear=False)
+            return False
+        self.active = True
+        self.cur = idx
+        self.last = idx
+        self.pad = pad
+        print(f"[anymotion] start #{idx} {info['clip']} ({info['family']}, {info['frames']}f) "
+              f"at pad {pad}  queue={len(self.queue)} loop={'on' if self.loop else 'off'}", flush=True)
+        return True
+
+    def _exit(self, clear=True):
+        if self._entered or self.active:
+            try:
+                self.sim.set_official_robot(False)
+                self.player.leave_mode()
+                self.player.park()
+            except Exception as e:
+                print(f"[anymotion] 退出清理异常: {type(e).__name__}: {e}", flush=True)
+        self.active = False
+        self._entered = False
+        self.cur = None
+        if clear:
+            self.queue.clear()
+            self.loop = False
+
+    def abort(self, clear=True, reason=""):
+        if not self.ready:
+            return
+        if self.active or self.busy():
+            print(f"[anymotion] abort{f' ({reason})' if reason else ''}  queue={len(self.queue)} "
+                  f"loop={'on' if self.loop else 'off'}", flush=True)
+        self._exit(clear=clear)
+
+    # ---- main-loop hooks
+    def poll(self, c=None):
+        """Waiting: brake to stand if needed, start the queue once our robot is at rest."""
+        if not self.ready or self.active or not self.queue:
+            return
+        fsm, sim = self.fsm, self.sim
+        up = float(sim.upright())
+        sp = float(np.hypot(*np.asarray(sim.data.qvel[:2], float)))
+        if fsm.name == "FACTORY_STAND" and fsm.flip_arm is None and not fsm._flip_busy() \
+                and sp < self.START_REST_V and up > self.START_UP:
+            self._start_next()
+        elif fsm.name == "FLATWALK" and not fsm.stair_locked and fsm.flip_arm is None \
+                and not fsm._flip_busy() and not fsm.stand_arm:
+            fsm.request("FACTORY_STAND")     # brake first; stand_arm -> FACTORY_STAND
+        # other states (flip / getup / tricks / passive): wait for FACTORY_STAND
+
+    def tick(self):
+        """One 50 Hz frame while active: hold our robot + 4 official 5 ms substeps."""
+        fsm, sim = self.fsm, self.sim
+        out = fsm.step(np.zeros(3))
+        sim.apply(out)
+        d = sim.data
+        self.player.begin_frame()
+        for _ in range(self.player.meta["dec"]):
+            d.ctrl[sim.act] = sim._torque()
+            self.player.pre_step()
+            mujoco.mj_step(sim.model, d)
+            self.player.post_step()
+        done = self.player.end_frame()
+        if fsm.name != "FACTORY_STAND" or float(sim.upright()) < 0.80:
+            print(f"[anymotion] abort: our robot state={fsm.name} upright={float(sim.upright()):.2f}",
+                  flush=True)
+            self._exit(clear=True)
+            return False
+        if not done:
+            return True
+        m = self.player.metrics
+        info = self.player.clip_info(self.cur)
+        self.stats["runs"] += 1
+        self.stats["full"] += int(bool(m["full"]))
+        self.stats["strict"] += int(bool(m["task_success"]))
+        row = dict(clip=info["clip"], family=info["family"], index=int(self.cur),
+                   full=bool(m["full"]), strict=bool(m["task_success"]),
+                   drot=round(m["drot"], 3), ori_end=round(m["ori_end"], 3),
+                   z_max=round(m["z_max"], 4), xy_end=round(m["xy_end"], 4),
+                   env=m["pmsm"]["max_pmsm_env"])
+        self.results.append(row)
+        print(f"[anymotion] done #{self.cur} {info['clip']}: full={row['full']} strict={row['strict']} "
+              f"drot={row['drot']} ori_end={row['ori_end']} z_max={row['z_max']} "
+              f"xy_end={row['xy_end']} env={row['env']}  | runs={self.stats['runs']} "
+              f"strict={self.stats['strict']} queue={len(self.queue)} loop={'on' if self.loop else 'off'}",
+              flush=True)
+        if self.loop:
+            self.queue.append(self.cur)
+        if self.queue:
+            self._start_next()
+            return True
+        self._exit(clear=False)
+        return False
+
+    def cam_target(self):
+        if not self.active:
+            return self.sim.base_pos()
+        p = self.player.d.qpos[self.player.rq:self.player.rq + 3]
         return p
-    return sys.executable
-
-
-def launch_anymotion(root, idx, headless=False, capture=False):
-    """Run one AnyMotion official clip in its own viewer window (blocking)."""
-    import subprocess
-    root = Path(root)
-    runner = root / "tools" / "anymotion_run.py"
-    cmd = [anymotion_python(), str(runner), "--index", str(idx), "--root", str(root)]
-    if headless:
-        cmd.append("--headless")
-    print(f"[anymotion] #{idx}: {' '.join(cmd)}", flush=True)
-    if capture:
-        r = subprocess.run(cmd, capture_output=True, text=True)
-        txt = (r.stdout or "") + (r.stderr or "")
-        for ln in txt.splitlines():
-            print(ln, flush=True)
-        res = None
-        for ln in (r.stdout or "").splitlines():
-            if ln.startswith("[anymotion] {"):
-                try:
-                    res = json.loads(ln[len("[anymotion] "):])
-                except Exception:
-                    pass
-        if res is None:
-            res = {"index": idx, "error": f"runner exit={r.returncode}"}
-        return res
-    r = subprocess.run(cmd)
-    return {"index": idx, "exit": r.returncode}
 
 
 def build(args):
     root = Path(args.root)
-    model = getattr(args, "model", "flat/as2w_scene.xml")
+    model = getattr(args, "model", "flat/as2w_scene_any.xml")
     sim = Sim(root / model)
     cfg = {"auto_glide": not args.no_auto_glide, "trick": args.trick,
            "root": str(root),
@@ -2367,11 +2628,15 @@ class Gamepad:
       left stick   : vx (up/down) + vy (left/right), proportional
       right stick  : wz (left/right), proportional
       full stick   = v398 capability: vx +1.2 (fwd) / -0.8 (rev), vy +-0.4, wz +-0.8
-      L2 (fine)    : all axes x0.4;   R2 / R3 / L3 : unused
+      L2 (fine)    : all axes x0.4;  L2+R3 = AnyMotion loop on/off;  L2+L3 = list
+      R2 (combos)  : R2+square/triangle/circle/cross/l1/r1 = AnyMotion direct;
+                     R2+left/right = prev/next; R2+up/down = family prev/next;
+                     R2+R3 = repeat last; R2+L3 = list
       Cross (X)    : stop (zero command)      Circle (O)  : FACTORY_STAND
       Triangle     : GETUP                    Square ([]) : FLATWALK
       L1           : SIDEFLIP (侧空翻)         R1          : BACKFLIP (后空翻)
-      R3 / L3      : unused
+      R3           : replay last AnyMotion (queued while a clip plays)
+      L3           : AnyMotion list
       D-pad        : up=jump down=sit left=twist right=shake
       Select       : PASSIVE (motion off)     Start       : reset (R)
       PS           : stop
@@ -2390,10 +2655,12 @@ class Gamepad:
         "square": "walk", "l1": "sideflip", "r1": "backflip",
         "select": "passive", "start": "reset", "ps": "stop",
         "r3": "repeat_mimic",          # replay last AnyMotion clip
+        "l3": "any_list",              # print AnyMotion list
     }
     DPAD_ACTION = {(0, -1): "jump", (0, 1): "sit", (-1, 0): "twist", (1, 0): "shake"}
-    # ---- combo modifier (2026-12-16): hold R2 = AnyMotion; it replaces that button's
-    # normal action while held (L2 stays the fine-speed modifier only; Stunt42 removed).
+    # ---- combo modifiers (2026-12-16): hold R2 = AnyMotion (direct / prev-next / family /
+    # repeat / list); hold L2 + R3 = loop toggle, L2 + L3 = list (L2 alone = fine speed).
+    COMBO_BTN_L2 = {"r3": "any_loop", "l3": "any_list"}
     COMBO_BTN_R2 = {"square": "any1", "triangle": "any2", "circle": "any3",
                     "cross": "any4", "l1": "any5", "r1": "any6",
                     "l3": "any_list", "r3": "any_repeat"}
@@ -2491,7 +2758,7 @@ class Gamepad:
             print(f"[pad] {name} @ {path}", flush=True)
             print("[pad] LX/LY=move(vx +1.2/-0.8, vy ±0.4)  RX=turn(wz ±0.8)  L2=fine(x0.4) | X=stop  O=stand  "
                   "△=getup  □=walk | L1=sideflip  R1=backflip | "
-                  "D-pad: ↑jump ↓sit ←twist →shake | Select=passive  Start=reset  PS=stop | R3=重放上次AnyMotion | R2+□△○×L1R1=AnyMotion直选, R2+←→=上一个/下一个, R2+↑↓=家族, R2+R3=重放, R2+L3=列表 | L2 only=fine speed",
+                  "D-pad: ↑jump ↓sit ←twist →shake | Select=passive  Start=reset  PS=stop | R3=重放上次 | L3=列表 | R2+□△○×L1R1=AnyMotion直选, R2+←→=上一个/下一个, R2+↑↓=家族, R2+R3=重放, R2+L3=列表 | L2+R3=循环开关, L2+L3=列表 | L2 only=fine speed",
                   flush=True)
         return True
 
@@ -2535,14 +2802,24 @@ class Gamepad:
                         self._emit(src, act)
 
     def _modifier(self):
-        """Combo modifier held: 'r2' (AnyMotion) or ''."""
+        """Combo modifier held: 'l2' (loop/list only), 'r2' (AnyMotion) or ''."""
         with self.lock:
+            l2 = float(self.axes.get(self.AX_Z, 0)) / 255.0
             r2 = float(self.axes.get(self.AX_RZ, 0)) / 255.0
-        return "r2" if r2 > 0.3 else ""
+        if l2 > 0.3:
+            return "l2"
+        if r2 > 0.3:
+            return "r2"
+        return ""
 
     def _button_press(self, nm):
-        """(source, action) for a pressed button, honouring the R2 combo modifier."""
-        if self._modifier() == "r2":
+        """(source, action) for a pressed button, honouring L2/R2 combo modifiers."""
+        mod = self._modifier()
+        if mod == "l2":
+            act = self.COMBO_BTN_L2.get(nm)
+            if act:
+                return ("pad:l2+" + nm, act)
+        elif mod == "r2":
             act = self.COMBO_BTN_R2.get(nm)
             if act:
                 return ("pad:r2+" + nm, act)
@@ -2622,8 +2899,9 @@ def main():
     ap.add_argument("--script", default="")
     ap.add_argument("--no-auto-glide", action="store_true")
     ap.add_argument("--trick", default="sit")
-    ap.add_argument("--model", default="flat/as2w_scene.xml",
-                    help="scene XML (default flat/as2w_scene.xml = the single unified world map)")
+    ap.add_argument("--model", default="flat/as2w_scene_any.xml",
+                    help="scene XML (default flat/as2w_scene_any.xml = unified world map + official "
+                         "AnyMotion robot; flat/as2w_scene.xml = world only, AnyMotion disabled)")
     ap.add_argument("--flat-policy", choices=["v441", "v446", "v447", "v448", "v449", "v439", "v398", "y22", "y21", "old"],
                     default="v449",
                     help="flat walking policy: v449 = L28/D6 + entry patch + rolling/soft gates (default) | "
@@ -2650,7 +2928,7 @@ def main():
     ap.add_argument("--no-input-filter", action="store_true",
                     help="disable the high-speed gamepad stick-noise filter (|vx|>=0.6: ignore |vy|<0.2 / |wz|<0.12)")
     ap.add_argument("--list-skills", action="store_true",
-                    help="print the AnyMotion (104) skill index with key numbers + gamepad combos and exit")
+                    help="print the AnyMotion (104) skill index, gamepad combos and queue/loop keys, then exit")
     ap.add_argument("--cmd", default="0,0,0")
     ap.add_argument("--log", default="", help="motion log CSV path (optional)")
     args = ap.parse_args()
@@ -2661,10 +2939,13 @@ def main():
         an = indexes["anymotion"]
         feat = [f"#{i}=" + ((find_anymotion_clip(an, i) or {}).get("clip", "?")) for i in ANYMOTION_PAD]
         print("", flush=True)
-        print("[mimic] 手柄组合键（按住 R2 再按；组合键直达触发，无需先选）：")
+        print("[mimic] 手柄组合键（按住 R2 再按；直达触发）：")
         print("  R2 + □ △ ○ × L1 R1 -> AnyMotion " + ", ".join(feat))
-        print("  R2 + ←/→ = 上一个/下一个（104 循环）；R2 + ↑/↓ = 上一/下一家族首项（pitch→twist→roll→jump→transition）；R2 + R3 = 重放 AnyMotion；R2 + L3 = 列表；R3 = 重放上次")
-        print("  键盘: y + 编号(1-104) + 回车（y? 列表）；L2 单独按住 = 精细速度 ×0.4")
+        print("  R2 + ←/→ = 上一个/下一个（104 循环）；R2 + ↑/↓ = 上一/下一家族首项（pitch→twist→roll→jump→transition）；R2 + R3 = 重放；R2 + L3 = 列表")
+        print("[mimic] 长程反复调用：播放中再次触发（键盘 y+编号 / 手柄 R2 组合 / R3）→ 排队（≤24）；"
+              "z 或 L2+R3 = 循环开/关；y0 = 循环开/关；R2+R3 / R3 = 重放；L3 / L2+L3 = 列表")
+        print("[mimic] 键盘: y + 编号(1-104) + 回车（y? 列表，Esc 取消）；L2 单独按住 = 精细速度 ×0.4；"
+              "AnyMotion 在本体地图/同一窗口内运行（flat/as2w_scene_any.xml）")
         return
 
     if args.gamepad_test > 0:
@@ -2688,12 +2969,13 @@ def main():
     fsm = FSM(sim, skills, "FACTORY_STAND")
     if getattr(args, "no_stair_assist", False):
         fsm.STAIR_ALIGN = False
+    anyw = AnyMotionWorld(root, sim, fsm)
     cmd = np.array([float(x) for x in args.cmd.split(",")])
     log = MotionLog(args.log, sim) if args.log else None
 
     if args.headless:
-        # --script entries: "STATE:SECS"; "ANYMOTION:<1-104>:SECS" launches the external
-        # AnyMotion runner (SECS ignored).  (STUNTRUN was removed with the Stunt42 library.)
+        # --script entries: "STATE:SECS"; "ANYMOTION:<1-104>:<reps>" plays the in-world
+        # AnyMotion clip <reps> times (0 -> 1) and waits for it to finish.
         plan = []
         for part in args.script.split(","):
             if not part.strip():
@@ -2707,8 +2989,50 @@ def main():
         for name, arg, dur in plan:
             req_name = name if arg is None else f"{name}#{arg}"
             if name == "ANYMOTION":
-                res = launch_anymotion(root, arg, headless=True, capture=True)
-                row = {"state": fsm.name, "req": req_name, "anymotion": res}
+                info = anyw.clip_info(arg) if anyw.ready else None
+                reps = max(1, int(round(dur)))
+                if info is None:
+                    row = {"state": fsm.name, "req": req_name,
+                           "anymotion": {"error": anyw.error or f"编号无效 {arg}"}}
+                    print("[smoke]", json.dumps(row, ensure_ascii=False), flush=True)
+                    out.append(row)
+                    continue
+                n0, f0, s0 = anyw.stats["runs"], anyw.stats["full"], anyw.stats["strict"]
+                t_any = time.time()
+                anyw.suppress_move = True
+                anyw.queue.extend([int(arg)] * reps)
+                ticks = 0
+                while anyw.busy():
+                    ticks += 1
+                    if ticks > int(1800 / CTRL_DT):        # 30 min safety per script item
+                        anyw.abort(clear=True, reason="headless timeout")
+                        break
+                    if anyw.active:
+                        anyw.tick()
+                        continue
+                    if fsm.name == "PASSIVE" and fsm.flip_arm is None:
+                        print("[anymotion] 机器人处于 PASSIVE，无法开始（先按 1 起身）", flush=True)
+                        anyw.abort(clear=True)
+                        break
+                    anyw.poll(np.zeros(3))
+                    if anyw.active:
+                        continue
+                    _out = fsm.step(np.zeros(3))
+                    if getattr(fsm.sim, "self_stepped", False):
+                        fsm.sim.self_stepped = False
+                    else:
+                        fsm.sim.apply(_out)
+                        fsm.sim.step()
+                anyw.suppress_move = False
+                runs = anyw.stats["runs"] - n0
+                row = {"state": fsm.name, "req": req_name,
+                       "anymotion": {"clip": info["clip"], "reps": reps, "runs": runs,
+                                     "full": anyw.stats["full"] - f0,
+                                     "strict": anyw.stats["strict"] - s0,
+                                     "last": anyw.results[-1] if anyw.results else None,
+                                     "seconds": round(time.time() - t_any, 1)},
+                       "z": round(float(fsm.sim.base_pos()[2]), 4),
+                       "upright": round(float(fsm.sim.upright()), 4)}
                 print("[smoke]", json.dumps(row, ensure_ascii=False), flush=True)
                 out.append(row)
                 continue
@@ -2745,7 +3069,8 @@ def main():
     v = {"vx": 0.0, "vy": 0.0, "wz": 0.0}
     last_move = [0.0]
     req = {"state": None, "reset": False, "trick": None, "colors": None,
-           "log": False, "trick_cycle": False, "repeat_mimic": False, "mimic": None}
+           "log": False, "trick_cycle": False, "repeat_mimic": False, "mimic": None,
+           "any_loop_toggle": False}
     trick_order = ["sit", "shake", "twist", "jump"]
 
     # ---- gamepad: auto-detect DualSense (or --gamepad-dev PATH) -----------
@@ -2756,59 +3081,48 @@ def main():
         gp.start()
 
     combo = MimicCombo()
-    any_sel = [2]                # AnyMotion cursor for gamepad R2+←/→, R2+↑/↓, R2+R3
-    last_any = [None]            # last played AnyMotion index (R3 repeat)
 
-    def _run_mimic(idx):
-        """Launch one AnyMotion clip (own viewer window, official mjlab scene)."""
-        c = find_anymotion_clip(indexes["anymotion"], idx)
-        if c is None:
-            print(f"[combo] AnyMotion 编号无效: {idx}（y? 看列表）", flush=True)
-            return
-        any_sel[0] = int(idx)
-        last_any[0] = int(idx)
-        print(f"\n[combo] AnyMotion #{idx} -> {c['clip']} ({c['family']}, {c['frames']}f)  "
-              f"独立窗口回放；关闭窗口返回 FSM…", flush=True)
-        rc = launch_anymotion(root, idx, headless=False)
-        if gp is not None:
-            try:
-                gp.take_actions()      # drop pad events queued while the runner had focus
-            except Exception:
-                pass
-        pad_suppress[0] = time.time() + 0.3
-        print(f"[combo] AnyMotion #{idx} 结束（exit={rc.get('exit')}）", flush=True)
+    def _request_anymotion(idx):
+        """Queue/start one AnyMotion clip in the world map (suppress held stick until neutral)."""
+        if anyw.request(idx):
+            anyw.suppress_move = True
 
     def _mimic_pad(kind, arg):
-        """Gamepad R2 combos for AnyMotion (all trigger immediately)."""
+        """Gamepad R2 / L2 combos for AnyMotion (in-world player; queue/loop handled by anyw)."""
+        if not anyw.ready:
+            print(f"[anymotion] 不可用: {anyw.error}", flush=True)
+            return
         if kind == "any_list":
             print_anymotion_clips(indexes["anymotion"]); return
+        if kind == "any_loop":
+            anyw.toggle_loop(); return
         if kind == "anymotion":
-            _run_mimic(int(arg)); return
+            _request_anymotion(int(arg)); return
         if kind == "any_repeat":
-            _run_mimic(any_sel[0]); return
+            anyw.repeat_last(); return
         if kind in ("any_prev", "any_next"):
             an = indexes["anymotion"]
             n = len(an["clips"]) if an else 0
             if n <= 0:
-                print("[combo] AnyMotion 技能库不可用", flush=True); return
-            idx = ((any_sel[0] - 1 + (1 if kind == "any_next" else -1)) % n) + 1
-            _run_mimic(idx); return
+                return
+            idx = ((anyw.cursor - 1 + (1 if kind == "any_next" else -1)) % n) + 1
+            _request_anymotion(idx); return
         if kind in ("any_fam_prev", "any_fam_next"):
             an = indexes["anymotion"]
             if not an:
-                print("[combo] AnyMotion 技能库不可用", flush=True); return
+                return
             clips = an["clips"]
-            cur = next((c for c in clips if c["index"] == any_sel[0]), clips[0])
+            cur = next((c for c in clips if c["index"] == anyw.cursor), clips[0])
             order = ["pitch", "twist", "roll", "jump", "transition"]
             fam = order[(order.index(cur["family"]) + (1 if kind == "any_fam_next" else -1)) % len(order)]
             first = next(c["index"] for c in clips if c["family"] == fam)
-            _run_mimic(first); return
+            _request_anymotion(first); return
 
     def _combo_dispatch(act):
         kind = act.get("type")
         if kind == "start":
             n = len(indexes["anymotion"]["clips"]) if indexes["anymotion"] else 104
-            print(f"\n[combo] AnyMotion 官方：输入编号 1-{n} + 回车（? 列表，Esc 取消）", flush=True)
+            print(f"\n[combo] AnyMotion 官方：输入编号 1-{n} + 回车（0=循环开/关，? 列表，Esc 取消）", flush=True)
         elif kind == "buf":
             print(f"\r[combo] anymotion #{act['buf']:<3}", end="", flush=True)
         elif kind == "list":
@@ -2819,7 +3133,11 @@ def main():
         elif kind == "error":
             print(f"\n[combo] {act.get('msg', '无效输入')}", flush=True)
         elif kind == "run":
-            _run_mimic(act["index"])
+            idx = int(act["index"])
+            if idx == 0:
+                anyw.toggle_loop()
+            else:
+                _request_anymotion(idx)
 
     def apply_key(ch):
         if combo.active or combo.pending_skip:
@@ -2867,6 +3185,8 @@ def main():
             last_move[0] = time.time()
         elif ch == "r":
             req["reset"] = True
+        elif ch == "z":
+            req["any_loop_toggle"] = True
         elif ch == "c":
             req["colors"] = True
         elif ch == "l":
@@ -2948,7 +3268,7 @@ def main():
     win = make_viewer()
     print("[keys] 8=stand 1=getup 2=walk(v449) 3=sit 4=shake 5=twist 9=jump "
           "6=backflip t=spin f=sideflip j=jump k=back360 l=left360 b=back450 n=front450 m=front450d g=stand2handstand h=handstand2stand o=hjump u=hjump2 p=l360dr 0=passive "
-          "y+编号(1-104)+回车=AnyMotion（y? 列表，Esc 取消） 手柄: R2+□△○×L1R1=AnyMotion直选, R2+←→=上一个/下一个, R2+↑↓=家族, R2+R3=重放AnyMotion, R3=重放上次, R2+L3=列表 "
+          "y+编号(1-104)+回车=AnyMotion（y? 列表，Esc 取消；y0=循环） z=循环开/关 手柄: R2+□△○×L1R1=AnyMotion直选, R2+←→=上一个/下一个, R2+↑↓=家族, R2+R3/R3=重放, L3/R2+L3/L2+L3=列表, L2+R3=循环 "
           "W/S=vx+1.2/-0.8 A/D=vy±0.4 Q/E=wz±0.8 (可组合,按 v398 能力满量程) space=stop R=reset  + 手柄DualSense(自动识别: 左摇杆走[满=+1.2/-0.8]/右摇杆转[满=±0.8]/L2慢速×0.4/X停/O站/△起身/□走/L1侧空翻/R1后空翻/方向键小动作)  鼠标左键拖动=旋转视角", flush=True)
     if sys.stdin.isatty():
         print("[keys] type in THIS terminal (no Enter); the viewer window steals WASD",
@@ -2960,13 +3280,16 @@ def main():
         pass
     if indexes["anymotion"]:
         na = len(indexes["anymotion"]["clips"])
-        print(f"[combo] 技能库: AnyMotion={na}（y+编号+回车，官方 mjlab 模型独立窗口；Stunt42 已全部移除）  "
-              f"列表: y? 或 --list-skills", flush=True)
+        print(f"[combo] 技能库: AnyMotion={na}（y+编号+回车 或 手柄 R2 组合；在本体地图/同一窗口内运行；"
+              f"播放中再触发=排队，z 或 L2+R3=循环；Stunt42 已全部移除）  列表: y? / --list-skills", flush=True)
         print("[combo] 手柄: R2+□△○×L1R1=AnyMotion 直选(F2F_back360/Q2Q_jump/Q2Q_left360/F2F_back180_twist180/F2F_back720/Q2Q_back720) | "
-              "R2+←/→=上一个/下一个 | R2+↑/↓=家族 | R2+R3=重放AnyMotion | R2+L3=列表 | R3=重放上次 | L2 单独=精细速度", flush=True)
+              "R2+←/→=上一个/下一个 | R2+↑/↓=家族 | R2+R3=重放 | R3=重放上次 | L3=列表 | L2+R3=循环开/关 | L2 单独=精细速度", flush=True)
+    if not anyw.ready:
+        print(f"[anymotion] {anyw.error}", flush=True)
     try:
         while win.is_running():
             t0 = time.time()
+            # ---------------- gamepad buttons / d-pad ----------------
             if gp is not None:
                 for act in gp.take_actions():
                     if act == "stop":
@@ -2982,7 +3305,7 @@ def main():
                     elif act.startswith("any") and act[3:].isdigit():
                         req["mimic"] = ("anymotion", ANYMOTION_PAD[int(act[3:]) - 1])
                     elif act in ("any_prev", "any_next", "any_fam_prev", "any_fam_next",
-                                 "any_repeat", "any_list"):
+                                 "any_repeat", "any_list", "any_loop"):
                         req["mimic"] = (act, None)
                     elif act in ("jump", "sit", "twist", "shake"):
                         req["trick"] = act
@@ -2992,8 +3315,50 @@ def main():
                                         "walk": "FLATWALK", "spin": "SPIN",
                                         "backflip": "BACKFLIP", "sideflip": "SIDEFLIP",
                                         "passive": "PASSIVE"}.get(act)
+            # ---------------- movement input (key scan / stick) ----------------
+            n_act = sum(1 for k in ("vx", "vy", "wz") if abs(v[k]) > 1e-9)
+            if time.time() - last_move[0] > (0.6 if n_act >= 2 else 0.1):
+                v.update(vx=0.0, vy=0.0, wz=0.0)
+            if gp is not None and time.time() > pad_suppress[0]:
+                pc = gp.command()
+                if pc is not None:
+                    px, py, pz = pc
+                    if getattr(args, "input_filter", True) and abs(px) >= 0.60:
+                        if abs(py) < 0.20:
+                            py = 0.0
+                        if abs(pz) < 0.12:
+                            pz = 0.0
+                    v.update(vx=px, vy=py, wz=pz)
+                    last_move[0] = time.time()
+            c = np.array([v["vx"], v["vy"], v["wz"]])
+            # ---------------- AnyMotion triggers: queue / loop / repeat (never cancel) ----
+            if req.get("any_loop_toggle"):
+                req["any_loop_toggle"] = False
+                anyw.toggle_loop()
+            if req.get("repeat_mimic"):
+                req["repeat_mimic"] = False
+                anyw.repeat_last()
+            if req.get("mimic"):
+                mk, ma = req["mimic"]
+                req["mimic"] = None
+                _mimic_pad(mk, ma)
+            # ---------------- AnyMotion in-world mode: cancel / hold input ----------------
+            c_eff = c
+            if anyw.ready and anyw.busy():
+                if anyw.suppress_move:
+                    if float(np.abs(c).max()) < 1e-6:
+                        anyw.suppress_move = False     # released: future movement cancels
+                elif float(np.abs(c).max()) > 1e-6:
+                    anyw.abort(clear=True, reason="move")
+                    anyw.suppress_move = False
+                if anyw.busy():
+                    c_eff = np.zeros(3)
+            # ---------------- state / trick / reset requests (abort AnyMotion) -----------
             if req["reset"]:
                 req["reset"] = False
+                if anyw.ready and anyw.busy():
+                    anyw.abort(clear=True, reason="reset")
+                    anyw.suppress_move = False
                 fsm.flip_arm = None
                 fsm.flip_queue.clear()
                 fsm.settle_t = 0.0
@@ -3008,24 +3373,20 @@ def main():
                 nxt = trick_order[(trick_order.index(cur) + 1) % len(trick_order)]
                 req["trick"] = nxt
                 req["state"] = "TRICKS"
-            if req.get("repeat_mimic"):
-                req["repeat_mimic"] = False
-                if last_any[0] is not None:
-                    _run_mimic(last_any[0])
-                else:
-                    print("[combo] 还没有播放过 AnyMotion（键盘 y+编号+回车，或手柄 R2+组合键）", flush=True)
-            if req.get("mimic"):
-                mk, ma = req["mimic"]
-                req["mimic"] = None
-                _mimic_pad(mk, ma)
             if req["trick"]:
                 tr, req["trick"] = req["trick"], None
+                if anyw.ready and anyw.busy():
+                    anyw.abort(clear=True, reason="trick")
+                    anyw.suppress_move = False
                 skills["TRICKS"].cfg["trick"] = tr
                 if fsm.name == "TRICKS":
                     fsm.skills["TRICKS"].enter()   # restart the tape in place
                 print(f"[key] trick -> {tr}", flush=True)
             if req["state"]:
                 want, req["state"] = req["state"], None
+                if anyw.ready and anyw.busy():
+                    anyw.abort(clear=True, reason="state")
+                    anyw.suppress_move = False
                 fsm.request(want)
                 print(f"[key] -> {want} (now {fsm.name})", flush=True)
             if req["log"]:
@@ -3038,28 +3399,30 @@ def main():
                     fsm.sim.model.geom_rgba[:] = fsm.sim._base_rgba
                 print(f"[key] force colours {'ON' if fsm.sim.color_forces else 'OFF'}",
                       flush=True)
-            # 0.1 s key scan: no new key inside the window -> release.
-            # combined multi-axis commands stay a little longer (0.6 s) so a
-            # held key + a second key can merge into vx+vy+wz before release.
-            n_act = sum(1 for k in ("vx", "vy", "wz") if abs(v[k]) > 1e-9)
-            if time.time() - last_move[0] > (0.6 if n_act >= 2 else 0.1):
-                v.update(vx=0.0, vy=0.0, wz=0.0)
-            # gamepad stick/triggers (overrides keyboard while deflected)
-            if gp is not None and time.time() > pad_suppress[0]:
-                pc = gp.command()
-                if pc is not None:
-                    px, py, pz = pc
-                    # high-speed forward: ignore small stick lateral/yaw jitter so
-                    # straight stair approaches stay centred (--no-input-filter)
-                    if getattr(args, "input_filter", True) and abs(px) >= 0.60:
-                        if abs(py) < 0.20:
-                            py = 0.0
-                        if abs(pz) < 0.12:
-                            pz = 0.0
-                    v.update(vx=px, vy=py, wz=pz)
-                    last_move[0] = time.time()
-            c = np.array([v["vx"], v["vy"], v["wz"]])
-            _out = fsm.step(c)
+            # ---------------- AnyMotion: start pending / step active (same viewer) --------
+            if anyw.ready and anyw.busy() and not anyw.active:
+                anyw.poll(c_eff)
+                if anyw.busy() and not anyw.active:
+                    c_eff = np.zeros(3)            # brake to stand before the clip starts
+            if anyw.ready and anyw.active:
+                anyw.tick()
+                fsm.sim.update_colors()
+                if log is not None and log.on:
+                    log.write(sim.data.time, fsm, c_eff)
+                try:
+                    p = anyw.cam_target()
+                    win.cam.lookat[0] = float(p[0])
+                    win.cam.lookat[1] = float(p[1])
+                    win.cam.lookat[2] = float(p[2]) - 0.05
+                except Exception:
+                    pass
+                win.sync()
+                dt = time.time() - t0
+                if dt < CTRL_DT:
+                    time.sleep(CTRL_DT - dt)
+                continue
+            # ---------------- normal FSM step ----------------
+            _out = fsm.step(c_eff)
             if getattr(fsm.sim, "self_stepped", False):
                 fsm.sim.self_stepped = False
             else:
@@ -3067,7 +3430,7 @@ def main():
                 fsm.sim.step()
             fsm.sim.update_colors()
             if log is not None and log.on:
-                log.write(sim.data.time, fsm, c)
+                log.write(sim.data.time, fsm, c_eff)
             # keep the camera centred on the robot (third-person follow)
             try:
                 p = fsm.sim.base_pos()
@@ -3082,6 +3445,11 @@ def main():
                 time.sleep(CTRL_DT - dt)
     finally:
         stop_evt.set()
+        try:
+            if anyw is not None and anyw.ready:
+                anyw.abort(clear=True, reason="exit")
+        except Exception:
+            pass
         try:
             win.close()
         except Exception:

@@ -2,7 +2,7 @@
 
 轮足机器人 **AS2-W** 的 MuJoCo 仿真 FSM 演示平台：统一世界地图（实验室楼梯 / 台阶 B、C / 旧石阶 / 碎石路 / 圆锥 / 沙水泥 / 障碍测试带）+ 平地策略 **Y23 v449**（L28/D6 权重 + 楼梯前轮减速入口 + soft-gate）+ 后空翻 / 侧空翻 / 特技 + DualSense 手柄与键盘控制 + 运动日志 / 验收脚本。
 
-> 代码仓库：<https://github.com/YuTaoV5/as2w-fsm>（public；2026-12-16 整理版；同日加入 AnyMotion(104) 技能库，键盘+手柄组合键触发；Stunt42 因中间轨迹不达标已全部移除）
+> 代码仓库：<https://github.com/YuTaoV5/as2w-fsm>（public；2026-12-16 整理版；AnyMotion(104) 已并入 FSM 本体世界/窗口，可排队/循环/重放长程调用；Stunt42 因中间轨迹不达标已全部移除）
 > **SIM_ONLY**：本仓库是仿真侧代码与数据；真机动作必须按现场许可另行执行，仿真通过 ≠ 实机可用。
 > 本页顶部为**当前状态**；「历史记录」按时间追加（2026-12-08 起），其中旧文件名/路径按当时布局，当前布局以本页为准。
 
@@ -30,8 +30,9 @@
 ### 当前默认与开关
 | 项 | 默认 | 说明 |
 |---|---|---|
+| 地图模型 | **`flat/as2w_scene_any.xml`** | 统一世界地图 + 我们的 Y23 机器人 + 官方 AnyMotion 机器人（`robot/*`，同一模型/同一查看器）；`flat/as2w_scene.xml` 为仅世界地图（`--model flat/as2w_scene.xml` 可回退，AnyMotion 不可用） |
 | `--flat-policy` | **v449** | L28/D6 权重 + 前轮减速入口 + 起始滚动门控 + 软入口门控（`v449-L28-D6 soft-gate`）；包内 `UNEVALUATED`，仅本机联调 |
-| 速度包络 | vx **+1.2 / −0.8**，vy **±0.4**，wz **±0.8** | 满摇杆/满键即满能力；L2 慢速 ×0.4；R2/R3/L3 不用 |
+| 速度包络 | vx **+1.2 / −0.8**，vy **±0.4**，wz **±0.8** | 满摇杆/满键即满能力；L2 慢速 ×0.4；R3=重放 AnyMotion、L3=列表、R2/L2 组合见 AnyMotion |
 | 航向辅助 | 关 | v441..v449 按包内合同跑 raw graph；`--heading-assist` 可开（v398 默认开） |
 | 楼梯辅助 | 开 | 入口对正/居中 + 上台阶自动爬完（`--no-stair-assist` 关闭对照） |
 | 手柄高速抖动过滤 | 开 | `|vx|≥0.6` 时忽略 `|vy|<0.2`、`|wz|<0.12`（`--no-input-filter` 关闭） |
@@ -39,14 +40,14 @@
 | 倾倒保护 | 开 | 平地/站立倾倒 → PASSIVE（空翻/起身/SPIN 期间豁免） |
 
 ### 按键与手柄
-- **键盘（焦点在终端）**：`W/S` vx、`A/D` vy、`Q/E` wz（可组合）；`空格`停、`0`被动、`1`起身、`2`走、`3/4/5/9`坐/摇/扭/跳、`6`后空翻、`t`旋转、`f`侧空翻、`j..p`特技、`8`官方站姿、`R`重置、`L`日志、`C`力矩配色；鼠标左键拖 = 转视角。
+- **键盘（焦点在终端）**：`W/S` vx、`A/D` vy、`Q/E` wz（可组合）；`空格`停、`0`被动、`1`起身、`2`走、`3/4/5/9`坐/摇/扭/跳、`6`后空翻、`t`旋转、`f`侧空翻、`j..p`特技、`8`官方站姿、`R`重置、`L`日志、`C`力矩配色；鼠标左键拖 = 转视角。AnyMotion：`y`+编号(1–104)+回车（`y?` 列表，`y0` 循环开关，`z` 循环开关，`Esc` 取消）。
 - **手柄**：左摇杆走（满=+1.2/−0.8，vy ±0.4）、右摇杆转（±0.8）、`L2` 慢速、`X` 停、`O` 站（行走中会先刹停再站）、`△` 起身、`□` 走、`L1` 侧空翻、`R1` 后空翻、方向键 ↑跳 ↓坐 ←扭 →摇、`Select` 被动、`Start` 重置、`PS` 停；`--no-gamepad`、`--gamepad-dev`、`--gamepad-test`、`--gamepad-debug`。
 - 空翻进行中的 O/□/△/特技请求会被忽略（PASSIVE/`reset` 立即生效）；上台阶自动爬完期间同样忽略这些请求（可排队空翻，爬完到平台再翻）。
-- **AnyMotion 组合键（2026-12-16）**：键盘 `y`+编号(1–104)+回车；**手柄** `R2`+`□△○×L1R1` = 直选 6 个代表、`R2`+`←/→` = 上/下一个、`R2`+`↑/↓` = 家族、`R2`+`R3` = 重放 AnyMotion、`R2`+`L3` = 列表、`R3` = 重放上次；`L2` 单独仍是精细速度。**Stunt42 已全部移除**（仅末态稳定、中间动作不达标）。详见下方「AnyMotion 技能库」。
+- **AnyMotion 组合键（2026-12-16；已并入本体世界/窗口）**：键盘 `y`+编号(1–104)+回车（`y0`/`z` = 循环开关）；**手柄** `R2`+`□△○×L1R1` = 直选 6 个代表、`R2`+`←/→` = 上/下一个、`R2`+`↑/↓` = 家族、`R2`+`R3` = 重放、`R2`+`L3` = 列表、`R3` = 重放上次、`L2`+`R3` = 循环开关、`L2`+`L3` = 列表；`L2` 单独仍是精细速度。播放中再触发 = 排队（≤24），`R3`/`R2+R3` 连按可长程重复；任意技能/移动输入立即打断并切换。**Stunt42 已全部移除**（仅末态稳定、中间动作不达标）。详见下方「AnyMotion 技能库」。
 
-### AnyMotion 技能库（键盘 + 手柄组合键，2026-12-16 加入）
+### AnyMotion 技能库（104 个，已并入 FSM 本体世界/窗口；可长程排队/循环调用，2026-12-16）
 
-**高动态动作模仿库**：每个技能 = 一段 1–4 s 的固定动作（从某姿态起、完成翻转/跳跃/换姿态、落到某姿态；不是连续行走/遥控）。**104 个全部通过官方 strict**（含全程跟踪、旋转、位移、姿态，不是只看末态），因此全部保留。
+**高动态动作模仿库**：每个技能 = 一段 1–4 s 的固定动作（从某姿态起、完成翻转/跳跃/换姿态、落到某姿态；不是连续行走/遥控）。**104 个全部通过官方 strict**（全程跟踪、旋转、位移、姿态，不是只看末态），因此全部保留。
 
 > **Stunt42 已全部移除（2026-12-16）**：此前只按"末态稳定 / 交付包 functional"留下 6 个，但中间动作（翻转/跟踪）并不达标，不能当技能库；42 个原始权重的复现记录仅存档于 `eval/stunt_mimic/`，FSM 不再加载任何 Stunt42 权重。
 
@@ -54,42 +55,54 @@
 
 **家族（104 个）**：pitch 35（前后空翻 180–810°）、twist 18（空翻+转体 180°）、roll 18（左/右侧滚 360°）、jump 27（原地跳 + yaw 180°/360°）、transition 6（F2H/F2Q/H2F/H2Q/Q2F/Q2H）；完整编号见 `y?` / `--list-skills` / `assets/anymotion/clips.json`。
 
+**并入 FSM 本体（2026-12-16 起；不再开独立窗口/外部进程）**
+- 默认模型 `flat/as2w_scene_any.xml` = **同一个世界地图 + 我们的 Y23 机器人 + 官方 mjlab AS2W 机器人（`robot/*`）**（`flat/make_any_scene.py` 从 `flat/as2w_scene.xml` + `assets/anymotion/scene.xml` 生成）。**同一进程、同一查看器窗口**；AnyMotion 播完自动回到 FACTORY_STAND，可继续用 v449 走、空翻等。
+- 触发时若在走：先刹停 → FACTORY_STAND → 站定；我们的机器人留在原地保持 FACTORY_STAND（kp200/kd4）；官方机器人瞬移到空地 (6,−8)（若我们的机器人靠近则换候选空地）按官方合同跑，相机跟随它，结束后相机回到我们的机器人；官方机器人停到 (40,0) 并关闭碰撞（不参与解算器）。**本体技能与单机器人地图等价**：实测平地/空翻 max|dpos| 1e-13–1e-8、状态逐帧一致（楼梯接触密集属混沌放大 ~cm 级，但爬顶状态/结果一致；回归见 `tests/test_anymotion_world.py`、`AS2W_TEST_SCENE`）。
+- 官方合同保真（**双合同隔离**，不是全局统一；差异与实验见 [`docs/anymotion-inworld-config-20261216.md`](docs/anymotion-inworld-config-20261216.md)）：AnyMotion 用**官方 `robot/*` 机器人模型**（primitive 碰撞 condim6 + 8 条 excludes、armature 0.026/0.038、affine PD kp≈102.6/150 kd≈6.53/9.55、轮 kd0.5、每 5 ms PMSM 包络裁剪）与**官方环境**（`dt=0.005 implicitfast iters=10 ls=20 tol=1e-8`；地形/本机 solref 从 FSM 的 0.007 临时恢复 0.02 → 官方机器人-地面接触 solref = avg(0.02, 0.01)=0.015；地面 µ 显式设 1.0，实际接触 µ=max(机器人 1.0, 地面 0.62)=1.0，两者本就一致）；播完恢复 FSM 的 `1.25 ms/Euler/(0.007,1)`。本机机器人（v449 kp55/2 等）**继续用已验收的 FSM 合同**：AnyMotion 播放时它只保持 FACTORY_STAND（kp200/kd4、接触 0.02、upright_min≈0.99–1.00）。PMSM 包络每 5 ms 子步裁剪、`--hold 1.0`、严格指标（`drot<30° / ori_end<30° / z_max<0.0874 m / xy_end<0.35 m / tracked_to_end`）全部对齐官方 `export_web_reuse.py`/`eval.py`。**不依赖 anymotion-src/torch/mjlab**；FSM 自身 venv（P3：mujoco 3.2.3 + ORT 1.23.2）即可运行，不再需要 supermimic/外部 runner。
+- **为什么不把两者统一成同一套配置**（`eval/anymotion/config_experiments_20261216/` 实测）：AnyMotion 104 clip 在 FSM 配置下仍 104/104 strict，但轨迹偏差增大（drot≤16.4°、xy≤11.8 cm、z≤4.2 cm；官方配置 ≤0.007°/3.6 mm）→ 裕度缩到 1/2–1/3 且不再可对照官方指标；本机技能换 mjlab 环境后：空翻落点差 0.57 m、侧空翻 3.6 s 窗口内未回到站定状态、楼梯横向漂 0.53 m → 已验收行为变了。所以各用各的已验证合同、共享世界/窗口/进程。
+- 数据与证据：`assets/anymotion/README.md`、`eval/anymotion/README.md`、`eval/anymotion/inworld_rerun.csv`、`eval/anymotion/inworld_rerun_20261216.log`；`tools/anymotion_core.py`（共享合同 + 官方机器人玩家）；`tools/anymotion_run.py` 保留为独立批量复验/对照工具（官方场景）；`assets/anymotion/scene_323.xml` 是供 mujoco 3.2.3 读取的官方场景兼容副本（去掉 3.2.3 不认识的 texture `colorspace`、light `type`、option `ccd_iterations`，语义等价；3.2.3 复跑 104/104 strict）。
+
 #### 键盘组合键
 | 组合键 | 说明 |
 |---|---|
-| `y` + 编号(1–104) + `Enter` | 官方 mjlab 模型 + 场景，**独立窗口**回放；`y?` 列表；`Esc` 取消；`Backspace` 退格；终端或查看器窗口输入均可（查看器内 Enter/Esc/Backspace/`?` 已做 GLFW 键码映射，`/` 视为 `?`） |
+| `y` + 编号(1–104) + `Enter` | 在本体地图/同一窗口内播放；播放中再输入 = **排队**（≤24）；`y?` 列表；`y0` = 循环开关；`Esc` 取消；`Backspace` 退格；终端或查看器窗口输入均可（查看器内 Enter/Esc/Backspace/`?` 已做 GLFW 键码映射，`/` 视为 `?`） |
+| `z` | 循环开/关（循环当前 clip；空闲且无队列时用上次/光标） |
 
 #### 手柄组合键（按住 `R2` 再按；**直达触发，无需先选**；`R2` 按下时这些按钮不再执行原功能）
 | 手柄组合键 | 效果 |
 |---|---|
-| `R2 + □` / `R2 + △` / `R2 + ○` / `R2 + ×` / `R2 + L1` / `R2 + R1` | **直选 6 个代表**：`#2 F2F_back360`、`#100 Q2Q_jump`、`#103 Q2Q_left360`、`#1 F2F_back180_twist180_approx`、`#3 F2F_back720`、`#96 Q2Q_back720` |
-| `R2 + ←` / `R2 + →` | 上一个 / 下一个（104 个循环，直接触发） |
-| `R2 + ↑` / `R2 + ↓` | 上一 / 下一家族首项（pitch→twist→roll→jump→transition，直接触发） |
-| `R2 + R3` / `R2 + L3` | 重放上一次 AnyMotion / 打印 AnyMotion 列表 |
-| `R3`（不按 R2） | 重放上一次 AnyMotion |
-| `L2` 单独按住 + 摇杆 | 精细速度 ×0.4（与原行为一致）；`L2` 不再是组合键修饰 |
-| `Select` / `Start` / `PS` | 不受 `R2` 影响：被动 / 重置 / 停 |
+| `R2 + □` / `R2 + △` / `R2 + ○` / `R2 + ×` / `R2 + L1` / `R2 + R1` | **直选 6 个代表**：`#2 F2F_back360`、`#100 Q2Q_jump`、`#103 Q2Q_left360`、`#1 F2F_back180_twist180_approx`、`#3 F2F_back720`、`#96 Q2Q_back720`（播放中 = 排队） |
+| `R2 + ←` / `R2 + →` | 上一个 / 下一个（104 个循环，直接触发/排队） |
+| `R2 + ↑` / `R2 + ↓` | 上一 / 下一家族首项（pitch→twist→roll→jump→transition，直接触发/排队） |
+| `R2 + R3` / `R2 + L3` | 重放上一次 AnyMotion（排队）/ 打印 AnyMotion 列表 |
+| `R3`（不按 R2） | 重放上一次 AnyMotion（空闲→直接播；播放中→追加队列） |
+| `L2 + R3` / `L2 + L3` | 循环开/关 / 打印 AnyMotion 列表 |
+| `L2` 单独按住 + 摇杆 | 精细速度 ×0.4（与原行为一致）；`L2 + 其它键/方向键` = 原功能 |
+| `Select` / `Start` / `PS` | 不受 `R2`/`L2` 影响：被动 / 重置 / 停 |
 
-> 提示：`R2+←/→`、`R2+↑/↓`、`R2+R3`、`R2+L3` 的选择/列表信息打印到终端或 `gui.log`（无屏幕 HUD）；6 个直选组合键无需看提示。
-
-**实现与验证**
-- `tools/anymotion_run.py` 读官方 `policy.onnx` + 104 条 `reference/*.bin` + 官方 `scene.xml`（`meshdir`→`flat/meshes`；18 个 STL 与官方逐字节一致）+ `policy_spec.json`；`obs_hist[10,60] + goal[470] → action[16]`、PMSM 包络、`--hold 1.0`、严格指标，对齐官方 `export_web_reuse.py`/`eval.py`；**不依赖 anymotion-src/torch/mjlab**。P3 自动用 `venv supermimic`（mujoco 3.11.0 / ORT 1.32.0），`ANYMOTION_PY` 可覆盖；独立窗口实时回放（50 Hz），关窗/放完自动退出；viewer 退出用 `os._exit(0)` 规避 MuJoCo 3.11 退出段错误。
-- 本机复跑：`tracked_to_end 104/104`、`strict 104/104`，与 `official_skills.csv` 通过/失败 **104/104 一致**；数值非逐位（drot 中位差 0.04°/最大 2.95°，z_max 中位 2 mm/最大 19 mm，PMSM 包络中位差 0.003/最大 0.083；XML vs MJB + 浮点路径；官方复现自身 self-pen 9.253 vs 8.36 mm）。未做 self-collision 审计与 GPU strict。
-- 注意：AnyMotion 用**官方 mjlab 模型/场景**（不在 FSM 世界地图内）；其站姿/增益与 v449 不同，不并入 FLATWALK 合同。
-- 数据与证据：`assets/anymotion/README.md`、`eval/anymotion/README.md`、`tools/anymotion_run.py`。
-- 无窗口：`./run.sh --headless --script "FACTORY_STAND:0.6,ANYMOTION:100:0"`（`ANYMOTION:编号` 调外部 runner，秒数忽略）；完整编号与手柄说明：`./run.sh --list-skills` 或 `y?`。
+**长程反复调用（2026-12-16）**
+- **队列**：播放中再次触发（`y`+编号 / `R2` 组合 / `R3` / `R2+R3`）→ 追加到队列（≤24）；当前播完自动接下一个；连按 `R3` 可连续重复同一动作。空闲时触发 = 先刹停/站定再开始。
+- **循环**：`z` 或 `L2+R3`（或 `y0`）切换；循环当前 clip；若同时有新触发，按队列轮转（A→B→A→B…）；再按关闭。
+- **打断/切换**：按任意技能键（`2`/`0`/`8`/`1`/`6`/`f`/`t`/`3..`/手柄 ○/×/△/□/L1/R1/Select/Start/PS）或推摇杆/按方向键 → **立即退出 AnyMotion、清空队列与循环**，按该指令继续（走/空翻/被动等）；`R` 重置同样退出。触发 AnyMotion 时已按住的摇杆/方向键会被忽略到回中，期间推新方向即打断。
+- **无窗口脚本**：`ANYMOTION:<1-104>:<重复次数>`（0/缺省 → 1）；连续写多个 `ANYMOTION` 可串联不同动作；非 ANYMOTION 段使用 `--cmd`（恒定）。示例见下。
+- **长程验证（2026-12-16 P3）**：
+  - **单会话连续 104 个 clip**（`ANYMOTION:1:1` … `ANYMOTION:104:1`，一个 FSM 进程，headless）：`runs=104, full=104, strict=104`；与独立官方场景复跑通过/失败 **104/104 一致**；指标最大差 drot 0.0017°、ori_end 0.0046°、z_max 0、xy_end 0.0003 m；我们的机器人全程 upright=1.0、结束 z=0.4484、状态 FACTORY_STAND；总耗时 37 s（headless；模拟 ~300 s）。
+  - **队列/循环/清理**：`tests/test_anymotion_world.py`（A→B→A→B 循环、abort 清队列、选项/摩擦/接触/停放恢复、模型等价）。
+  - **与 v449 互相切换**：`--cmd 0.8,0,0 --script "FACTORY_STAND:0.5,FLATWALK:1.5,ANYMOTION:100:1,FLATWALK:1.5,ANYMOTION:2:1,FACTORY_STAND:1"`：走→（刹停）→AnyMotion→FACTORY_STAND→再走→AnyMotion→站；两次 AnyMotion 均 strict，本体机器人全程 upright≥0.996。
+- 注意：AnyMotion 机器人模型/站姿/增益与 v449 不同，**不并入 FLATWALK 合同**；只用于固定动作播放。AnyMotion 期间我们的机器人必须站定；PASSIVE/翻倒/空翻中触发会排队等到 FACTORY_STAND（PASSIVE 需先起身）；脚本里机器人处于 PASSIVE 时 ANYMOTION 会报错跳过。
+- 无窗口：`./run.sh --headless --script "FACTORY_STAND:0.6,ANYMOTION:100:3,ANYMOTION:2:2,ANYMOTION:103:1"`；完整编号与手柄说明：`./run.sh --list-skills` 或 `y?`。
 
 ### 目录结构
 | 路径 | 内容 |
 |---|---|
-| `as2w_fsm.py`、`run.sh` | 入口（保持在根目录，`./run.sh` 直接可用）：MuJoCo 封装、地图/相机/配色、技能（FLATWALK v449/v446/v447/v448、FACTORY_STAND、GETUP、TRICKS、BACKFLIP、SIDEFLIP、SPIN、STUNT 旧 11 个）、AnyMotion 外部技能库 + `MimicCombo` 组合键、FSM（混合/空翻队列/楼梯对正/倾倒保护/输入过滤）、手柄与键盘、运动日志 |
-| `flat/` | **唯一世界地图** `as2w_scene.xml`（14×12 m：实验室楼梯 17/15/15/13 cm+平台+坡道、台阶 B/C、旧石阶+下坡、碎石路、4 圆锥、沙/泥/水、障碍测试带、边界墙、5 个总览相机）；`make_world.py`（读 `flat/src/as2w_terrain_lab.xml` 生成，`python flat/make_world.py` 可逐字节复现当前地图）；`flat/src/` 生成源与旧地图；`flat/meshes/*.STL` 机器人网格（**运行必需**） |
+| `as2w_fsm.py`、`run.sh` | 入口（保持在根目录，`./run.sh` 直接可用）：MuJoCo 封装、地图/相机/配色、技能（FLATWALK v449/v446/v447/v448、FACTORY_STAND、GETUP、TRICKS、BACKFLIP、SIDEFLIP、SPIN、STUNT 旧 11 个）、**AnyMotion 本体世界播放器 `AnyMotionWorld`**（队列/循环/重放 + `MimicCombo` 组合键 + 相机切换 + 选项/摩擦/solref/接触切换）、FSM（混合/空翻队列/楼梯对正/倾倒保护/输入过滤）、手柄与键盘、运动日志 |
+| `flat/` | **唯一世界地图** `as2w_scene.xml`（14×12 m：实验室楼梯 17/15/15/13 cm+平台+坡道、台阶 B/C、旧石阶+下坡、碎石路、4 圆锥、沙/泥/水、障碍测试带、边界墙、5 个总览相机）；`make_world.py`（读 `flat/src/as2w_terrain_lab.xml` 生成，`python flat/make_world.py` 可逐字节复现当前地图）；**`as2w_scene_any.xml`（FSM 默认模型 = 上述地图 + 官方 AnyMotion `robot/*` 机器人，`make_any_scene.py` 生成，可复现）**；`flat/src/` 生成源与旧地图；`flat/meshes/*.STL` 机器人网格（**运行必需**） |
 | `policies/` | ONNX 策略与运行时资产：`v449/v448/v447/v446/v441/v439/v398/v346`、`y22_kd1`、`y21`、`getup16/18`、`backflip`、`sideflip_actor.npz`、`stunt*.onnx`、`flatstep/landing/bipedstand/glide*/stair20/b22v3b2` 等；各版本 `*_MANIFEST.json` / `*_deploy.yaml` / `*_actual_runtime_flags.json` / `*_README.md` |
-| `assets/` | 空翻/特技参考资产：`backflip-reference.npz`、`sideflip-reference.npz`、`spin_tapes.npz`、`sideflip/`（`actor_numpy.py`、`actor_weights.npz`、参考轨迹）、`stunt/*.npz`（11 个参考动作）——空翻/特技/旋转运行所需；**`anymotion/`**：AnyMotion 官方 104 技能（`policy.onnx` 30 MB、`reference/*.bin` 104 条、`scene.xml`、`policy_spec.json`、`clips.json`）；|
-| `tests/` | 回归与诊断：`verify_v441.py` / `verify_v398.py` / `verify_y22.py`、`test_entry_v447/448/449.py`、`test_flip_chain.py`、`test_stair_assist.py`、`test_stairs_lane.py`、`diag_stairs2.py`、`diag_stair_fail.py`、`diag_stair_fail449.py`、`test_gamepad_unit.py`、`test_v398_unit.py`、**`test_mimic_combo.py`**（键盘/手柄组合键 + AnyMotion 索引 + Stunt42 已移除检查）、`pad_sim.py`、`replay_log449.py`、`extra449.py` |
-| `tools/` | **`anymotion_run.py`**（AnyMotion 官方 104 技能运行器：单条/`--all` 批量复验/`--compare`，需 mujoco≥3.11+ort）、`make448.py` / `make449.py`（v448/v449 ONNX 图手术，含逐字节回退自检）、`make_world_videos.py` / `make_demo_videos.py` / `make_stair_video.py`（视频生成，需 `imageio[ffmpeg]`）；`tools/patches/` 历史开发补丁脚本；`tools/legacy/` 旧脚本（侧空翻 hold 审计、stunt 扫描、旧地图生成等，按旧 P3 布局写死路径，仅存档） |
-| `eval/` | `eval/y23/`（v441 网格复现：`grid441.py`/`pair441.py`/`all441.csv` 等 + `entry_v446_v447_v448/` 入口日志与 4 版 grid CSV）、`eval/y22/`、`eval/official/`（官方对照脚本）、`eval/real_course/`（实验室真实楼梯 XML）、**`eval/anymotion/`**（AnyMotion 官方 104 技能复现证据 + 本仓库 XML 复跑 CSV + README）、**`eval/stunt_mimic/`**（已移除的 Stunt42 的历史复现记录，仅存档）；详见 `eval/README.md` |
-| `docs/` | 诊断/交付报告：后空翻落地、侧空翻失败修复/独立复核/两版对比、特技失败数据、执行层-vs-包内仿真对拍 |
+| `assets/` | 空翻/特技参考资产：`backflip-reference.npz`、`sideflip-reference.npz`、`spin_tapes.npz`、`sideflip/`（`actor_numpy.py`、`actor_weights.npz`、参考轨迹）、`stunt/*.npz`（11 个参考动作）——空翻/特技/旋转运行所需；**`anymotion/`**：AnyMotion 官方 104 技能（`policy.onnx` 30 MB、`reference/*.bin` 104 条、`scene.xml`、`scene_323.xml`（mujoco 3.2.3 兼容副本）、`policy_spec.json`、`clips.json`）；|
+| `tests/` | 回归与诊断：`verify_v441.py` / `verify_v398.py` / `verify_y22.py`、`test_entry_v447/448/449.py`、`test_flip_chain.py`、`test_stair_assist.py`、`test_stairs_lane.py`、`diag_stairs2.py`、`diag_stair_fail.py`、`diag_stair_fail449.py`、`test_gamepad_unit.py`、`test_v398_unit.py`、**`test_mimic_combo.py`**（键盘/手柄组合键 + AnyMotion 索引 + Stunt42 已移除检查）、**`test_anymotion_world.py`**（本体世界 AnyMotion：模型等价、strict、清理、队列/循环顺序）、`pad_sim.py`、`replay_log449.py`、`extra449.py` |
+| `tools/` | **`anymotion_core.py`**（AnyMotion 合同/指标 + 官方 `robot/*` 机器人玩家，FSM 与 runner 共用）、**`anymotion_run.py`**（独立 AnyMotion 批量复验/对照运行器：单条/`--all`/`--compare`，官方场景；mujoco≥3.11 用 `scene.xml`，否则回退 `scene_323.xml`）、`make448.py` / `make449.py`（v448/v449 ONNX 图手术，含逐字节回退自检）、`make_world_videos.py` / `make_demo_videos.py` / `make_stair_video.py`（视频生成，需 `imageio[ffmpeg]`）；`tools/patches/` 历史开发补丁脚本；`tools/legacy/` 旧脚本（侧空翻 hold 审计、stunt 扫描、旧地图生成等，按旧 P3 布局写死路径，仅存档） |
+| `eval/` | `eval/y23/`（v441 网格复现：`grid441.py`/`pair441.py`/`all441.csv` 等 + `entry_v446_v447_v448/` 入口日志与 4 版 grid CSV）、`eval/y22/`、`eval/official/`（官方对照脚本）、`eval/real_course/`（实验室真实楼梯 XML）、**`eval/anymotion/`**（AnyMotion 官方 104 技能复现证据 + 本仓库 XML 复跑 CSV + **本体世界单会话 104 复跑** `inworld_rerun.csv`/`.log` + **`config_experiments_20261216/`（AnyMotion/FSM 配置对比实验 4×104 + 本机技能双环境实验）** + README）、**`eval/stunt_mimic/`**（已移除的 Stunt42 的历史复现记录，仅存档）；详见 `eval/README.md` |
+| `docs/` | 诊断/交付报告：后空翻落地、侧空翻失败修复/独立复核/两版对比、特技失败数据、执行层-vs-包内仿真对拍、**`anymotion-inworld-config-20261216.md`（AnyMotion 官方 mjlab 配置 vs FSM 本体配置差异 + 采用哪种配置的实验与结论）** |
 | `data/` | 诊断数据：`backflip_diag*.csv`、`sideflip_*` CSV/PNG/npz、`stunt_gui_*`、`stunt_run7_1325/`（特技 run7 交付包）、`glide*_contract.json` |
 | `logs/` | 关键评估日志：`entry447/448/449.log`、`flip_base.log`、`flip_after*.log`、`verify_v398_rerun_20261216.log` |
 | `videos/` | 演示视频与截图 |
@@ -102,15 +115,19 @@
 在**仓库根目录**执行（`tests/` 里的脚本会自行把仓库根加入 `sys.path`；`--model` 等相对路径以根目录为基准）：
 ```bash
 ./run.sh --headless --cmd 0.6,0,0 --script "FACTORY_STAND:0.5,FLATWALK:2,BACKFLIP:3,SIDEFLIP:3,FACTORY_STAND:3"
-python tests/test_mimic_combo.py    # 键盘/手柄组合键 + AnyMotion(104) 索引 + Stunt42 已移除
+python tests/test_mimic_combo.py    # 键盘/手柄组合键 + AnyMotion(104) 索引 + Stunt42 已移除 + in-world 默认
+python tests/test_anymotion_world.py # 本体世界 AnyMotion：模型等价 + strict + 清理 + 队列/循环顺序（需 mujoco）
+AS2W_TEST_SCENE=flat/as2w_scene_any.xml python tests/test_flip_chain.py    # 组合地图下空翻链
+AS2W_TEST_SCENE=flat/as2w_scene_any.xml python tests/test_stair_assist.py  # 组合地图下楼梯辅助
 python tests/test_gamepad_unit.py
 python tests/test_v398_unit.py
 python tests/verify_v441.py          # 平地能力/停起/楼梯/台阶 B,C/碎石/圆锥/石阶
 python tests/test_stair_assist.py    # 楼梯对正、自动爬完、石阶、平地不接管
 python tests/test_flip_chain.py      # 空翻连续动作 18 场景
 python tests/test_entry_v449.py      # 上楼入口条件矩阵
-./run.sh --list-skills               # AnyMotion 104 编号表 + 手柄组合键说明
-./run.sh --headless --script "FACTORY_STAND:0.6,ANYMOTION:100:0"   # 组合键技能（无须窗口）
+./run.sh --list-skills               # AnyMotion 104 编号表 + 手柄/循环/队列说明
+./run.sh --headless --script "FACTORY_STAND:0.6,ANYMOTION:100:3,ANYMOTION:2:2,ANYMOTION:103:1"  # 本体世界 AnyMotion（重复/串联）
+./run.sh --headless --script "FACTORY_STAND:0.6,$(python -c 'print(",".join(f"ANYMOTION:{i}:1" for i in range(1,105)))')"  # 长程：单会话 104 clip
 ```
 P3 上把 `python` 换成 `/home/robot/venvs/mujoco/bin/python`（`run.sh` 已自动使用 venv）。
 
@@ -123,7 +140,7 @@ P3 上把 `python` 换成 `/home/robot/venvs/mujoco/bin/python`（`run.sh` 已�
 - 斜着从其他方向硬上/被侧向推上 1.2 m 宽实验室楼梯仍可能摔（入口对正只在楼梯走廊内生效）。
 - 真机/CPRO 部署与 C++ 对拍不在本仓库范围。
 - **Stunt42 已全部移除**（2026-12-16 按反馈）：只按"末态稳定 / 交付包 functional"筛的 6 个，中间动作（翻转/跟踪）并不达标，不能作为技能库；42 个原始权重的复现记录存档在 `eval/stunt_mimic/`，FSM 不再加载。旧的 `j..p` 11 个 STUNT 演示键（上一代交付）未动，如需一并清理说一声。
-- **AnyMotion**：在官方 mjlab 场景独立窗口运行（不在本 FSM 世界地图内），需 `mujoco>=3.11` + onnxruntime（P3 自动用 `venv supermimic`）；本机复跑未做 self-collision 审计与 GPU strict；XML 场景与官方 MJB 有毫米/小角度级差异，但 104/104 结论与官方一致；viewer 关闭后进程已用 `os._exit(0)` 规避 MuJoCo 3.11 退出时段错误。
+- **AnyMotion**（2026-12-16 起并入本体世界/窗口）：在 `flat/as2w_scene_any.xml` 同一世界/查看器内运行（官方 `robot/*` 机器人 + 我们的地图，官方机器人使用空地 (6,−8) 及候选空地），不再依赖 `mujoco>=3.11`/supermimic/外部进程；FSM venv（mujoco 3.2.3 + ORT 1.23.2）下官方场景与本体世界均复跑 104/104 strict/一致。未做 self-collision 审计与 GPU strict；XML 场景与官方 MJB 有毫米/小角度级差异（104/104 结论一致）；官方机器人只做固定动作播放，不并入 FLATWALK 合同；其存在时本机 FSM 行为与单机器人地图数值等价（接触密集楼梯混沌放大 ~cm 级）；`--model flat/as2w_scene.xml` 时 AnyMotion 不可用；`tools/anymotion_run.py` 独立 viewer 仍保留（3.11 退出用 `os._exit(0)` 规避段错误）。
 
 ---
 
@@ -1289,3 +1306,34 @@ cand        = (beforeRear | softCand449) & rearOk        # 下游不变
 - 空翻回归 `test_flip_chain.py` 18 项：除故意 PASSIVE 项外全部 OK ✅
 - GETUP：从楼梯摔落后的起立实测**约 11 s** 才完成（PASSIVE 1.2 s→GETUP→FACTORY_STAND），期间 up 一直 −1 属正常过程；不要 7 s 就 reset。
 **已知/限制**：入口对正只在我们 4 条楼梯走廊内生效；在台阶上不再响应转向/倒车（这是有意的）；跨过 4 cm 沙/泥板边仍可能误触发 0.9 s 上台阶分支（v449 旧行为）；斜着从别的方向硬上/被侧向推进台阶仍可能摔；`--no-stair-assist` 可完全关闭本辅助做对照。
+
+### 2026-12-16（十）AnyMotion 并入 FSM 本体窗口/世界 + 长程排队/循环调用
+
+**需求**：AnyMotion 技能要在 FSM 里被长程反复调用；用户选择"把 AnyMotion 并入 FSM 本体窗口/世界"（不再独立窗口/外部进程，与 v449 等技能互相切换）。
+
+**实现**
+- `flat/make_any_scene.py` → `flat/as2w_scene_any.xml`：把官方 `assets/anymotion/scene.xml` 的 `robot/*` 机器人子树（18 网格、16 `<general>` 执行器、8 条 `<contact><exclude>`）并入 `flat/as2w_scene.xml`（我们的地图 + Y23 机器人），官方机器人初始停在 (40,0)（qpos0），**FSM 默认模型改为它**；`flat/as2w_scene.xml` 保持只读可回退。
+- `tools/anymotion_core.py`：抽出共享合同/指标（`clip_metrics`/`pmsm_audit`/`load_meta`/`clip_rows`/`_pmsm_clip_ctrl`）+ `OfficialAnyMotion`（按名称定位 `robot/*` 关节/执行器；`place()` 重置到参考帧 0 并清零 warmstart；`begin_frame/pre_step/post_step/end_frame` 每 20 ms 帧 4×5 ms 子步；`enter_mode/leave_mode` 切选项与地面摩擦；`park()`）。`tools/anymotion_run.py` 改为复用该 core（独立场景复验仍可用）。
+- `Sim`：识别 `robot/*` 为官方机器人 —— 碰撞掩码/`solref` 加硬/轮阻尼清零/执行器映射/torque 检测都只作用于我们的机器人；新增 `set_official_robot(active)`：非播放时关闭官方机器人碰撞并把它排除出解算器；播放时恢复其原始掩码**并把地形 `solref` 恢复官方 `(0.02,1)`**（`0.007` 是给本体技能用的，会改变官方机器人落地接触）；结束后恢复。
+- `AnyMotionWorld`（`as2w_fsm.py`）：触发→排队/循环/重放；在 `FACTORY_STAND` 站定后启动；播放期间：`dt=0.005 implicitfast, iterations 10, ls 20, tolerance 1e-8`、地面摩擦 1.0、官方机器人瞬移到空地 (6,−8)（候选 6 个，避开我们的机器人 ≥2.2 m）、我们的机器人继续由 FSM 保持 FACTORY_STAND（kp200/kd4）；每帧 `fsm.step(0)` + 4 子步（本体力矩 + 官方 PMSM 裁剪）；相机跟随官方机器人；结束/队列空 → 恢复选项/摩擦/地形 solref、关闭官方机器人碰撞并停到 (40,0)、相机回本体机器人、FSM 留在 FACTORY_STAND。任意技能/移动输入打断并清队列+循环（`abort`），已按住的摇杆/方向键在回中前忽略（`suppress_move`）。
+- 按键：键盘 `y`+编号 排队/播放、`y0`/`z` 循环开关；手柄 `R2` 组合不变（直选/上一下一/家族/重放/列表）+ `L2+R3` 循环、`L2+L3` 列表、`L3` 列表、`R3` 重放/排队；默认地图 `flat/as2w_scene_any.xml`。
+- 无窗口脚本：`ANYMOTION:<1-104>:<重复次数>`（原第三段秒数改为重复次数，0→1），可串联多个 ANYMOTION；非 ANYMOTION 段仍用 `--cmd`。
+
+**验证（P3，`venv mujoco`：mujoco 3.2.3 + ORT 1.23.2 + numpy）**
+- 官方场景在 3.2.3 下（`scene_323.xml`）：104/104 tracked & strict；与 `official_skills.csv` 通过/失败 104/104 一致（与 3.11 结果一致）。
+- 组合模型保真（原型，`/home/robot/any_combined_test.py`）：104/104 full+strict；与独立官方场景 104/104 一致；max 差 drot 0.002°、ori_end 0.0043°、xy_end 0.0003 m；本体机器人全程 upright_min 0.9922、z 0.437。
+- **本体世界单会话 104 clip**：`runs=104, full=104, strict=104`；与独立场景 104/104 一致；指标最大差 drot 0.0017°、ori_end 0.0046°、xy_end 0.0003 m；本体机器人 upright 1.0、结束 z=0.4484、FACTORY_STAND；37 s（headless）。证据：`eval/anymotion/inworld_rerun.csv` + `inworld_rerun_20261216.log`。
+- 模型等价（`tests/test_anymotion_world.py`）：平地走 max|dpos|≤1e-5（典型 1e-9–1e-8）、后空翻 ≤1e-14；状态逐帧一致。
+- 队列/循环/清理：`test_anymotion_world.py`（A→B→A→B 循环、abort 清队列、选项/摩擦/接触/停放恢复、本体机器人 upright_min 1.0）。
+- 切换：`--cmd 0.8,0,0 --script "FACTORY_STAND:0.5,FLATWALK:1.5,ANYMOTION:100:1,FLATWALK:1.5,ANYMOTION:2:1,FACTORY_STAND:1"` 全过（两次 AnyMotion strict；走↔AnyMotion 切换正常）。
+- 回归：`test_mimic_combo`、`test_gamepad_unit`、`test_v398_unit`、`test_flip_chain`（旧地图 + `AS2W_TEST_SCENE=flat/as2w_scene_any.xml` 组合地图）、`test_stair_assist`（旧地图 + 组合地图，见下）、`test_anymotion_world` 全过。
+- 说明：楼梯等接触密集场景在组合模型下轨迹与单机器人模型有 ~cm 级差异（混沌放大：初差 1e-8 量级），但爬顶状态/成功率一致（`AS2W_TEST_SCENE=... test_stair_assist` 通过）。
+
+### 2026-12-16（十一）配置差异分析：AnyMotion 的官方 mjlab 配置 vs FSM 本体配置
+
+按用户提问"fsm 本体的 mjlab 设置和 AnyMotion 有什么区别、采用什么配置才合理"补充分析（详见 `docs/anymotion-inworld-config-20261216.md`）：
+- **机器人模型**：总质量同为 26 kg、腿质量/惯量逐项一致；本机 base 10.58 kg = 官方 base 10.08 + JT128 0.5 的合成（CoM 差 0.8 mm、主惯量差 ~1.5%）。真正的模型差异：本机 18 个 **STL 网格碰撞**（condim3、无 armature、自碰撞关闭），官方 31 个 **primitive 碰撞**（condim6、armature 0.026/0.038、自碰撞开+8 excludes）。
+- **控制**：本机 `<motor>` 力矩 + 软件 PD（v449 kp55/kd2、轮 kd1；FS/GETUP kp200/kd4）；官方 `<general>` affine 位置 PD（kp 102.644/150.018、kd 6.5345/9.5504、轮 kd0.5）+ 每 5 ms PMSM 包络裁剪。站姿/初值也不同（STAND 0.45 vs default_q [0,0.9,−1.8,0] / 参考帧 0 z 0.349–0.56）。
+- **环境**：本机 1.25 ms Euler/100/50 + 接触 solref 0.007（`Sim` 加硬）；官方 5 ms implicitfast/10/20 + 地形 0.02、机器人 0.01 → 接触 solref 0.015。摩擦按 max 规则两者有效都是 1.0（原始地面 0.62 不生效；仅沙地 1.1 有差）。
+- **实验结论**：AnyMotion 在 FSM 配置下仍 104/104 strict，但偏差 drot≤16.4°、xy≤11.8 cm、z≤4.2 cm（官方配置 ≤0.007°/3.6 mm）→ 裕度缩到 1/2–1/3、不再可对照官方指标；本机技能在 mjlab 环境下空翻落点差 0.57 m、侧空翻相位变化、楼梯横向漂 0.53 m → 已验收行为改变。**采用双合同隔离**（当前实现）：共享世界/窗口/进程，AnyMotion 用官方模型+官方环境，本机技能用 FSM 已验收模型+环境；不做全局统一（统一到官方机器人+环境 = 新版本，需重验/重训 v449/起身/空翻/楼梯）。
+- 证据：`eval/anymotion/config_experiments_20261216/`（A–D 四组 104 clip CSV、`summary.json`、两个可复跑脚本）。

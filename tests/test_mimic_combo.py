@@ -66,10 +66,17 @@ def test_stunt42_removed():
     idx = A.load_mimic_indexes(_ROOT)
     assert set(idx.keys()) == {"anymotion"}, idx.keys()
     src = open(p, encoding="utf-8").read()
-    for gone in ("STUNTRUN", "policies/stunt_runs", "COMBO_BTN_L2", "COMBO_DPAD_L2", "find_stunt_run"):
+    for gone in ("STUNTRUN", "policies/stunt_runs", "COMBO_DPAD_L2", "find_stunt_run"):
         # only comments may mention the removal; no live code may reference these
         live = [ln for ln in src.splitlines() if gone in ln and not ln.strip().startswith("#")]
         assert not live, (gone, live[:3])
+    # L2 combos now exist only for AnyMotion loop/list (Stunt42 L2 tape combos are gone)
+    live = [(i + 1, ln) for i, ln in enumerate(src.splitlines())
+            if ("COMBO_BTN_L2" in ln or "l2+" in ln.lower()) and not ln.strip().startswith("#")
+            and "已全部移除" not in ln and "removed" not in ln.lower()]
+    assert live and all("stunt" not in ln.lower() for _, ln in live), live[:3]
+    l2 = [ln for ln in src.splitlines() if "COMBO_BTN_L2 =" in ln and not ln.strip().startswith("#")]
+    assert len(l2) == 1 and "any_loop" in l2[0] and "any_list" in l2[0], l2
     # legacy single-tape STUNT..STUNT11 keys stay (from the earlier delivery)
     assert '"STUNT11": StuntMimic' in src and '"j": "STUNT"' in src
     print("Stunt42 removal OK (legacy j..p STUNT untouched)")
@@ -108,12 +115,15 @@ def test_pad_combo_tables():
     # no modifier: original mapping
     assert gp._button_press("square") == ("square", "walk")
     assert gp._button_press("r3") == ("r3", "repeat_mimic")
+    assert gp._button_press("l3") == ("l3", "any_list")
     assert gp._hat_action(0, -1) == ("d-pad", "jump")
-    # L2 held: only the fine-speed modifier -> original actions, no combos any more
+    # L2 held: only R3 = loop, L3 = list; other buttons keep their normal action
     gp.axes[2] = 255
     assert gp._button_press("square") == ("square", "walk")
     assert gp._button_press("cross") == ("cross", "stop")
-    assert gp._button_press("r3") == ("r3", "repeat_mimic")
+    assert gp._button_press("r1") == ("r1", "backflip")
+    assert gp._button_press("r3") == ("pad:l2+r3", "any_loop")
+    assert gp._button_press("l3") == ("pad:l2+l3", "any_list")
     assert gp._hat_action(-1, 0) == ("d-pad", "twist")
     gp.axes[2] = 0
     # R2 held: AnyMotion combos
@@ -133,12 +143,30 @@ def test_pad_combo_tables():
     assert gp._hat_action(0, 1) == ("pad:r2+d-pad", "any_fam_next")
     gp.axes[5] = 0
     assert gp._hat_action(0, -1) == ("d-pad", "jump")
-    print("pad combo tables OK (R2 only; L2 = fine speed)")
+    print("pad combo tables OK (R2 = AnyMotion; L2+R3 = loop; L2+L3/L3 = list; L2 alone fine-speed)")
 
+
+def test_inworld_defaults():
+    """The FSM default map is the combined world+official-robot map; AnyMotion runs
+    in-world (no external runner / window); queue/loop/repeat keys exist."""
+    src = open(p, encoding="utf-8").read()
+    assert 'default="flat/as2w_scene_any.xml"' in src
+    assert "class AnyMotionWorld" in src
+    assert "class MimicCombo" in src and 'PREFIX = {"y": "anymotion"}' in src
+    for tok in ("any_loop_toggle", "any_loop", "any_repeat", "any_fam_prev", "suppress_move",
+                "ANYMOTION_PAD", "def toggle_loop", "def repeat_last"):
+        assert tok in src, tok
+    assert not _os.path.exists(_os.path.join(_ROOT, "tools", "anymotion_run.py")) or \
+        "AnyMotionWorld" in src          # standalone runner may stay as a batch tool
+    assert _os.path.isfile(_os.path.join(_ROOT, "flat", "as2w_scene_any.xml"))
+    assert _os.path.isfile(_os.path.join(_ROOT, "flat", "make_any_scene.py"))
+    assert _os.path.isfile(_os.path.join(_ROOT, "tools", "anymotion_core.py"))
+    print("in-world defaults OK (flat/as2w_scene_any.xml + AnyMotionWorld + queue/loop keys)")
 
 if __name__ == "__main__":
     test_combo_parser()
     test_stunt42_removed()
     test_anymotion_library_and_pad_map()
     test_pad_combo_tables()
+    test_inworld_defaults()
     print("ALL MIMIC COMBO/INDEX/PAD TESTS PASSED")
