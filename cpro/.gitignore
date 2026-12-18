@@ -1,0 +1,12 @@
+build*/
+stage/
+*.log
+*.id
+*.bin
+*.npy
+debug_*
+hand_command_trace*
+rxdiag_repro*
+**/rxdiag
+agent_keys*
+field_sessions/

@@ -1,0 +1,24 @@
+--- a/include/unitree/common/dds/dds_entity.hpp
++++ b/include/unitree/common/dds/dds_entity.hpp
+@@ -376,8 +376,21 @@
+     }
+ 
+     ~DdsReader()
+     {
++        // Explicit close on this thread while a strong reference is still held.
++        // Otherwise dropping the last reference inside a callback ends up in
++        // CycloneDDS-CXX EntityDelegate::prevent_callbacks() asserting false.
++        try
++        {
++            if (mNative != __UT_DDS_NULL__)
++            {
++                mNative->close();
++            }
++        }
++        catch (...)
++        {
++        }
+         mNative = __UT_DDS_NULL__;
+     }
+ 
+     const NATIVE_TYPE& GetNative() const

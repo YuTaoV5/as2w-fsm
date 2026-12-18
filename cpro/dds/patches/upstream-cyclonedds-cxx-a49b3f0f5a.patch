@@ -1,0 +1,435 @@
+From a49b3f0f5ad118edad7628fb5e4e3d7ece8467b5 Mon Sep 17 00:00:00 2001
+From: Martijn Reicher <martijn.reicher@adlinktech.com>
+Date: Tue, 12 Jan 2021 15:36:34 +0100
+Subject: [PATCH] Fix for lifetime of entities not matching the attached
+ callback functions
+
+Listeners on DataReader/DataWriter classes causing the
+org::eclipse::cyclonedds::core::EntityDelegate::prevent_callbacks()
+function to assert(false) when all references to it have expired
+but there are still callbacks referencing it.
+This is fixed by first acquiring a strong reference to the entity
+assuring its lifetime for the callback function
+
+Signed-off-by: Martijn Reicher <martijn.reicher@zettascale.tech>
+---
+ .../include/dds/pub/detail/DataWriterImpl.hpp | 50 ++++++----
+ .../dds/sub/detail/TDataReaderImpl.hpp        | 80 ++++++++++-----
+ src/ddscxx/tests/DeferredDestruction.cpp      | 97 ++++++++++---------
+ 3 files changed, 140 insertions(+), 87 deletions(-)
+
+diff --git a/src/ddscxx/include/dds/pub/detail/DataWriterImpl.hpp b/src/ddscxx/include/dds/pub/detail/DataWriterImpl.hpp
+index 12cdfbdf..7f631ff0 100644
+--- a/src/ddscxx/include/dds/pub/detail/DataWriterImpl.hpp
++++ b/src/ddscxx/include/dds/pub/detail/DataWriterImpl.hpp
+@@ -930,11 +930,15 @@ void dds::pub::detail::DataWriter<T>::on_offered_deadline_missed(dds_entity_t,
+     dds::core::status::OfferedDeadlineMissedStatus s;
+     s.delegate() = sd;
+ 
+-    dds::pub::DataWriter<T, dds::pub::detail::DataWriter> dw = wrapper();
+-
+-    dds::pub::DataWriterListener<T> *l =
+-            reinterpret_cast<dds::pub::DataWriterListener<T> *>(this->listener_get());
+-    l->on_offered_deadline_missed(dw, s);
++    auto sr = this->get_strong_ref();
++    if (sr) {
++        dds::pub::DataWriter<T, dds::pub::detail::DataWriter> dw = wrapper();
++
++        dds::pub::DataWriterListener<T> *l =
++                reinterpret_cast<dds::pub::DataWriterListener<T> *>(this->listener_get());
++        if (l)
++          l->on_offered_deadline_missed(dw, s);
++    }
+ }
+ 
+ template <typename T>
+@@ -944,11 +948,15 @@ void dds::pub::detail::DataWriter<T>::on_offered_incompatible_qos(dds_entity_t,
+     dds::core::status::OfferedIncompatibleQosStatus s;
+     s.delegate() = sd;
+ 
+-    dds::pub::DataWriter<T, dds::pub::detail::DataWriter> dw = wrapper();
++    auto sr = this->get_strong_ref();
++    if (sr) {
++        dds::pub::DataWriter<T, dds::pub::detail::DataWriter> dw = wrapper();
+ 
+-    dds::pub::DataWriterListener<T> *l =
+-            reinterpret_cast<dds::pub::DataWriterListener<T> *>(this->listener_get());
+-    l->on_offered_incompatible_qos(dw, s);
++        dds::pub::DataWriterListener<T> *l =
++                reinterpret_cast<dds::pub::DataWriterListener<T> *>(this->listener_get());
++        if (l)
++          l->on_offered_incompatible_qos(dw, s);
++    }
+ }
+ 
+ template <typename T>
+@@ -958,11 +966,15 @@ void dds::pub::detail::DataWriter<T>::on_liveliness_lost(dds_entity_t,
+     dds::core::status::LivelinessLostStatus s;
+     s.delegate() = sd;
+ 
+-    dds::pub::DataWriter<T, dds::pub::detail::DataWriter> dw = wrapper();
++    auto sr = this->get_strong_ref();
++    if (sr) {
++        dds::pub::DataWriter<T, dds::pub::detail::DataWriter> dw = wrapper();
+ 
+-    dds::pub::DataWriterListener<T> *l =
+-            reinterpret_cast<dds::pub::DataWriterListener<T> *>(this->listener_get());
+-    l->on_liveliness_lost(dw, s);
++        dds::pub::DataWriterListener<T> *l =
++                reinterpret_cast<dds::pub::DataWriterListener<T> *>(this->listener_get());
++        if (l)
++          l->on_liveliness_lost(dw, s);
++    }
+ }
+ 
+ template <typename T>
+@@ -972,11 +984,15 @@ void dds::pub::detail::DataWriter<T>::on_publication_matched(dds_entity_t,
+     dds::core::status::PublicationMatchedStatus s;
+     s.delegate() = sd;
+ 
+-    dds::pub::DataWriter<T, dds::pub::detail::DataWriter> dw = wrapper();
++    auto sr = this->get_strong_ref();
++    if (sr) {
++        dds::pub::DataWriter<T, dds::pub::detail::DataWriter> dw = wrapper();
+ 
+-    dds::pub::DataWriterListener<T> *l =
+-            reinterpret_cast<dds::pub::DataWriterListener<T> *>(this->listener_get());
+-    l->on_publication_matched(dw, s);
++        dds::pub::DataWriterListener<T> *l =
++                reinterpret_cast<dds::pub::DataWriterListener<T> *>(this->listener_get());
++        if (l)
++          l->on_publication_matched(dw, s);
++    }
+ }
+ 
+ #endif /* OMG_DDS_PUB_DATA_WRITER_IMPL_HPP_ */
+diff --git a/src/ddscxx/include/dds/sub/detail/TDataReaderImpl.hpp b/src/ddscxx/include/dds/sub/detail/TDataReaderImpl.hpp
+index 32385fd8..25eb859c 100644
+--- a/src/ddscxx/include/dds/sub/detail/TDataReaderImpl.hpp
++++ b/src/ddscxx/include/dds/sub/detail/TDataReaderImpl.hpp
+@@ -1351,11 +1351,15 @@ void dds::sub::detail::DataReader<T>::on_requested_deadline_missed(dds_entity_t,
+     dds::core::status::RequestedDeadlineMissedStatus s;
+     s.delegate() = sd;
+ 
+-    dds::sub::DataReader<T, dds::sub::detail::DataReader> dr = wrapper();
++    auto sr = this->get_strong_ref();
++    if (sr) {
++        dds::sub::DataReader<T, dds::sub::detail::DataReader> dr = wrapper();
+ 
+-    dds::sub::DataReaderListener<T> *l =
+-        reinterpret_cast<dds::sub::DataReaderListener<T> *>(this->listener_get());
+-    l->on_requested_deadline_missed(dr, s);
++        dds::sub::DataReaderListener<T> *l =
++            reinterpret_cast<dds::sub::DataReaderListener<T> *>(this->listener_get());
++        if (l)
++          l->on_requested_deadline_missed(dr, s);
++    }
+ }
+ 
+ template <typename T>
+@@ -1365,11 +1369,15 @@ void dds::sub::detail::DataReader<T>::on_requested_incompatible_qos(dds_entity_t
+     dds::core::status::RequestedIncompatibleQosStatus s;
+     s.delegate() = sd;
+ 
+-    dds::sub::DataReader<T, dds::sub::detail::DataReader> dr = wrapper();
++    auto sr = this->get_strong_ref();
++    if (sr) {
++        dds::sub::DataReader<T, dds::sub::detail::DataReader> dr = wrapper();
+ 
+-    dds::sub::DataReaderListener<T> *l =
+-        reinterpret_cast<dds::sub::DataReaderListener<T> *>(this->listener_get());
+-    l->on_requested_incompatible_qos(dr, s);
++        dds::sub::DataReaderListener<T> *l =
++            reinterpret_cast<dds::sub::DataReaderListener<T> *>(this->listener_get());
++        if (l)
++          l->on_requested_incompatible_qos(dr, s);
++    }
+ }
+ 
+ template <typename T>
+@@ -1379,11 +1387,15 @@ void dds::sub::detail::DataReader<T>::on_sample_rejected(dds_entity_t,
+     dds::core::status::SampleRejectedStatus s;
+     s.delegate() = sd;
+ 
+-    dds::sub::DataReader<T, dds::sub::detail::DataReader> dr = wrapper();
++    auto sr = this->get_strong_ref();
++    if (sr) {
++        dds::sub::DataReader<T, dds::sub::detail::DataReader> dr = wrapper();
+ 
+-    dds::sub::DataReaderListener<T> *l =
++        dds::sub::DataReaderListener<T>* l =
+             reinterpret_cast<dds::sub::DataReaderListener<T> *>(this->listener_get());
+-    l->on_sample_rejected(dr, s);
++        if (l)
++          l->on_sample_rejected(dr, s);
++    }
+ }
+ 
+ 
+@@ -1394,21 +1406,29 @@ void dds::sub::detail::DataReader<T>::on_liveliness_changed(dds_entity_t,
+     dds::core::status::LivelinessChangedStatus s;
+     s.delegate() = sd;
+ 
+-    dds::sub::DataReader<T, dds::sub::detail::DataReader> dr = wrapper();
++    auto sr = this->get_strong_ref();
++    if (sr) {
++        dds::sub::DataReader<T, dds::sub::detail::DataReader> dr = wrapper();
+ 
+-    dds::sub::DataReaderListener<T> *l =
++        dds::sub::DataReaderListener<T>* l =
+             reinterpret_cast<dds::sub::DataReaderListener<T> *>(this->listener_get());
+-    l->on_liveliness_changed(dr, s);
++        if (l)
++          l->on_liveliness_changed(dr, s);
++    }
+ }
+ 
+ template <typename T>
+ void dds::sub::detail::DataReader<T>::on_data_available(dds_entity_t)
+ {
+-    dds::sub::DataReader<T, dds::sub::detail::DataReader> dr = wrapper();
++    auto sr = this->get_strong_ref();
++    if (sr) {
++        dds::sub::DataReader<T, dds::sub::detail::DataReader> dr = wrapper();
+ 
+-    dds::sub::DataReaderListener<T> *l =
+-        reinterpret_cast<dds::sub::DataReaderListener<T> *>(this->listener_get());
+-    l->on_data_available(dr);
++        dds::sub::DataReaderListener<T>* l =
++            reinterpret_cast<dds::sub::DataReaderListener<T> *>(this->listener_get());
++        if (l)
++          l->on_data_available(dr);
++    }
+ }
+ 
+ template <typename T>
+@@ -1418,11 +1438,15 @@ void dds::sub::detail::DataReader<T>::on_subscription_matched(dds_entity_t,
+     dds::core::status::SubscriptionMatchedStatus s;
+     s.delegate() = sd;
+ 
+-    dds::sub::DataReader<T, dds::sub::detail::DataReader> dr = wrapper();
++    auto sr = this->get_strong_ref();
++    if (sr) {
++        dds::sub::DataReader<T, dds::sub::detail::DataReader> dr = wrapper();
+ 
+-    dds::sub::DataReaderListener<T> *l =
+-        reinterpret_cast<dds::sub::DataReaderListener<T> *>(this->listener_get());
+-    l->on_subscription_matched(dr, s);
++        dds::sub::DataReaderListener<T>* l =
++            reinterpret_cast<dds::sub::DataReaderListener<T> *>(this->listener_get());
++        if (l)
++          l->on_subscription_matched(dr, s);
++    }
+ }
+ 
+ template <typename T>
+@@ -1432,11 +1456,15 @@ void dds::sub::detail::DataReader<T>::on_sample_lost(dds_entity_t,
+     dds::core::status::SampleLostStatus s;
+     s.delegate() = sd;
+ 
+-    dds::sub::DataReader<T, dds::sub::detail::DataReader> dr = wrapper();
++    auto sr = this->get_strong_ref();
++    if (sr) {
++        dds::sub::DataReader<T, dds::sub::detail::DataReader> dr = wrapper();
+ 
+-    dds::sub::DataReaderListener<T> *l =
+-        reinterpret_cast<dds::sub::DataReaderListener<T> *>(this->listener_get());
+-    l->on_sample_lost(dr, s);
++        dds::sub::DataReaderListener<T> *l =
++            reinterpret_cast<dds::sub::DataReaderListener<T> *>(this->listener_get());
++        if (l)
++          l->on_sample_lost(dr, s);
++    }
+ }
+ 
+ // End of implementation
+diff --git a/src/ddscxx/tests/DeferredDestruction.cpp b/src/ddscxx/tests/DeferredDestruction.cpp
+index 301226d7..9e2fb3a5 100644
+--- a/src/ddscxx/tests/DeferredDestruction.cpp
++++ b/src/ddscxx/tests/DeferredDestruction.cpp
+@@ -28,6 +28,7 @@
+ #endif
+ 
+ using HelloWorldData::Msg;
++using namespace dds;
+ 
+ std::string generate_unique_topic_name(const std::string &prefix)
+ {
+@@ -39,7 +40,7 @@ std::string generate_unique_topic_name(const std::string &prefix)
+ std::string topicName_ = generate_unique_topic_name("DeferredDestruction");
+ 
+ template<typename T>
+-class FakeDataReaderListener : public dds::sub::NoOpDataReaderListener<T>
++class FakeDataReaderListener : public sub::NoOpDataReaderListener<T>
+ {
+ public:
+     FakeDataReaderListener()
+@@ -47,14 +48,14 @@ class FakeDataReaderListener : public dds::sub::NoOpDataReaderListener<T>
+         std::cout << "Creating data reader listener for topic: " << topicName_ << std::endl;
+     }
+ 
+-    void on_subscription_matched([[maybe_unused]] dds::sub::DataReader<T>& reader,
+-                                 [[maybe_unused]] const dds::core::status::SubscriptionMatchedStatus& status) override
++    void on_subscription_matched(sub::DataReader<T>&,
++                                 const core::status::SubscriptionMatchedStatus&)
+     {
+         std::cout << "topic: " << topicName_ << " data reader listener: on_subscription_matched called" << std::endl;
+     }
+ 
+-    void on_liveliness_changed([[maybe_unused]] dds::sub::DataReader<T>& reader,
+-                               [[maybe_unused]] const dds::core::status::LivelinessChangedStatus& status) override
++    void on_liveliness_changed(sub::DataReader<T>&,
++                               const core::status::LivelinessChangedStatus& status)
+     {
+         std::cout << "topic: " << topicName_ << " data reader listener: on_liveliness_changed called "
+                   << " alive count: " << status.alive_count() << " not alive count: " << status.not_alive_count()
+@@ -62,14 +63,14 @@ class FakeDataReaderListener : public dds::sub::NoOpDataReaderListener<T>
+                   << " not alive count change: " << status.not_alive_count_change() << std::endl;
+     }
+ 
+-    void on_data_available([[maybe_unused]] dds::sub::DataReader<T>& reader) override
++    void on_data_available(sub::DataReader<T>&)
+     {
+         std::cout << "topic: " << topicName_ << " data reader listener: on_data_available called" << std::endl;
+     }
+ };
+ 
+ template<typename T>
+-class FakeDataWriterListener : public dds::pub::NoOpDataWriterListener<T>
++class FakeDataWriterListener : public pub::NoOpDataWriterListener<T>
+ {
+ public:
+     FakeDataWriterListener()
+@@ -77,67 +78,70 @@ class FakeDataWriterListener : public dds::pub::NoOpDataWriterListener<T>
+         std::cout << "Creating data writer listener for topic: " << topicName_ << std::endl;
+     }
+ 
+-    void on_publication_matched([[maybe_unused]] dds::pub::DataWriter<T>& writer,
+-                                [[maybe_unused]] const dds::core::status::PublicationMatchedStatus& status) override
++    void on_publication_matched(pub::DataWriter<T>&,
++                                const core::status::PublicationMatchedStatus&)
+     {
+         std::cout << "topic: " << topicName_ << " data writer listener: on_publication_matched called" << std::endl;
+     }
+-    void on_liveliness_lost([[maybe_unused]] dds::pub::DataWriter<T>& writer,
+-                            [[maybe_unused]] const dds::core::status::LivelinessLostStatus& status) override
++    void on_liveliness_lost(pub::DataWriter<T>&,
++                            const core::status::LivelinessLostStatus&)
+     {
+         std::cout << "topic: " << topicName_ << " data writer listener: on_liveliness_lost called" << std::endl;
+     }
+ };
+ 
+ // This function could run into deadlock
+-void multiReaderSingleWriter([[maybe_unused]] uint32_t readerCnt)
++void multiReaderSingleWriter(uint32_t readerCount)
+ {
+ 
+     // declare writer
+-    dds::domain::DomainParticipant participant{0};
+-    dds::topic::Topic<Msg> topic(participant, topicName_);
+-    dds::pub::Publisher pub{participant};
+-    dds::pub::qos::DataWriterQos writeQos{};
++    domain::DomainParticipant participant(org::eclipse::cyclonedds::domain::default_id());
++    topic::Topic<Msg> topic(participant, topicName_);
++    pub::Publisher pub(participant);
+     FakeDataWriterListener<Msg> writeListener;
+-    dds::core::status::StatusMask mask{dds::core::status::StatusMask::all()};
+-    DDSCXX_STD_IMPL::optional<dds::pub::DataWriter<Msg>> writer;
+-    EXPECT_NO_THROW(writer.emplace(pub, topic, writeQos, &writeListener, mask));
++
++    DDSCXX_STD_IMPL::optional<pub::DataWriter<Msg>> writer;
++    EXPECT_NO_THROW(writer.emplace(pub, topic, pub::qos::DataWriterQos(), &writeListener, core::status::StatusMask::all()));
+ 
+     // declare readers in multithreads
+     std::vector<std::thread> threads;
+-    for (uint32_t i = 0; i < readerCnt; i++) {
++    for (uint32_t i = 0; i < readerCount; i++) {
+         threads.emplace_back(std::thread([&participant, &topic] {
+             using namespace std::literals;
+-            dds::sub::Subscriber sub{participant};
+-            dds::sub::qos::DataReaderQos readQos{};
+-            FakeDataReaderListener<Msg> readListener;
+-            dds::core::status::StatusMask readMask{dds::core::status::StatusMask::none()};
+-            auto reader = dds::sub::DataReader<Msg>{sub, topic, readQos, &readListener, readMask};
++
++            sub::Subscriber sub(participant);
++            auto reader = sub::DataReader<Msg>(sub, topic);
+         }));
+     }
+ 
++    //killing the writer on which callbacks are made
++    writer->listener(nullptr, dds::core::status::StatusMask::none());
+     writer.reset();
+ 
+-    for (auto&& t : threads) {
+-        if (t.joinable()) {
+-            t.join();
++    //waiting for the reader threads to complete
++    while (threads.size()) {
++        for (auto it = threads.begin(); it != threads.end();) {
++            if (it->joinable()) {
++                it->join();
++                it = threads.erase(it);
++            } else {
++                it++;
++            }
+         }
+     }
+ }
+ 
+ // This function could cause assertation to false on exit
+-void multiWriterSingleReader([[maybe_unused]] uint32_t writerCount)
++void multiWriterSingleReader(uint32_t writerCount)
+ {
+     // declare reader
+-    dds::domain::DomainParticipant participant{0};
+-    dds::topic::Topic<Msg> topic(participant, topicName_);
++    domain::DomainParticipant participant(org::eclipse::cyclonedds::domain::default_id());
++    topic::Topic<Msg> topic(participant, topicName_);
+ 
+-    dds::sub::Subscriber sub{participant};
+-    dds::sub::qos::DataReaderQos readQos{};
++    sub::Subscriber sub(participant);
+     FakeDataReaderListener<Msg> readListener;
+-    dds::core::status::StatusMask readMask{dds::core::status::StatusMask::all()};
+-    DDSCXX_STD_IMPL::optional<dds::sub::DataReader<Msg>> reader;
+-    EXPECT_NO_THROW(reader.emplace(sub, topic, readQos, &readListener, readMask));
++    DDSCXX_STD_IMPL::optional<sub::DataReader<Msg>> reader;
++    EXPECT_NO_THROW(reader.emplace(sub, topic, sub::qos::DataReaderQos(), &readListener, core::status::StatusMask::all()));
+ 
+     // declare writers in multithreads
+     std::vector<std::thread> threads;
+@@ -145,19 +149,24 @@ void multiWriterSingleReader([[maybe_unused]] uint32_t writerCount)
+         threads.emplace_back(std::thread([&participant, &topic] {
+             using namespace std::literals;
+ 
+-            dds::pub::Publisher pub{participant};
+-            dds::pub::qos::DataWriterQos writeQos{};
+-            FakeDataWriterListener<Msg> writeListener;
+-            dds::core::status::StatusMask writeMask{dds::core::status::StatusMask::none()};
+-            dds::pub::DataWriter<Msg> writer(pub, topic, writeQos, &writeListener, writeMask);
++            pub::Publisher pub(participant);
++            pub::DataWriter<Msg> writer(pub, topic);
+         }));
+     }
+ 
++    //killing the reader on which callbacks are made
++    reader->listener(nullptr, dds::core::status::StatusMask::none());
+     reader.reset();
+ 
+-    for (auto&& t : threads) {
+-        if (t.joinable()) {
+-            t.join();
++    //waiting for the writer threads to complete
++    while (threads.size()) {
++        for (auto it = threads.begin(); it != threads.end();) {
++            if (it->joinable()) {
++                it->join();
++                it = threads.erase(it);
++            } else {
++                it++;
++            }
+         }
+     }
+ }

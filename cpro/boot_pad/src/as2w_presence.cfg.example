@@ -1,0 +1,15 @@
+{
+  "jobs": [{
+    "name": "param:as2w_presence",
+    "condition": "bootevent.boot.completed=true",
+    "cmds": ["start as2w_presence"]
+  }],
+  "services": [{
+    "name": "as2w_presence",
+    "path": ["/system/bin/sh", "/system/etc/as2w_presence.sh"],
+    "uid": "shell",
+    "gid": ["shell"],
+    "start-mode": "condition",
+    "once": 1
+  }]
+}
