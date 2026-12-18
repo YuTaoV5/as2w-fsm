@@ -1,5 +1,7 @@
 """Build the single unified world map: terrain playground + lab stairs (reads flat/src/as2w_terrain_lab.xml, writes flat/as2w_scene.xml)
-+ extra stair flights (12/16 cm class) + gravel road + conical ramps.
++ extra stair flights (12/16 cm class) + gravel road + conical ramps
++ 2026-12-18: wide-tread stairs (5 steps, riser 0.16 m, tread 0.70 m, width 2.0 m) at y=-10.2
+  and long stairs (9 steps, riser 0.15 m, tread 0.30 m, width 1.6 m) at y=-5.2.
 Reads the previous as2w_scene.xml and writes the new as2w_scene.xml.
 """
 import re
@@ -21,7 +23,9 @@ s = s.replace(anchor, anchor + "\n"
               '    <material name="gravelmat" rgba="0.36 0.34 0.32 1"/>\n'
               '    <material name="pebmat" rgba="0.62 0.58 0.52 1"/>\n'
               '    <material name="conemat" rgba="0.55 0.38 0.78 1"/>\n'
-              '    <material name="stairbmat" rgba="0.25 0.62 0.85 1"/>', 1)
+              '    <material name="stairbmat" rgba="0.25 0.62 0.85 1"/>\n'
+              '    <material name="widestairmat" rgba="0.16 0.74 0.60 1"/>\n'
+              '    <material name="longstairmat" rgba="0.88 0.40 0.72 1"/>', 1)
 
 # ---------------------------------------------------------------- 2) ground size
 old_ground = '<geom name="ground" type="plane" size="10 10 .1" material="gridmat" friction=".62 .005 .0001"/>'
@@ -101,6 +105,34 @@ def box(name, x, y, z, sx, sy, sz, mat, friction="1 0.005 0.0001", condim=4, sol
             % (name, x, y, z, sx, sy, sz, mat, friction, condim, solref))
 
 
+def ramp(name, x_top, z_top, x_bot, z_bot, y, half_w, mat, thickness=0.05):
+    """Down-ramp box descending in +x: top edge at (x_top, z_top) -> bottom at (x_bot, z_bot).
+
+    Same formula as the hand-tuned flightB/flightC ramps (top surface through both edges)."""
+    L = x_bot - x_top
+    H = z_top - z_bot
+    ang = float(np.arctan2(H, L))
+    sx = float(np.hypot(L, H) / 2.0)
+    cx = (x_top + x_bot) / 2.0 - thickness * np.sin(ang)
+    cz = (z_top + z_bot) / 2.0 - thickness * np.cos(ang)
+    return ('      <geom name="%s" type="box" pos="%.4f %.4f %.4f" euler="0 %.5f 0" size="%.5f %.4f %.3f" '
+            'material="%s" friction="1 0.005 0.0001" condim="4" solref="0.007 1"/>'
+            % (name, cx, y, cz, ang, sx, half_w, thickness, mat))
+
+
+def camera_xml(name, pos, target):
+    """Camera at pos looking at target (world up = +z), written as pos + xyaxes."""
+    pos = np.asarray(pos, float)
+    tgt = np.asarray(target, float)
+    f = tgt - pos
+    f /= max(1e-9, np.linalg.norm(f))
+    r = np.cross(f, np.array([0.0, 0.0, 1.0]))
+    r /= max(1e-9, np.linalg.norm(r))
+    u = np.cross(r, f)
+    return ('    <camera name="%s" pos="%.2f %.2f %.2f" xyaxes="%.3f %.3f %.3f %.3f %.3f %.3f"/>'
+            % (name, pos[0], pos[1], pos[2], r[0], r[1], r[2], u[0], u[1], u[2]))
+
+
 parts = []
 parts.append('    <!-- ===== unified world extras: stairs flights, gravel road, conical ramps ===== -->')
 parts.append('    <body name="stair_flights" pos="0 0 0">')
@@ -122,6 +154,41 @@ parts.append(box("flightC_platform", -7.90, -6.2, 0.16, 0.40, 0.8, 0.16, "stairb
 # down-ramp from platform top 0.32 at x=-7.5 to ground at x=-5.5 (run 2.0 m, 9.1 deg)
 parts.append('      <geom name="flightC_ramp" type="box" pos="-6.508 -6.2 0.1106" euler="0 0.15865 0" '
              'size="1.01272 0.8 0.05" material="stairbmat" friction="1 0.005 0.0001" condim="4" solref="0.007 1"/>')
+parts.append('    </body>')
+
+# ---- 2026-12-18: wide-tread stairs + long stairs ---------------------------------
+# Both are inside the P3 stair-expert training envelope (riser 0.10-0.20 m, tread
+# 0.30-0.90 m, width 1.6-4.0 m, n 2-9); the old lab stairs are 1.2 m wide (OOD).
+# 宽踏面楼梯 (wide-tread): y=-10.2, width 2.0 m (y -11.2..-9.2), ascend +x.
+#   x 2.5..6.0: 5 steps, riser 0.16 m, tread 0.70 m -> top 0.80 m; platform 6.0..6.8
+#   (0.8 m); down-ramp 6.8..9.8 (3.0 m, 14.9 deg). Clear of the obstacle strip
+#   (x 9..10.4, y -8.5..-6.9) and the south wall (y=-11.6).
+WV = dict(x0=2.5, y=-10.2, w=2.0, tread=0.70, riser=0.16, n=5, ramp=3.0)
+parts.append('    <body name="wide_stair" pos="0 0 0">')
+for i in range(1, WV["n"] + 1):
+    h = WV["riser"] * i
+    parts.append(box("wide_stair_step%d" % i, WV["x0"] + (i - 0.5) * WV["tread"], WV["y"],
+                     h / 2, WV["tread"] / 2, WV["w"] / 2, h / 2, "widestairmat"))
+_wtop = WV["riser"] * WV["n"]
+_wx_top = WV["x0"] + WV["n"] * WV["tread"]                       # 6.0
+parts.append(box("wide_stair_platform", _wx_top + 0.4, WV["y"], _wtop / 2, 0.4, WV["w"] / 2, _wtop / 2, "widestairmat"))
+parts.append(ramp("wide_stair_ramp", _wx_top + 0.8, _wtop, _wx_top + 0.8 + WV["ramp"], 0.0, WV["y"], WV["w"] / 2, "widestairmat"))
+parts.append('    </body>')
+
+# 长楼梯 (long stairs): y=-5.2, width 1.6 m (y -6.0..-4.4), ascend +x.
+#   x -4.2..-1.5: 9 steps, riser 0.15 m, tread 0.30 m -> top 1.35 m; platform -1.5..-0.7
+#   (0.8 m); down-ramp -0.7..3.3 (4.0 m, 18.6 deg). Clear of flight C (x -10..-5.5,
+#   y -7.0..-5.4), flight B (y -2.8..-1.2), lab stairs (y -3.6..-2.4) and sand (y +-1.2).
+LV = dict(x0=-4.2, y=-5.2, w=1.6, tread=0.30, riser=0.15, n=9, ramp=4.0)
+parts.append('    <body name="long_stair" pos="0 0 0">')
+for i in range(1, LV["n"] + 1):
+    h = LV["riser"] * i
+    parts.append(box("long_stair_step%d" % i, LV["x0"] + (i - 0.5) * LV["tread"], LV["y"],
+                     h / 2, LV["tread"] / 2, LV["w"] / 2, h / 2, "longstairmat"))
+_ltop = LV["riser"] * LV["n"]
+_lx_top = LV["x0"] + LV["n"] * LV["tread"]                       # -1.5
+parts.append(box("long_stair_platform", _lx_top + 0.4, LV["y"], _ltop / 2, 0.4, LV["w"] / 2, _ltop / 2, "longstairmat"))
+parts.append(ramp("long_stair_ramp", _lx_top + 0.8, _ltop, _lx_top + 0.8 + LV["ramp"], 0.0, LV["y"], LV["w"] / 2, "longstairmat"))
 parts.append('    </body>')
 
 # Conical ramps (圆锥斜坡)
@@ -167,6 +234,8 @@ parts.append('    <camera name="overview_lab" pos="4.2 -6.5 2.6" xyaxes="0.92 0.
 parts.append('    <camera name="overview_gravel" pos="0.0 3.2 3.4" xyaxes="1 0 0 0 0.46 0.888"/>')
 parts.append('    <camera name="overview_cones" pos="7.8 -2.2 4.8" xyaxes="1 0 0 0 0.596 0.803"/>')
 parts.append('    <camera name="overview_flights" pos="-8.5 -10.8 4.5" xyaxes="1 0 0 0 0.555 0.832"/>')
+parts.append(camera_xml("overview_wide_stair", (6.3, -15.0, 4.6), (6.3, -10.2, 0.45)))
+parts.append(camera_xml("overview_long_stair", (-0.6, -11.2, 5.6), (-0.6, -5.4, 0.70)))
 
 # insert before the first existing camera (keep lab stairs + old cameras order fine)
 cam_anchor = '<camera name="overview"'
@@ -188,4 +257,6 @@ open(OUT, "w", encoding="utf-8", newline="\n").write(s)
 root = ET.parse(OUT).getroot()
 geoms = root.findall(".//geom")
 print("written", OUT, "geoms:", len(geoms), "bytes:", len(s))
+print("new stairs: wide_stair x 2.5..9.8 y=-10.2 (5x0.16m, tread 0.70, width 2.0) | "
+      "long_stair x -4.2..3.3 y=-5.2 (9x0.15m, tread 0.30, width 1.6)")
 print("root children:", [c.tag for c in root][:8])

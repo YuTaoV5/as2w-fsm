@@ -1,0 +1,61 @@
+=== A) lab yaw offset at entry (x0=0.2,y=-2.96, v=1.08) ===
+lab yaw  +0                                OK   end=( 7.78,-2.51,0.46) up_min=0.92 zmax=1.02 xmax= 7.78 ymax=-2.51 trig=2 state=FLATWALK
+lab yaw  +5                                OK   end=( 7.66,-2.40,0.46) up_min=0.93 zmax=1.02 xmax= 7.66 ymax=-2.40 trig=2 state=FLATWALK
+lab yaw +10                                OK   end=( 7.54,-2.52,0.46) up_min=0.92 zmax=1.02 xmax= 7.54 ymax=-2.52 trig=2 state=FLATWALK
+lab yaw +15                                OK   end=( 7.45,-2.95,0.46) up_min=0.92 zmax=1.02 xmax= 7.45 ymax=-2.89 trig=2 state=FLATWALK
+lab yaw +20                                OK   end=( 6.33,-2.88,0.46) up_min=0.86 zmax=1.02 xmax= 6.33 ymax=-2.88 trig=2 state=FLATWALK
+lab yaw  -5                                OK   end=( 7.73,-3.00,0.46) up_min=0.92 zmax=1.02 xmax= 7.73 ymax=-2.90 trig=2 state=FLATWALK
+lab yaw -10                                OK   end=( 7.48,-3.02,0.46) up_min=0.92 zmax=1.02 xmax= 7.48 ymax=-2.90 trig=2 state=FLATWALK
+lab yaw -15                                OK   end=( 7.35,-2.73,0.46) up_min=0.92 zmax=1.02 xmax= 7.35 ymax=-2.73 trig=2 state=FLATWALK
+lab yaw -20                                OK   end=( 7.17,-2.72,0.46) up_min=0.92 zmax=1.02 xmax= 7.17 ymax=-2.72 trig=2 state=FLATWALK
+=== B) lab close starts (10-25 cm before first step) ===
+lab x0=0.35 yaw  +0                        OK   end=( 7.86,-3.12,0.46) up_min=0.93 zmax=1.02 xmax= 7.86 ymax=-2.96 trig=2 state=FLATWALK
+lab x0=0.35 yaw +10                        OK   end=( 7.76,-2.49,0.46) up_min=0.92 zmax=1.02 xmax= 7.76 ymax=-2.49 trig=2 state=FLATWALK
+lab x0=0.35 yaw -10                        OK   end=( 7.67,-3.18,0.46) up_min=0.92 zmax=1.02 xmax= 7.67 ymax=-2.92 trig=2 state=FLATWALK
+lab x0=0.55 yaw  +0                        OK   end=( 8.09,-3.05,0.46) up_min=0.92 zmax=1.02 xmax= 8.09 ymax=-2.92 trig=2 state=FLATWALK
+lab x0=0.55 yaw +10                        OK   end=( 8.03,-2.24,0.46) up_min=0.92 zmax=1.02 xmax= 8.03 ymax=-2.24 trig=2 state=FLATWALK
+lab x0=0.55 yaw -10                        OK   end=( 8.11,-2.67,0.46) up_min=0.92 zmax=1.02 xmax= 8.11 ymax=-2.67 trig=2 state=FLATWALK
+lab x0=0.65 yaw  +0                        OK   end=( 8.28,-2.99,0.46) up_min=0.92 zmax=1.02 xmax= 8.28 ymax=-2.91 trig=2 state=FLATWALK
+lab x0=0.65 yaw +10                        OK   end=( 5.51,-3.01,0.48) up_min=0.75 zmax=1.02 xmax= 5.51 ymax=-2.96 trig=1 state=FLATWALK
+lab x0=0.65 yaw -10                        OK   end=( 6.87,-2.60,0.46) up_min=0.90 zmax=1.02 xmax= 6.87 ymax=-2.60 trig=1 state=FLATWALK
+lab x0=0.75 yaw  +0                        OK   end=( 8.34,-2.95,0.46) up_min=0.92 zmax=1.02 xmax= 8.34 ymax=-2.90 trig=2 state=FLATWALK
+lab x0=0.75 yaw +10                        OK   end=( 7.44,-2.56,0.46) up_min=0.90 zmax=1.02 xmax= 7.44 ymax=-2.56 trig=1 state=FLATWALK
+lab x0=0.75 yaw -10                        OK   end=( 8.26,-2.42,0.46) up_min=0.92 zmax=1.02 xmax= 8.26 ymax=-2.42 trig=2 state=FLATWALK
+=== C) lab residual turn/strafe on approach (from x=-0.5,y=-3.0) ===
+v1.08 wz+0.3 0.4s then 0                   OK   end=( 7.91,-2.41,0.46) up_min=0.92 zmax=1.02 xmax= 7.91 ymax=-2.41 trig=2 state=FLATWALK
+v1.08 wz-0.3 0.4s then 0                   OK   end=( 7.88,-2.53,0.46) up_min=0.92 zmax=1.02 xmax= 7.88 ymax=-2.53 trig=2 state=FLATWALK
+v1.08 vy+0.2 0.5s then 0                   OK   end=( 7.93,-2.42,0.46) up_min=0.92 zmax=1.02 xmax= 7.93 ymax=-2.42 trig=2 state=FLATWALK
+v1.08 yaw -12                              OK   end=( 7.44,-2.60,0.46) up_min=0.92 zmax=1.02 xmax= 7.44 ymax=-2.60 trig=2 state=FLATWALK
+=== D) on the steps: release/reverse/turn/strafe (auto-complete to platform) ===
+lab 1.08 -> trigger@x>=1.10 -> release 0   OK   end=( 2.66,-3.00,0.97) up_min=0.92 zmax=1.02 xmax= 2.66 ymax=-2.96 trig=3 state=FLATWALK
+lab 1.08 -> trigger@x>=1.10 -> reverse -0.8 OK   end=( 2.66,-3.00,0.97) up_min=0.92 zmax=1.02 xmax= 2.66 ymax=-2.96 trig=3 state=FLATWALK
+lab 1.08 -> trigger@x>=1.10 -> turn wz -0.8 OK   end=( 2.67,-3.01,0.98) up_min=0.92 zmax=1.02 xmax= 2.67 ymax=-2.96 trig=3 state=FLATWALK
+lab 1.08 -> trigger@x>=1.10 -> strafe vy -0.4 OK   end=( 2.64,-3.00,0.97) up_min=0.92 zmax=1.02 xmax= 2.64 ymax=-2.96 trig=3 state=FLATWALK
+lab 1.08 -> trigger@x>=1.10 -> L2 0.44     OK   end=( 5.37,-2.82,0.51) up_min=0.92 zmax=1.02 xmax= 5.37 ymax=-2.82 trig=2 state=FLATWALK
+lab release @x>=2.6 (platform) -> stop     OK   end=( 2.72,-3.00,1.02) up_min=0.92 zmax=1.02 xmax= 2.85 ymax=-2.96 trig=2 state=FLATWALK
+=== E) slow climbs (auto lifts to 1.0 on steps) ===
+lab x0=0.55 v=0.44                         OK   end=( 6.49,-2.80,0.45) up_min=0.92 zmax=1.02 xmax= 6.49 ymax=-2.80 trig=2 state=FLATWALK
+lab x0=0.2 v=0.44 yaw +8                   OK   end=( 6.16,-2.80,0.45) up_min=0.92 zmax=1.02 xmax= 6.16 ymax=-2.80 trig=2 state=FLATWALK
+lab x0=0.2 v=0.3                           OK   end=( 4.95,-2.84,0.60) up_min=0.92 zmax=1.02 xmax= 4.95 ymax=-2.84 trig=2 state=FLATWALK
+=== F) flight B / C (start x=-11.2) ===
+flight y=-2.0 yaw  +0 v=1.0                OK   end=(-3.61,-1.48,0.46) up_min=0.97 zmax=0.68 xmax=-3.61 ymax=-1.48 trig=5 state=FLATWALK
+flight y=-2.0 yaw +10 v=1.0                OK   end=(-3.54,-2.82,0.46) up_min=0.98 zmax=0.68 xmax=-3.54 ymax=-1.95 trig=5 state=FLATWALK
+flight y=-2.0 yaw -10 v=1.0                OK   end=(-3.67,-1.55,0.46) up_min=0.95 zmax=0.68 xmax=-3.67 ymax=-1.55 trig=5 state=FLATWALK
+flight y=-2.0 v=0.44                       OK   end=(-4.75,-1.41,0.45) up_min=0.95 zmax=0.69 xmax=-4.75 ymax=-1.41 trig=6 state=FLATWALK
+flight y=-6.2 yaw  +0 v=1.0                OK   end=(-4.34,-6.01,0.42) up_min=0.88 zmax=0.78 xmax=-4.31 ymax=-5.87 trig=5 state=FLATWALK
+flight y=-6.2 yaw +10 v=1.0                OK   end=(-4.35,-5.85,0.46) up_min=0.97 zmax=0.76 xmax=-4.34 ymax=-5.83 trig=5 state=FLATWALK
+flight y=-6.2 yaw -10 v=1.0                OK   end=(-4.36,-5.91,0.47) up_min=0.97 zmax=0.75 xmax=-4.36 ymax=-5.85 trig=6 state=FLATWALK
+flight y=-6.2 v=0.44                       OK   end=(-4.69,-5.80,0.45) up_min=0.98 zmax=0.76 xmax=-4.69 ymax=-5.80 trig=4 state=FLATWALK
+=== G) old stone steps (+y, centre x=-4.2, from y=-0.6, now with down-ramp) ===
+stones yaw  +0 v=1.0                       OK   end=(-4.19, 4.54,0.57) up_min=0.97 zmax=0.76 xmax=-4.15 ymax=4.54 trig=5 state=FLATWALK
+stones yaw +10 v=1.0                       OK   end=(-4.11, 4.95,0.48) up_min=0.97 zmax=0.76 xmax=-4.11 ymax=4.95 trig=4 state=FLATWALK
+stones yaw -10 v=1.0                       OK   end=(-4.12, 4.59,0.56) up_min=0.97 zmax=0.76 xmax=-4.10 ymax=4.59 trig=4 state=FLATWALK
+stones v=0.6                               OK   end=(-4.21, 4.37,0.61) up_min=0.97 zmax=0.76 xmax=-4.16 ymax=4.37 trig=5 state=FLATWALK
+stones v=1.0 release @t=2.0 (on steps) -> auto OK   end=(-4.15, 4.83,0.50) up_min=0.97 zmax=0.76 xmax=-4.15 ymax=4.88 trig=5 state=FLATWALK
+=== H) flat driving not hijacked; obstacle strip moved away ===
+flat y=-1.5 x0=-3 fwd 1.0                  OK   end=( 2.88,-1.44,0.45) up_min=1.00 zmax=0.45 xmax= 2.88 ymax=-1.44 trig=0 state=FLATWALK
+flat y=-2.10 x0=-3 fwd 1.0                 OK   end=( 2.88,-2.04,0.45) up_min=1.00 zmax=0.45 xmax= 2.88 ymax=-2.04 trig=0 state=FLATWALK
+flat x=-7 y=-4 fwd 1.0                     OK   end=(-1.12,-3.94,0.45) up_min=1.00 zmax=0.45 xmax=-1.12 ymax=-3.94 trig=0 state=FLATWALK
+spawn -> past old obs2 spot (0.6,-1.6) fwd 1.0 OK   end=( 5.88,-1.54,0.45) up_min=1.00 zmax=0.45 xmax= 5.88 ymax=-1.54 trig=0 state=FLATWALK
+corridor y=-3 reversing from 0.5           OK   end=(-2.89,-3.13,0.45) up_min=1.00 zmax=0.45 xmax= 0.49 ymax=-2.99 trig=0 state=FLATWALK
+obstacle strip hit test: fwd 1.0 into obs2 new (9.6,-7.2) OK   end=(10.56,-4.03,0.45) up_min=0.90 zmax=0.52 xmax=10.56 ymax=-4.03 trig=0 state=FLATWALK

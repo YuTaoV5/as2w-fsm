@@ -1,0 +1,155 @@
+model_version: as2w-p3-stair-u11a-m40-20261217
+policy_file: policy.onnx
+model_sha256: bcf51c128bc07c39fa6a240225cb16dec73c022b8c4315ef16938481abdcd755
+observation_size: 486
+action_size: 16
+step_dt: 0.02
+joint_names:
+- FL_hip
+- FL_thigh
+- FL_calf
+- FR_hip
+- FR_thigh
+- FR_calf
+- RL_hip
+- RL_thigh
+- RL_calf
+- RR_hip
+- RR_thigh
+- RR_calf
+- FL_foot
+- FR_foot
+- RL_foot
+- RR_foot
+default_joint_pos:
+- -0.15
+- 0.6
+- -1.2
+- 0.15
+- 0.6
+- -1.2
+- -0.15
+- 0.6
+- -1.2
+- 0.15
+- 0.6
+- -1.2
+- 0
+- 0
+- 0
+- 0
+stiffness:
+- 55
+- 55
+- 55
+- 55
+- 55
+- 55
+- 55
+- 55
+- 55
+- 55
+- 55
+- 55
+- 0
+- 0
+- 0
+- 0
+damping:
+- 2
+- 2
+- 2
+- 2
+- 2
+- 2
+- 2
+- 2
+- 2
+- 2
+- 2
+- 2
+- 2
+- 2
+- 2
+- 2
+leg_action_ema_alpha: 0.6
+leg_action_ema_baked_in_onnx: true
+wheel_cap_baked_in_onnx: true
+wheel_action_cap_abs: 0.5813953
+clip_actions: baked in ONNX (+-100); controller does not re-apply EMA / cap / clip
+action_scale_leg: 0.25
+action_scale_wheel: 10.0
+option_a_enable: true
+option_a_limits:
+  front_swing_thigh: 1.2
+  front_swing_calf_min: -2.65
+  front_stance_thigh: 1.3
+  front_stance_calf_min: -2.72
+  rear_swing_thigh: 1.35
+  rear_swing_calf_min: -2.85
+  rear_stance_thigh: 1.4
+  rear_stance_calf_min: -2.9
+swing_proxy: wheel-bottom FK lift > 2.5 cm -> swing; else stance (conservative default
+  stance)
+proprio_dim: 24
+proprio_order:
+- slip4
+- blocked_dur4
+- tau_wheel4
+- lift_fk4
+- t_since_lift4
+- t_since_blocked4
+proprio_wheel_req: post-cap (10 * ONNX wheel output); U8/U9/U9b pre-cap checkpoints
+  NOT deployment candidates
+proprio_note: deploy builds features from previous-step ONNX wheel output + current
+  measured dq; 1-frame shift vs env (obs precedes action) - see README bench
+command_mode: stair
+e_yaw_limit: 1.0
+yaw_ref: 0.0
+vx_limit: 0.38
+vy_limit: 0.0
+wz_limit: 0.3
+command_vx: 0.32
+settle_steps: 30
+protection:
+  leg_speed_warn: 10.0
+  leg_speed_hard: 18.0
+  wheel_speed_warn: 10.0
+  wheel_speed_hard: 15.0
+  leg_torque_warn_frac: 0.5
+  leg_torque_hard_frac: 0.65
+  wheel_torque_warn: 10.0
+  wheel_torque_hard: 14.0
+  leg_step_warn: 0.2
+  leg_step_hard: 0.28
+  wheel_step_warn: 2.0
+  wheel_step_hard: 4.0
+  roll_warn: 12.0
+  roll_hard: 25.0
+  pitch_warn: 25.0
+  pitch_hard: 40.0
+  reversal_warn_s: 0.5
+  reversal_hard_s: 1.5
+  freespin_warn_s: 0.5
+  freespin_hard_s: 1.5
+  stuck_warn_s: 1.0
+  stuck_hard_s: 2.0
+  temp_warn: 65.0
+  temp_hard: 80.0
+  warn_confirm_s: 1.0
+  warn_confirm_count: 3
+  warn_derate_vx: 0.8
+  _leg_speed_note: policy leg_dq peaks 10-21 rad/s; 7/9 hard would false-trip. 10/18
+    + WARN log; calibrate with firmware stair-class table via 1217 low_capture replay
+l1_estop: STOP (damped hold kp0/kd2); latched until re-arm
+top_of_stairs: STOP via SensorState.top_request or --stair-cap-seconds backstop
+rollback: restore 1215v1 tree (v449/UP_LEGMODE14 m500 strategy 5); see README rollback
+candidate_status: 'PRIMARY: U11a m40; random 19/20 fall1, roll p95 23.4, cover 51/60,
+  S1 46/48, canon 8|8, real 8|4, replay 2/2 no-fall(3rd pending), fold 168.9/167.9,
+  kL 0%, near 0.633; NOT passing (a)-gates: empty 43/early 48%, clean 22%, RL clear
+  1.0, full 49%'
+role: primary
+deployed_on_robot: false
+arm64_build: pending deploy machine (apply deploy_patch/patch_tree_p3.py to 1216v3/1217
+  tree or 1215v1 base; cpro_build.sh)
+deps: ONNX Runtime + yaml-cpp (see deploy_patch/p3_stair/CMakeLists.txt)

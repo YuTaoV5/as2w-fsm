@@ -1,0 +1,29 @@
+new geoms: 18 | total geoms: 267
+--- new stair geoms: exact AABB (top z / x-range / y-range) ---
+  wide_stair_step1       top=0.160 x=[+2.50,+3.20] y=[-11.20,-9.20]
+  wide_stair_step2       top=0.320 x=[+3.20,+3.90] y=[-11.20,-9.20]
+  wide_stair_step3       top=0.480 x=[+3.90,+4.60] y=[-11.20,-9.20]
+  wide_stair_step4       top=0.640 x=[+4.60,+5.30] y=[-11.20,-9.20]
+  wide_stair_step5       top=0.800 x=[+5.30,+6.00] y=[-11.20,-9.20]
+  wide_stair_platform    top=0.800 x=[+6.00,+6.80] y=[-11.20,-9.20]
+  wide_stair_ramp        top=0.800 x=[+6.77,+9.80] y=[-11.20,-9.20]
+  long_stair_step1       top=0.150 x=[-4.20,-3.90] y=[-6.00,-4.40]
+  long_stair_step2       top=0.300 x=[-3.90,-3.60] y=[-6.00,-4.40]
+  long_stair_step3       top=0.450 x=[-3.60,-3.30] y=[-6.00,-4.40]
+  long_stair_step4       top=0.600 x=[-3.30,-3.00] y=[-6.00,-4.40]
+  long_stair_step5       top=0.750 x=[-3.00,-2.70] y=[-6.00,-4.40]
+  long_stair_step6       top=0.900 x=[-2.70,-2.40] y=[-6.00,-4.40]
+  long_stair_step7       top=1.050 x=[-2.40,-2.10] y=[-6.00,-4.40]
+  long_stair_step8       top=1.200 x=[-2.10,-1.80] y=[-6.00,-4.40]
+  long_stair_step9       top=1.350 x=[-1.80,-1.50] y=[-6.00,-4.40]
+  long_stair_platform    top=1.350 x=[-1.50,-0.70] y=[-6.00,-4.40]
+  long_stair_ramp        top=1.350 x=[-0.73,+3.30] y=[-6.00,-4.40]
+AABB overlaps with other geoms (exact for boxes & meshes; rbound for spheres/cones): none
+neighbour clearance: wide_stair y in [-11.20,-9.20] (flip pad y=-8.0; south wall inner y=-11.44); obstacle strip y>=-8.50, x 9.0..10.4 -> gap 0.70 m; long_stair x>=-4.20 vs flightC ramp end x=-5.50 -> gap 1.30 m
+--- P3 stair expert probe (NOT wired into FSM; package policy standalone) ---
+wide_stair x0=1.5            TOP  t_top=12.1 fall=None end=(+6.00,-10.64,1.25) up_min=0.93 zmax=1.25 y=[-10.64,-10.17]
+wide_stair x0=2.0            TOP  t_top=10.24 fall=None end=(+6.00,-10.68,1.24) up_min=0.94 zmax=1.25 y=[-10.68,-10.17]
+wide_stair x0=2.2            TOP  t_top=9.94 fall=None end=(+6.01,-10.78,1.25) up_min=0.93 zmax=1.25 y=[-10.81,-10.17]
+long_stair x0=-5.2           FAIL t_top=None fall=5.6 end=(-4.27,-6.34,0.37) up_min=0.40 zmax=0.65 y=[-6.34,-5.17]
+long_stair x0=-4.7           TOP  t_top=4.78 fall=None end=(-1.65,-5.40,1.72) up_min=0.89 zmax=1.72 y=[-5.40,-5.17]
+long_stair x0=-4.4           TOP  t_top=6.22 fall=None end=(-1.74,-5.56,1.73) up_min=0.84 zmax=1.73 y=[-5.56,-4.86]

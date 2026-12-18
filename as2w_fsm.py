@@ -24,7 +24,11 @@ Keys (type in the terminal, no Enter needed)
 Single unified world map: flat/as2w_scene.xml — flat/obstacle playground + lab
 4-step stairs (17/15/15/13 cm + platform + 3 m ramp) + extra stair flights
 (6/12/18->24 cm, 8/16/24->32 cm, small 10 cm stone steps) + gravel road
-(碎石子路) + 4 conical ramps (圆锥斜坡).  No map/scene switching.
+(碎石子路) + 4 conical ramps (圆锥斜坡) + 2026-12-18: wide-tread stairs
+(5 steps x 0.16 m, tread 0.70 m, width 2.0 m, at y=-9.3) and long stairs
+(9 steps x 0.15 m, tread 0.30 m, width 1.6 m, at y=-5.2) for the P3 stair-expert
+package / manual driving (NOT registered in v449 stair auto-assist).
+No map/scene switching.
 Flat policy: Y23 v449 (AS2W-v449-L28-D6 soft-gate, v449.onnx; --flat-policy v449|v448|v447|v446|v441|v439|v398|y22|y21|old).
 Mode switching (flat/stairs/slope/obstacle) is automatic inside the graph.
 v441..v448 run the raw graph (no heading assist, per package actual_runtime_flags);

@@ -40,6 +40,8 @@
     <material name="pebmat" rgba="0.62 0.58 0.52 1"/>
     <material name="conemat" rgba="0.55 0.38 0.78 1"/>
     <material name="stairbmat" rgba="0.25 0.62 0.85 1"/>
+    <material name="widestairmat" rgba="0.16 0.74 0.60 1"/>
+    <material name="longstairmat" rgba="0.88 0.40 0.72 1"/>
     <mesh name="real_ramp_solid_mesh" vertex="0.00 -0.60 0.00 0.00 0.60 0.00 0.00 -0.60 0.60 0.00 0.60 0.60 3.00 -0.60 0.00 3.00 0.60 0.00" face="0 2 3 0 3 1 0 1 5 0 5 4 0 4 2 1 3 5 2 4 5 2 5 3" />
     <mesh name="cone1_mesh" vertex="1.8000 0.0000 0.0000 1.7549 0.4005 0.0000 1.6217 0.7810 0.0000 1.4073 1.1223 0.0000 1.1223 1.4073 0.0000 0.7810 1.6217 0.0000 0.4005 1.7549 0.0000 0.0000 1.8000 0.0000 -0.4005 1.7549 0.0000 -0.7810 1.6217 0.0000 -1.1223 1.4073 0.0000 -1.4073 1.1223 0.0000 -1.6217 0.7810 0.0000 -1.7549 0.4005 0.0000 -1.8000 0.0000 0.0000 -1.7549 -0.4005 0.0000 -1.6217 -0.7810 0.0000 -1.4073 -1.1223 0.0000 -1.1223 -1.4073 0.0000 -0.7810 -1.6217 0.0000 -0.4005 -1.7549 0.0000 -0.0000 -1.8000 0.0000 0.4005 -1.7549 0.0000 0.7810 -1.6217 0.0000 1.1223 -1.4073 0.0000 1.4073 -1.1223 0.0000 1.6217 -0.7810 0.0000 1.7549 -0.4005 0.0000 0.0000 0.0000 0.4500" face="0 1 28 1 2 28 2 3 28 3 4 28 4 5 28 5 6 28 6 7 28 7 8 28 8 9 28 9 10 28 10 11 28 11 12 28 12 13 28 13 14 28 14 15 28 15 16 28 16 17 28 17 18 28 18 19 28 19 20 28 20 21 28 21 22 28 22 23 28 23 24 28 24 25 28 25 26 28 26 27 28 27 0 28 0 2 1 0 3 2 0 4 3 0 5 4 0 6 5 0 7 6 0 8 7 0 9 8 0 10 9 0 11 10 0 12 11 0 13 12 0 14 13 0 15 14 0 16 15 0 17 16 0 18 17 0 19 18 0 20 19 0 21 20 0 22 21 0 23 22 0 24 23 0 25 24 0 26 25 0 27 26" />
     <mesh name="cone2_mesh" vertex="1.4000 0.0000 0.0000 1.3649 0.3115 0.0000 1.2614 0.6074 0.0000 1.0946 0.8729 0.0000 0.8729 1.0946 0.0000 0.6074 1.2614 0.0000 0.3115 1.3649 0.0000 0.0000 1.4000 0.0000 -0.3115 1.3649 0.0000 -0.6074 1.2614 0.0000 -0.8729 1.0946 0.0000 -1.0946 0.8729 0.0000 -1.2614 0.6074 0.0000 -1.3649 0.3115 0.0000 -1.4000 0.0000 0.0000 -1.3649 -0.3115 0.0000 -1.2614 -0.6074 0.0000 -1.0946 -0.8729 0.0000 -0.8729 -1.0946 0.0000 -0.6074 -1.2614 0.0000 -0.3115 -1.3649 0.0000 -0.0000 -1.4000 0.0000 0.3115 -1.3649 0.0000 0.6074 -1.2614 0.0000 0.8729 -1.0946 0.0000 1.0946 -0.8729 0.0000 1.2614 -0.6074 0.0000 1.3649 -0.3115 0.0000 0.0000 0.0000 0.4000" face="0 1 28 1 2 28 2 3 28 3 4 28 4 5 28 5 6 28 6 7 28 7 8 28 8 9 28 9 10 28 10 11 28 11 12 28 12 13 28 13 14 28 14 15 28 15 16 28 16 17 28 17 18 28 18 19 28 19 20 28 20 21 28 21 22 28 22 23 28 23 24 28 24 25 28 25 26 28 26 27 28 27 0 28 0 2 1 0 3 2 0 4 3 0 5 4 0 6 5 0 7 6 0 8 7 0 9 8 0 10 9 0 11 10 0 12 11 0 13 12 0 14 13 0 15 14 0 16 15 0 17 16 0 18 17 0 19 18 0 20 19 0 21 20 0 22 21 0 23 22 0 24 23 0 25 24 0 26 25 0 27 26" />
@@ -200,6 +202,28 @@
       <geom name="flightC_step3" type="box" pos="-8.600 -6.200 0.120" size="0.150 0.800 0.120" material="stairbmat" friction="1 0.005 0.0001" condim="4" solref="0.007 1"/>
       <geom name="flightC_platform" type="box" pos="-7.900 -6.200 0.160" size="0.400 0.800 0.160" material="stairbmat" friction="1 0.005 0.0001" condim="4" solref="0.007 1"/>
       <geom name="flightC_ramp" type="box" pos="-6.508 -6.2 0.1106" euler="0 0.15865 0" size="1.01272 0.8 0.05" material="stairbmat" friction="1 0.005 0.0001" condim="4" solref="0.007 1"/>
+    </body>
+    <body name="wide_stair" pos="0 0 0">
+      <geom name="wide_stair_step1" type="box" pos="2.850 -10.200 0.080" size="0.350 1.000 0.080" material="widestairmat" friction="1 0.005 0.0001" condim="4" solref="0.007 1"/>
+      <geom name="wide_stair_step2" type="box" pos="3.550 -10.200 0.160" size="0.350 1.000 0.160" material="widestairmat" friction="1 0.005 0.0001" condim="4" solref="0.007 1"/>
+      <geom name="wide_stair_step3" type="box" pos="4.250 -10.200 0.240" size="0.350 1.000 0.240" material="widestairmat" friction="1 0.005 0.0001" condim="4" solref="0.007 1"/>
+      <geom name="wide_stair_step4" type="box" pos="4.950 -10.200 0.320" size="0.350 1.000 0.320" material="widestairmat" friction="1 0.005 0.0001" condim="4" solref="0.007 1"/>
+      <geom name="wide_stair_step5" type="box" pos="5.650 -10.200 0.400" size="0.350 1.000 0.400" material="widestairmat" friction="1 0.005 0.0001" condim="4" solref="0.007 1"/>
+      <geom name="wide_stair_platform" type="box" pos="6.400 -10.200 0.400" size="0.400 1.000 0.400" material="widestairmat" friction="1 0.005 0.0001" condim="4" solref="0.007 1"/>
+      <geom name="wide_stair_ramp" type="box" pos="8.2871 -10.2000 0.3517" euler="0 0.26060 0" size="1.55242 1.0000 0.050" material="widestairmat" friction="1 0.005 0.0001" condim="4" solref="0.007 1"/>
+    </body>
+    <body name="long_stair" pos="0 0 0">
+      <geom name="long_stair_step1" type="box" pos="-4.050 -5.200 0.075" size="0.150 0.800 0.075" material="longstairmat" friction="1 0.005 0.0001" condim="4" solref="0.007 1"/>
+      <geom name="long_stair_step2" type="box" pos="-3.750 -5.200 0.150" size="0.150 0.800 0.150" material="longstairmat" friction="1 0.005 0.0001" condim="4" solref="0.007 1"/>
+      <geom name="long_stair_step3" type="box" pos="-3.450 -5.200 0.225" size="0.150 0.800 0.225" material="longstairmat" friction="1 0.005 0.0001" condim="4" solref="0.007 1"/>
+      <geom name="long_stair_step4" type="box" pos="-3.150 -5.200 0.300" size="0.150 0.800 0.300" material="longstairmat" friction="1 0.005 0.0001" condim="4" solref="0.007 1"/>
+      <geom name="long_stair_step5" type="box" pos="-2.850 -5.200 0.375" size="0.150 0.800 0.375" material="longstairmat" friction="1 0.005 0.0001" condim="4" solref="0.007 1"/>
+      <geom name="long_stair_step6" type="box" pos="-2.550 -5.200 0.450" size="0.150 0.800 0.450" material="longstairmat" friction="1 0.005 0.0001" condim="4" solref="0.007 1"/>
+      <geom name="long_stair_step7" type="box" pos="-2.250 -5.200 0.525" size="0.150 0.800 0.525" material="longstairmat" friction="1 0.005 0.0001" condim="4" solref="0.007 1"/>
+      <geom name="long_stair_step8" type="box" pos="-1.950 -5.200 0.600" size="0.150 0.800 0.600" material="longstairmat" friction="1 0.005 0.0001" condim="4" solref="0.007 1"/>
+      <geom name="long_stair_step9" type="box" pos="-1.650 -5.200 0.675" size="0.150 0.800 0.675" material="longstairmat" friction="1 0.005 0.0001" condim="4" solref="0.007 1"/>
+      <geom name="long_stair_platform" type="box" pos="-1.100 -5.200 0.675" size="0.400 0.800 0.675" material="longstairmat" friction="1 0.005 0.0001" condim="4" solref="0.007 1"/>
+      <geom name="long_stair_ramp" type="box" pos="1.2840 -5.2000 0.6276" euler="0 0.32550 0" size="2.11084 0.8000 0.050" material="longstairmat" friction="1 0.005 0.0001" condim="4" solref="0.007 1"/>
     </body>
     <body name="cones" pos="0 0 0">
       <geom name="cone1" type="mesh" mesh="cone1_mesh" pos="7.80 2.20 0" material="conemat" friction="1 0.005 0.0001" condim="4" solref="0.007 1"/>
@@ -405,5 +429,7 @@
     <camera name="overview_gravel" pos="0.0 3.2 3.4" xyaxes="1 0 0 0 0.46 0.888"/>
     <camera name="overview_cones" pos="7.8 -2.2 4.8" xyaxes="1 0 0 0 0.596 0.803"/>
     <camera name="overview_flights" pos="-8.5 -10.8 4.5" xyaxes="1 0 0 0 0.555 0.832"/>
+    <camera name="overview_wide_stair" pos="6.30 -15.00 4.60" xyaxes="1.000 -0.000 0.000 0.000 0.654 0.756"/>
+    <camera name="overview_long_stair" pos="-0.60 -11.20 5.60" xyaxes="1.000 -0.000 0.000 0.000 0.645 0.764"/>
   </worldbody>
 <actuator><motor name="FL_hip" joint="FL_hip" ctrllimited="true" ctrlrange="-60 60" /><motor name="FL_thigh" joint="FL_thigh" ctrllimited="true" ctrlrange="-60 60" /><motor name="FL_calf" joint="FL_calf" ctrllimited="true" ctrlrange="-90 90" /><motor name="FL_foot" joint="FL_foot" ctrllimited="true" ctrlrange="-15 15" /><motor name="FR_hip" joint="FR_hip" ctrllimited="true" ctrlrange="-60 60" /><motor name="FR_thigh" joint="FR_thigh" ctrllimited="true" ctrlrange="-60 60" /><motor name="FR_calf" joint="FR_calf" ctrllimited="true" ctrlrange="-90 90" /><motor name="FR_foot" joint="FR_foot" ctrllimited="true" ctrlrange="-15 15" /><motor name="RL_hip" joint="RL_hip" ctrllimited="true" ctrlrange="-60 60" /><motor name="RL_thigh" joint="RL_thigh" ctrllimited="true" ctrlrange="-60 60" /><motor name="RL_calf" joint="RL_calf" ctrllimited="true" ctrlrange="-90 90" /><motor name="RL_foot" joint="RL_foot" ctrllimited="true" ctrlrange="-15 15" /><motor name="RR_hip" joint="RR_hip" ctrllimited="true" ctrlrange="-60 60" /><motor name="RR_thigh" joint="RR_thigh" ctrllimited="true" ctrlrange="-60 60" /><motor name="RR_calf" joint="RR_calf" ctrllimited="true" ctrlrange="-90 90" /><motor name="RR_foot" joint="RR_foot" ctrllimited="true" ctrlrange="-15 15" /></actuator></mujoco>

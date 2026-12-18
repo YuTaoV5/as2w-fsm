@@ -10,3 +10,5 @@
 - `real_course/`：实验室真实楼梯场景 `as2w_real_course.xml`（与 `flat/as2w_scene.xml` 内嵌的 lab_stairs 对应）
 - `migration_20261216/`：全局统一官方 mjlab 配置的迁移验证证据（统一模型/Sim/AnyMotion/翻旋转重调；AnyMotion 104 独立+in-world；**v449 楼梯/入口/石阶与部分 STUNT 未过门**；诊断脚本；归档分支 `unify-official-mjlab`）；结论见 `docs/global-unify-migrate-status-20261216.md`
 - `fsm_anymotion_split_20261216/`：**最终方案**（FSM 回原本体配置 + 官方 AnyMotion 独立长程脚本）验证日志：`verify_v441`、`test_flip_chain`、`test_stair_assist`（53 OK/0 FAIL）、`test_anymotion_long`（104/104 strict + 位置承接）、窗口 smoke；详见 `eval/fsm_anymotion_split_20261216/README.md`
+- `world_wide_long_stairs_20261218/`：2026-12-18 新场景（宽踏面楼梯 y=-10.2 + 长楼梯 y=-5.2）验证：精确 AABB/探针（P3 专家独立，未接入）、`test_flip_chain`（17 OK+1 故意 PASSIVE）、`test_stair_assist`（53 OK/0 FAIL）、`verify_v441`（与基线一致）、P3 新场景 GUI 日志
+- `p3_stair_20261217/`：P3 楼梯专家交付包（U11a m40/U10a m120）存档说明（未接入 FSM，用户 2026-12-18"先不替换"）；权重在 `policies/p3_stair_*`，文档在 `docs/p3-stair-handoff-20261217/`
