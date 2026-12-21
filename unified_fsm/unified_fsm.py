@@ -52,6 +52,7 @@ foot mesh 碰撞）。地形在静态子体 → 本 FSM 把 `sim.contact_scan()`
   `step()` 只读按键/摇杆、upright、时间与策略自身 obs；lane 表只在显式 reset_lane/--list-lanes 使用。
 """
 import argparse
+import csv
 import json
 import math
 import os
@@ -99,6 +100,42 @@ def chase_camera_state(base, yaw, yaw_s=None, dt=0.02):
             float(base[2]) + VIEW_CHASE["zoff"])
     return dict(azimuth=math.degrees(yaw_s), elevation=VIEW_CHASE["elev"], distance=VIEW_CHASE["dist"],
                 lookat=look, yaw_s=yaw_s)
+
+
+class TickLogger:
+    """Per-tick CSV logger for GUI (gamepad raw axes/command/buttons + stick + sim telemetry + camera).
+
+    One row per 20 ms control tick (plus pad button actions that arrived in that tick).  This is
+    the "手柄数据 + 仿真数据" session log; written ONLY for display/logging (never read by control).
+    """
+    cols = ["wall_time", "sim_t", "dt_loop", "state", "prev_state", "model", "lane",
+            "x", "y", "z", "yaw", "upright", "tilt", "vx", "vy",
+            "cmd_vx", "cmd_vy", "cmd_wz", "stick_vx", "stick_vy", "stick_wz",
+            "pad_connected", "src", "pad_vx", "pad_vy", "pad_wz",
+            "ax_lx", "ax_ly", "ax_rx", "ax_l2", "pad_actions",
+            "view_mode", "cam_az", "cam_el", "cam_dist", "router_up", "settle_left"]
+
+    def __init__(self, path):
+        self.path = str(path)
+        self.f = open(self.path, "w", newline="", encoding="utf-8")
+        self.w = csv.writer(self.f, lineterminator="\n")
+        self.w.writerow(self.cols)
+        self.f.flush()
+        self.rows = 0
+
+    def write(self, **v):
+        self.w.writerow([v.get(c, "") for c in self.cols])
+        self.rows += 1
+        if self.rows % 10 == 0:
+            self.f.flush()
+
+    def close(self):
+        try:
+            self.f.flush()
+            self.f.close()
+        except Exception:
+            pass
+        print("[log] wrote %d rows -> %s" % (self.rows, self.path), flush=True)
 
 
 DEFAULT_MODEL = "v454"
@@ -298,6 +335,7 @@ class UnifiedFSM:
         m = str(model).lower()
         self.model = "f160" if m in ("f160", "v", "f160walk") else ("v449" if m in ("v449", "v449walk") else "v454")
         self.stick = np.zeros(3)
+        self.last_cmd = (0.0, 0.0, 0.0)   # last command sent to the policy (logging only)
         self.state = "READY"
         self.lane = lane
         self.settle_left = 0
@@ -541,6 +579,7 @@ class UnifiedFSM:
     def step(self, stick=None):
         """One 20 ms control tick.  Reads keys/stick, body upright, time, and the selected model's obs only."""
         self.t += CTRL_DT
+        self.last_cmd = (0.0, 0.0, 0.0)
         if stick is not None:
             self.stick = np.asarray(stick, dtype=float)
         up = self._upright()
@@ -557,9 +596,11 @@ class UnifiedFSM:
                 # full W (1.2) -> v454 vx = self.fwd_max (0.60); reverse/strafe/turn keep full range.
                 vx = float(self.stick[0]) * (self.fwd_max / 1.2) if self.stick[0] > 0.0 else float(self.stick[0])
                 cmd = np.clip(np.array([vx, self.stick[1], self.stick[2]]), V449_LIMITS_LO, V449_LIMITS)
+                self.last_cmd = (float(cmd[0]), float(cmd[1]), float(cmd[2]))
                 self.v454.step(cmd)
             else:
                 cmd = np.clip(self.stick, V449_LIMITS_LO, V449_LIMITS)
+                self.last_cmd = (float(cmd[0]), float(cmd[1]), float(cmd[2]))
                 self.v449.step(cmd)
         elif self.state == "F160WALK":
             if self.settle_left > 0:
@@ -571,6 +612,7 @@ class UnifiedFSM:
                 if self.heading_gain > 0.0 and self.heading_ref is not None:
                     wz = float(np.clip(self.heading_gain * (self.heading_ref - self._yaw()), -self.heading_clip, self.heading_clip))
                 cmd = (vx, 0.0, wz)
+            self.last_cmd = (float(cmd[0]), float(cmd[1]), float(cmd[2]))
             self.f160.step(cmd)
         elif self.state == "PASSIVE":
             self._apply_passive()
@@ -586,7 +628,8 @@ class UnifiedFSM:
                     x=round(float(p[0]), 4), y=round(float(p[1]), 4), z=round(float(p[2]), 4),
                     yaw=round(self._yaw(), 4), upright=round(self._upright(), 4), tilt=round(float(self.sim.tilt_deg()), 2),
                     vx=round(float(vb[0]), 3), vy=round(float(vb[1]), 3), settle_left=int(self.settle_left),
-                    fwd_max=self.fwd_max, f160_fwd_max=self.f160_fwd_max)
+                    fwd_max=self.fwd_max, f160_fwd_max=self.f160_fwd_max,
+                    cmd=[round(float(c), 3) for c in self.last_cmd])
 
 
 def _parse_script(s):
@@ -632,6 +675,8 @@ def main():
     ap.add_argument("--headless", action="store_true")
     ap.add_argument("--view", default="chase", choices=list(VIEW_MODES),
                     help="GUI camera mode: chase = follow robot heading, robot bottom-center (default); free = old orbit view (mouse)")
+    ap.add_argument("--log-csv", default=None, help="GUI per-tick gamepad+sim CSV path (default: auto logs/gui_YYYYmmdd_HHMMSS.csv)")
+    ap.add_argument("--no-log", action="store_true", help="disable GUI per-tick CSV log")
     ap.add_argument("--no-gamepad", action="store_true", help="disable gamepad input (keyboard only)")
     ap.add_argument("--gamepad-dev", default=None, help="evdev device path (default: auto-detect DualSense/generic pad)")
     ap.add_argument("--gamepad-debug", action="store_true", help="print raw evdev events")
@@ -782,12 +827,25 @@ def main():
         threading.Thread(target=stdin_loop, daemon=True).start()
         print("[keys] type in THIS terminal (no Enter); the viewer window steals WASD", flush=True)
     print(f"[keys] scene env/world_f160.xml (legacy terrain + F160 robot)  state {fsm.state}", flush=True)
+    ticklog = None
+    if not args.no_log:
+        try:
+            log_path = args.log_csv or str(ROOT / "logs" / ("gui_%s.csv" % time.strftime("%Y%m%d_%H%M%S")))
+            os.makedirs(os.path.dirname(os.path.abspath(log_path)), exist_ok=True)
+            ticklog = TickLogger(log_path)
+            print("[log] 每拍手柄+仿真 CSV -> %s  (%d 列, 50 Hz: 手柄轴/指令/按键、stick、state/model/lane、x/y/z/yaw/upright/tilt、实际cmd、相机、router_up)" % (log_path, len(ticklog.cols)), flush=True)
+        except Exception as ex:
+            print("[log] disabled (%s)" % ex, flush=True)
+            ticklog = None
+    prev_state = fsm.state
     try:
         while win.is_running():
             t0 = time.time()
             now = time.time()
+            actions_now = []
             if gp is not None:
                 for act in gp.take_actions():
+                    actions_now.append(act)
                     if act == "camera":
                         toggle_view(now)
                     elif act == "stop":
@@ -814,10 +872,43 @@ def main():
                 win.cam.lookat[0] = float(p[0]); win.cam.lookat[1] = float(p[1]); win.cam.lookat[2] = float(p[2]) + 0.15
             win.sync()
             dt = time.time() - t0
+            if ticklog is not None:
+                ax = {}
+                if gp is not None:
+                    try:
+                        with gp.lock:
+                            ax = dict(gp.axes)
+                    except Exception:
+                        ax = {}
+                router = 0
+                if fsm.state == "FLATWALK":
+                    try:
+                        _pil = fsm.v454 if fsm.model == "v454" else fsm.v449
+                        router = int(float(_pil.memory[0]) > 0.5)
+                    except Exception:
+                        router = 0
+                ticklog.write(wall_time=time.strftime("%H:%M:%S") + ".%03d" % int((time.time() % 1) * 1000),
+                              sim_t=round(fsm.t, 3), dt_loop=round(dt_cam, 4), state=fsm.state, prev_state=prev_state,
+                              model=fsm.model, lane=fsm.lane, x=tel["x"], y=tel["y"], z=tel["z"], yaw=tel["yaw"],
+                              upright=tel["upright"], tilt=tel["tilt"], vx=tel["vx"], vy=tel["vy"],
+                              cmd_vx=tel["cmd"][0], cmd_vy=tel["cmd"][1], cmd_wz=tel["cmd"][2],
+                              stick_vx=round(float(fsm.stick[0]), 3), stick_vy=round(float(fsm.stick[1]), 3), stick_wz=round(float(fsm.stick[2]), 3),
+                              pad_connected=int(gp is not None and gp.connected()),
+                              src=("pad" if pc is not None else ("stick" if float(np.abs(fsm.stick).max()) > 0 else "")),
+                              pad_vx=round(float(pc[0]), 3) if pc is not None else "",
+                              pad_vy=round(float(pc[1]), 3) if pc is not None else "",
+                              pad_wz=round(float(pc[2]), 3) if pc is not None else "",
+                              ax_lx=ax.get(0, ""), ax_ly=ax.get(1, ""), ax_rx=ax.get(3, ""), ax_l2=ax.get(2, ""),
+                              pad_actions=";".join(actions_now), view_mode=view["mode"],
+                              cam_az=round(float(win.cam.azimuth), 2), cam_el=round(float(win.cam.elevation), 2), cam_dist=round(float(win.cam.distance), 2),
+                              router_up=router, settle_left=int(fsm.settle_left))
+                prev_state = fsm.state
             if dt < CTRL_DT:
                 time.sleep(CTRL_DT - dt)
     finally:
         vstate["stop"].set()
+        if ticklog is not None:
+            ticklog.close()
         if gp is not None:
             try:
                 gp.stop()

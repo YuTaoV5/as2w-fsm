@@ -13,10 +13,12 @@ Run on P3: cd /home/robot/unified_fsm && export PATH=/home/robot/venvs/mujoco/bi
            python tests/test_unified_fsm.py
 """
 import ast
+import csv
 import io
 import json
 import math
 import os
+import tempfile
 import subprocess
 import sys
 import tokenize
@@ -498,6 +500,39 @@ def test_camera():
                c0["azimuth"], c0["lookat"][0], c0["lookat"][1], c0["lookat"][2], c90["azimuth"], c1["yaw_s"], ys, cw["yaw_s"]))
 
 
+# ---------------------------------------------------------------- E4. per-tick log (telemetry cmd + TickLogger CSV)
+def test_logging(fsm):
+    fsm.reset_lane("flat"); fsm.request("v454")
+    t = fsm.step((1.2, 0, 0))
+    ok_v454 = abs(t["cmd"][0] - 0.6) < 1e-6 and abs(t["cmd"][1]) < 1e-9
+    fsm.reset_lane("flat"); fsm.request("f160")
+    t0 = fsm.step((1.2, 0, 0))
+    ok_settle = abs(t0["cmd"][0]) < 1e-9
+    for _ in range(30):
+        fsm.step((1.2, 0, 0))
+    t1 = fsm.step((1.2, 0, 0))
+    ok_f160 = abs(t1["cmd"][0] - 0.45) < 0.02
+    report("telemetry cmd: v454 full W -> 0.60; F160 settle=0 then 0.45", ok_v454 and ok_settle and ok_f160,
+           "v454 cmd=%s | F160 settle cmd=%s, post-settle cmd=%s" % (t["cmd"], t0["cmd"], t1["cmd"]))
+    fd, path = tempfile.mkstemp(suffix=".csv"); os.close(fd)
+    try:
+        tl = U.TickLogger(path)
+        tl.write(state="FLATWALK", x=1.23, y=-2.0, pad_vx=1.2, pad_actions="v454", ax_lx=128, ax_ly=0, cmd_vx=0.6, router_up=0)
+        tl.write(state="F160WALK", x=2.0, pad_actions="f160", pad_connected=1, upright=0.99, yaw=0.1)
+        tl.close()
+        rows = list(csv.DictReader(open(path, encoding="utf-8")))
+        hdr = set(rows[0].keys()) if rows else set()
+        need = {"state", "x", "y", "cmd_vx", "pad_vx", "ax_lx", "ax_ly", "pad_actions", "view_mode", "cam_az", "router_up", "upright", "yaw"}
+        ok = len(rows) == 2 and need <= hdr and rows[0]["x"] == "1.23" and rows[0]["pad_vx"] == "1.2" and rows[0]["pad_actions"] == "v454" and rows[1]["state"] == "F160WALK"
+        msg = "cols=%d rows=%d" % (len(hdr), len(rows))
+    finally:
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+    report("TickLogger CSV: gamepad axes/cmd/actions + sim telemetry columns, 2 rows", ok, msg)
+
+
 # ---------------------------------------------------------------- F. static audit
 FORBIDDEN = ["_stair_info", "_stair_context", "_stair_assist", "_f160_stair_trigger", "stair_locked", "zero_latch",
              "f160_arm", "approach", "F160STAIR", "F160_TOP", "F160_ENTRY_X", "F160_FIRST_X", "F160_KINDS",
@@ -618,6 +653,8 @@ if __name__ == "__main__":
     test_gamepad(fsm)
     print("=== E3. camera views (chase/free) ===")
     test_camera()
+    print("=== E4. per-tick log (telemetry cmd + TickLogger CSV) ===")
+    test_logging(fsm)
     print("=== F. static audit ===")
     test_static_audit()
     print("=== G. CLI smoke ===")

@@ -44,3 +44,12 @@
 - 附带修复：GLFW 窗口给字母键是大写（`W/A/S/D/Q/E/G`），`key_cb`/stdin 现在 `ch.lower()` 传给 `handle_key`（之前 GUI 窗口里这些键不生效；XTest 实按 W+D/Q 验证已生效 → `[model] -> v454 ... (stick W)`）。
 - 测试：`tests/test_unified_fsm.py` **57 OK / 0 FAIL**（新增 `test_camera`：az=狗头 yaw、lookat、平滑速率/收敛、±π 跨绕；gamepad PS=camera）。实测 P3：GUI 启动 `[view] mode=chase`、`[pad] connected ...`、0 error；XTest 按 `c` → `[view] -> free ... 当前 az=0 el=-27 dist=3.20`，再按 `c` → `[view] -> chase`；`3`+`W+Q` 行走/转弯 → 相机随动（截图）。
 - P3 GUI 当前：PID 2553818（默认 chase、lane spawn、READY、v454）；GitHub `main` + tag `unified-fsm-chase-view-20261221`。
+
+## 2026-12-21 晚（第六轮）：GUI 每拍「手柄数据 + 仿真数据」CSV 日志（默认自动落盘）
+
+用户："我刚刚手柄操控fsm的仿真log的日志有吗（手柄数据，仿真数据）"。
+- **如实**：用户 21:55 那次手柄操作**没有逐拍数据**（当时 GUI 只打事件级 gui.log）：事件日志显示 3 次 `[model] -> v454 ... (stick W)` → `[model] -> PASSIVE (upright<0.53 guard)` → `[lane] spawn ... READY`（约 21:55，之后 GUI 被关闭/退出，无 Traceback）。该事件日志已存 `eval/p3_gui_user_pad_attempts_2155.log`；逐拍手柄轴/仿真轨迹未记录，无法补回。
+- 新增 **TickLogger**（`unified_fsm.py`）：GUI 默认每 20 ms 写一行 CSV 到 `unified_fsm/logs/gui_YYYYmmdd_HHMMSS.csv`（`--log-csv PATH` 指定，`--no-log` 关闭；启动/关闭打印 `[log] ...` 与 `[log] wrote N rows`）；37 列：`wall_time, sim_t, dt_loop, state, prev_state, model, lane, x, y, z, yaw, upright, tilt, vx, vy, cmd_vx, cmd_vy, cmd_wz, stick_vx, stick_vy, stick_wz, pad_connected, src, pad_vx, pad_vy, pad_wz, ax_lx, ax_ly, ax_rx, ax_l2, pad_actions, view_mode, cam_az, cam_el, cam_dist, router_up, settle_left`。`telemetry` 增 `cmd`（该拍真实送入策略的指令：v454 满W→0.60、F160 settle 0→0.45、航向保持等）。
+- 验证（P3 虚拟手柄 `pad_sim_new.py`，`--gamepad-dev /dev/input/event22`，`--log-csv logs/test_pad_session.csv`）：**1320 行 / 37 列**；`pad_connected=1` 825 行；`src=pad` 188 拍；`pad_vx` 最大 1.2；`pad_actions` 记录 `triangle→f160, circle→stand, start→reset, square→v454, ps→camera, cross→stop, circle→stand`；状态覆盖 `(v454,FLATWALK) 314 / (v454,FACTORY_STAND) 595 / (v454,READY) 270 / (f160,F160WALK) 55 / (f160,FACTORY_STAND) 50 / (f160,READY) 36`；x 0→1.79 m，yaw −0.09..0.03；0 error。样本：`eval/p3_gui_pad_sim_session_sample.csv`、`eval/p3_gui_pad_sim_session.log`、`eval/p3_gui_pad_sim_vpad.log`。
+- 测试 `test_logging`：telemetry `cmd`（v454 满 W=0.60；F160 settle 0→0.45）与 `TickLogger` CSV 表头/写入 → **59 OK / 0 FAIL**。
+- P3：GUI 已重启（PID 2554840，真实 DualSense，chase，spawn READY），自动日志 `logs/gui_20261221_220028.csv`（启动 `[log] ... -> ...`；已存首段时间样本 `eval/p3_gui_live_session_start.csv`）。之后每次手柄操作都会逐拍记录（含手柄轴/指令/按键 + 仿真遥测 + 相机）。GitHub `main` + tag `unified-fsm-ticklog-20261221`。

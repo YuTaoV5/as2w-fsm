@@ -1,0 +1,13 @@
+[sudo] password for robot: DEVICE=/dev/input/event22
+[vpad] pre-idle 8.0 s
+[vpad] forward 2.0 s (LY=0 -> pad vx +1.2 -> v454 cmd 0.6)
+[vpad] forward + turn right 0.6 s (RX=200)
+[vpad] release stick 0.4 s
+[vpad] triangle -> F160 direct (settle+creep 1.0 s)
+[vpad] circle -> FACTORY_STAND
+[vpad] Start -> reset current lane READY
+[vpad] square -> v454 walk; forward 1.0 s
+[vpad] PS -> camera toggle (chase/free)
+[vpad] cross -> zero stick (v454 parks) 0.4 s; circle -> stand
+[vpad] hold 1.0 s
+[vpad] done
