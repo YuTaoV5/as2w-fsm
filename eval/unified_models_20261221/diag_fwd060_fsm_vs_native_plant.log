@@ -1,0 +1,153 @@
+=== plant=fsm FWD_VX=0.60 ===
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+[guard] fall detected -> PASSIVE
+lab yaw+0 d=4.4 -> PASSIVE end=(+1.94,-2.53,0.73) up_min=-0.15 up_end=0.08
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+lab yaw+0 d=4.6 -> FACTORY_STAND end=(+2.27,-3.11,1.05) up_min=0.89 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+lab yaw+10 d=4.4 -> FACTORY_STAND end=(+2.24,-2.78,1.05) up_min=0.88 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+lab yaw+10 d=4.6 -> FACTORY_STAND end=(+2.35,-2.77,1.05) up_min=0.88 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+lab yaw-10 d=4.4 -> FACTORY_STAND end=(+1.90,-3.40,0.97) up_min=0.90 up_end=0.96
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+lab yaw-10 d=4.6 -> FACTORY_STAND end=(+2.21,-3.41,1.05) up_min=0.90 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+wide d=8.8 -> FACTORY_STAND end=(+5.64,-9.98,1.25) up_min=0.92 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+wide d=9.0 -> FACTORY_STAND end=(+5.75,-9.97,1.25) up_min=0.92 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+wide+10 d=8.9 -> FACTORY_STAND end=(+5.71,-9.74,1.25) up_min=0.91 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+wide+10 d=9.1 -> FACTORY_STAND end=(+5.81,-9.73,1.25) up_min=0.91 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+long d=6.6 -> FACTORY_STAND end=(-1.32,-5.44,1.79) up_min=0.90 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+long d=6.8 -> FACTORY_STAND end=(-1.21,-5.43,1.79) up_min=0.90 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+long+10 d=6.7 -> FACTORY_STAND end=(-1.15,-5.10,1.80) up_min=0.90 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+long+10 d=6.9 -> FACTORY_STAND end=(-1.04,-5.09,1.80) up_min=0.90 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+[guard] fall detected -> PASSIVE
+flightB d=6.8 -> PASSIVE end=(-7.50,-2.10,0.42) up_min=-0.37 up_end=0.04
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+flightB d=7.0 -> FACTORY_STAND end=(-7.76,-1.58,0.69) up_min=0.87 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.65 d=6.0 -> FACTORY_STAND end=(-8.34,-6.17,0.68) up_min=0.89 up_end=0.95
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.65 d=6.2 -> FACTORY_STAND end=(-8.27,-6.17,0.69) up_min=0.89 up_end=0.97
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.65 d=6.4 -> FACTORY_STAND end=(-8.24,-6.16,0.69) up_min=0.89 up_end=0.98
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.65 d=6.6 -> FACTORY_STAND end=(-8.27,-6.18,0.68) up_min=0.89 up_end=0.97
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.65 d=6.8 -> FACTORY_STAND end=(-8.29,-6.23,0.68) up_min=0.89 up_end=0.96
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+[guard] fall detected -> PASSIVE
+C x0=-10.50 d=6.0 -> GETUP end=(-8.61,-5.18,0.18) up_min=-0.97 up_end=0.52
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.50 d=6.2 -> FACTORY_STAND end=(-8.30,-6.12,0.71) up_min=0.93 up_end=0.98
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.50 d=6.4 -> FACTORY_STAND end=(-8.33,-5.94,0.71) up_min=0.88 up_end=0.88
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.50 d=6.6 -> FACTORY_STAND end=(-8.36,-5.93,0.69) up_min=0.84 up_end=0.84
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.50 d=6.8 -> FACTORY_STAND end=(-7.99,-5.99,0.76) up_min=0.93 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.35 d=6.0 -> FACTORY_STAND end=(-8.27,-6.42,0.69) up_min=0.89 up_end=0.97
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.35 d=6.2 -> FACTORY_STAND end=(-8.23,-6.41,0.69) up_min=0.89 up_end=0.98
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.35 d=6.4 -> FACTORY_STAND end=(-8.32,-6.45,0.67) up_min=0.89 up_end=0.95
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.35 d=6.6 -> FACTORY_STAND end=(-8.52,-6.49,0.62) up_min=0.71 up_end=0.71
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+[guard] fall detected -> PASSIVE
+C x0=-10.35 d=6.8 -> PASSIVE end=(-8.82,-6.76,0.39) up_min=-0.69 up_end=-0.69
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.20 d=6.0 -> FACTORY_STAND end=(-8.53,-6.45,0.64) up_min=0.90 up_end=0.95
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.20 d=6.2 -> FACTORY_STAND end=(-8.52,-6.48,0.64) up_min=0.90 up_end=0.95
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.20 d=6.4 -> FACTORY_STAND end=(-8.53,-6.51,0.63) up_min=0.90 up_end=0.94
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.20 d=6.6 -> FACTORY_STAND end=(-8.59,-6.57,0.60) up_min=0.80 up_end=0.85
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.20 d=6.8 -> FACTORY_STAND end=(-8.60,-6.57,0.60) up_min=0.74 up_end=0.83
+=== plant=native FWD_VX=0.60 ===
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+lab yaw+0 d=4.4 -> FACTORY_STAND end=(+2.31,-2.95,1.04) up_min=0.89 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+lab yaw+0 d=4.6 -> FACTORY_STAND end=(+2.51,-2.94,1.03) up_min=0.89 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+lab yaw+10 d=4.4 -> FACTORY_STAND end=(+2.26,-2.62,1.05) up_min=0.87 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+lab yaw+10 d=4.6 -> FACTORY_STAND end=(+2.41,-2.55,1.03) up_min=0.87 up_end=0.99
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+lab yaw-10 d=4.4 -> FACTORY_STAND end=(+2.27,-3.30,1.05) up_min=0.90 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+lab yaw-10 d=4.6 -> FACTORY_STAND end=(+2.42,-3.29,1.04) up_min=0.90 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+wide d=8.8 -> FACTORY_STAND end=(+5.70,-9.91,1.25) up_min=0.92 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+wide d=9.0 -> FACTORY_STAND end=(+5.81,-9.90,1.25) up_min=0.92 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+wide+10 d=8.9 -> FACTORY_STAND end=(+5.77,-9.66,1.25) up_min=0.89 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+wide+10 d=9.1 -> FACTORY_STAND end=(+5.88,-9.65,1.25) up_min=0.89 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+long d=6.6 -> FACTORY_STAND end=(-1.19,-5.29,1.80) up_min=0.90 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+long d=6.8 -> FACTORY_STAND end=(-1.08,-5.29,1.80) up_min=0.90 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+[guard] fall detected -> PASSIVE
+long+10 d=6.7 -> PASSIVE end=(-0.63,-3.60,0.11) up_min=-0.99 up_end=-0.93
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+[guard] fall detected -> PASSIVE
+long+10 d=6.9 -> PASSIVE end=(-0.43,-3.54,0.16) up_min=-0.99 up_end=-0.53
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+[guard] fall detected -> PASSIVE
+flightB d=6.8 -> PASSIVE end=(-8.22,-0.94,0.18) up_min=-0.99 up_end=0.34
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+flightB d=7.0 -> FACTORY_STAND end=(-8.20,-1.76,0.65) up_min=0.94 up_end=0.96
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.65 d=6.0 -> FACTORY_STAND end=(-8.41,-6.00,0.72) up_min=0.89 up_end=0.99
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.65 d=6.2 -> FACTORY_STAND end=(-8.30,-5.99,0.71) up_min=0.89 up_end=0.98
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.65 d=6.4 -> FACTORY_STAND end=(-8.28,-5.96,0.69) up_min=0.89 up_end=0.97
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.65 d=6.6 -> FACTORY_STAND end=(-8.22,-5.84,0.72) up_min=0.89 up_end=0.95
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.65 d=6.8 -> FACTORY_STAND end=(-8.19,-5.84,0.72) up_min=0.89 up_end=0.96
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.50 d=6.0 -> FACTORY_STAND end=(-8.30,-6.10,0.69) up_min=0.93 up_end=0.96
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.50 d=6.2 -> FACTORY_STAND end=(-8.17,-5.92,0.73) up_min=0.93 up_end=0.96
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.50 d=6.4 -> FACTORY_STAND end=(-8.14,-5.94,0.72) up_min=0.93 up_end=0.97
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.50 d=6.6 -> FACTORY_STAND end=(-7.87,-6.01,0.76) up_min=0.93 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.50 d=6.8 -> FACTORY_STAND end=(-7.77,-5.99,0.76) up_min=0.93 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.35 d=6.0 -> FACTORY_STAND end=(-8.23,-5.82,0.72) up_min=0.92 up_end=0.94
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.35 d=6.2 -> FACTORY_STAND end=(-8.23,-6.01,0.70) up_min=0.92 up_end=0.99
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.35 d=6.4 -> FACTORY_STAND end=(-8.21,-6.02,0.70) up_min=0.92 up_end=0.99
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.35 d=6.6 -> FACTORY_STAND end=(-8.20,-5.85,0.72) up_min=0.92 up_end=0.93
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.35 d=6.8 -> FACTORY_STAND end=(-8.15,-5.85,0.72) up_min=0.92 up_end=0.95
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.20 d=6.0 -> FACTORY_STAND end=(-8.36,-5.88,0.68) up_min=0.89 up_end=0.93
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.20 d=6.2 -> FACTORY_STAND end=(-8.29,-5.89,0.69) up_min=0.89 up_end=0.97
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.20 d=6.4 -> FACTORY_STAND end=(-8.26,-5.73,0.72) up_min=0.89 up_end=0.92
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.20 d=6.6 -> FACTORY_STAND end=(-7.99,-5.81,0.76) up_min=0.89 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.20 d=6.8 -> FACTORY_STAND end=(-7.90,-5.78,0.76) up_min=0.89 up_end=1.00

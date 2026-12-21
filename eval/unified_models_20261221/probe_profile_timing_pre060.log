@@ -1,0 +1,72 @@
+=== lab x0=-0.3 yaw+10: drive sweep -> 8 ===
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+lab+10 drive=4.30 -> FACTORY_STAND end=(+1.62,-2.60,0.85) up_min=0.86 xmax=+1.83 zmax=0.88 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+[guard] fall detected -> PASSIVE
+lab+10 drive=4.40 -> PASSIVE end=(+1.58,-1.81,0.13) up_min=-0.98 xmax=+1.93 zmax=0.88 seen=['F160WALK', 'FACTORY_STAND', 'PASSIVE']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+[guard] fall detected -> PASSIVE
+lab+10 drive=4.50 -> GETUP end=(+1.61,-1.83,0.16) up_min=-0.99 xmax=+1.96 zmax=0.90 seen=['F160WALK', 'FACTORY_STAND', 'GETUP', 'PASSIVE']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+[guard] fall detected -> PASSIVE
+lab+10 drive=4.60 -> GETUP end=(+2.18,-1.79,0.20) up_min=-0.98 xmax=+2.18 zmax=0.90 seen=['F160WALK', 'FACTORY_STAND', 'GETUP', 'PASSIVE']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+[guard] fall detected -> PASSIVE
+lab+10 drive=4.70 -> GETUP end=(+2.30,-1.95,0.20) up_min=-0.97 xmax=+2.36 zmax=0.90 seen=['F160WALK', 'FACTORY_STAND', 'GETUP', 'PASSIVE']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+[guard] fall detected -> PASSIVE
+lab+10 drive=4.80 -> GETUP end=(+2.31,-1.92,0.16) up_min=-0.98 xmax=+2.41 zmax=0.90 seen=['F160WALK', 'FACTORY_STAND', 'GETUP', 'PASSIVE']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+[guard] tilt stop -> PASSIVE
+[guard] fall detected -> PASSIVE
+lab+10 drive=4.90 -> GETUP end=(+2.06,-1.72,0.32) up_min=-0.99 xmax=+2.29 zmax=0.90 seen=['F160WALK', 'FACTORY_STAND', 'GETUP', 'PASSIVE']
+=== lab yaw+10 no stop (drive=20 -> runs 9s) ===
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+[guard] tilt stop -> PASSIVE
+lab+10 nostop -> GETUP end=(+1.56,-1.94,0.09) up_min=-0.99 xmax=+2.24 zmax=0.90
+=== flightC profile: x0 sweep, drive sweep -> 8 ===
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.65 drive=4.6 -> FACTORY_STAND end=(-8.66,-6.08,0.63) up_min=0.89 xmax=-8.66 zmax=0.64 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.65 drive=5.2 -> FACTORY_STAND end=(-8.68,-6.11,0.64) up_min=0.89 xmax=-8.63 zmax=0.64 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+[guard] fall detected -> PASSIVE
+C x0=-10.65 drive=5.8 -> PASSIVE end=(-8.75,-5.23,0.17) up_min=-1.00 xmax=-8.59 zmax=0.70 seen=['F160WALK', 'FACTORY_STAND', 'PASSIVE']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.65 drive=6.4 -> FACTORY_STAND end=(-8.35,-6.00,0.70) up_min=0.89 xmax=-8.32 zmax=0.71 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+[guard] fall detected -> PASSIVE
+C x0=-10.65 drive=7.0 -> GETUP end=(-8.72,-5.17,0.23) up_min=-0.98 xmax=-8.26 zmax=0.71 seen=['F160WALK', 'FACTORY_STAND', 'GETUP', 'PASSIVE']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.50 drive=4.6 -> FACTORY_STAND end=(-8.66,-5.98,0.62) up_min=0.88 xmax=-8.66 zmax=0.64 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.50 drive=5.2 -> FACTORY_STAND end=(-8.68,-6.02,0.64) up_min=0.88 xmax=-8.63 zmax=0.64 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.50 drive=5.8 -> FACTORY_STAND end=(-8.67,-5.90,0.65) up_min=0.88 xmax=-8.56 zmax=0.69 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.50 drive=6.4 -> FACTORY_STAND end=(-8.27,-5.99,0.70) up_min=0.88 xmax=-8.23 zmax=0.70 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.50 drive=7.0 -> FACTORY_STAND end=(-7.98,-5.99,0.76) up_min=0.88 xmax=-7.98 zmax=0.76 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.35 drive=4.6 -> FACTORY_STAND end=(-8.65,-5.90,0.62) up_min=0.90 xmax=-8.65 zmax=0.64 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.35 drive=5.2 -> FACTORY_STAND end=(-8.62,-5.85,0.66) up_min=0.90 xmax=-8.56 zmax=0.69 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.35 drive=5.8 -> FACTORY_STAND end=(-8.35,-5.90,0.70) up_min=0.90 xmax=-8.30 zmax=0.70 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.35 drive=6.4 -> FACTORY_STAND end=(-8.21,-5.66,0.72) up_min=0.90 xmax=-8.13 zmax=0.72 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.35 drive=7.0 -> FACTORY_STAND end=(-7.92,-5.66,0.77) up_min=0.90 xmax=-7.92 zmax=0.77 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.20 drive=4.6 -> FACTORY_STAND end=(-8.63,-5.97,0.66) up_min=0.89 xmax=-8.58 zmax=0.69 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.20 drive=5.2 -> FACTORY_STAND end=(-8.33,-5.99,0.70) up_min=0.89 xmax=-8.31 zmax=0.70 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.20 drive=5.8 -> FACTORY_STAND end=(-8.23,-5.82,0.72) up_min=0.89 xmax=-8.15 zmax=0.72 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.20 drive=6.4 -> FACTORY_STAND end=(-7.95,-5.80,0.77) up_min=0.89 xmax=-7.95 zmax=0.77 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+C x0=-10.20 drive=7.0 -> FACTORY_STAND end=(-7.58,-5.61,0.75) up_min=0.89 xmax=-7.58 zmax=0.75 seen=['F160WALK', 'FACTORY_STAND']
+=== F160 zero/reverse stick with profile (from 8.0,-8.0) ===
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+reverse: name=F160WALK end=(+8.76,-7.95,0.49) up_min=0.69 up_end=0.69

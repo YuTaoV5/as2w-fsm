@@ -1,6 +1,6 @@
 [run] DISPLAY=:1  已关闭息屏/DPMS
 [run] 启动 as2w_fsm.py 
-[log] recording -> motion-20261221-170202.csv
+[log] recording -> motion-20261221-195306.csv
 [pad] Sony Interactive Entertainment DualSense Wireless Controller @ /dev/input/event19
 [pad] LX/LY=move(vx +1.2/-0.8, vy ±0.4)  RX=turn(wz ±0.8)  L2=fine(x0.4) | X=stop  O=stand  △=getup  □=walk | L1=sideflip  R1=backflip | D-pad: ↑jump ↓sit ←twist →shake | Select=passive  Start=reset  PS=stop | R2/R3/L3 unused
 [keys] 8=stand 1=getup 2=合一模型v449 v=合一模型F160(直行/上楼；8停) 3=sit 4=shake 5=twist 9=jump 6=backflip t=spin f=sideflip j=jump k=back360 l=left360 b=back450 n=front450 m=front450d g=stand2handstand h=handstand2stand o=hjump u=hjump2 p=l360dr 0=passive W/S=vx+1.2/-0.8 A/D=vy±0.4 Q/E=wz±0.8 (可组合,按 v398 能力满量程) space=stop R=reset  + 手柄DualSense(自动识别: 左摇杆走[满=+1.2/-0.8]/右摇杆转[满=±0.8]/L2慢速×0.4/X停/O站/△起身/□走/L1侧空翻/R1后空翻/方向键小动作)  鼠标左键拖动=旋转视角

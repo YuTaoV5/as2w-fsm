@@ -1,0 +1,61 @@
+=== (A) flightC start/vx sweep — FSM default plant, fixed loads ===
+C x0=-10.65      fsm      vx=0.45 top=False traverse=True top_t=None fall=8.64 end=(-8.54,-6.09) up_min=0.42 tilt=65.2 vx_med=+0.27 xmax=-8.21 | sw=[0.62, 0.76, 0.25, 0.2] A=0.09 B=0.26 both=0.58
+C x0=-10.65      fsm      vx=0.50 top=False traverse=True top_t=None fall=None end=(-6.49,-6.54) up_min=0.92 tilt=22.5 vx_med=+0.48 xmax=-6.49 | sw=[0.37, 0.66, 0.49, 0.21] A=0.08 B=0.44 both=0.39
+C x0=-10.65      fsm      vx=0.55 top=False traverse=True top_t=None fall=None end=(-6.51,-6.13) up_min=0.90 tilt=26.2 vx_med=+0.48 xmax=-6.51 | sw=[0.35, 0.52, 0.49, 0.38] A=0.09 B=0.32 both=0.51
+C x0=-10.65      fsm      vx=0.60 top=False traverse=True top_t=None fall=None end=(-8.30,-7.02) up_min=0.90 tilt=25.7 vx_med=+0.20 xmax=-8.20 | sw=[0.67, 0.76, 0.4, 0.21] A=0.10 B=0.20 both=0.64
+C x0=-10.65      fsm      vx=0.65 top=False traverse=True top_t=None fall=9.24 end=(-8.59,-6.93) up_min=0.44 tilt=64.2 vx_med=+0.16 xmax=-8.43 | sw=[0.7, 0.53, 0.63, 0.5] A=0.06 B=0.14 both=0.72
+C x0=-10.50      fsm      vx=0.45 top=False traverse=True top_t=None fall=None end=(-6.55,-5.67) up_min=0.90 tilt=26.2 vx_med=+0.46 xmax=-6.55 | sw=[0.4, 0.47, 0.49, 0.52] A=0.10 B=0.15 both=0.67
+C x0=-10.50      fsm      vx=0.50 top=False traverse=True top_t=None fall=None end=(-6.25,-5.58) up_min=0.89 tilt=26.8 vx_med=+0.50 xmax=-6.25 | sw=[0.36, 0.4, 0.56, 0.53] A=0.11 B=0.20 both=0.63
+C x0=-10.50      fsm      vx=0.55 top=False traverse=True top_t=None fall=None end=(-6.80,-5.99) up_min=0.89 tilt=27.0 vx_med=+0.46 xmax=-6.80 | sw=[0.46, 0.54, 0.47, 0.45] A=0.08 B=0.16 both=0.67
+C x0=-10.50      fsm      vx=0.60 top=False traverse=True top_t=None fall=None end=(-6.28,-6.51) up_min=0.90 tilt=26.4 vx_med=+0.48 xmax=-6.28 | sw=[0.39, 0.63, 0.56, 0.22] A=0.09 B=0.43 both=0.41
+C x0=-10.50      fsm      vx=0.65 top=False traverse=True top_t=None fall=None end=(-6.23,-5.83) up_min=0.91 tilt=24.0 vx_med=+0.49 xmax=-6.23 | sw=[0.36, 0.41, 0.51, 0.54] A=0.13 B=0.18 both=0.63
+C x0=-10.35      fsm      vx=0.45 top=False traverse=True top_t=None fall=None end=(-8.53,-6.51) up_min=0.76 tilt=40.1 vx_med=+0.14 xmax=-8.40 | sw=[0.76, 0.43, 0.7, 0.55] A=0.06 B=0.12 both=0.78
+C x0=-10.35      fsm      vx=0.50 top=False traverse=True top_t=None fall=None end=(-7.36,-6.11) up_min=0.89 tilt=27.2 vx_med=+0.33 xmax=-7.36 | sw=[0.57, 0.67, 0.41, 0.34] A=0.08 B=0.23 both=0.64
+C x0=-10.35      fsm      vx=0.55 top=False traverse=True top_t=None fall=None end=(-6.75,-6.51) up_min=0.92 tilt=23.4 vx_med=+0.44 xmax=-6.75 | sw=[0.52, 0.73, 0.51, 0.23] A=0.09 B=0.35 both=0.51
+C x0=-10.35      fsm      vx=0.60 top=False traverse=True top_t=None fall=None end=(-6.12,-6.15) up_min=0.91 tilt=24.3 vx_med=+0.49 xmax=-6.12 | sw=[0.36, 0.42, 0.54, 0.44] A=0.10 B=0.24 both=0.59
+C x0=-10.35      fsm      vx=0.65 top=False traverse=True top_t=None fall=None end=(-6.54,-6.49) up_min=0.90 tilt=26.1 vx_med=+0.46 xmax=-6.54 | sw=[0.46, 0.65, 0.55, 0.24] A=0.07 B=0.38 both=0.50
+C x0=-10.20      fsm      vx=0.45 top=False traverse=True top_t=None fall=None end=(-8.21,-7.35) up_min=0.81 tilt=35.5 vx_med=+0.14 xmax=-8.16 | sw=[0.7, 0.73, 0.51, 0.27] A=0.07 B=0.16 both=0.74
+C x0=-10.20      fsm      vx=0.50 top=False traverse=True top_t=None fall=7.48 end=(-8.73,-6.82) up_min=0.43 tilt=64.5 vx_med=+0.17 xmax=-8.46 | sw=[0.71, 0.5, 0.64, 0.51] A=0.11 B=0.13 both=0.73
+C x0=-10.20      fsm      vx=0.55 top=False traverse=True top_t=None fall=None end=(-6.52,-6.49) up_min=0.90 tilt=26.3 vx_med=+0.46 xmax=-6.52 | sw=[0.5, 0.69, 0.55, 0.24] A=0.08 B=0.36 both=0.51
+C x0=-10.20      fsm      vx=0.60 top=False traverse=True top_t=None fall=10.0 end=(-8.36,-7.15) up_min=0.44 tilt=63.6 vx_med=+0.14 xmax=-8.36 | sw=[0.76, 0.46, 0.66, 0.56] A=0.09 B=0.12 both=0.77
+C x0=-10.20      fsm      vx=0.65 top=False traverse=True top_t=None fall=7.7 end=(-7.48,-5.17) up_min=0.44 tilt=63.9 vx_med=+0.41 xmax=-7.44 | sw=[0.62, 0.54, 0.34, 0.54] A=0.29 B=0.14 both=0.53
+=== (B) plant ablation on flightC x0=-10.35 ===
+flightC          fsm      vx=0.45 top=False traverse=True top_t=None fall=None end=(-8.53,-6.51) up_min=0.76 tilt=40.1 vx_med=+0.14 xmax=-8.40 | sw=[0.76, 0.43, 0.7, 0.55] A=0.06 B=0.12 both=0.78
+flightC          fsm      vx=0.60 top=False traverse=True top_t=None fall=None end=(-6.12,-6.15) up_min=0.91 tilt=24.3 vx_med=+0.49 xmax=-6.12 | sw=[0.36, 0.42, 0.54, 0.44] A=0.10 B=0.24 both=0.59
+flightC          opts     vx=0.45 top=False traverse=True top_t=None fall=None end=(-6.25,-5.82) up_min=0.92 tilt=22.8 vx_med=+0.51 xmax=-6.25 | sw=[0.29, 0.24, 0.28, 0.18] A=0.14 B=0.29 both=0.21
+flightC          opts     vx=0.60 top=False traverse=True top_t=None fall=None end=(-6.72,-6.44) up_min=0.92 tilt=23.6 vx_med=+0.44 xmax=-6.72 | sw=[0.37, 0.26, 0.25, 0.13] A=0.20 B=0.25 both=0.20
+flightC          inertia  vx=0.45 top=False traverse=True top_t=None fall=None end=(-6.52,-5.60) up_min=0.91 tilt=24.6 vx_med=+0.46 xmax=-6.52 | sw=[0.29, 0.27, 0.27, 0.21] A=0.17 B=0.29 both=0.20
+flightC          inertia  vx=0.60 top=False traverse=True top_t=None fall=None end=(-6.37,-5.62) up_min=0.93 tilt=22.0 vx_med=+0.48 xmax=-6.37 | sw=[0.28, 0.27, 0.24, 0.2] A=0.18 B=0.30 both=0.19
+flightC          geom     vx=0.45 top=False traverse=True top_t=None fall=None end=(-6.52,-5.60) up_min=0.91 tilt=24.6 vx_med=+0.46 xmax=-6.52 | sw=[0.29, 0.27, 0.27, 0.21] A=0.17 B=0.29 both=0.20
+flightC          geom     vx=0.60 top=False traverse=True top_t=None fall=None end=(-6.37,-5.62) up_min=0.93 tilt=22.0 vx_med=+0.48 xmax=-6.37 | sw=[0.28, 0.27, 0.24, 0.2] A=0.18 B=0.30 both=0.19
+flightC          mass     vx=0.45 top=False traverse=True top_t=None fall=None end=(-6.77,-5.71) up_min=0.92 tilt=23.5 vx_med=+0.39 xmax=-6.77 | sw=[0.4, 0.16, 0.23, 0.24] A=0.29 B=0.24 both=0.15
+flightC          mass     vx=0.60 top=False traverse=True top_t=None fall=9.68 end=(-6.62,-5.18) up_min=0.43 tilt=64.3 vx_med=+0.41 xmax=-6.62 | sw=[0.44, 0.18, 0.26, 0.24] A=0.25 B=0.19 both=0.23
+flightC          masks    vx=0.45 top=False traverse=True top_t=None fall=None end=(-6.77,-5.71) up_min=0.92 tilt=23.5 vx_med=+0.39 xmax=-6.77 | sw=[0.4, 0.16, 0.23, 0.24] A=0.29 B=0.24 both=0.15
+flightC          masks    vx=0.60 top=False traverse=True top_t=None fall=9.68 end=(-6.62,-5.18) up_min=0.43 tilt=64.3 vx_med=+0.41 xmax=-6.62 | sw=[0.44, 0.18, 0.26, 0.24] A=0.25 B=0.19 both=0.23
+flightC          all      vx=0.45 top=False traverse=True top_t=None fall=None end=(-6.77,-5.71) up_min=0.92 tilt=23.5 vx_med=+0.39 xmax=-6.77 | sw=[0.4, 0.16, 0.23, 0.24] A=0.29 B=0.24 both=0.15
+flightC          all      vx=0.60 top=False traverse=True top_t=None fall=9.68 end=(-6.62,-5.18) up_min=0.43 tilt=64.3 vx_med=+0.41 xmax=-6.62 | sw=[0.44, 0.18, 0.26, 0.24] A=0.25 B=0.19 both=0.23
+=== (C) FSM key-v F160 with full-W=0.60: flightC (8 at top) ===
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+flightC x0=-10.65 drive=6.4 FWD_VX=0.60 -> end=(-8.25,-6.17,0.69) state=FACTORY_STAND up_min=0.89 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+flightC x0=-10.65 drive=6.6 FWD_VX=0.60 -> end=(-8.27,-6.18,0.68) state=FACTORY_STAND up_min=0.89 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+flightC x0=-10.65 drive=6.8 FWD_VX=0.60 -> end=(-8.28,-6.23,0.67) state=FACTORY_STAND up_min=0.89 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+flightC x0=-10.50 drive=6.4 FWD_VX=0.60 -> end=(-8.35,-5.92,0.70) state=FACTORY_STAND up_min=0.84 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+flightC x0=-10.50 drive=6.6 FWD_VX=0.60 -> end=(-8.36,-5.93,0.69) state=FACTORY_STAND up_min=0.84 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+flightC x0=-10.50 drive=6.8 FWD_VX=0.60 -> end=(-8.00,-5.99,0.76) state=FACTORY_STAND up_min=0.93 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+flightC x0=-10.35 drive=6.4 FWD_VX=0.60 -> end=(-8.32,-6.45,0.68) state=FACTORY_STAND up_min=0.89 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+flightC x0=-10.35 drive=6.6 FWD_VX=0.60 -> end=(-8.52,-6.49,0.62) state=FACTORY_STAND up_min=0.71 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+flightC x0=-10.35 drive=6.8 FWD_VX=0.60 -> end=(-8.76,-6.76,0.42) state=FACTORY_STAND up_min=-0.27 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+flightC x0=-10.20 drive=6.4 FWD_VX=0.60 -> end=(-8.55,-6.52,0.63) state=FACTORY_STAND up_min=0.90 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+flightC x0=-10.20 drive=6.6 FWD_VX=0.60 -> end=(-8.59,-6.57,0.60) state=FACTORY_STAND up_min=0.80 seen=['F160WALK', 'FACTORY_STAND']
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+flightC x0=-10.20 drive=6.8 FWD_VX=0.60 -> end=(-8.59,-6.56,0.59) state=FACTORY_STAND up_min=0.74 seen=['F160WALK', 'FACTORY_STAND']

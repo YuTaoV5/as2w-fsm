@@ -1,3 +1,5 @@
+> **2026-12-21 晚二次更新（诊断后）**：本文下方"F160 实测 / 0.45 映射 / flightC 不支持 / FSM 默认物理档"等数值为**修复前**版本。后续发现并修复了 `_wheel_loads` 漏静态楼梯体的 bug、给 F160WALK 加 F160 物理合同档（5 ms implicitfast/elliptic/impratio10）、满 W 映射改 0.60；现：`test_unified_models.py` **24 OK / 0 FAIL**，F160 键 v+W(0.60)+8 可上 **lab/wide/long/flightB/flightC**，trot 恢复。完整根因/证据/新数值见 **`docs/f160-fsm-gap-analysis-20261221.md`**（现行）；本文保留为第一阶段记录。
+
 # 移除场景自动逻辑；F160 作为第二个「合一模型」，按键切换（2026-12-21 晚，SIM_ONLY）
 
 > 用户："严格不允许代码出现 approach 对正/居中 自动识别场景等等非本体可观测的东西放入状态机 … 看下上游仓库，将F160并入到合一模型中作为新的合一模型，然后当前直接做按键切换合一模型"

@@ -1,0 +1,20 @@
+=== lab x0=-0.3 yaw+10 (narrow 1.2 m, 17/15/15/13, platform 0.7) ===
+lab+10     fsm      end=(+3.63,-2.72,0.82) up_min=0.88 tilt=28.9 xmax=+3.63 zmax=1.02 top=True fall=None | sw=[0.25, 0.54, 0.58, 0.32] A=0.07 B=0.42 both=0.38
+lab+10     opts     end=(+2.85,-2.34,0.85) up_min=0.78 tilt=38.5 xmax=+2.85 zmax=1.01 top=True fall=None | sw=[0.51, 0.28, 0.22, 0.34] A=0.23 B=0.11 both=0.33
+lab+10     inertia  end=(+2.97,-2.18,0.74) up_min=0.44 tilt=63.9 xmax=+2.97 zmax=1.02 top=True fall=6.6000000000000005 | sw=[0.51, 0.22, 0.32, 0.31] A=0.22 B=0.14 both=0.32
+lab+10     geom     end=(+2.97,-2.17,0.74) up_min=0.41 tilt=65.7 xmax=+2.97 zmax=1.02 top=True fall=6.5600000000000005 | sw=[0.51, 0.22, 0.34, 0.3] A=0.20 B=0.14 both=0.33
+lab+10     mass     end=(+1.80,-2.26,0.71) up_min=0.38 tilt=67.6 xmax=+1.80 zmax=0.88 top=False fall=4.98 | sw=[0.53, 0.38, 0.13, 0.29] A=0.21 B=0.10 both=0.34
+lab+10     masks    end=(+1.80,-2.26,0.71) up_min=0.38 tilt=67.6 xmax=+1.80 zmax=0.88 top=False fall=4.98 | sw=[0.53, 0.38, 0.13, 0.29] A=0.21 B=0.10 both=0.34
+lab+10     all      end=(+1.80,-2.26,0.71) up_min=0.38 tilt=67.6 xmax=+1.80 zmax=0.88 top=False fall=4.98 | sw=[0.53, 0.38, 0.13, 0.29] A=0.21 B=0.10 both=0.34
+=== flightC x0=-10.35 (8/16/24, gap .15, platform .8) ===
+flightC    fsm      end=(-8.44,-6.49,0.60) up_min=0.92 tilt=22.6 xmax=-8.44 zmax=0.63 top=False fall=None | sw=[0.68, 0.61, 0.56, 0.4] A=0.09 B=0.17 both=0.68
+flightC    opts     end=(-7.88,-5.95,0.73) up_min=0.92 tilt=22.8 xmax=-7.88 zmax=0.74 top=False fall=None | sw=[0.42, 0.36, 0.12, 0.24] A=0.21 B=0.15 both=0.29
+flightC    inertia  end=(-8.04,-5.91,0.72) up_min=0.91 tilt=24.6 xmax=-8.04 zmax=0.72 top=False fall=None | sw=[0.42, 0.37, 0.15, 0.27] A=0.25 B=0.19 both=0.26
+flightC    geom     end=(-8.04,-5.91,0.72) up_min=0.91 tilt=24.6 xmax=-8.04 zmax=0.72 top=False fall=None | sw=[0.42, 0.37, 0.15, 0.27] A=0.25 B=0.19 both=0.26
+flightC    mass     end=(-8.23,-6.01,0.66) up_min=0.92 tilt=23.5 xmax=-8.23 zmax=0.70 top=False fall=None | sw=[0.55, 0.17, 0.13, 0.33] A=0.41 B=0.12 both=0.17
+flightC    masks    end=(-8.23,-6.01,0.66) up_min=0.92 tilt=23.5 xmax=-8.23 zmax=0.70 top=False fall=None | sw=[0.55, 0.17, 0.13, 0.33] A=0.41 B=0.12 both=0.17
+flightC    all      end=(-8.23,-6.01,0.66) up_min=0.92 tilt=23.5 xmax=-8.23 zmax=0.70 top=False fall=None | sw=[0.55, 0.17, 0.13, 0.33] A=0.41 B=0.12 both=0.17
+=== lab yaw 0 (reference) ===
+lab0       fsm      end=(+3.03,-3.02,0.94) up_min=0.89 tilt=27.4 xmax=+3.03 zmax=1.02 top=True fall=None | sw=[0.29, 0.67, 0.55, 0.19] A=0.06 B=0.51 both=0.30
+lab0       opts     end=(+3.10,-2.89,0.92) up_min=0.88 tilt=28.2 xmax=+3.10 zmax=1.02 top=True fall=None | sw=[0.26, 0.22, 0.31, 0.13] A=0.13 B=0.31 both=0.15
+lab0       all      end=(+3.05,-2.95,0.93) up_min=0.89 tilt=27.4 xmax=+3.05 zmax=1.02 top=True fall=None | sw=[0.29, 0.2, 0.31, 0.14] A=0.15 B=0.29 both=0.15

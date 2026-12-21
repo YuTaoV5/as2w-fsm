@@ -5,11 +5,15 @@ no stair/scene recognition, no auto handover, no world-position gates):
   * v449  : 合一模型 v449 (default; 342 obs + memory 4; flat/steer/reverse/slope/stairs; kd1)
   * F160  : 合一模型 F160 (v453 F160; 342 obs; forward/up-stairs only; kp55/kd2 wheel)
 Keys/Labels: 2 / FLATWALK -> v449;  v / R3 / F160WALK -> F160;  8 -> FACTORY_STAND.
-F160 model contract: 30 zero-command settle on entry; stick vx 0..1.2 -> F160 vx 0..0.45;
+F160 model contract: 30 zero-command settle on entry; stick vx 0..1.2 -> F160 vx 0..0.60;
 vy/wz not sent (F160 cannot strafe/turn/reverse in the FSM world); body-yaw heading hold
 wz=clip(1.0*(entry_yaw - yaw), +-0.6) (IMU yaw only; --no-f160-heading-hold disables).
 F160 has no zero-command stop (creeps ~0.47 m/s): stop with 8 (FS; stable at stair tops)
 or 2 (v449 holds at zero).
+Physics profile: F160WALK switches model.opt to the F160 eval contract (5 ms implicitfast,
+elliptic, impratio 10) and restores the FSM default (1.25 ms Euler) on leaving
+(--f160-plant fsm forces FSM default for F160).  Wheel contact loads count wheel vs ALL
+terrain (world + static stair bodies; robot self-contacts excluded) -- fixed 2026-12-21.
 
 Run on P3: cd /home/robot/as2w_fsm && export PATH=/home/robot/venvs/mujoco/bin:$PATH
            python tests/test_unified_models.py
@@ -133,18 +137,19 @@ TOPS = {
 def test_f160_stairs():
     """F160 key -> W forward/up -> 8 at top: state must hand over to FS and stand on plateau."""
     runs = [
-        # drive = press 8 just after the top (F160 top: lab ~4.5s, wide ~9.1s, long ~6.5s,
-        # flightB ~6.6s, flightC ~6.9s from these starts); the state machine has no top detection.
-        ("lab", -0.3, -3.0, 0.0, 4.65),
-        ("lab", -0.3, -3.0, 10.0, 4.85),
-        ("lab", -0.3, -3.0, -10.0, 4.85),
-        ("wide", 1.2, -10.2, 0.0, 9.35),
-        ("wide", 1.2, -10.2, 10.0, 9.55),
-        ("long", -5.5, -5.2, 0.0, 6.75),
-        ("long", -5.5, -5.2, 10.0, 6.95),
-        ("flightB", -10.65, -2.0, 0.0, 6.85),
-        # flightC intentionally NOT asserted: F160 is start/pose sensitive there and v449 raw
-        # falls too (auto assist removed); see docs/unified-models-key-switch-20261221.md.
+        # drive = press 8 just after the top (the state machine has no top detection; timing is
+        # the user's job).  Times are from timing sweeps with the native F160 plant profile +
+        # full-W=0.60; e.g. flightC at x0=-10.2..-10.65 is accepted for drives 5.8-7.0 s.
+        ("lab", -0.3, -3.0, 0.0, 4.50),
+        ("lab", -0.3, -3.0, 10.0, 4.50),
+        ("lab", -0.3, -3.0, -10.0, 4.50),
+        ("wide", 1.2, -10.2, 0.0, 8.90),
+        ("wide", 1.2, -10.2, 10.0, 8.90),
+        ("long", -5.5, -5.2, 0.0, 6.40),
+        ("long", -5.5, -5.2, 10.0, 6.30),
+        ("flightB", -10.65, -2.0, 0.0, 7.20),
+        ("flightC", -10.50, -6.2, 0.0, 6.60),
+        ("flightC", -10.35, -6.2, 0.0, 6.20),
     ]
     for name, x0, y0, yaw, drive in runs:
         top_h, xmin, ramp_x, yc, half = TOPS[name]
@@ -163,10 +168,10 @@ def test_f160_stairs():
 def test_f160_to_v449():
     """F160 at top -> key 2 (v449 model, zero stick): holds position, no fall."""
     ev = [(0.02, "req", "F160WALK"), (0.02, "cmd", (1.2, 0.0, 0.0)),
-          (5.2, "req", "FLATWALK"), (5.2, "cmd", (0.0, 0.0, 0.0))]
-    r = run_fsm(-0.3, -3.0, 0.0, ev, 7.7)
+          (4.5, "req", "FLATWALK"), (4.5, "cmd", (0.0, 0.0, 0.0))]
+    r = run_fsm(-0.3, -3.0, 0.0, ev, 7.0)
     p = r["end"]
-    moved = abs(p[0] - r["xs"][int(5.2 / 0.02)])
+    moved = abs(p[0] - r["xs"][int(4.5 / 0.02)])
     ok = (r["name"] == "FLATWALK" and "F160WALK" in r["seen"] and r["up_min"] > 0.80
           and r["up_end"] > 0.95 and p[2] > 0.95 and moved < 0.35)
     report("F160 top -> key 2 (v449) zero stick holds", ok,
@@ -191,8 +196,9 @@ def test_f160_flat():
     ev = [(0.02, "req", "F160WALK"), (0.02, "cmd", (-0.8, 0.0, 0.0))]
     r = run_fsm(8.0, -8.0, 0.0, ev, 2.5)
     p = r["end"]; dx = p[0] - 8.0
-    report("F160 reverse stick: no reverse (clamped), stable", r["name"] == "F160WALK" and r["up_min"] > 0.9 and dx > -0.05,
-           "dx=%+.2f (forward creep, not reverse) up_min=%.2f" % (dx, r["up_min"]))
+    # native physics profile: zero/reverse stick creeps forward with wobble (up_min ~0.69) but does not fall
+    report("F160 reverse stick: no reverse (clamped), no fall", r["name"] == "F160WALK" and r["up_min"] > 0.55 and dx > -0.05 and r["up_end"] > 0.55,
+           "dx=%+.2f (forward creep, not reverse) up_min=%.2f up_end=%.2f" % (dx, r["up_min"], r["up_end"]))
     # turn stick: no yaw change (F160 cannot turn) & stable
     ev = [(0.02, "req", "F160WALK"), (0.02, "cmd", (0.0, 0.0, 0.8))]
     r = run_fsm(6.0, -8.0, 0.0, ev, 2.5)
@@ -231,6 +237,21 @@ def test_v449_raw():
               and max(r["zs"]) > top_h + 0.30 and max(r["xs"]) > (TOPS[name][1] + 0.4))
         report("v449 raw (no assist) %s W=1.2" % name, ok,
                "xmax=%+.2f zmax=%.2f up_min=%.2f state=%s" % (max(r["xs"]), max(r["zs"]), r["up_min"], r["name"]))
+
+
+def test_plant_profile():
+    """F160WALK uses the F160 eval physics profile; leaving restores the FSM default."""
+    r = run_fsm(4.8, -8.0, 0.0, [(0.02, "req", "F160WALK")], 0.4)
+    o = r["sim"].model.opt
+    inside = (abs(o.timestep - 0.005) < 1e-9 and int(o.integrator) == 3 and int(o.cone) == 1 and abs(o.impratio - 10.0) < 1e-9
+              and r["name"] == "F160WALK")
+    r2 = run_fsm(4.8, -8.0, 0.0, [(0.02, "req", "F160WALK"), (0.20, "req", "FACTORY_STAND")], 0.6)
+    o2 = r2["sim"].model.opt
+    back = (abs(o2.timestep - 0.00125) < 1e-9 and int(o2.integrator) == 0 and int(o2.cone) == 0 and abs(o2.impratio - 1.0) < 1e-9
+            and r2["name"] == "FACTORY_STAND")
+    report("F160WALK plant profile (5 ms implicitfast/elliptic/impratio10) + restore", inside and back,
+           "F160: dt=%.5f integ=%d cone=%d impr=%.1f | after FS: dt=%.5f integ=%d cone=%d impr=%.1f" % (
+               o.timestep, o.integrator, o.cone, o.impratio, o2.timestep, o2.integrator, o2.cone, o2.impratio))
 
 
 def test_disabled():
@@ -298,7 +319,8 @@ if __name__ == "__main__":
     test_v449_to_f160()
     print("=== 5) 合一模型 F160 on flat (forward / zero creep / no reverse/turn/strafe) ===")
     test_f160_flat()
-    print("=== 6) 合一模型 v449 raw (no auto assist) ===")
+    print("=== 6) F160 physics profile + restore; 合一模型 v449 raw (no auto assist) ===")
+    test_plant_profile()
     test_v449_raw()
     print("=== 7) --no-f160 ===")
     test_disabled()

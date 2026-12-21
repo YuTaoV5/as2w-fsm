@@ -1,0 +1,13 @@
+=== NATIVE F160 harness plant, F160 protocol (vx=0.32 & 0.45) ===
+G0_native_base   native vx=0.32 TOP  top_t=3.6 fall_t=None end=(+2.55,+0.12,1.05) up_min=0.89 tilt_max=27.5 vx_med=+0.61 sat=0.87 xmax=+2.55 | swing=[0.46, 0.32, 0.26, 0.22] diagA=0.24 diagB=0.22 both=0.24
+G0_native_base   native vx=0.45 TOP  top_t=3.4 fall_t=None end=(+2.57,+0.00,1.05) up_min=0.89 tilt_max=27.0 vx_med=+0.67 sat=0.86 xmax=+2.57 | swing=[0.46, 0.36, 0.27, 0.21] diagA=0.21 diagB=0.23 both=0.26
+G1_lab           native vx=0.32 TOP  top_t=3.44 fall_t=None end=(+2.51,+0.05,1.02) up_min=0.88 tilt_max=27.9 vx_med=+0.57 sat=0.86 xmax=+2.51 | swing=[0.43, 0.34, 0.22, 0.22] diagA=0.22 diagB=0.20 both=0.24
+G1_lab           native vx=0.45 TOP  top_t=3.54 fall_t=None end=(+2.54,+0.01,1.02) up_min=0.89 tilt_max=27.5 vx_med=+0.57 sat=0.86 xmax=+2.54 | swing=[0.48, 0.32, 0.2, 0.22] diagA=0.25 diagB=0.16 both=0.25
+G2_wide          native vx=0.32 TOP  top_t=8.12 fall_t=None end=(+4.42,+0.23,1.22) up_min=0.91 tilt_max=24.7 vx_med=+0.50 sat=0.84 xmax=+4.42 | swing=[0.5, 0.42, 0.04, 0.13] diagA=0.20 diagB=0.14 both=0.31
+G2_wide          native vx=0.45 TOP  top_t=8.06 fall_t=None end=(+4.42,+0.24,1.22) up_min=0.91 tilt_max=24.5 vx_med=+0.50 sat=0.85 xmax=+4.42 | swing=[0.48, 0.46, 0.05, 0.12] diagA=0.17 diagB=0.19 both=0.31
+G3_long          native vx=0.32 TOP  top_t=5.62 fall_t=None end=(+4.03,+0.07,1.77) up_min=0.90 tilt_max=26.0 vx_med=+0.63 sat=0.91 xmax=+4.03 | swing=[0.58, 0.35, 0.32, 0.3] diagA=0.33 diagB=0.20 both=0.29
+G3_long          native vx=0.45 TOP  top_t=5.32 fall_t=None end=(+4.02,+0.20,1.77) up_min=0.90 tilt_max=25.8 vx_med=+0.70 sat=0.91 xmax=+4.02 | swing=[0.56, 0.36, 0.35, 0.3] diagA=0.30 diagB=0.21 both=0.29
+G4_flightB       native vx=0.32 FAIL top_t=None fall_t=3.4 end=(+1.32,+0.04,0.52) up_min=0.44 tilt_max=63.8 vx_med=+0.32 sat=0.89 xmax=+1.51 | swing=[0.51, 0.48, 0.1, 0.08] diagA=0.12 diagB=0.09 both=0.44
+G4_flightB       native vx=0.45 TOP  top_t=3.7 fall_t=None end=(+2.00,-0.22,0.74) up_min=0.88 tilt_max=28.8 vx_med=+0.45 sat=0.88 xmax=+2.02 | swing=[0.56, 0.39, 0.16, 0.17] diagA=0.25 diagB=0.15 both=0.32
+G5_flightC       native vx=0.32 TOP  top_t=3.84 fall_t=None end=(+2.15,+0.08,0.90) up_min=0.83 tilt_max=34.3 vx_med=+0.47 sat=0.88 xmax=+2.15 | swing=[0.52, 0.48, 0.12, 0.23] diagA=0.20 diagB=0.17 both=0.35
+G5_flightC       native vx=0.45 TOP  top_t=4.34 fall_t=None end=(+2.23,-0.07,0.89) up_min=0.83 tilt_max=33.7 vx_med=+0.43 sat=0.91 xmax=+2.23 | swing=[0.59, 0.39, 0.19, 0.26] diagA=0.23 diagB=0.12 both=0.38

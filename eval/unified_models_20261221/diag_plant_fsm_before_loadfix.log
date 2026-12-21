@@ -1,0 +1,13 @@
+=== FSM world plant, same F160 protocol (vx=0.32 & 0.45) ===
+G0_native_base   FSM    vx=0.32 TOP  top_t=4.06 fall_t=None end=(-2.73,-9.57,1.05) up_min=0.89 tilt_max=27.6 vx_med=+0.53 sat=0.80 xmax=-2.73 | swing=[0.5, 0.71, 0.42, 0.28] diagA=0.11 diagB=0.38 both=0.44
+G0_native_base   FSM    vx=0.45 TOP  top_t=4.12 fall_t=None end=(-2.73,-9.60,1.06) up_min=0.89 tilt_max=26.9 vx_med=+0.55 sat=0.82 xmax=-2.73 | swing=[0.47, 0.67, 0.4, 0.28] diagA=0.11 diagB=0.33 both=0.44
+G1_lab           FSM    vx=0.32 TOP  top_t=4.04 fall_t=None end=(+2.21,-3.06,1.02) up_min=0.88 tilt_max=28.4 vx_med=+0.53 sat=0.81 xmax=+2.21 | swing=[0.73, 0.9, 0.55, 0.49] diagA=0.01 diagB=0.20 both=0.72
+G1_lab           FSM    vx=0.45 TOP  top_t=4.06 fall_t=None end=(+2.23,-3.07,1.02) up_min=0.89 tilt_max=27.0 vx_med=+0.55 sat=0.81 xmax=+2.23 | swing=[0.75, 0.86, 0.58, 0.5] diagA=0.01 diagB=0.16 both=0.73
+G2_wide          FSM    vx=0.32 TOP  top_t=8.6 fall_t=None end=(+5.62,-9.96,1.22) up_min=0.92 tilt_max=23.6 vx_med=+0.46 sat=0.82 xmax=+5.62 | swing=[0.88, 0.95, 0.81, 0.79] diagA=0.00 diagB=0.09 both=0.88
+G2_wide          FSM    vx=0.45 TOP  top_t=8.52 fall_t=None end=(+5.64,-10.00,1.22) up_min=0.92 tilt_max=22.8 vx_med=+0.47 sat=0.84 xmax=+5.64 | swing=[0.89, 0.94, 0.82, 0.79] diagA=0.01 diagB=0.07 both=0.88
+G3_long          FSM    vx=0.32 TOP  top_t=5.86 fall_t=None end=(-1.48,-5.38,1.76) up_min=0.90 tilt_max=26.3 vx_med=+0.69 sat=0.87 xmax=-1.48 | swing=[0.82, 0.93, 0.7, 0.67] diagA=0.00 diagB=0.13 both=0.82
+G3_long          FSM    vx=0.45 TOP  top_t=5.86 fall_t=None end=(-1.45,-5.53,1.77) up_min=0.90 tilt_max=25.7 vx_med=+0.70 sat=0.87 xmax=-1.45 | swing=[0.83, 0.9, 0.72, 0.67] diagA=0.01 diagB=0.10 both=0.83
+G4_flightB       FSM    vx=0.32 FAIL top_t=None fall_t=None end=(-5.76,-1.88,0.45) up_min=0.85 tilt_max=32.1 vx_med=+0.41 sat=0.64 xmax=-5.76 | swing=[0.98, 0.99, 0.94, 0.93] diagA=0.00 diagB=0.00 both=1.00
+G4_flightB       FSM    vx=0.45 FAIL top_t=None fall_t=7.44 end=(-8.58,-1.96,0.62) up_min=0.43 tilt_max=64.3 vx_med=+0.33 sat=0.87 xmax=-8.26 | swing=[0.97, 0.97, 0.88, 0.87] diagA=0.00 diagB=0.01 both=0.99
+G5_flightC       FSM    vx=0.32 FAIL top_t=None fall_t=8.92 end=(-8.56,-6.21,0.67) up_min=0.42 tilt_max=65.0 vx_med=+0.17 sat=0.89 xmax=-8.22 | swing=[0.97, 0.98, 0.91, 0.89] diagA=0.00 diagB=0.00 both=1.00
+G5_flightC       FSM    vx=0.45 FAIL top_t=None fall_t=None end=(-5.43,-5.65,0.43) up_min=0.89 tilt_max=26.5 vx_med=+0.49 sat=0.68 xmax=-5.43 | swing=[0.93, 0.96, 0.94, 0.92] diagA=0.00 diagB=0.00 both=1.00

@@ -1651,21 +1651,32 @@ class F160Walk(Skill):
 
     与 v449 一样是"一个模型完成一类行走"；**不含任何场景/楼梯坐标/自动切换逻辑**：
       * 只由按键 v / 手柄 R3 进入；按 2 切回 v449；8/O 站定；0/Select 被动；全部由用户决定。
-      * 只用本体可观测：IMU（gyro/gravity/四元数 yaw）、关节 q/dq、轮-世界接触法向力（摆腿限制）、
-        手柄/键盘指令、接管瞬间 yaw（航向保持参考；不读任何场景/世界坐标）。
+      * 只用本体可观测：IMU（gyro/gravity/四元数 yaw）、关节 q/dq、轮-地形接触法向力（摆腿限制；
+        世界 + 静态地形体，排除机身/腿/轮-轮自身接触）、手柄/键盘指令、接管瞬间 yaw（航向保持参考；
+        不读任何场景/世界坐标）。
       * 合同（policies/f160_v453/contract.json / SIM2REAL.md）：342 obs（6×57 newest-first；
         上拍动作=摆腿限制后）/ 16 act；ONNX 内已烘腿 EMA 0.6 + 轮 cap ±0.7558；
         摆腿限制（轮-世界法向力和 <5 N → thigh≤1.20、calf≥−2.65）；腿 target=default+0.25a、轮 target=10a；
         kp55/kd2 腿、kp0/kd2 轮、effort 60/60/90/15；进入后 30 拍零指令 settle（保持历史）。
-      * 指令：只支持"前推直行/上楼"：stick vx∈[0,1.2] 线性映射到 F160 vx∈[0,0.45]（训练楼梯速度域
-        0.30–0.45；满 W=0.45）；vy、wz 不映射给 F160（该策略在 FSM 世界实测不能倒车/横移/转向）；
+      * 指令：只支持"前推直行/上楼"：stick vx∈[0,1.2] 线性映射到 F160 vx∈[0,0.60]（训练楼梯速度域
+        0.30–0.45；交付评测含 0.30–0.65；FSM 取满 W=0.60 → 实测 flightC 也能上、lab ±10° 更稳）；
+        vy、wz 不映射给 F160（该策略在 FSM 世界实测不能倒车/横移/转向）；
         航向保持 = 本体 yaw 相对进入模型瞬间 yaw：wz=clip(1.0*(heading_ref−yaw), ±0.6)
         （交付评测协议的外部航向保持；--no-f160-heading-hold 可关）。
-      * 行为边界（FSM 世界实测）：W 直行/上楼（lab/wide/long/flightB 从对正静止起可上）；
-        **flightC 不稳定**（对起点/姿态敏感：部分起点可上、部分掉；v449 原始策略同样会掉，
-        不要把它当可靠路径）；零指令/松杆 **不会停**（会继续约 0.47 m/s 前移）——到顶/要停请
-        按 8/O 站定（F160→FACTORY_STAND 在平台上实测稳）或按 2 切 v449（零杆会刹停）；
-        不能倒车/转向/横移（vy/wz 不映射；反向 stick 被钳为 0，仍会缓慢前移）。
+      * 行为边界（2026-12-21 修复 load 计数 + native 物理档 + 满 W=0.60 后实测）：
+        W 直行/上楼 **lab（yaw 0/±10°）/ wide（0/+10°）/ long（0/+10°）/ flightB / flightC
+        均可上并 8 站定在顶平台**；flightC 需在 ~5.8–7.0 s（x0 −10.2..−10.65）按 8（4 起点 ×
+        7 个时刻全部 FS 落到平台；不要拖到 7 s 以后）；long yaw−10° 仍偏弱（会停在台阶/晃，不保证）。
+        零指令/松杆 **不会停**（继续约 0.47 m/s 前移）——到顶/要停请按 8/O 站定
+        （F160→FACTORY_STAND 在平台上实测稳）或按 2 切 v449（零杆会刹停）；不能倒车/转向/横移
+        （vy/wz 不映射；反向 stick 被钳为 0，仍缓慢前移，native 档下会有晃动 up_min≈0.69 但不倒）。
+      * 物理合同档（2026-12-21 诊断后加，默认开）：F160 训练/评测是 5 ms + implicitfast + elliptic +
+        impratio 10（交付 `sim/robot.xml`），而 FSM 默认 1.25 ms Euler + pyramidal + impratio 1。
+        消融显示只切这四个积分/接触选项，FSM 世界里 F160 的「四轮同时失载」比例从 ~0.78 降到
+        ~0.21（native 0.24–0.44），对角交替步态恢复；flightC 从 0/3 变多起点可上。
+        进入 F160WALK 时 `sim.model.opt` 切到 F160 档（5 ms / implicitfast / elliptic / impratio 10，
+        4 子步）；离开恢复 FSM 默认（`--f160-plant fsm` 可强制 F160 也用 FSM 默认档做对照）。
+        只切物理积分档，不改机器人质量/碰撞/摩擦/增益（仍是 FSM 机器人）；纯模型合同，不读场景/位置。
       * 失败保护：upright<0.53 或 fallen → PASSIVE（沿用 FSM 倾斜保护）。
     """
 
@@ -1673,7 +1684,7 @@ class F160Walk(Skill):
     kp = np.array([55.0] * 12 + [0.0] * 4)
     kd = np.array([2.0] * 12 + [2.0] * 4)
     SRC_VX = 1.2
-    FWD_VX = 0.45       # full stick -> trained stair-up command (0.30-0.45)
+    FWD_VX = 0.60       # full stick -> F160 vx 0.60 (delivery eval range 0.30-0.65; trained stair 0.30-0.45)
     HEADING_GAIN = 1.0
     HEADING_CLIP = 0.6
     SETTLE = 30
@@ -1706,18 +1717,36 @@ class F160Walk(Skill):
         self.rearm()
 
     def _wheel_loads(self):
-        """Wheel-body vs world contact normal force sum (proprioceptive contact load)."""
+        """Wheel vs TERRAIN contact normal force sum (proprioceptive contact load).
+
+        FIX 2026-12-21: terrain in the FSM world is NOT all in body 0 -- the lab /
+        flightB / flightC / wide / long stairs are static child bodies (stair_flights,
+        wide_stair, long_stair, ...).  Counting only contacts with body 0 therefore
+        missed every wheel-step contact: loads collapsed to ~0 on stairs, the F160
+        swing limit (load < 5 N -> thigh<=1.20, calf>=-2.65) fired on ALL four legs
+        all the time, and the trot gait / climb quality degraded.  Count every wheel
+        contact whose other body is NOT a robot body (world + static terrain bodies),
+        which is exactly the handoff contact_scan semantics (wheel vs world).
+        """
         m, d = self.sim.model, self.sim.data
+        if not hasattr(self, "_robot_bodies"):
+            names = ["base_link", "JT128"] + ["%s_%s" % (leg, p) for leg in ("FL", "FR", "RL", "RR")
+                                               for p in ("hip", "thigh", "calf", "foot")]
+            self._robot_bodies = set()
+            for n in names:
+                try:
+                    self._robot_bodies.add(int(m.body(n).id))
+                except Exception:
+                    pass
         loads = np.zeros(4)
         for c in range(d.ncon):
             con = d.contact[c]
             b1 = int(m.geom_bodyid[con.geom1]); b2 = int(m.geom_bodyid[con.geom2])
-            if b1 == 0 and b2 == 0:
-                continue
-            if b1 == 0 or b2 == 0:
-                rb = b2 if b1 == 0 else b1
-                if rb in self.wheels:
-                    loads[self.wheels[rb]] += float(d.efc_force[con.efc_address]) if con.efc_address >= 0 else 0.0
+            f = float(d.efc_force[con.efc_address]) if con.efc_address >= 0 else 0.0
+            if b1 in self.wheels and b2 not in self._robot_bodies:
+                loads[self.wheels[b1]] += f
+            elif b2 in self.wheels and b1 not in self._robot_bodies:
+                loads[self.wheels[b2]] += f
         return loads
 
     def step(self, cmd):
@@ -1756,6 +1785,12 @@ class FSM:
     FLIP_QUEUE_MAX = 5        # queued consecutive flip requests
     # v453 F160 合一模型（按键 v / R3；--no-f160 关闭）。无自动切换/无场景识别。
     F160_ENABLED = True
+    # Physics contract profiles (model-level only; NOT scene logic).  F160 was trained and
+    # evaluated in MuJoCo with 5 ms implicitfast + elliptic + impratio 10; the FSM world
+    # default is 1.25 ms Euler + pyramidal + impratio 1.  Ablation: switching only these
+    # four options restores near-native trot on the FSM robot (both-unloaded 0.78 -> 0.21).
+    FSM_PLANT = {"dt": 0.00125, "integrator": 0, "cone": 0, "impratio": 1.0}
+    F160_PLANT = {"dt": 0.005, "integrator": 3, "cone": 1, "impratio": 10.0}
 
     def __init__(self, sim, skills, start="FACTORY_STAND"):
         self.sim = sim
@@ -1784,6 +1819,19 @@ class FSM:
         self.switch(start)
 
     # -- helpers
+    def _set_plant(self, name):
+        """Apply the model-level physics contract for the active unified model (no scene data)."""
+        p = self.F160_PLANT if name == "F160WALK" else self.FSM_PLANT
+        self.sim.set_timestep(p["dt"])
+        self.sim.model.opt.integrator = int(p["integrator"])
+        self.sim.model.opt.cone = int(p["cone"])
+        self.sim.model.opt.impratio = float(p["impratio"])
+        if hasattr(self.sim, "clear_solver"):
+            try:
+                self.sim.clear_solver()
+            except Exception:
+                pass
+
     def _reset_legs_to_stand(self):
         """Write legs+wheels back to the official pose (body untouched)."""
         sim = self.sim
@@ -1955,6 +2003,7 @@ class FSM:
         self.walk_moved = False
         self.cmd[:] = 0.0
         self.sim.clear_solver() if hasattr(self.sim, "clear_solver") else None
+        self._set_plant(name)
 
     def _blend(self, out):
         if self.blend_s <= 0 or self.blend_t >= self.blend_s:
@@ -2537,6 +2586,8 @@ def main():
                     help="disable the v453 F160 unified model (key v / R3 ignored): models = v449 only")
     ap.add_argument("--no-f160-heading-hold", action="store_true",
                     help="disable the F160 model's body-yaw heading hold (default: hold the entry yaw via IMU yaw)")
+    ap.add_argument("--f160-plant", choices=["native", "fsm"], default="native",
+                    help="F160WALK physics profile: native = 5 ms implicitfast/elliptic/impratio10 (F160 eval contract; default) | fsm = FSM 1.25 ms Euler")
     ap.add_argument("--no-input-filter", action="store_true",
                     help="disable the high-speed gamepad stick-noise filter (|vx|>=0.6: ignore |vy|<0.2 / |wz|<0.12)")
     ap.add_argument("--cmd", default="0,0,0")
@@ -2564,6 +2615,8 @@ def main():
     fsm = FSM(sim, skills, "FACTORY_STAND")
     if getattr(args, "no_f160", False):
         fsm.F160_ENABLED = False
+    if getattr(args, "f160_plant", "native") == "fsm":
+        fsm.F160_PLANT = dict(fsm.FSM_PLANT)
     cmd = np.array([float(x) for x in args.cmd.split(",")])
     log = MotionLog(args.log, sim) if args.log else None
 
