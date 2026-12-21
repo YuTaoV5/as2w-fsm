@@ -3,7 +3,7 @@
 > **v2（2026-12-21 晚，用户第二轮要求）**："F160 的合一模型不应该合入到平地斜坡+下楼梯和之前 v449 一样吗？地形和之前 fsm 保持一致"。
 > 本目录 = **独立的新 FSM**：**机器人/物理 = F160 交付环境资产**；**地形 = 老 FSM 世界（原样）**；**按键切换两个合一模型**：
 > **`2`/□ = v449 合一模型**（平地/转向/倒车/横移/斜坡/下楼梯(斜坡下行)/旧石阶/零杆保持，与老 FSM 同一策略与合同）；
-> **`v`/R3 = F160 合一模型**（上楼梯/直行；v453 F160）。
+> **`v` / 手柄 `△` = F160 合一模型**（上楼梯/直行；v453 F160）。**手柄不使用 R3**：`□`=v449、`△`=F160、`○`=站定、`×`=松杆、`Select`=被动、`Start`/`R`=重置、`L1`/`R1`/D-pad←→=上一/下一 lane。
 > 不导入老 `as2w_fsm.py`；老 FSM 保留 legacy。**SIM_ONLY，未上真机/CPRO。**
 
 ## 1. 独立性 / 来源
@@ -14,14 +14,14 @@
   - 地形/材质/摩擦/灯光/相机**全部保留**：地面 `.62`、沙（1.1）泥（0.42）水、碎石 185、4 圆锥、5 障碍、旧石阶 10/20/30 cm+坡、lab 楼梯 17/15/15/13+平台 0.4+3 m 坡、flightB 6/12/18+gap+平台 0.8+坡、flightC 8/16/24+gap+平台 0.8+坡、wide 5×16 tread .70 宽 2.0、long 9×15、bounds。
   - 仅替换机器人（F160 `robot.xml`）、F160 物理（5 ms implicitfast/elliptic/impratio10）、F160 原生 affine PD / armature .01 / frictionloss .5/.15 / 圆柱+STL 轮，并加 harness `_patch_robot`（脚 μ1.0/solref .007 + `{leg}_foot_mesh_col`）。base/legs μ.35/solref .02。
   - 地形在静态子体（`lab_stairs`/`stair_flights`/`wide_stair`/`long_stair`/`cones`/`gravel`/`bounds`）→ 本 FSM 把 `sim.contact_scan()` 覆写为**轮 vs 所有非机器人地形**（world+静态体；排除 robot 自身）；这样 F160 摆腿软限位在旧世界台阶上才正确（老 FSM 曾只数 body 0 漏静态体 → trot 退化）。v449 不使用 loads。
-- 运行时不导入 `as2w_fsm`/`f160_stair`/旧 `gamepad.py`（静态审计断言）；`--list-lanes`/lane 表只在显式重置用。
+- 运行时**不导入** `as2w_fsm`/`f160_stair`/老 `gamepad.py`；手柄读取是本目录自带的 `unified_fsm/gamepad.py`（从老 Gamepad 拆出并**改了映射：不含 R3/L3 绑定**）；`--list-lanes`/lane 表只在显式重置用。
 
 ## 2. 两个合一模型（按键切换；走行中可 `2`↔`v` 直接换，不瞬移）
 
 | 键 | 模型 | 合同 / 能力（本 FSM 实测） |
 |---|---|---|
 | **`2` / □** | **v449 合一模型** `FLATWALK` | AS2W-v449-L28-D6 soft-gate；342 obs + **memory 4**；raw graph；腿 kp55/kd2、**轮 kd1**；heading assist 默认关（`--v449-heading-assist` 可开）。**平地/转向/倒车/横移/零杆保持/沙/泥/旧石阶/楼梯上+坡下行/flightB(0.6–0.8)/flightC(0.6–1.1)**。老 FSM 同一 v449 策略，仅换到 F160-native 机器人/物理。 |
-| **`v` / R3** | **F160 合一模型** `F160WALK` | v453 F160；342 obs / 16 act；腿 kp55/kd2、**轮 kd2**；30 拍零指令 settle；满 W→vx 0.45（合同域 0.30–0.45）；航向保持只用机身 yaw `wz=clip(1.0*(entry_yaw−yaw),±0.6)`；`--no-heading` 关。**上 lab（0/±10°）/wide（0/+10°）/long/flightB/flightC + 8 站定**；平地前向/零杆前移；不能倒车/转向/横移/零杆停车；旧石阶 30 cm 不行。 |
+| **`v` / 手柄 `△`** | **F160 合一模型** `F160WALK` | v453 F160；342 obs / 16 act；腿 kp55/kd2、**轮 kd2**；30 拍零指令 settle；满 W→vx 0.45（合同域 0.30–0.45）；航向保持只用机身 yaw `wz=clip(1.0*(entry_yaw−yaw),±0.6)`；`--no-heading` 关。**上 lab（0/±10°）/wide（0/+10°）/long/flightB/flightC + 8 站定**；平地前向/零杆前移；不能倒车/转向/横移/零杆停车；旧石阶 30 cm 不行。 |
 | **`8` / O** | `FACTORY_STAND` | 动态站定 DEFAULT_POS（腿 kp200/kd4、轮 kd2）；平台实测稳。走行中按 8；**要再走先 `R`/lane 回 READY**。 |
 | **`0`** | `PASSIVE` | 零力矩；upright<0.53 自动进入；无 GETUP：R/lane → READY。 |
 | **`W`** | 从 READY 用**当前模型**开始（默认 v449）；`2`/`v` 选模型并开始 | 走行中：`2`→切 v449，`v`→切 F160（F160WALK 中按 v 则→FACTORY_STAND）；v449 中 2 无操作 |
@@ -46,7 +46,7 @@
 
 重建世界：`python env/world.py`（stdlib；`env/robot.xml` + `env/legacy/as2w_scene.xml` → `env/world_f160.xml`）。
 
-## 4. 实测（P3；`tests/test_unified_fsm.py` **51 OK / 0 FAIL**；日志 `eval/test_unified_fsm.log`）
+## 4. 实测（P3；`tests/test_unified_fsm.py` **55 OK / 0 FAIL**；日志 `eval/test_unified_fsm.log`）
 
 - **env/contract 审计**：27.512 kg；5 ms implicitfast/elliptic/impratio10；armature .01/frictionloss .5/.15；圆柱+STL 轮；老地形 bodies 7 个（lab_stairs/stair_flights/wide_stair/long_stair/cones/gravel/bounds）、ground μ.62、sand 1.1、mud .42、step μ1.0/solref .007 原样；robot base/legs .35/.02、foot 1.0/.007；v449 档腿 55/2、轮 kd1 ±15/±12；F160 档腿 55/2、轮 kd2；F160 行走中轮载 ~277 N。
 - **F160 contract parity**：ExpertPilot vs golden 已验证参考 80 拍 a/q_target/wheel 最大差 **0.0**。
@@ -63,13 +63,33 @@
 - 静态审计：无场景/自动标识符、无旧 import、`step()` 无世界坐标/lane 表/TOPS 读取、`root_xyz` 仅在 telemetry/main、TOPS 仅 lane_top/main。
 - CLI：`--headless --lane flat --model v449 --script "FLATWALK:3.0,FACTORY_STAND:1.5" --cmd 0.8,0,0` → FS (6.97,−7.97,.46) up_min 1.0；`--lane lab --model f160 --script "F160WALK:4.7,FACTORY_STAND:2.6" --cmd 1.2,0,0` → FS (2.51,−2.94,1.04) up_min 1.0。
 
+## 4b. 手柄映射（不使用 R3！）
+
+`unified_fsm/gamepad.py`（Linux evdev 纯 Python，自动识别 DualSense/通用手柄；无 python-evdev 依赖）。**不绑定 R3/L3**，没有 R3 的手柄也能切 F160：
+
+| 手柄键（PS / Xbox 等价 evdev 码） | 动作 |
+|---|---|
+| `□` square / X (0x134) | **v449 合一模型**：READY 开始 / F160WALK 中切回 v449 / FLATWALK 无操作 |
+| `△` triangle / Y (0x133) | **F160 合一模型**：READY 开始 / FLATWALK 中切入 / F160WALK 中再按 → FACTORY_STAND（同键盘 `v`） |
+| `○` circle / B (0x131) | FACTORY_STAND（站定） |
+| `×` cross / A (0x130) | 松杆 stick=0（v449 保持/刹停；F160 零杆仍前移 —— 停车请按 ○/Select） |
+| `Select` (0x13a) | PASSIVE |
+| `Start` (0x13b) | 重置当前 lane → READY（=R） |
+| `L1` / `R1` (0x136/0x137) | 上一 / 下一 lane（重置到该 lane 起点 → READY） |
+| D-pad ← / → / ↑ / ↓ | 上一 lane / 下一 lane / 重置当前 lane / spawn lane |
+| 左摇杆 X/Y、右摇杆 X、L2 | vx/vy（满 +1.2/−0.8、±0.4）、wz（±0.8）、精细 ×0.4（F160 只取 vx≥0→×0.45，vy/wz 不送） |
+| `R3` / `L3` / `R2` | **不使用**（无绑定；原始事件被忽略） |
+
+实测（P3 DualSense）：`[pad] connected: Sony Interactive Entertainment DualSense Wireless Controller @ /dev/input/event19`；`--no-gamepad` 纯键盘；headless/script 不启用手柄。测试：`test_gamepad`（映射无 R3、△=F160、□=v449、轴/精细、pad 动作序列全过）。
+
 ## 5. 限制 / 未做（如实）
 
 - **F160 不是平地/转向/倒车/下楼梯专家**：只上楼梯/前向；零杆前移；不能倒车/转向/横移；旧石阶(30 cm)不行；flightB 仅从起点 −10.20；按 8 时机敏感；无自动停顶。**平地/转向/倒车/横移/斜坡/下坡/旧石阶靠 v449**（键 2）——与老 FSM 的"v449 合一"一致。
 - **v449 在 F160 plant/老地形**：flat/steer/reverse/strafe/zero-hold/沙/泥/旧石阶/lab/wide/long/flightC(≤1.1)/flightB(0.6–0.8) 实测可用；但 **v449 满 W=1.2 时 flightB/flightC 会掉**（需降速 0.7 / 1.0）；**从顶平台面朝下走 steep 台阶（wide/long）会摔**（v449 下台阶不稳；下斜坡/下坡道 OK）——老 FSM 也未保证正下台阶；`--v449-heading-assist` 默认关（老 FSM 同）。
 - 走行中切换模型不瞬移腿/位姿；F160↔v449 直接换（同一 robot/plant）；切换瞬间可能短暂晃（实测 up_min .86–1.0）。
 - 无 GETUP（PASSIVE 后 R/lane 重置）；**STAND 后必须先 R/lane 回 READY 才能再走**（F160 起始姿态敏感；READY 冻结 reset 姿态；`reset_lane` 清 MjData ctrl/qacc_warmstart/qfrc/time 并 refwd 后清零 warmstart → 全新/复用 FSM 行为一致、可复现）。
-- 无 gamepad、无 CSV 日志、无空翻/特技/Stunt/AnyMotion（老 FSM 的那些技能不在新 FSM）；世界=老地形+新 F160 robot；相机自由视角（保留老 overview 相机）；仅键盘+viewer。
+- **手柄**：`unified_fsm/gamepad.py`（evdev 自动识别 DualSense/通用；**不含 R3/L3 绑定**）：`□`(X)=v449、`△`(Y)=F160（F160WALK 中再按=站定）、`○`(B)=站定、`×`(A)=松杆（不是 F160 刹车）、`Select`=PASSIVE、`Start`=重置当前 lane、`L1/R1`=上一/下一 lane、D-pad ←/→=lane、↑=重置、↓=spawn、左摇杆 vx/vy、右摇杆 wz、`L2`=精细 ×0.4；`R3/L3/R2` **不使用**（没有 R3 的手柄可用 △ 切 F160）。`--no-gamepad`（纯键盘）/`--gamepad-dev PATH`/`--gamepad-debug`；手柄仅在 GUI 模式启用（headless/script 不读手柄）。
+- 无 CSV 日志、无空翻/特技/Stunt/AnyMotion（老 FSM 的那些技能不在新 FSM）；世界=老地形+新 F160 robot；相机自由视角（保留老 overview 相机）。
 - **SIM_ONLY；未上真机、未改 CPRO、未改老 FSM（legacy）**；F160 `hardware_enabled=false`。
 
 ## 6. 运行 / 复跑（P3：`/home/robot/unified_fsm`）
@@ -82,7 +102,7 @@ cd /home/robot/unified_fsm
 ./run.sh --headless --lane flat --model v449 --script "FLATWALK:3.0,FACTORY_STAND:1.5" --cmd 0.8,0,0
 ./run.sh --headless --lane lab --model f160 --script "F160WALK:4.7,FACTORY_STAND:2.6" --cmd 1.2,0,0
 ./run.sh --headless --lane flightB --model f160 --script "F160WALK:5.9,FACTORY_STAND:2.6" --cmd 1.2,0,0
-python tests/test_unified_fsm.py           # 51 OK / 0 FAIL
+python tests/test_unified_fsm.py           # 55 OK / 0 FAIL
 python env/world.py                        # 重建 world_f160.xml（老地形 + F160 robot）
 ```
 GUI 典型流程：**v449**：`3`(flat) → `W`/`2` → WASD/QE 走/转/倒/横 → `8` 站定。**F160 上楼**：`4`(lab)（或 5 wide / 6 long / 7 flightB / 9 flightC）→ `v`（或 W）→ 按住 W 上楼 → 到顶按 `8` 站定 → 要再走按 `R` 回 READY。**切换**：走行中 `2`↔`v` 直接换模型；`space` 松杆（v449 停/保持，F160 不停）；`0` 被动；`R` 重置当前 lane。

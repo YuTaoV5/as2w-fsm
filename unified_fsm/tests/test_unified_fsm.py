@@ -393,6 +393,44 @@ def test_tilt_guard(fsm):
            "tilted=%.2f -> PASSIVE=%s; R -> %s up=%.3f" % (tel["upright"], ok_g, fsm.state, fsm.telemetry()["upright"]))
 
 
+# ---------------------------------------------------------------- E2. gamepad (no R3)
+def test_gamepad(fsm):
+    try:
+        from gamepad import Gamepad
+    except Exception as ex:
+        report("gamepad module importable", False, str(ex)); return
+    no_r3 = (0x13e not in Gamepad.BTN_NAMES and "r3" not in Gamepad.BTN and "r3" not in Gamepad.BTN_ACTION
+             and "l3" not in Gamepad.BTN_ACTION)
+    mapping_ok = (Gamepad.BTN_ACTION.get("triangle") == "f160" and Gamepad.BTN_ACTION.get("square") == "v449"
+                  and Gamepad.BTN_ACTION.get("circle") == "stand" and Gamepad.BTN_ACTION.get("cross") == "stop"
+                  and Gamepad.BTN_ACTION.get("select") == "passive" and Gamepad.BTN_ACTION.get("start") == "reset"
+                  and Gamepad.BTN_ACTION.get("l1") == "lane_prev" and Gamepad.BTN_ACTION.get("r1") == "lane_next")
+    report("gamepad mapping: NO R3/L3; triangle=Y=F160, square=X=v449, circle=stand, cross=zero, L1/R1=lane", no_r3 and mapping_ok,
+           "BTN=%s ACTION=%s" % (sorted(Gamepad.BTN), Gamepad.BTN_ACTION))
+    gp = Gamepad(dev=None, verbose=False)
+    gp.axes = {0: 128, 1: 0, 2: 0, 3: 255}
+    c = gp.command()
+    ok_axes = c is not None and abs(c[0] - 1.2) < 0.05 and abs(c[2] + 0.8) < 0.05 and abs(c[1]) < 0.05
+    gp.axes = {0: 128, 1: 0, 2: 255, 3: 128}
+    c2 = gp.command()
+    ok_fine = c2 is not None and abs(c2[0] - 0.48) < 0.05
+    report("gamepad axes: LX/LY -> vx +1.2, RX -> wz -0.8; L2 fine x0.4", ok_axes and ok_fine, "cmd=%s fine=%s" % (c, c2))
+    fsm.reset_lane("flat")
+    fsm.handle_pad_action("v449"); fsm.step(np.zeros(3)); ok1 = fsm.state == "FLATWALK"
+    fsm.handle_pad_action("f160"); fsm.step(np.zeros(3)); ok2 = fsm.state == "F160WALK"
+    fsm.handle_pad_action("f160"); ok3 = fsm.state == "FACTORY_STAND"
+    fsm.handle_pad_action("reset"); ok4 = fsm.state == "READY" and fsm.lane == "flat"
+    fsm.handle_pad_action("f160"); ok5 = fsm.state == "F160WALK"
+    fsm.handle_pad_action("passive"); ok6 = fsm.state == "PASSIVE"
+    fsm.handle_pad_action("reset"); fsm.handle_pad_action("v449"); ok7 = fsm.state == "FLATWALK"
+    fsm.stick[:] = [1.2, 0, 0]; fsm.handle_pad_action("stop"); ok8 = float(np.abs(fsm.stick).max()) == 0.0
+    fsm.handle_pad_action("lane_next"); ok9 = fsm.lane == "lab" and fsm.state == "READY"
+    fsm.handle_pad_action("lane_prev"); ok10 = fsm.lane == "flat" and fsm.state == "READY"
+    fsm.handle_pad_action("spawn"); ok11 = fsm.lane == "spawn" and fsm.state == "READY"
+    report("pad actions: square v449 / triangle F160(toggle stand) / reset / Select passive / cross zero / L1 R1 lanes", all([ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11]),
+           "v449=%s f160=%s toggle=%s reset=%s f160=%s passive=%s v449=%s stop=%s next=%s prev=%s spawn=%s" % (ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11))
+
+
 # ---------------------------------------------------------------- F. static audit
 FORBIDDEN = ["_stair_info", "_stair_context", "_stair_assist", "_f160_stair_trigger", "stair_locked", "zero_latch",
              "f160_arm", "approach", "F160STAIR", "F160_TOP", "F160_ENTRY_X", "F160_FIRST_X", "F160_KINDS",
@@ -424,7 +462,9 @@ def test_static_audit():
             imps.update(a.name for a in n.names)
         elif isinstance(n, ast.ImportFrom):
             imps.add(n.module or "")
-    bad_imp = sorted(x for x in imps if x in ("as2w_fsm", "f160_stair", "gamepad", "reference_f160_stair") or x.startswith("as2w_fsm."))
+    # NOTE: 'gamepad' here is the NEW local unified_fsm/gamepad.py (own fresh gamepad reader, no R3),
+    # not the old FSM module; only old FSM/policy modules are forbidden.
+    bad_imp = sorted(x for x in imps if x in ("as2w_fsm", "f160_stair", "reference_f160_stair") or x.startswith("as2w_fsm."))
     cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "UnifiedFSM")
     ctrl = {"step", "_enter_walk", "_enter_stand", "_enter_passive", "_apply_stand", "_apply_passive", "_upright", "_yaw", "_set_gains"}
     bad_ctrl = {}
@@ -453,6 +493,10 @@ def test_static_audit():
     ok = (not bad) and (not bad_imp) and (not bad_ctrl) and (not step_world) and rxz <= {"telemetry", "main"} and tops_fns <= {"lane_top", "main"}
     report("static audit: no scene/auto logic; control tick reads no world pos/lane table", ok,
            "forbidden=%s bad_imp=%s ctrl_reads=%s step_reads=%s root_xyz_in=%s TOPS_in=%s" % (bad, bad_imp, bad_ctrl, step_world, sorted(rxz), sorted(tops_fns)))
+    gamepad_src = (ROOT / "gamepad.py").read_text(encoding="utf-8")
+    btn_block = gamepad_src.split("BTN = {")[-1].split("}")[0]
+    no_r3_src = ("0x13e" not in gamepad_src and "r3" not in btn_block)
+    report("static: gamepad has no R3 button binding; F160 switch = triangle (0x133)", no_r3_src, "0x13e in gamepad.py=%s" % ("0x13e" in gamepad_src))
     loaded = sorted(k for k in sys.modules if k in ("as2w_fsm", "f160_stair"))
     report("new runtime does not import old as2w_fsm / f160_stair", not loaded, "loaded=%s" % loaded)
 
@@ -496,6 +540,8 @@ if __name__ == "__main__":
     test_key_switching(fsm)
     test_keys_and_reset(fsm)
     test_tilt_guard(fsm)
+    print("=== E2. gamepad mapping (no R3) ===")
+    test_gamepad(fsm)
     print("=== F. static audit ===")
     test_static_audit()
     print("=== G. CLI smoke ===")

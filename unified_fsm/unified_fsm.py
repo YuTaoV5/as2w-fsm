@@ -7,11 +7,11 @@ armature .01、frictionloss .5/.15、圆柱+STL 轮）；**地形 = 老 FSM 世�
 材料/灯光/视角相机原样；见 `env/world.py`、`env/world_f160.xml`）。不导入老 `as2w_fsm.py`。
 
 **两个「合一模型」按键切换（直接切，无场景自动逻辑）**：
-  * `2` / `□` → **v449 合一模型** (`FLATWALK`)：AS2W-v449-L28-D6 soft-gate（`models/v449/v449.onnx`
+  * `2` / 手柄 `□` → **v449 合一模型** (`FLATWALK`)：AS2W-v449-L28-D6 soft-gate（`models/v449/v449.onnx`
     SHA `1bda23a2…f8de`）；342 obs + memory 4；raw graph；腿 kp55/kd2、轮 **kd1**；平地 / 转向 /
     倒车 / 横移 / 斜坡 / 下楼梯 / 零杆保持（HOLD_ON_ZERO）；与老 FSM 里 v449 同一策略与合同
     （仅换到 F160-native 机器人/物理，实测在 F160 plant 上平地/转向/倒车/横移/零杆均正常）。
-  * `v` / `R3` → **F160 合一模型** (`F160WALK`)：v453 F160（`models/f160_v453/policy.onnx`
+  * `v` / 手柄 `△` → **F160 合一模型** (`F160WALK`)：v453 F160（`models/f160_v453/policy.onnx`
     SHA `c7bb0577…ce22fb`）；342 obs / 16 act；30 拍零指令 settle；腿 kp55/kd2、轮 kd2；
     满 W → F160 vx 0.45（合同域 0.30–0.45）；航向保持只用机身 yaw `wz=clip(1.0*(entry_yaw−yaw),±0.6)`；
     上楼/直行；不能倒车/转向/横移/零杆停车（零杆前移 ~0.47 m/s）。
@@ -39,7 +39,10 @@ foot mesh 碰撞）。地形在静态子体 → 本 FSM 把 `sim.contact_scan()`
   W/S/A/D/Q/E = stick vx+1.2/−0.8, vy±0.4, wz±0.8（v449 原能力；F160 只取 vx≥0→×0.45，vy/wz 不送）
   space = 松杆（v449 零杆保持/刹停；F160 零杆仍前移 ~0.47 m/s，不是停车）
   2 / □ = v449 合一模型（READY 开始 / F160WALK 中切回 / FLATWALK 中无操作）
-  v / R3 = F160 合一模型（READY 开始 / FLATWALK 中切入 / F160WALK 中→FACTORY_STAND）
+  v / 手柄 △ = F160 合一模型（READY 开始 / FLATWALK 中切入 / F160WALK 中→FACTORY_STAND）
+  手柄（evdev，自动识别 DualSense/通用；**不使用 R3**）：□=v449  △=F160  ○=站定  ×=松杆  Select=PASSIVE
+  Start=重置当前 lane  L1/R1=上一/下一 lane  D-pad ←/→=lane，↑=重置当前 lane，↓=spawn  L2=精细×0.4
+  （R3/L3/R2 不使用；没有 R3 的手柄也能用 △ 切 F160；--no-gamepad / --gamepad-dev / --gamepad-debug）
   8/O = FACTORY_STAND；0/Select = PASSIVE；R = 重置当前 lane → READY
   1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones（用户显式选起点重置，不是自动对正）
   无场景自动逻辑：无 approach 对正/居中、无楼梯/地形识别、无自动接管、无自动停顶、无世界坐标门控；
@@ -411,6 +414,44 @@ class UnifiedFSM:
             print("[key] unknown request %r" % name, flush=True)
         return self.state
 
+    def cycle_lane(self, step):
+        """Gamepad lane cycling: reset to the prev/next preset lane (explicit user selection)."""
+        order = list(LANES)
+        i = order.index(self.lane) if self.lane in order else 0
+        self.reset_lane(order[(i + step) % len(order)])
+        return self.lane
+
+    def handle_pad_action(self, act):
+        """Gamepad button action -> same semantics as keyboard.  There is NO R3 binding;
+        triangle (0x133, Xbox Y) switches to F160, square (0x134, Xbox X) switches to v449."""
+        if not act:
+            return False
+        if act == "v449":
+            if self.state != "FLATWALK":
+                self._enter_walk("v449", "pad square")
+        elif act == "f160":
+            if self.state == "F160WALK":
+                self._enter_stand("pad triangle")
+            else:
+                self._enter_walk("f160", "pad triangle")
+        elif act == "stand":
+            self._enter_stand("pad circle")
+        elif act == "stop":
+            self.stick[:] = 0.0
+        elif act == "passive":
+            self._enter_passive("pad Select")
+        elif act == "reset":
+            self.reset_lane(self.lane)
+        elif act == "spawn":
+            self.reset_lane("spawn")
+        elif act == "lane_prev":
+            self.cycle_lane(-1)
+        elif act == "lane_next":
+            self.cycle_lane(+1)
+        else:
+            return False
+        return True
+
     def handle_key(self, ch):
         if not ch:
             return False
@@ -533,6 +574,9 @@ def main():
     ap.add_argument("--model", default=DEFAULT_MODEL, choices=["v449", "f160"], help="initial/current model started by W from READY")
     ap.add_argument("--yaw", type=float, default=None, help="initial yaw offset override (deg); default = lane preset yaw")
     ap.add_argument("--headless", action="store_true")
+    ap.add_argument("--no-gamepad", action="store_true", help="disable gamepad input (keyboard only)")
+    ap.add_argument("--gamepad-dev", default=None, help="evdev device path (default: auto-detect DualSense/generic pad)")
+    ap.add_argument("--gamepad-debug", action="store_true", help="print raw evdev events")
     ap.add_argument("--script", default=None, help='e.g. "FLATWALK:4.0,FACTORY_STAND:1.5" or "F160WALK:4.4,FACTORY_STAND:2.6"')
     ap.add_argument("--cmd", default="1.2,0,0", help="stick (vx,vy,wz) during walking segments / headless run")
     ap.add_argument("--seconds", type=float, default=5.0)
@@ -566,10 +610,11 @@ def main():
         fsm.reset_lane(args.lane, yaw_deg=args.yaw)
     print("[unified] 合一模型 FSM · F160-native 环境 + 老 FSM 地形 · 独立版 (SIM_ONLY) | world=%s" % os.path.relpath(str(args.world or WORLD_XML), str(ROOT)), flush=True)
     print("[plant] F160 env: 27.512 kg · 5 ms implicitfast/elliptic/impratio10 · armature .01 · frictionloss .5/.15 · cyl+mesh wheel | 地形=老 FSM(沙泥水/圆锥/障碍/石阶/全部楼梯/斜坡)", flush=True)
-    print("[models] 2/□ = v449 合一模型 (平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; kp55/kd2 wheel kd1) | v/R3 = F160 合一模型 (上楼/直行; 342/16; kp55/kd2 wheel kd2; 满W→vx%.2f; settle=%d)" % (args.fwd_max, SETTLE_TICKS), flush=True)
+    print("[models] 2/□ = v449 合一模型 (平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; kp55/kd2 wheel kd1) | v/△ = F160 合一模型 (上楼/直行; 342/16; kp55/kd2 wheel kd2; 满W→vx%.2f; settle=%d)" % (args.fwd_max, SETTLE_TICKS), flush=True)
     print("[f160] heading_hold=%s (gain=%.1f clip=%.1f, body yaw only) · v449 heading_assist=%s" % (
         "off" if args.no_heading else "on", 0.0 if args.no_heading else HEADING_GAIN, HEADING_CLIP, "on" if args.v449_heading_assist else "off"), flush=True)
-    print("[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | 2/□=v449 v/R3=F160 8/O=站定 0=被动 | W/S/A/D/Q/E stick (F160只取vx≥0) space=松杆(v449保持/F160不停)", flush=True)
+    print("[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | 2/□=v449 v/△=F160 8/O/○=站定 0/Select=被动 | W/S/A/D/Q/E stick (F160只取vx≥0) space/×=松杆(v449保持/F160不停)", flush=True)
+    print("[pad] 手柄(自动识别,无R3): □=v449 △=F160 ○=站定 ×=松杆 Select=被动 Start=重置 L1/R1/D-pad←→=上/下一lane | --no-gamepad 关闭; --gamepad-dev 指定", flush=True)
     print("[lane] %s start=(%.2f,%.2f) yaw=%+.0f state=%s | READY=冻结F160 reset姿态; 无场景自动逻辑: 无人为键则不切换/不对正/不停顶" % (
         args.lane, LANES[args.lane]["x0"], LANES[args.lane]["y0"], LANES[args.lane].get("yaw", 0.0), fsm.state), flush=True)
 
@@ -587,6 +632,22 @@ def main():
     # ------------------------------------------------------------ GUI
     import mujoco.viewer as viewer
     vstate = {"last_key": [0.0], "stop": threading.Event()}
+    gp = None
+    if not args.no_gamepad:
+        try:
+            from gamepad import Gamepad
+            gp = Gamepad(dev=args.gamepad_dev, debug=args.gamepad_debug)
+            gp.start()
+            time.sleep(0.3)
+            if gp.connected():
+                print("[pad] connected: %s @ %s | square=v449 triangle=F160 circle=stand cross=zero Select=passive L1/R1=lane (R3 unused)" % (gp.name, gp.path), flush=True)
+            else:
+                print("[pad] no gamepad found (keyboard only; use --gamepad-dev PATH or --no-gamepad)", flush=True)
+                gp = None
+        except Exception as ex:
+            print("[pad] disabled (%s)" % ex, flush=True)
+            gp = None
+    pad_suppress = [0.0]
 
     def key_cb(key):
         try:
@@ -632,7 +693,20 @@ def main():
     try:
         while win.is_running():
             t0 = time.time()
-            if time.time() - vstate["last_key"][0] > 0.15 and np.abs(fsm.stick).max() > 0:
+            now = time.time()
+            if gp is not None:
+                for act in gp.take_actions():
+                    if act == "stop":
+                        fsm.stick[:] = 0.0
+                        pad_suppress[0] = now + 0.35
+                    elif fsm.handle_pad_action(act):
+                        pad_suppress[0] = max(pad_suppress[0], now + 0.15)
+                    vstate["last_key"][0] = now
+            pc = gp.command() if (gp is not None and now >= pad_suppress[0]) else None
+            if pc is not None:
+                fsm.stick[:] = pc
+                vstate["last_key"][0] = now
+            elif now - vstate["last_key"][0] > 0.15 and np.abs(fsm.stick).max() > 0:
                 fsm.stick[:] = 0.0
             tel = fsm.step()
             p = fsm.sim.root_xyz()
@@ -643,6 +717,11 @@ def main():
                 time.sleep(CTRL_DT - dt)
     finally:
         vstate["stop"].set()
+        if gp is not None:
+            try:
+                gp.stop()
+            except Exception:
+                pass
         try:
             win.close()
         except Exception:

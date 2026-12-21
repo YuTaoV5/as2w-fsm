@@ -4,7 +4,7 @@
 
 | 文件 | 内容 |
 |---|---|
-| 	est_unified_fsm.log | P3 python tests/test_unified_fsm.py：**51 OK / 0 FAIL**（env/合同审计、F160 parity 0、READY/STAND、F160 老地形 lab 0/±10°/wide/wide+10/long/flightB/flightC → 8 站定、F160 flat、v449 flat/零杆保持/反向/横移/转向/沙/泥/旧石阶/lab+wide+long 上梯下坡/flightC 1.0/flightB 0.7、v449↔F160 切换、键/lane/tilt guard、静态审计、CLI smoke） |
+| 	est_unified_fsm.log | P3 python tests/test_unified_fsm.py：**55 OK / 0 FAIL**（env/合同审计、F160 parity 0、READY/STAND、F160 老地形 lab 0/±10°/wide/wide+10/long/flightB/flightC → 8 站定、F160 flat、v449 flat/零杆保持/反向/横移/转向/沙/泥/旧石阶/lab+wide+long 上梯下坡/flightC 1.0/flightB 0.7、v449↔F160 切换、键/lane/tilt guard、**gamepad 映射（无 R3；△=F160、□=v449、轴/精细、pad 动作序列）**、静态审计、CLI smoke） |
 | p3_cli_smoke.log | P3 headless CLI：v449 flat（FLATWALK→FACTORY_STAND）、F160 lab、F160 flightB、v449 stones、v449 lab（12 s 上梯+下坡） |
 | p3_gui_unified.log | P3 新 FSM GUI（v2）启动日志：[unified]/[plant]/[models]/[f160]/[keys]/[lane]，0 error |
 | probe_oldterrain_both.log | v2 初探：v449 老地形（flat/转向/倒车/横移/零杆/沙/泥/旧石阶/lab/wide/long/flightB→fail at1.2/flightC）+ F160 老地形（lab/wide/long/flightB/flightC/ stones 32cm fail；8-at-top 前） |
