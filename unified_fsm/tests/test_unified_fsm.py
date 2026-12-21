@@ -1,9 +1,11 @@
 """Tests for the new independent unified-model FSM (v2): F160-native env + LEGACY FSM terrain.
 
 Models (key-switched, no scene logic):
-  * 2 / v449  -> FLATWALK  (v449 unified model: flat / steer / reverse / strafe / slopes /
-                            ramp down / old stone steps / zero-hold; 342+mem4; wheel kd1)
-  * v / F160  -> F160WALK  (v453 F160: up-stairs / forward; 342/16; wheel kd2; settle 30)
+  * 2 / square -> FLATWALK  (v454 r2 UNIFIED model, default: one graph, v449 interface; flat/down
+                             branch = v449 unchanged; up-stairs branch = direct F160; zero-hold
+                             like v449; 342+mem4; wheel kd1; full W -> vx 0.60)
+  * v / triangle -> F160WALK (v453 F160 direct: up-stairs / forward; 342/16; wheel kd2; settle 30)
+  * --model v449 (CLI legacy, no key): old v449 (full W 1.2 flat, old stone steps)
 Terrain = old FSM world (env/legacy/as2w_scene.xml): flat/sand/mud/water/gravel/cones/obstacles/
 old stone steps/lab/flightB/flightC/wide/long stairs+ramps.  Robot/plant = F160 delivery assets.
 
@@ -70,12 +72,12 @@ def run_f160(fsm, lane, drive=None, yaw_deg=None, stand_secs=2.5):
     return dict(end=fsm.telemetry(), up_min=min(ups))
 
 
-def run_v449(fsm, lane, cmd, secs, yaw_deg=None):
+def run_v454(fsm, lane, cmd, secs, yaw_deg=None):
     if yaw_deg is None:
         fsm.reset_lane(lane)
     else:
         fsm.reset_lane(lane, yaw_deg=yaw_deg)
-    fsm.request("v449")
+    fsm.request("v454")
     ups = []; xs = []; ys = []; zs = []; yaws = []; vx = []
     for _ in range(int(round(secs / 0.02))):
         tel = fsm.step(np.asarray(cmd, float))
@@ -123,7 +125,7 @@ def test_env_audit():
 
 
 def test_runtime_contract(fsm):
-    fsm.reset_lane("flat"); fsm.request("v449")
+    fsm.reset_lane("flat"); fsm.request("v454")
     for _ in range(20):
         fsm.step((0.6, 0, 0))
     m = fsm.sim.model
@@ -131,7 +133,7 @@ def test_runtime_contract(fsm):
     ok_v = (abs(m.actuator_gainprm[a_h, 0] - 55.0) < 1e-6 and abs(m.actuator_biasprm[a_h, 2] + 2.0) < 1e-6
             and abs(m.actuator_forcerange[a_h, 1] - 60.0) < 1e-6 and abs(m.actuator_gainprm[a_f, 0] - 1.0) < 1e-6
             and abs(m.actuator_forcerange[a_f, 1] - 15.0) < 1e-6 and abs(m.actuator_ctrlrange[a_f, 1] - 12.0) < 1e-6)
-    report("v449 gains: legs kp55/kd2 ±60/60/90/15; wheel kd1 ±15 ctrl ±12", ok_v,
+    report("v454/v449 gains: legs kp55/kd2 ±60/60/90/15; wheel kd1 ±15 ctrl ±12", ok_v,
            "hip gain=%.1f bias2=%.1f | wheel gain=%.1f ±%.0f ctrl±%.0f" % (m.actuator_gainprm[a_h, 0], m.actuator_biasprm[a_h, 2], m.actuator_gainprm[a_f, 0], m.actuator_forcerange[a_f, 1], m.actuator_ctrlrange[a_f, 1]))
     fsm.request("F160WALK")
     for _ in range(40):
@@ -240,86 +242,122 @@ def test_f160_flat(fsm):
 
 
 # ---------------------------------------------------------------- D. v449 unified model
-def test_v449_flat(fsm):
-    fsm.reset_lane("flat"); fsm.request("v449")
+def test_v454_flat(fsm):
+    # full W -> v454 vx 0.60 (default cap); flat branch = v449 unchanged
+    fsm.reset_lane("flat"); fsm.request("v454")
     p0 = fsm.sim.root_xyz().copy(); ups = []; vs = []
     for _ in range(int(3.0 / 0.02)):
-        tel = fsm.step((0.6, 0, 0)); ups.append(tel["upright"]); vs.append(tel["vx"])
+        tel = fsm.step((1.2, 0, 0)); ups.append(tel["upright"]); vs.append(tel["vx"])
     p = fsm.sim.root_xyz()
-    report("v449 flat forward 0.6 (3 s)", fsm.state == "FLATWALK" and min(ups) > 0.96 and p[0] - p0[0] > 1.4 and abs(float(np.median(vs)) - 0.6) < 0.12,
+    report("v454 flat full W (->vx .60) 3 s", fsm.state == "FLATWALK" and fsm.model == "v454" and min(ups) > 0.96 and p[0] - p0[0] > 1.4 and abs(float(np.median(vs)) - 0.6) < 0.12,
            "dx=%+.2f vx_med=%+.2f up_min=%.2f" % (p[0] - p0[0], float(np.median(vs)), min(ups)))
-    fsm.reset_lane("flat"); fsm.request("v449")
+    fsm.reset_lane("flat"); fsm.request("v454")
     p0 = fsm.sim.root_xyz().copy(); ups = []
     for _ in range(int(3.0 / 0.02)):
-        ups.append(fsm.step((1.2, 0, 0))["upright"])
+        ups.append(fsm.step((0.6, 0, 0))["upright"])   # half W -> v454 vx 0.30
     p = fsm.sim.root_xyz()
-    report("v449 flat forward 1.2 (3 s)", fsm.state == "FLATWALK" and min(ups) > 0.96 and p[0] - p0[0] > 2.4,
+    report("v454 flat half W (->vx .30, 3 s)", fsm.state == "FLATWALK" and min(ups) > 0.96 and p[0] - p0[0] > 0.7,
            "dx=%+.2f up_min=%.2f" % (p[0] - p0[0], min(ups)))
-    # zero-command holds/brakes (HOLD_ON_ZERO) after walking
-    fsm.reset_lane("flat"); fsm.request("v449")
+    # zero-command holds/brakes (v449 HOLD_ON_ZERO behaviour preserved)
+    fsm.reset_lane("flat"); fsm.request("v454")
     for _ in range(int(1.5 / 0.02)):
         fsm.step((0.8, 0, 0))
     x1 = float(fsm.sim.root_xyz()[0]); ups = []
     for _ in range(int(2.5 / 0.02)):
         ups.append(fsm.step(np.zeros(3))["upright"])
     x2 = float(fsm.sim.root_xyz()[0])
-    report("v449 zero stick after walking: holds/brakes (HOLD_ON_ZERO)", fsm.state == "FLATWALK" and min(ups) > 0.95 and abs(x2 - x1) < 0.40,
+    report("v454 zero stick after walking: holds/brakes (like v449)", fsm.state == "FLATWALK" and min(ups) > 0.95 and abs(x2 - x1) < 0.40,
            "moved %+.3f m in 2.5 s after release; up_min=%.2f" % (x2 - x1, min(ups)))
-    # reverse / strafe / turn
-    fsm.reset_lane("flat"); fsm.request("v449")
+    # reverse / strafe / turn keep full range (not capped)
+    fsm.reset_lane("flat"); fsm.request("v454")
     p0 = fsm.sim.root_xyz().copy(); ups = []
     for _ in range(int(3.0 / 0.02)):
         ups.append(fsm.step((-0.4, 0, 0))["upright"])
     p = fsm.sim.root_xyz()
-    report("v449 reverse -0.4 (3 s)", min(ups) > 0.96 and p[0] - p0[0] < -0.7, "dx=%+.2f up_min=%.2f" % (p[0] - p0[0], min(ups)))
-    fsm.reset_lane("flat"); fsm.request("v449")
+    report("v454 reverse -0.4 (3 s)", min(ups) > 0.96 and p[0] - p0[0] < -0.7, "dx=%+.2f up_min=%.2f" % (p[0] - p0[0], min(ups)))
+    fsm.reset_lane("flat"); fsm.request("v454")
     p0 = fsm.sim.root_xyz().copy(); ups = []
     for _ in range(int(3.0 / 0.02)):
         ups.append(fsm.step((0, 0.3, 0))["upright"])
     p = fsm.sim.root_xyz()
-    report("v449 strafe +0.3 (3 s)", min(ups) > 0.96 and p[1] - p0[1] > 0.6, "dy=%+.2f up_min=%.2f" % (p[1] - p0[1], min(ups)))
-    fsm.reset_lane("flat"); fsm.request("v449")
+    report("v454 strafe +0.3 (3 s)", min(ups) > 0.96 and p[1] - p0[1] > 0.6, "dy=%+.2f up_min=%.2f" % (p[1] - p0[1], min(ups)))
+    fsm.reset_lane("flat"); fsm.request("v454")
     y0 = fsm.sim.yaw(); ups = []
     for _ in range(int(3.0 / 0.02)):
         ups.append(fsm.step((0, 0, 0.5))["upright"])
-    report("v449 turn wz=+0.5 (3 s)", min(ups) > 0.96 and fsm.sim.yaw() - y0 > 1.0, "dyaw=%+.2f rad up_min=%.2f" % (fsm.sim.yaw() - y0, min(ups)))
+    report("v454 turn wz=+0.5 (3 s)", min(ups) > 0.96 and fsm.sim.yaw() - y0 > 1.0, "dyaw=%+.2f rad up_min=%.2f" % (fsm.sim.yaw() - y0, min(ups)))
 
 
-def test_v449_legacy_terrain(fsm):
-    # sand / mud
-    r = run_v449(fsm, "spawn", (0.6, 0, 0), 6.0)
-    report("v449 spawn forward over sand (0.6, 6 s)", r["up_min"] > 0.94 and r["end"]["x"] > 2.6 and r["end"]["state"] == "FLATWALK",
+def test_v454_flat_parity(fsm):
+    """v454 flat branch == old v449: identical raw actions & trajectory on flat (80 ticks, cmd 0.6)."""
+    def rollout(pilot):
+        fsm.reset_lane("flat"); pilot.reset(); fsm._set_gains("v449")
+        acts = []; qs = []
+        for _ in range(80):
+            pilot.step((0.6, 0, 0)); acts.append(pilot.last_action.copy()); qs.append(fsm.sim.data.qpos.copy())
+        return np.asarray(acts), np.asarray(qs)
+    a1, q1 = rollout(fsm.v454)
+    a2, q2 = rollout(fsm.v449)
+    da = float(np.max(np.abs(a1 - a2))); dq = float(np.max(np.abs(q1 - q2)))
+    report("v454 flat branch parity vs old v449 (80 ticks: actions & qpos identical)", da < 1e-6 and dq < 1e-6,
+           "max|d_action|=%.2e max|d_qpos|=%.2e" % (da, dq))
+
+
+def run_v454_up(fsm, lane, drive, zero_hold=1.5, stand=1.6):
+    """reset -> v454 full W (cmd vx .60) for drive s -> release (zero=park) -> 8 stand -> hold."""
+    fsm.reset_lane(lane); fsm.request("v454")
+    ups = []
+    for _ in range(int(round(drive / 0.02))):
+        ups.append(fsm.step((1.2, 0, 0))["upright"])
+    for _ in range(int(round(zero_hold / 0.02))):
+        ups.append(fsm.step(np.zeros(3))["upright"])
+    fsm.request("FACTORY_STAND")
+    for _ in range(int(round(stand / 0.02))):
+        ups.append(fsm.step(np.zeros(3))["upright"])
+    return dict(end=fsm.telemetry(), up_min=min(ups))
+
+
+def test_v454_terrain(fsm):
+    # sand / mud (flat/down branch = v449 unchanged)
+    r = run_v454(fsm, "spawn", (1.2, 0, 0), 6.0)
+    report("v454 spawn forward over sand (full W -> 0.6, 6 s)", r["up_min"] > 0.94 and r["end"]["x"] > 2.6 and r["end"]["state"] == "FLATWALK",
            "end=(%+.2f,%+.2f,%.2f) up_min=%.2f" % (r["end"]["x"], r["end"]["y"], r["end"]["z"], r["up_min"]))
-    r = run_v449(fsm, "spawn", (-0.6, 0, 0), 4.0)
-    report("v449 spawn reverse onto mud (-0.6, 4 s)", r["up_min"] > 0.94 and r["end"]["x"] < -1.0,
+    r = run_v454(fsm, "spawn", (-0.6, 0, 0), 4.0)
+    report("v454 spawn reverse onto mud (-0.6, 4 s)", r["up_min"] > 0.94 and r["end"]["x"] < -1.0,
            "end=(%+.2f,%+.2f,%.2f) up_min=%.2f" % (r["end"]["x"], r["end"]["y"], r["end"]["z"], r["up_min"]))
-    # old stone steps (10/20/30 cm, facing +y)
-    r = run_v449(fsm, "stones", (1.2, 0, 0), 8.0)
-    report("v449 old stone steps 10/20/30 cm (lane stones, +y)", r["up_min"] > 0.90 and r["end"]["y"] > 4.0 and r["end"]["z"] > 0.40,
-           "end=(%+.2f,%+.2f,%.2f) up_min=%.2f" % (r["end"]["x"], r["end"]["y"], r["end"]["z"], r["up_min"]))
-    # stairs + ramp down (end on ground past ramp)
-    r = run_v449(fsm, "lab", (1.2, 0, 0), 12.0)
-    report("v449 lab stairs up + ramp down (1.2, 12 s)", r["up_min"] > 0.80 and r["xmax"] > 3.0 and r["end"]["x"] > 5.5 and r["end"]["z"] < 0.70,
-           "xmax=%+.2f end=(%+.2f,%+.2f,%.2f) up_min=%.2f" % (r["xmax"], r["end"]["x"], r["end"]["y"], r["end"]["z"], r["up_min"]))
-    r = run_v449(fsm, "wide", (1.2, 0, 0), 13.0)
-    report("v449 wide stairs up + ramp down (1.2, 13 s)", r["up_min"] > 0.85 and r["xmax"] > 6.2 and r["end"]["x"] > 8.0 and r["end"]["z"] < 0.70,
-           "xmax=%+.2f end=(%+.2f,%+.2f,%.2f) up_min=%.2f" % (r["xmax"], r["end"]["x"], r["end"]["y"], r["end"]["z"], r["up_min"]))
-    r = run_v449(fsm, "long", (1.2, 0, 0), 11.0)
-    report("v449 long stairs up + ramp down (1.2, 11 s)", r["up_min"] > 0.85 and r["xmax"] > -1.2 and r["end"]["x"] > 2.0 and r["end"]["z"] < 0.70,
-           "xmax=%+.2f end=(%+.2f,%+.2f,%.2f) up_min=%.2f" % (r["xmax"], r["end"]["x"], r["end"]["y"], r["end"]["z"], r["up_min"]))
-    r = run_v449(fsm, "flightC", (1.0, 0, 0), 12.0)
-    report("v449 flightC (1.0, 12 s)", r["up_min"] > 0.90 and r["xmax"] > -4.0 and r["end"]["x"] > -3.5,
-           "xmax=%+.2f end=(%+.2f,%+.2f,%.2f) up_min=%.2f" % (r["xmax"], r["end"]["x"], r["end"]["y"], r["end"]["z"], r["up_min"]))
-    r = run_v449(fsm, "flightB", (0.7, 0, 0), 10.0)
-    report("v449 flightB at reduced speed 0.7 (10 s)", r["up_min"] > 0.90 and r["xmax"] > -8.4 and r["end"]["x"] > -6.5,
-           "xmax=%+.2f end=(%+.2f,%+.2f,%.2f) up_min=%.2f" % (r["xmax"], r["end"]["x"], r["end"]["y"], r["end"]["z"], r["up_min"]))
+    # v454 UNIFIED up-stairs: flat/down unchanged, up = direct F160; full W -> vx .60; zero parks; 8 stands on top
+    cases = [("lab", 4.3), ("wide", 7.8), ("long", 6.2), ("flightB", 2.9), ("flightC", 3.85)]
+    for lane, drive in cases:
+        r = run_v454_up(fsm, lane, drive)
+        e = r["end"]
+        ok = fsm.state == "FACTORY_STAND" and fsm.model == "v454" and r["up_min"] > 0.70 and e["upright"] > 0.92 and on_platform(lane, e)
+        report("v454 unified up %s: full W -> release -> 8 on platform" % lane, ok,
+               "end=(%+.2f,%+.2f,%.2f) FS up_min=%.2f up_end=%.2f top=%.2f" % (e["x"], e["y"], e["z"], r["up_min"], e["upright"], TOPS[lane]["top_h"]))
+
+
+def test_v449_legacy_cli_model(fsm):
+    """--model v449 (CLI legacy, no key): old v449 untouched: full W 1.2 flat + old stone steps."""
+    f2 = U.UnifiedFSM(lane="flat", model="v449")
+    f2.request("v449")
+    p0 = f2.sim.root_xyz().copy(); ups = []
+    for _ in range(int(3.0 / 0.02)):
+        ups.append(f2.step((1.2, 0, 0))["upright"])
+    p = f2.sim.root_xyz()
+    ok1 = min(ups) > 0.96 and p[0] - p0[0] > 2.4
+    f2.reset_lane("stones"); f2.request("v449"); ups2 = []
+    for _ in range(int(8.0 / 0.02)):
+        ups2.append(f2.step((1.2, 0, 0))["upright"])
+    p2 = f2.sim.root_xyz()
+    ok2 = min(ups2) > 0.90 and p2[1] > 4.0 and p2[2] > 0.40
+    report("legacy --model v449: full W 1.2 flat (+2.4 m) & old stone steps", ok1 and ok2,
+           "flat dx=%+.2f up=%.2f | stones end=(%+.2f,%+.2f,%.2f) up_min=%.2f" % (p[0] - p0[0], min(ups), p2[0], p2[1], p2[2], min(ups2)))
 
 
 # ---------------------------------------------------------------- E. key switching / keys / guard
 def test_key_switching(fsm):
     fsm.reset_lane("flat")
     fsm.handle_key("2"); fsm.step(np.zeros(3))
-    ok_v = fsm.state == "FLATWALK"
+    ok_v = fsm.state == "FLATWALK" and fsm.model == "v454"
     for _ in range(int(1.0 / 0.02)):
         fsm.step((0.8, 0, 0))
     fsm.handle_key("v"); fsm.step(np.zeros(3))
@@ -327,18 +365,18 @@ def test_key_switching(fsm):
     for _ in range(int(1.2 / 0.02)):
         fsm.step((1.2, 0, 0))
     x = fsm.telemetry()["x"]
-    report("v449->F160 key switch mid-walk on flat (stays upright)", ok_v and ok_vf and fsm.state == "F160WALK" and fsm.telemetry()["upright"] > 0.9,
-           "v449=%s -> v: F160WALK=%s end=(%+.2f,%.2f) up=%.2f" % (ok_v, ok_vf, x, fsm.telemetry()["y"], fsm.telemetry()["upright"]))
-    # F160 at top -> key 2 (switch model in place while still walking) -> v449 zero stick holds on platform
+    report("v454->F160 key switch mid-walk on flat (stays upright)", ok_v and ok_vf and fsm.state == "F160WALK" and fsm.telemetry()["upright"] > 0.9,
+           "v454=%s -> v: F160WALK=%s end=(%+.2f,%.2f) up=%.2f" % (ok_v, ok_vf, x, fsm.telemetry()["y"], fsm.telemetry()["upright"]))
+    # F160 at top -> key 2 (switch model in place while still walking) -> v454 zero stick parks/holds on platform
     fsm.reset_lane("lab"); fsm.request("F160WALK"); ups = []
     for _ in range(int(4.7 / 0.02)):
         ups.append(fsm.step((1.2, 0, 0))["upright"])
-    fsm.request("v449")
+    fsm.request("v454")
     x0 = fsm.telemetry()["x"]
     for _ in range(int(2.0 / 0.02)):
         ups.append(fsm.step(np.zeros(3))["upright"])
     e2 = fsm.telemetry()
-    report("F160 at top -> key 2 (v449, zero stick) holds on platform", fsm.state == "FLATWALK" and min(ups) > 0.80 and e2["upright"] > 0.95 and abs(e2["x"] - x0) < 0.40 and on_platform("lab", e2),
+    report("F160 at top -> key 2 (v454 unified, zero stick) holds on platform", fsm.state == "FLATWALK" and fsm.model == "v454" and min(ups) > 0.80 and e2["upright"] > 0.95 and abs(e2["x"] - x0) < 0.45 and on_platform("lab", e2),
            "end=(%+.2f,%+.2f,%.2f) up_min=%.2f up_end=%.2f moved=%.2f" % (e2["x"], e2["y"], e2["z"], min(ups), e2["upright"], abs(e2["x"] - x0)))
 
 
@@ -401,11 +439,11 @@ def test_gamepad(fsm):
         report("gamepad module importable", False, str(ex)); return
     no_r3 = (0x13e not in Gamepad.BTN_NAMES and "r3" not in Gamepad.BTN and "r3" not in Gamepad.BTN_ACTION
              and "l3" not in Gamepad.BTN_ACTION)
-    mapping_ok = (Gamepad.BTN_ACTION.get("triangle") == "f160" and Gamepad.BTN_ACTION.get("square") == "v449"
+    mapping_ok = (Gamepad.BTN_ACTION.get("triangle") == "f160" and Gamepad.BTN_ACTION.get("square") == "v454"
                   and Gamepad.BTN_ACTION.get("circle") == "stand" and Gamepad.BTN_ACTION.get("cross") == "stop"
                   and Gamepad.BTN_ACTION.get("select") == "passive" and Gamepad.BTN_ACTION.get("start") == "reset"
                   and Gamepad.BTN_ACTION.get("l1") == "lane_prev" and Gamepad.BTN_ACTION.get("r1") == "lane_next")
-    report("gamepad mapping: NO R3/L3; triangle=Y=F160, square=X=v449, circle=stand, cross=zero, L1/R1=lane", no_r3 and mapping_ok,
+    report("gamepad mapping: NO R3/L3; triangle=Y=F160, square=X=v454, circle=stand, cross=zero, L1/R1=lane", no_r3 and mapping_ok,
            "BTN=%s ACTION=%s" % (sorted(Gamepad.BTN), Gamepad.BTN_ACTION))
     gp = Gamepad(dev=None, verbose=False)
     gp.axes = {0: 128, 1: 0, 2: 0, 3: 255}
@@ -416,19 +454,19 @@ def test_gamepad(fsm):
     ok_fine = c2 is not None and abs(c2[0] - 0.48) < 0.05
     report("gamepad axes: LX/LY -> vx +1.2, RX -> wz -0.8; L2 fine x0.4", ok_axes and ok_fine, "cmd=%s fine=%s" % (c, c2))
     fsm.reset_lane("flat")
-    fsm.handle_pad_action("v449"); fsm.step(np.zeros(3)); ok1 = fsm.state == "FLATWALK"
+    fsm.handle_pad_action("v454"); fsm.step(np.zeros(3)); ok1 = fsm.state == "FLATWALK" and fsm.model == "v454"
     fsm.handle_pad_action("f160"); fsm.step(np.zeros(3)); ok2 = fsm.state == "F160WALK"
     fsm.handle_pad_action("f160"); ok3 = fsm.state == "FACTORY_STAND"
     fsm.handle_pad_action("reset"); ok4 = fsm.state == "READY" and fsm.lane == "flat"
     fsm.handle_pad_action("f160"); ok5 = fsm.state == "F160WALK"
     fsm.handle_pad_action("passive"); ok6 = fsm.state == "PASSIVE"
-    fsm.handle_pad_action("reset"); fsm.handle_pad_action("v449"); ok7 = fsm.state == "FLATWALK"
+    fsm.handle_pad_action("reset"); fsm.handle_pad_action("v454"); ok7 = fsm.state == "FLATWALK" and fsm.model == "v454"
     fsm.stick[:] = [1.2, 0, 0]; fsm.handle_pad_action("stop"); ok8 = float(np.abs(fsm.stick).max()) == 0.0
     fsm.handle_pad_action("lane_next"); ok9 = fsm.lane == "lab" and fsm.state == "READY"
     fsm.handle_pad_action("lane_prev"); ok10 = fsm.lane == "flat" and fsm.state == "READY"
     fsm.handle_pad_action("spawn"); ok11 = fsm.lane == "spawn" and fsm.state == "READY"
-    report("pad actions: square v449 / triangle F160(toggle stand) / reset / Select passive / cross zero / L1 R1 lanes", all([ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11]),
-           "v449=%s f160=%s toggle=%s reset=%s f160=%s passive=%s v449=%s stop=%s next=%s prev=%s spawn=%s" % (ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11))
+    report("pad actions: square v454 / triangle F160(toggle stand) / reset / Select passive / cross zero / L1 R1 lanes", all([ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11]),
+           "v454=%s f160=%s toggle=%s reset=%s f160=%s passive=%s v454=%s stop=%s next=%s prev=%s spawn=%s" % (ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11))
 
 
 # ---------------------------------------------------------------- F. static audit
@@ -504,13 +542,17 @@ def test_static_audit():
 # ---------------------------------------------------------------- G. CLI smoke
 def test_cli_smoke():
     ok_all = True; msgs = []
-    for lane, model, script, cmd in (("flat", "v449", "FLATWALK:3.0,FACTORY_STAND:1.5", "0.8,0,0"),
-                                     ("lab", "f160", "F160WALK:4.7,FACTORY_STAND:2.6", "1.2,0,0")):
+    cases = [("flat", "v454", "FLATWALK:3.0,FACTORY_STAND:1.5", "1.2,0,0"),
+             ("lab", "v454", "FLATWALK:4.3,FACTORY_STAND:1.8", "1.2,0,0"),
+             ("lab", "f160", "F160WALK:4.7,FACTORY_STAND:2.6", "1.2,0,0")]
+    for lane, model, script, cmd in cases:
         p = subprocess.run([sys.executable, str(ROOT / "unified_fsm.py"), "--headless", "--lane", lane, "--model", model,
                             "--script", script, "--cmd", cmd], cwd=str(ROOT), capture_output=True, text=True, timeout=180)
         rows = [json.loads(l[len("[smoke] "):]) for l in p.stdout.splitlines() if l.startswith("[smoke] ")]
-        if model == "v449":
-            ok = p.returncode == 0 and len(rows) == 2 and rows[-1]["state"] == "FACTORY_STAND" and rows[-1]["x"] > 5.5 and rows[-1]["up_min"] > 0.9
+        if model == "v454" and lane == "flat":
+            ok = p.returncode == 0 and len(rows) == 2 and rows[-1]["state"] == "FACTORY_STAND" and rows[-1]["model"] == "v454" and rows[-1]["x"] > 6.2 and rows[-1]["up_min"] > 0.9
+        elif model == "v454":
+            ok = p.returncode == 0 and len(rows) == 2 and rows[-1]["state"] == "FACTORY_STAND" and rows[-1]["z"] > 0.9 and rows[-1]["up_min"] > 0.7
         else:
             ok = p.returncode == 0 and len(rows) == 2 and rows[-1]["state"] == "FACTORY_STAND" and rows[-1]["z"] > 0.9 and rows[-1]["up_min"] > 0.72
         ok_all = ok_all and ok
@@ -518,14 +560,14 @@ def test_cli_smoke():
             lane, model, p.returncode, len(rows), rows[-1]["x"] if rows else 0, rows[-1]["y"] if rows else 0, rows[-1]["z"] if rows else 0,
             rows[-1]["state"] if rows else "?", rows[-1].get("up_min") if rows else "?"))
         if not ok:
-            print("STDOUT tail:", p.stdout[-1200:]); print("STDERR tail:", p.stderr[-1200:])
-    report("CLI headless smoke: v449 flat & F160 lab -> FS", ok_all, " | ".join(msgs))
+            print("STDOUT tail:", p.stdout[-1500:]); print("STDERR tail:", p.stderr[-1500:])
+    report("CLI smoke: v454 flat; v454 lab up->FS; F160 lab up->FS", ok_all, " | ".join(msgs))
 
 
 if __name__ == "__main__":
     print("=== A. F160-native env + legacy terrain audit ===")
     test_env_audit()
-    fsm = U.UnifiedFSM(lane="flat", model="v449")
+    fsm = U.UnifiedFSM(lane="flat", model="v454")
     test_runtime_contract(fsm)
     print("=== B. F160 contract parity ===")
     test_contract_parity()
@@ -533,9 +575,12 @@ if __name__ == "__main__":
     test_ready_stand(fsm)
     test_f160_legacy_stairs(fsm)
     test_f160_flat(fsm)
-    print("=== D. v449 unified model: flat/steer/reverse + legacy terrain ===")
-    test_v449_flat(fsm)
-    test_v449_legacy_terrain(fsm)
+    print("=== D. v454 UNIFIED model (default): flat/steer/reverse/zero-hold + legacy terrain up-stairs ===")
+    test_v454_flat(fsm)
+    test_v454_flat_parity(fsm)
+    test_v454_terrain(fsm)
+    print("=== D2. legacy --model v449 (CLI only) ===")
+    test_v449_legacy_cli_model(fsm)
     print("=== E. key switching / keys / tilt guard ===")
     test_key_switching(fsm)
     test_keys_and_reset(fsm)

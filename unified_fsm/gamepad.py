@@ -4,7 +4,7 @@
   左摇杆 : vx (上下) + vy (左右)，满量程 vx +1.2/−0.8、vy ±0.4（v449 用；F160 只取 vx≥0→×0.45）
   右摇杆 : wz ±0.8（v449 用；F160 不送 wz）
   L2     : 精细 ×0.4
-  □ (square)   : v449 合一模型（READY 开始 / F160WALK 中切回 / FLATWALK 无操作）
+  □ (square)   : v454 合一模型（默认；READY 开始 / F160WALK 中切回 / FLATWALK 无操作）
   △ (triangle) : F160 合一模型（READY 开始 / FLATWALK 中切入 / F160WALK 中→站定）
   ○ (circle)   : FACTORY_STAND 站定
   × (cross)    : 松杆（stick=0；v449 保持/刹停，F160 零杆仍前移 → 停车请按 ○ 或 Select）
@@ -27,7 +27,7 @@ class Gamepad:
     Mapping (new unified FSM; Xbox names in brackets):
       left stick : vx (up/down) + vy (left/right); full = vx +1.2/-0.8, vy +-0.4
       right stick: wz (left/right), full = +-0.8; L2 = fine x0.4
-      square [X]    : v449 合一模型 (FLATWALK)
+      square [X]    : v454 合一模型 (FLATWALK; default)
       triangle [Y]  : F160 合一模型 (F160WALK; toggles to stand if already F160WALK)
       circle [B]    : FACTORY_STAND
       cross [A]     : zero stick (NOT a brake for F160)
@@ -48,7 +48,7 @@ class Gamepad:
     BTN_NAMES = {v: k for k, v in BTN.items()}
     BTN_ACTION = {
         "cross": "stop", "circle": "stand", "triangle": "f160",
-        "square": "v449", "l1": "lane_prev", "r1": "lane_next",
+        "square": "v454", "l1": "lane_prev", "r1": "lane_next",
         "select": "passive", "start": "reset", "ps": "stop",
     }
     DPAD_ACTION = {(-1, 0): "lane_prev", (1, 0): "lane_next", (0, -1): "reset", (0, 1): "spawn"}
@@ -143,7 +143,7 @@ class Gamepad:
         if self.verbose:
             print(f"[pad] {name} @ {path}", flush=True)
             print("[pad] LX/LY=move(vx +1.2/-0.8, vy ±0.4) RX=turn(wz ±0.8) L2=fine(x0.4) | "
-                  "□=v449  △=F160(切换/站定)  ○=站定  ×=松杆 | L1/R1=上一/下一 lane  D-pad ←→=lane ↑=重置 ↓=spawn | "
+                  "□=v454  △=F160(切换/站定)  ○=站定  ×=松杆 | L1/R1=上一/下一 lane  D-pad ←→=lane ↑=重置 ↓=spawn | "
                   "Select=passive Start=重置 PS=松杆 | R3/L3/R2 不用(无R3手柄可用△)", flush=True)
         return True
 

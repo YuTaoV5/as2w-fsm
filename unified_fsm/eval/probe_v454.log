@@ -1,0 +1,63 @@
+[0;93m2026-12-21 21:39:59.111642261 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-21 21:39:59.111725912 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-21 21:39:59.111730183 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-21 21:39:59.111731542 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+=== v454 flat / steer / reverse / zero hold ===
+v454 flat cmd=(1.2, 0, 0) 3.0s -> dx=+2.82 dy=+0.04 dyaw=-0.00 up_min=1.00
+v454 flat cmd=(0.6, 0, 0) 3.0s -> dx=+1.73 dy=+0.05 dyaw=+0.02 up_min=1.00
+v454 flat cmd=(0.0, 0, 0) 2.0s -> dx=+0.00 dy=+0.01 dyaw=+0.03 up_min=1.00
+v454 flat cmd=(-0.4, 0, 0) 3.0s -> dx=-1.01 dy=-0.04 dyaw=+0.05 up_min=1.00
+v454 flat cmd=(0.0, 0.3, 0) 3.0s -> dx=+0.01 dy=+0.82 dyaw=+0.00 up_min=1.00
+v454 flat cmd=(0.0, 0, 0.5) 3.0s -> dx=+0.04 dy=+0.02 dyaw=+1.39 up_min=1.00
+v454 flat cmd=(0.8, 0, 0.4) 3.0s -> dx=+1.60 dy=+1.21 dyaw=+1.20 up_min=1.00
+v454 zero hold after walk 2.5s: moved=+0.128 up_min=1.00
+=== v454 up-stairs speed sweep (lab/wide/long/flightB/flightC) ===
+v454 lab      vx=0.30 12s -> xmax=+4.11 zmax=1.04 end=(+4.11,-2.84,0.77) up_min=0.92 tiltstop=None onplat=False
+v454 lab      vx=0.40 12s -> xmax=+5.46 zmax=1.04 end=(+5.46,-2.91,0.50) up_min=0.93 tiltstop=None onplat=False
+v454 lab      vx=0.45 12s -> xmax=+5.67 zmax=1.04 end=(+5.67,-2.78,0.48) up_min=0.93 tiltstop=None onplat=False
+v454 lab      vx=0.50 12s -> xmax=+5.95 zmax=1.04 end=(+5.95,-2.61,0.46) up_min=0.93 tiltstop=None onplat=False
+v454 lab      vx=0.60 12s -> xmax=+6.66 zmax=1.02 end=(+6.66,-2.82,0.46) up_min=0.92 tiltstop=None onplat=False
+v454 lab      vx=0.70 12s -> xmax=+7.00 zmax=1.02 end=(+7.00,-2.32,0.46) up_min=0.92 tiltstop=None onplat=False
+v454 lab      vx=0.80 12s -> xmax=+7.74 zmax=1.02 end=(+7.74,-2.21,0.46) up_min=0.93 tiltstop=None onplat=False
+v454 lab      vx=1.00 12s -> xmax=+9.10 zmax=1.02 end=(+9.10,-1.66,0.46) up_min=0.92 tiltstop=None onplat=False
+v454 lab      vx=1.20 12s -> xmax=+9.04 zmax=1.02 end=(+9.04,-3.11,0.46) up_min=0.91 tiltstop=None onplat=False
+v454 wide     vx=0.30 12s -> xmax=+6.28 zmax=1.25 end=(+6.28,-10.70,1.25) up_min=0.94 tiltstop=None onplat=True
+v454 wide     vx=0.40 12s -> xmax=+6.92 zmax=1.25 end=(+6.92,-10.71,1.22) up_min=0.94 tiltstop=None onplat=True
+v454 wide     vx=0.45 12s -> xmax=+6.79 zmax=1.25 end=(+6.79,-10.93,1.23) up_min=0.94 tiltstop=None onplat=True
+v454 wide     vx=0.50 12s -> xmax=+6.34 zmax=1.25 end=(+6.34,-10.61,1.25) up_min=0.94 tiltstop=None onplat=True
+v454 wide     vx=0.60 12s -> xmax=+8.18 zmax=1.26 end=(+8.18,-10.64,0.89) up_min=0.94 tiltstop=None onplat=False
+v454 wide     vx=0.70 12s -> xmax=+8.50 zmax=1.26 end=(+8.50,-10.65,0.80) up_min=0.94 tiltstop=None onplat=False
+v454 wide     vx=0.80 12s -> xmax=+8.78 zmax=1.26 end=(+8.78,-10.61,0.72) up_min=0.94 tiltstop=None onplat=False
+v454 wide     vx=1.00 12s -> xmax=+9.27 zmax=1.26 end=(+9.27,-10.62,0.59) up_min=0.94 tiltstop=None onplat=False
+v454 wide     vx=1.20 12s -> xmax=+8.68 zmax=1.26 end=(+8.68,-10.74,0.75) up_min=0.94 tiltstop=None onplat=False
+v454 long     vx=0.30 12s -> xmax=-0.00 zmax=1.81 end=(-0.00,-4.72,1.59) up_min=0.92 tiltstop=None onplat=False
+v454 long     vx=0.40 12s -> xmax=+0.74 zmax=1.80 end=(+0.74,-5.42,1.33) up_min=0.90 tiltstop=None onplat=False
+v454 long     vx=0.45 12s -> xmax=+1.16 zmax=1.81 end=(+1.16,-5.26,1.19) up_min=0.90 tiltstop=None onplat=False
+v454 long     vx=0.50 12s -> xmax=+0.24 zmax=1.80 end=(+0.24,-4.13,0.90) up_min=0.47 tiltstop=9.42 onplat=False
+v454 long     vx=0.60 12s -> xmax=+2.19 zmax=1.80 end=(+2.19,-4.50,0.82) up_min=0.91 tiltstop=None onplat=False
+v454 long     vx=0.70 12s -> xmax=+0.02 zmax=1.80 end=(+0.02,-4.14,1.21) up_min=0.48 tiltstop=8.3 onplat=False
+v454 long     vx=0.80 12s -> xmax=+2.95 zmax=1.80 end=(+2.95,-3.98,0.37) up_min=0.41 tiltstop=11.92 onplat=False
+v454 long     vx=1.00 12s -> xmax=+2.11 zmax=1.79 end=(+2.11,-3.91,0.42) up_min=0.49 tiltstop=11.64 onplat=False
+v454 long     vx=1.20 12s -> xmax=-0.01 zmax=1.78 end=(-0.01,-5.04,1.56) up_min=0.74 tiltstop=None onplat=False
+v454 flightB  vx=0.30 12s -> xmax=-6.93 zmax=0.70 end=(-6.93,-1.81,0.63) up_min=0.97 tiltstop=None onplat=False
+v454 flightB  vx=0.40 12s -> xmax=-5.42 zmax=0.69 end=(-5.42,-1.46,0.46) up_min=0.95 tiltstop=None onplat=False
+v454 flightB  vx=0.45 12s -> xmax=-6.85 zmax=0.70 end=(-6.85,-1.47,0.62) up_min=0.95 tiltstop=None onplat=False
+v454 flightB  vx=0.50 12s -> xmax=-5.02 zmax=0.68 end=(-5.02,-1.51,0.45) up_min=0.96 tiltstop=None onplat=False
+v454 flightB  vx=0.60 12s -> xmax=-3.86 zmax=0.67 end=(-3.86,-2.30,0.45) up_min=0.98 tiltstop=None onplat=False
+v454 flightB  vx=0.70 12s -> xmax=-4.66 zmax=0.68 end=(-4.66,-1.13,0.45) up_min=0.97 tiltstop=None onplat=False
+v454 flightB  vx=0.80 12s -> xmax=-3.32 zmax=0.67 end=(-3.32,-2.29,0.44) up_min=0.95 tiltstop=None onplat=False
+v454 flightB  vx=1.00 12s -> xmax=-3.72 zmax=0.69 end=(-3.72,-1.12,0.43) up_min=0.96 tiltstop=None onplat=False
+v454 flightB  vx=1.20 12s -> xmax=-9.29 zmax=0.47 end=(-9.29,-1.70,0.34) up_min=0.44 tiltstop=1.66 onplat=False
+v454 flightC  vx=0.30 12s -> xmax=-6.75 zmax=0.78 end=(-6.75,-5.76,0.67) up_min=0.97 tiltstop=None onplat=False
+v454 flightC  vx=0.40 12s -> xmax=-5.39 zmax=0.77 end=(-5.39,-6.31,0.46) up_min=0.95 tiltstop=None onplat=False
+v454 flightC  vx=0.45 12s -> xmax=-4.88 zmax=0.78 end=(-4.88,-5.87,0.46) up_min=0.97 tiltstop=None onplat=False
+v454 flightC  vx=0.50 12s -> xmax=-5.42 zmax=0.77 end=(-5.42,-6.41,0.47) up_min=0.96 tiltstop=None onplat=False
+v454 flightC  vx=0.60 12s -> xmax=-5.90 zmax=0.75 end=(-5.90,-6.21,0.52) up_min=0.95 tiltstop=None onplat=False
+v454 flightC  vx=0.70 12s -> xmax=-4.67 zmax=0.77 end=(-4.67,-5.42,0.46) up_min=0.97 tiltstop=None onplat=False
+v454 flightC  vx=0.80 12s -> xmax=-3.66 zmax=0.80 end=(-3.66,-5.42,0.80) up_min=0.93 tiltstop=None onplat=False
+v454 flightC  vx=1.00 12s -> xmax=-3.77 zmax=0.75 end=(-3.77,-6.35,0.46) up_min=0.90 tiltstop=None onplat=False
+v454 flightC  vx=1.20 12s -> xmax=-9.25 zmax=0.47 end=(-9.25,-6.05,0.35) up_min=0.48 tiltstop=1.84 onplat=False
+=== v454 zero-command after climb (lab, 0.45 for 5.5s then zero 3s) ===
+v454 lab      vx=0.45 8s -> xmax=+2.99 zmax=1.04 end=(+2.99,-3.11,0.99) up_min=0.93 tiltstop=None onplat=True
+=== v454 old stone steps vx=1.2 ===
+v454 stones   vx=1.20 8s -> xmax=-3.39 zmax=0.53 end=(-3.39,+1.46,0.33) up_min=0.43 tiltstop=4.1 

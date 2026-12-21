@@ -23,3 +23,14 @@
 
 ## 证据（`unified_fsm/eval/`）
 `test_unified_fsm.log`（55 OK/0 FAIL）、`p3_cli_smoke.log`、`p3_gui_unified.log`、`probe_oldterrain_both.log`（v449/F160 老地形初探）、`probe_oldterrain_v2.log`（F160 8-at-top 扫时 + v449 下台阶/速度）、`probe_f160_flightB_flat2.log`（flightB 起点扫）、`probe_flightC_newbase.log`（flightC 定基线扫）、以及原型/诊断脚本。
+
+## 2026-12-21 晚（第四轮）：按 `AS2W-v454-F160-Unified-SIM_ONLY-r2.zip` 重新部署（默认模型 = v454）
+
+交付包（`04-部署/交付包/AS2W-v454-F160-Unified-SIM_ONLY-r2.zip`，8 文件）已并入 `unified_fsm/models/v454_r2/`：`v454r2.onnx` SHA `259d841fa0066bfa4d33ea91a97419793c35b6deb094bdbedc27c43cc201c9ee`（= manifest）、`manifest.json`、`actual_runtime_flags.json`、`README.md`、`build.py`/`smoke.py`/`smoke.csv`/`r1_reference.csv`。manifest：`parent=v449`、`up=v453 F160`、`changed_actions_per_256={flat:0,down:0,up:256}`、`unchanged_outside_up=true`；flags：`wheel_kd_sim=1`、`up_training_wheel_kd=2`、`training_equivalent=false`、`motion_gate=CLOSED`、`hardware_enabled=false`。
+
+- **v454 = 一个合一模型**：同 v449 接口/外层路由/停车/切换保护；**上楼梯分支改为 F160 直连**（取消旧 vx 0.48 裁剪、镜像、转向注入、动作差动）；**平地/下坡 = v449 不变**（80 拍 flat 对拍 action/qpos 最大差 0.0）。
+- **部署进新 FSM**：默认 `model=v454`（`2`/□/W）；`v`/△ = F160 直连（v453）；`--model v449` = legacy 对照（无按键；满 W 1.2 + 旧石阶）。v454 满 W→vx **0.60**（`--fwd-max`；反向/横移/转向不裁；包 smoke 域 0.30–0.80）；腿 kp55/kd2、轮 **kd1**；342+mem4；**零杆停车/保持**（v449 同款停车网络；走 1.5 s 松杆 2.5 s 只滑 0.042 m）。
+- **实测（P3，`tests/test_unified_fsm.py` 56 OK / 0 FAIL）**：v454 flat 满 W dx +1.73 m/3 s（vx .61）；half W→vx .30；沙 +3.23 m；泥反向 −1.73 m；倒车 −1.01、横移 +0.82、转向 +1.39 rad；**v454 上楼梯（满 W→.60 → 松杆停 → 8 站定）**：lab drive 4.3 s → (2.18,−3.15,1.06) FS up_min .92；wide 7.8 → (5.69,−10.54,1.26) up .94；long 6.2 → (−1.39,−4.99,1.80) up .91；flightB 2.9 → (−8.92,−1.98,.60) up .97；flightC 3.85 → (−8.65,−6.24,.64) up .95；全部 FACTORY_STAND 在平台。F160 直连（v/△）原 8 项仍 OK；gamepad □=v454 △=F160（无 R3）OK；CLI v454 flat / v454 lab / F160 lab OK。
+- **边界**：v454 旧石阶 30 cm 会倾停（v454 上分支=F160 OOD）→ 用 `--model v449`（实测 stones y+5.03）；v454 满 W 平地 0.6 m/s（比旧 v449 1.2 慢；`--fwd-max 1.2` 可恢复但窄梯风险）；F160 训练 kd2/接触限位/jam_brake 未对齐（包明示 `training_equivalent=false`）；包为 SIM_ONLY（`hardware_enabled=false`, `motion_gate=CLOSED`），**禁止实机替换**；无自动停顶；v454 上车时机：到顶/平台附近松杆（lab 4.3 s、wide 7.8、long 6.2、flightB 2.9、flightC 3.85；太晚可能走坡/掉）。
+- P3 `/home/robot/unified_fsm` 同步 + GUI 重启（默认 v454）；日志 `unified_fsm/eval/`；GitHub `main` + tag `unified-fsm-v454-r2-20261221`。
+

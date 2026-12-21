@@ -1,0 +1,33 @@
+[0;93m2026-12-21 21:43:40.148040066 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-21 21:43:40.148105515 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-21 21:43:40.148109433 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-21 21:43:40.148110894 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-21 21:43:40.187831865 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-21 21:43:40.187877884 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-21 21:43:40.187881193 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-21 21:43:40.187882573 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+lab      cmd .6: top_t=3.8 xmax=+6.66
+   stop@4.00 (top+0.2): end=(+1.97,-3.14,0.92) up_min=0.97 onplat=True
+   stop@4.20 (top+0.4): end=(+2.04,-3.12,0.97) up_min=0.99 onplat=True
+   stop@4.40 (top+0.6): end=(+2.22,-3.15,1.01) up_min=1.00 onplat=True
+   stop@4.60 (top+0.8): end=(+2.36,-3.14,1.01) up_min=1.00 onplat=True
+wide     cmd .6: top_t=7.16 xmax=+8.18
+   stop@7.36 (top+0.2): end=(+5.43,-10.54,1.10) up_min=0.94 onplat=True
+   stop@7.56 (top+0.4): end=(+5.54,-10.47,1.15) up_min=0.98 onplat=True
+   stop@7.76 (top+0.6): end=(+5.65,-10.51,1.21) up_min=1.00 onplat=True
+   stop@7.96 (top+0.8): end=(+5.75,-10.51,1.20) up_min=1.00 onplat=True
+long     cmd .6: top_t=5.6 xmax=+2.19
+   stop@5.80 (top+0.2): end=(-1.61,-4.56,1.55) up_min=0.10 onplat=False
+   stop@6.00 (top+0.4): end=(-1.73,-4.95,1.68) up_min=0.95 onplat=True
+   stop@6.20 (top+0.6): end=(-1.42,-4.99,1.76) up_min=1.00 onplat=True
+   stop@6.40 (top+0.8): end=(-1.33,-4.97,1.75) up_min=1.00 onplat=True
+flightB  cmd .6: top_t=2.48 xmax=-3.86
+   stop@2.68 (top+0.2): end=(-9.00,-2.02,0.52) up_min=0.97 onplat=False
+   stop@2.88 (top+0.4): end=(-8.84,-2.04,0.54) up_min=0.98 onplat=True
+   stop@3.08 (top+0.6): end=(-8.92,-2.14,0.46) up_min=0.86 onplat=False
+   stop@3.28 (top+0.8): end=(-8.73,-2.03,0.52) up_min=0.99 onplat=False
+flightC  cmd .6: top_t=3.24 xmax=-5.90
+   stop@3.44 (top+0.2): end=(-8.73,-6.27,0.58) up_min=0.99 onplat=False
+   stop@3.64 (top+0.4): end=(-8.72,-6.24,0.57) up_min=0.99 onplat=False
+   stop@3.84 (top+0.6): end=(-8.62,-6.23,0.63) up_min=0.99 onplat=True
+   stop@4.04 (top+0.8): end=(-8.64,-6.27,0.60) up_min=1.00 onplat=False

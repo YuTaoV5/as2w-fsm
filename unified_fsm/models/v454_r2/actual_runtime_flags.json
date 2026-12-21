@@ -1,0 +1,28 @@
+{
+  "history": "6 frames newest first, first frame repeated",
+  "frame": [
+    "0:3 body gyro *0.25",
+    "3:6 projected gravity",
+    "6:9 vx vy wz unscaled, no correction in grid441",
+    "9:25 joint error (wheel positions zero)",
+    "25:41 signed joint velocity *0.05 including wheels",
+    "41:57 previous raw action"
+  ],
+  "memory": "zeros on episode reset, feed next_memory unchanged each tick",
+  "mode": "automatic in graph, no manual selector",
+  "wrapper": "r2 direct F160 in steady climb, no cap433, steering or mirror. v449 common interface, automatic router, park, transition protection. SIM_ONLY.",
+  "servo": "multiply raw action by [.5,1,1]*4+[.5]*4 before mj_strict.apply, clip scaled action +/-100, then leg default + .25*a and wheel 10*a",
+  "hardware_safety": "absent",
+  "extra_front_trigger": "avg434 > .08 and abs(vx - vx[t-5]) < .04 and min(fl,fr) < min(.55*avg434,.26). Existing downstream gates retained.",
+  "extra_trigger_v448": "roll448 = avg434 > .04; hit448 = hit434 & roll448; frontHit448 = hit448 | softHit447. Existing downstream gates retained.",
+  "extra_trigger_v449": "soft gate: avg434>0.08 & |vx-vx[t-5]|<0.04 & min(front)<min(.60*avg434,.40) & |wz|<.45 & |vy|<.30 & |roll|<.30 & |pitch|<.60 & ready(vx[t-5]>.17,cool<1) & rearOk; OR-ed into cand; original hit434/beforeRear/possible untouched.",
+  "up_training_wheel_kd": 2,
+  "leg_kd": 2,
+  "control_hz": 50,
+  "hardware_enabled": false,
+  "wheel_kd_sim": 1,
+  "training_equivalent": false,
+  "motion_gate": "CLOSED",
+  "leg_kp": 55,
+  "policy_id": "AS2W-v454-F160-Unified-SIM_ONLY-r2"
+}
