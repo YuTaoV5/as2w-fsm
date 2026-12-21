@@ -1,0 +1,19 @@
+--- native4 ---
+[unified] 合一模型 FSM · F160-native 独立版 (SIM_ONLY) | world=env/world_f160.xml
+[plant] F160 env: robot.xml 27.512 kg · 5 ms implicitfast/elliptic/impratio10 · kp55/kd2 · armature .01 · frictionloss .5/.15 · cyl+mesh wheel
+[model] F160 v453 (v453_rlfix_l28_broad_s601 m160) 342 obs / 16 act · policy SHA c7bb0577…ce22fb · fwd_max=0.45
+[f160] settle=30 ticks · heading_hold=on (gain=1.0 clip=0.6, body yaw only) · stand kp200/kd4
+[lane] native4 start=(0.30,0.00) state=READY | READY=冻结在F160 reset姿态(等待不改变初始状态); 无场景自动逻辑: 无人为键则不切换/不对正/不停顶
+[model] -> 合一模型 F160WALK (request)  [vx_max=0.45; settle=30; W=前推, 8=站定, 0=被动, v=回站]
+[smoke] {"state": "F160WALK", "lane": "native4", "t": 4.4, "x": 2.7032, "y": 0.03, "z": 1.054, "yaw": 0.093, "upright": 0.9994, "tilt": 2.04, "vx": 0.527, "settle_left": 0, "fwd_max": 0.45, "up_min": 0.8898, "seg": "F160WALK", "dur": 4.4}
+[model] -> FACTORY_STAND (request)  [stand hold DEFAULT_POS kp200/kd4]
+[smoke] {"state": "FACTORY_STAND", "lane": "native4", "t": 7.0, "x": 2.7795, "y": 0.0344, "z": 1.0965, "yaw": 0.0701, "upright": 1.0, "tilt": 0.02, "vx": 0.0, "settle_left": 0, "fwd_max": 0.45, "up_min": 0.9993, "seg": "FACTORY_STAND", "dur
+--- lab ---
+[smoke] {"state": "F160WALK", "lane": "lab", "t": 4.4, "x": 2.3857, "y": -2.9859, "z": 1.0185, "yaw": 0.0498, "upright": 0.9991, "tilt": 2.49, "vx": 0.541, "settle_left": 0, "fwd_max": 0.45, "up_min": 0.887, "seg": "F160WALK", "dur": 4.4}
+[smoke] {"state": "FACTORY_STAND", "lane": "lab", "t": 7.0, "x": 2.5474, "y": -2.9877, "z": 1.0428, "yaw": -0.0203, "upright": 0.9979, "tilt": 3.76, "vx": 0.027, "settle_left": 0, "fwd_max": 0.45, "up_min": 0.9979, "seg": "FACTORY_STAND", "
+--- lab yaw+10 ---
+[smoke] {"state": "F160WALK", "lane": "lab", "t": 4.2, "x": 2.3094, "y": -2.6573, "z": 1.016, "yaw": 0.2435, "upright": 1.0, "tilt": 0.52, "vx": 0.503, "settle_left": 0, "fwd_max": 0.45, "up_min": 0.8825, "seg": "F160WALK", "dur": 4.2}
+[smoke] {"state": "FACTORY_STAND", "lane": "lab", "t": 6.8, "x": 2.3528, "y": -2.6414, "z": 1.0563, "yaw": 0.2682, "upright": 1.0, "tilt": 0.37, "vx": -0.001, "settle_left": 0, "fwd_max": 0.45, "up_min": 0.9998, "seg": "FACTORY_STAND", "dur
+--- flightC ---
+[smoke] {"state": "F160WALK", "lane": "flightC", "t": 4.6, "x": -7.9969, "y": -8.3807, "z": 0.8927, "yaw": -0.074, "upright": 0.9984, "tilt": 3.25, "vx": 0.553, "settle_left": 0, "fwd_max": 0.45, "up_min": 0.8577, "seg": "F160WALK", "dur": 
+[smoke] {"state": "FACTORY_STAND", "lane": "flightC", "t": 7.2, "x": -7.9031, "y": -8.3913, "z": 0.9359, "yaw": -0.1248, "upright": 1.0, "tilt": 0.02, "vx": 0.0, "settle_left": 0, "fwd_max": 0.45, "up_min": 0.9984, "seg": "FACTORY_STAND", "

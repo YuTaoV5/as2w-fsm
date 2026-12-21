@@ -1,0 +1,23 @@
+=== stand hold (new native plant, default pose hold) ===
+stand hold kp=55 kd=2 3.0s: end=(-6.06,-0.00,0.44) up_min=1.000 tilt_max=0.8
+stand hold kp=200 kd=4 3.0s: end=(-6.01,-0.00,0.45) up_min=1.000 tilt_max=0.2
+=== F160 key-walk in new world: fwd sweep ===
+native4   yaw +0 fwd=0.45 drive=4.0 -> top=True top_t=3.5 fall=None xmax=+2.81 zmax=1.06 up_min=0.89 tilt=27.1 | stand: end=(+2.89,+0.05,1.10) up_start=0.89 up_min=1.00
+native4   yaw +0 fwd=0.60 drive=3.5 -> top=True top_t=3.34 fall=None xmax=+2.66 zmax=1.06 up_min=0.90 tilt=26.2 | stand: end=(+2.72,+0.03,1.10) up_start=0.90 up_min=1.00
+native10  yaw +0 fwd=0.45 drive=7.0 -> top=True top_t=5.52 fall=None xmax=+5.15 zmax=2.02 up_min=0.89 tilt=27.0 | stand: end=(+5.24,+4.36,2.06) up_start=0.89 up_min=1.00
+native10  yaw +0 fwd=0.60 drive=6.0 -> top=True top_t=5.38 fall=None xmax=+4.71 zmax=2.02 up_min=0.90 tilt=26.3 | stand: end=(+4.80,+4.30,2.06) up_start=0.90 up_min=1.00
+lab       yaw +0 fwd=0.45 drive=4.6 -> top=True top_t=3.52 fall=None xmax=+2.78 zmax=1.02 up_min=0.89 tilt=27.5 | stand: end=(+3.02,-2.94,0.98) up_start=0.89 up_min=0.98
+lab       yaw +0 fwd=0.60 drive=4.3 -> top=True top_t=3.48 fall=None xmax=+2.71 zmax=1.02 up_min=0.89 tilt=26.5 | stand: end=(+2.90,-2.85,1.00) up_start=0.89 up_min=0.98
+wide      yaw +0 fwd=0.45 drive=9.0 -> top=True top_t=8.0 fall=None xmax=+6.18 zmax=1.22 up_min=0.91 tilt=24.4 | stand: end=(+6.26,-12.36,1.26) up_start=0.91 up_min=1.00
+wide      yaw +0 fwd=0.60 drive=8.5 -> top=True top_t=7.94 fall=None xmax=+5.95 zmax=1.22 up_min=0.92 tilt=23.7 | stand: end=(+6.04,-12.39,1.26) up_start=0.92 up_min=1.00
+long      yaw +0 fwd=0.45 drive=6.6 -> top=True top_t=5.34 fall=None xmax=-0.84 zmax=1.78 up_min=-0.39 tilt=112.8 | stand: end=(+0.25,-5.41,1.19) up_start=-0.39 up_min=-0.39
+long      yaw +0 fwd=0.60 drive=6.2 -> top=False top_t=None fall=None xmax=-1.62 zmax=1.76 up_min=0.86 tilt=30.3 | stand: end=(-1.52,-5.96,1.81) up_start=0.86 up_min=1.00
+flightB   yaw +0 fwd=0.45 drive=7.2 -> top=True top_t=3.54 fall=None xmax=-6.48 zmax=0.78 up_min=-0.24 tilt=103.8 | stand: end=(-6.09,-11.60,0.19) up_start=-0.24 up_min=-0.24
+flightB   yaw +0 fwd=0.60 drive=7.0 -> top=True top_t=3.36 fall=None xmax=-7.16 zmax=0.78 up_min=-0.66 tilt=131.0 | stand: end=(-5.99,-10.69,0.20) up_start=-0.66 up_min=-0.66
+flightC   yaw +0 fwd=0.45 drive=6.6 -> top=True top_t=3.62 fall=None xmax=-7.52 zmax=0.91 up_min=-0.66 tilt=131.1 | stand: end=(-7.40,-9.45,0.23) up_start=-0.66 up_min=-0.66
+flightC   yaw +0 fwd=0.60 drive=6.2 -> top=True top_t=3.18 fall=None xmax=-7.39 zmax=0.90 up_min=0.84 tilt=33.2 | stand: end=(-7.03,-8.34,0.81) up_start=0.84 up_min=0.95
+=== lab yaw offset ===
+lab       yaw+10 fwd=0.45 drive=4.6 -> top=True top_t=3.42 fall=None xmax=+2.73 zmax=1.02 up_min=-1.00 tilt=174.9 | stand: end=(+2.72,-1.79,0.11) up_start=-1.00 up_min=-1.00
+lab       yaw+10 fwd=0.60 drive=4.3 -> top=True top_t=3.3 fall=None xmax=+2.77 zmax=1.02 up_min=-0.98 tilt=168.8 | stand: end=(+3.47,-1.79,0.19) up_start=-0.98 up_min=-0.98
+lab       yaw-10 fwd=0.45 drive=4.6 -> top=True top_t=3.58 fall=None xmax=+2.78 zmax=1.02 up_min=0.91 tilt=24.8 | stand: end=(+3.00,-3.19,0.99) up_start=0.91 up_min=0.98
+lab       yaw-10 fwd=0.60 drive=4.3 -> top=True top_t=3.32 fall=None xmax=+2.77 zmax=1.02 up_min=0.91 tilt=24.4 | stand: end=(+2.96,-3.21,0.99) up_start=0.91 up_min=0.98

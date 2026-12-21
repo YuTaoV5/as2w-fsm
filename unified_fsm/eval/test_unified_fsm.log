@@ -1,0 +1,106 @@
+=== A. F160 native env / contract audit ===
+world_f160.xml exists (built from F160 robot.xml)        OK   /home/robot/unified_fsm/env/world_f160.xml
+plant options: 5 ms / implicitfast / elliptic / impratio 10 OK   dt=0.00500 integ=3 cone=1 impr=10.0
+robot mass = 27.512 kg (F160 robot.xml)                  OK   mass=27.512 kg bodies=17
+armature 0.01 / frictionloss 0.5(leg) 0.15(foot)         OK   hip arm=0.010 fl=0.500 foot arm=0.010 fl=0.150
+F160 wheel collision: cylinder + STL mesh (+mesh_col)    OK   foot geoms types=[5, 7, 7]
+terrain all in world body 0; floor/steps mu=1.0 solref=0.007 OK   terrain_geoms=59 floor_mu=1.00 step_mu=1.00 solref=0.0070
+robot base/legs mu~0.35 solref~0.02; foot mu=1.0         OK   leg_mu=0.35 leg_solref=0.020 foot_mu=1.00
+[lane] flat start=(-6.00,0.00) yaw=+0.0 state=READY (frozen reset pose; v/W to walk)
+[model] -> 合一模型 F160WALK (request)  [vx_max=0.45; settle=30; W=前推, 8=站定, 0=被动, v=回站]
+native PD: legs kp55/kd2 ±60/60/90/15; wheel kd2 ±15 ctrl ±12 OK   hip gain=55.0 bias=(-55.0,-2.0) | foot gain=2.0 bias=(0.0,-2.0) force=±15 ctrl=±12
+wheel-vs-world contact loads sane (sum ~ weight 269.7 N) OK   loads=[82.8, 33.8, 97.8, 90.7] sum=305.1 N
+harness WHEEL_BODY/BASE_BODY ids match world             OK   ids={'FL_foot': 5, 'FR_foot': 9, 'RL_foot': 13, 'RR_foot': 17} base=1
+=== B. F160 contract parity (ExpertPilot vs golden-verified reference) ===
+F160 contract parity: new ExpertPilot vs reference (80 ticks) OK   max|diff| a=0.00e+00 q_target=0.00e+00 wheel=0.00e+00
+=== C. stand / F160 walk -> 8 at top / flat / toggle ===
+[lane] flat start=(-6.00,0.00) yaw=+0.0 state=READY (frozen reset pose; v/W to walk)
+READY holds frozen F160 reset pose 2 s (no physics; waiting is safe) OK   state=READY pos=(-6.0000,+0.0000,0.4559) drift=0.0e+00 up_min=1.000
+[model] -> 合一模型 F160WALK (request)  [vx_max=0.45; settle=30; W=前推, 8=站定, 0=被动, v=回站]
+[model] -> FACTORY_STAND (request)  [stand hold DEFAULT_POS kp200/kd4]
+FACTORY_STAND dynamic hold 2 s (DEFAULT_POS kp200/kd4)   OK   end=(-5.615,+0.013,0.456) up_min=0.999 drift=0.074
+[lane] native4 start=(0.30,0.00) yaw=+0.0 state=READY (frozen reset pose; v/W to walk)
+[model] -> 合一模型 F160WALK (request)  [vx_max=0.45; settle=30; W=前推, 8=站定, 0=被动, v=回站]
+[model] -> FACTORY_STAND (request)  [stand hold DEFAULT_POS kp200/kd4]
+F160 key-v+W(0.45) -> 8 on native4 yaw+0                 OK   end=(+2.78,+0.03,1.10) FS up_min=0.89 up_end=1.00 ztop=0.64
+[lane] native10 start=(0.30,4.00) yaw=+0.0 state=READY (frozen reset pose; v/W to walk)
+[model] -> 合一模型 F160WALK (request)  [vx_max=0.45; settle=30; W=前推, 8=站定, 0=被动, v=回站]
+[model] -> FACTORY_STAND (request)  [stand hold DEFAULT_POS kp200/kd4]
+F160 key-v+W(0.45) -> 8 on native10 yaw+0                OK   end=(+4.58,+4.24,2.06) FS up_min=0.89 up_end=1.00 ztop=1.60
+[lane] lab start=(0.00,-3.00) yaw=+0.0 state=READY (frozen reset pose; v/W to walk)
+[model] -> 合一模型 F160WALK (request)  [vx_max=0.45; settle=30; W=前推, 8=站定, 0=被动, v=回站]
+[model] -> FACTORY_STAND (request)  [stand hold DEFAULT_POS kp200/kd4]
+F160 key-v+W(0.45) -> 8 on lab yaw+0                     OK   end=(+2.55,-2.99,1.04) FS up_min=0.89 up_end=1.00 ztop=0.60
+[lane] lab start=(0.00,-3.00) yaw=+10.0 state=READY (frozen reset pose; v/W to walk)
+[model] -> 合一模型 F160WALK (request)  [vx_max=0.45; settle=30; W=前推, 8=站定, 0=被动, v=回站]
+[model] -> FACTORY_STAND (request)  [stand hold DEFAULT_POS kp200/kd4]
+F160 key-v+W(0.45) -> 8 on lab yaw+10                    OK   end=(+2.35,-2.64,1.06) FS up_min=0.88 up_end=1.00 ztop=0.60
+[lane] lab start=(0.00,-3.00) yaw=-10.0 state=READY (frozen reset pose; v/W to walk)
+[model] -> 合一模型 F160WALK (request)  [vx_max=0.45; settle=30; W=前推, 8=站定, 0=被动, v=回站]
+[model] -> FACTORY_STAND (request)  [stand hold DEFAULT_POS kp200/kd4]
+F160 key-v+W(0.45) -> 8 on lab yaw-10                    OK   end=(+2.43,-3.19,1.05) FS up_min=0.91 up_end=1.00 ztop=0.60
+[lane] wide start=(1.50,-12.60) yaw=+0.0 state=READY (frozen reset pose; v/W to walk)
+[model] -> 合一模型 F160WALK (request)  [vx_max=0.45; settle=30; W=前推, 8=站定, 0=被动, v=回站]
+[model] -> FACTORY_STAND (request)  [stand hold DEFAULT_POS kp200/kd4]
+F160 key-v+W(0.45) -> 8 on wide yaw+0                    OK   end=(+5.88,-12.37,1.26) FS up_min=0.92 up_end=1.00 ztop=0.80
+[lane] long start=(-5.20,-6.00) yaw=+0.0 state=READY (frozen reset pose; v/W to walk)
+[model] -> 合一模型 F160WALK (request)  [vx_max=0.45; settle=30; W=前推, 8=站定, 0=被动, v=回站]
+[model] -> FACTORY_STAND (request)  [stand hold DEFAULT_POS kp200/kd4]
+F160 key-v+W(0.45) -> 8 on long yaw+0                    OK   end=(-1.21,-5.74,1.81) FS up_min=0.90 up_end=1.00 ztop=1.35
+[lane] flightB start=(-10.35,-10.40) yaw=+0.0 state=READY (frozen reset pose; v/W to walk)
+[model] -> 合一模型 F160WALK (request)  [vx_max=0.45; settle=30; W=前推, 8=站定, 0=被动, v=回站]
+[model] -> FACTORY_STAND (request)  [stand hold DEFAULT_POS kp200/kd4]
+F160 key-v+W(0.45) -> 8 on flightB yaw+0                 OK   end=(-8.73,-10.63,0.68) FS up_min=0.86 up_end=0.96 ztop=0.36
+[lane] flightC start=(-10.35,-8.20) yaw=+0.0 state=READY (frozen reset pose; v/W to walk)
+[model] -> 合一模型 F160WALK (request)  [vx_max=0.45; settle=30; W=前推, 8=站定, 0=被动, v=回站]
+[model] -> FACTORY_STAND (request)  [stand hold DEFAULT_POS kp200/kd4]
+F160 key-v+W(0.45) -> 8 on flightC yaw+0                 OK   end=(-7.90,-8.39,0.94) FS up_min=0.86 up_end=1.00 ztop=0.48
+[lane] wide start=(1.50,-12.60) yaw=+10.0 state=READY (frozen reset pose; v/W to walk)
+[model] -> 合一模型 F160WALK (request)  [vx_max=0.45; settle=30; W=前推, 8=站定, 0=被动, v=回站]
+[model] -> FACTORY_STAND (request)  [stand hold DEFAULT_POS kp200/kd4]
+F160 key-v+W(0.45) -> 8 on wide yaw+10                   OK   end=(+5.87,-12.13,1.26) up_min=0.90 up_end=1.00
+[lane] flat start=(-6.00,0.00) yaw=+0.0 state=READY (frozen reset pose; v/W to walk)
+[model] -> 合一模型 F160WALK (request)  [vx_max=0.45; settle=30; W=前推, 8=站定, 0=被动, v=回站]
+F160 flat forward W 2.5 s                                OK   dx=+1.25 dy=+0.01 up_min=1.00
+[lane] flat start=(-6.00,0.00) yaw=+0.0 state=READY (frozen reset pose; v/W to walk)
+[model] -> 合一模型 F160WALK (request)  [vx_max=0.45; settle=30; W=前推, 8=站定, 0=被动, v=回站]
+F160 zero stick 2.5 s creeps forward (no zero-command stop) OK   dx=+1.13 (~0.47 m/s expected) up_min=1.00
+[lane] flat start=(-6.00,0.00) yaw=+0.0 state=READY (frozen reset pose; v/W to walk)
+[model] -> 合一模型 F160WALK (request)  [vx_max=0.45; settle=30; W=前推, 8=站定, 0=被动, v=回站]
+F160 reverse stick: clamped, no reverse, no fall         OK   dx=+0.88 (forward creep) up_min=1.00
+[lane] flat start=(-6.00,0.00) yaw=+0.0 state=READY (frozen reset pose; v/W to walk)
+[model] -> 合一模型 F160WALK (request)  [vx_max=0.45; settle=30; W=前推, 8=站定, 0=被动, v=回站]
+F160 turn stick: ignored (no yaw change), stable         OK   dyaw=-0.03 rad up_min=1.00
+[lane] flat start=(-6.00,0.00) yaw=+0.0 state=READY (frozen reset pose; v/W to walk)
+[model] -> 合一模型 F160WALK (request)  [vx_max=0.45; settle=30; W=前推, 8=站定, 0=被动, v=回站]
+F160 strafe stick: ignored (no lateral motion), stable   OK   dy=+0.00 up_min=1.00
+[lane] flat start=(-6.00,0.00) yaw=+0.0 state=READY (frozen reset pose; v/W to walk)
+[model] -> 合一模型 F160WALK (request)  [vx_max=0.45; settle=30; W=前推, 8=站定, 0=被动, v=回站]
+space = zero stick, NOT a stop (F160 keeps creeping)     OK   after space dx=+0.49 in 1 s state=F160WALK
+[lane] native4 start=(0.30,0.00) yaw=+0.0 state=READY (frozen reset pose; v/W to walk)
+[model] -> 合一模型 F160WALK (key v)  [vx_max=0.45; settle=30; W=前推, 8=站定, 0=被动, v=回站]
+[model] -> FACTORY_STAND (key v)  [stand hold DEFAULT_POS kp200/kd4]
+[model] F160 start needs READY: press R or a lane key first (state=FACTORY_STAND)
+[lane] native4 start=(0.30,0.00) yaw=+0.0 state=READY (frozen reset pose; v/W to walk)
+[model] -> 合一模型 F160WALK (key v)  [vx_max=0.45; settle=30; W=前推, 8=站定, 0=被动, v=回站]
+v: READY->WALK->STAND; STAND blocks v; R->READY; v->WALK OK   v->WALK=True v->FS=True up=1.000 FS+v stays FS=True R->READY=True v->WALK=True
+=== D. keys / lane reset / tilt guard ===
+[lane] native4 start=(0.30,0.00) yaw=+0.0 state=READY (frozen reset pose; v/W to walk)
+[lane] lab start=(0.00,-3.00) yaw=+0.0 state=READY (frozen reset pose; v/W to walk)
+lane key 3 -> READY at lab start (explicit preset, no auto align) OK   lane=lab pos=(0.00,-3.00) state=READY
+[model] -> 合一模型 F160WALK (stick W)  [vx_max=0.45; settle=30; W=前推, 8=站定, 0=被动, v=回站]
+[model] -> FACTORY_STAND (key 8/O)  [stand hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (key 0)  [zero-torque damping; R/lane key=reset, 8=try stand]
+[lane] lab start=(0.00,-3.00) yaw=+0.0 state=READY (frozen reset pose; v/W to walk)
+keys: W->WALK; 8->STAND; 0->PASSIVE; R->READY; upright   OK   W->WALK=True 8->FS=True 0->PASSIVE=True R->READY=True up=1.000 state=READY
+[lane] flat start=(-6.00,0.00) yaw=+0.0 state=READY (frozen reset pose; v/W to walk)
+[model] -> 合一模型 F160WALK (key v)  [vx_max=0.45; settle=30; W=前推, 8=站定, 0=被动, v=回站]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane key=reset, 8=try stand]
+[lane] flat start=(-6.00,0.00) yaw=+0.0 state=READY (frozen reset pose; v/W to walk)
+tilt guard: upright<0.53 -> PASSIVE; R resets to READY   OK   tilted upright=0.26 -> PASSIVE; after R up=1.000 state=READY
+=== E. static audit ===
+static audit: no scene/auto logic; control flow reads no world pos OK   forbidden=[] bad_imports=[] control_world_reads={} step_world_reads=[] root_xyz_only_in=['main', 'telemetry']
+new runtime does not import old as2w_fsm / f160_stair    OK   loaded=[]
+=== F. CLI smoke ===
+CLI headless smoke: F160WALK 4.4s -> FS 2.6s on native4  OK   rc=0 rows=2 end=(+2.78,+0.03,1.10) state=FACTORY_STAND up_min=0.9993
+=== UNIFIED-FSM SUMMARY: 36 OK / 0 FAIL ===

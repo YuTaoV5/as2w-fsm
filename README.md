@@ -1,5 +1,9 @@
 # AS2-W MuJoCo FSM（as2w-fsm）
 
+> **2026-12-21 晚（新）**：F160 新方案已独立成 **`unified_fsm/`**（F160 原生仿真环境独立 FSM：自带 F160 robot.xml/meshes/物理/世界/策略/测试；入口 `unified_fsm/run.sh`；**不依赖本老 FSM**）。
+> 本 README 以下关于老 FSM 里 F160 的章节为 **legacy**（老 Y23 机器人/老世界里的 F160 实验，历史保留）；新 FSM 见 [`unified_fsm/README.md`](unified_fsm/README.md) 与 [`docs/unified-fsm-f160-native-20261221.md`](docs/unified-fsm-f160-native-20261221.md)。
+
+
 轮足机器人 **AS2-W** 的 MuJoCo 仿真 FSM 演示平台：统一世界地图（实验室楼梯 / 台阶 B、C / 旧石阶 / 碎石路 / 圆锥 / 沙水泥 / 障碍测试带）+ 平地策略 **Y23 v449**（L28/D6 权重 + 楼梯前轮减速入口 + soft-gate）+ 后空翻 / 侧空翻 / 特技 + 2026-12-18 新增：**宽踏面楼梯**（5 级×0.16 m、踏面 0.70 m、宽 2.0 m）与**长楼梯**（9 级×0.15 m、踏面 0.30 m、宽 1.6 m）+ **v453 F160 上楼策略（2026-12-21，SIM_ONLY）**（lab/宽踏面/长楼梯自动上楼停顶）+ DualSense 手柄与键盘控制 + 运动日志 / 验收脚本。
 
 > 代码仓库：<https://github.com/YuTaoV5/as2w-fsm>（public；2026-12-16 整理版；**FSM 按原本体配置**（世界地图 + 我们的 Y23 机器人 + 原 FSM 环境/增益：楼梯/空翻/特技等全部保留）；**官方 AnyMotion 104 动作独立脚本** `anymotion.py` / `run_anymotion.sh`（官方场景/机器人/环境；**长程：播完不回起点、位置累积**）；Stunt42 已全部移除；官方 mjlab 配置/资产包见 `official_mjlab/README.md`；全局统一迁移已尝试并在验收门失败后**停止/回退**（`unify-official-mjlab` 分支归档；见 `docs/global-unify-migrate-status-20261216.md` 与 `docs/fsm-original-anymotion-split-20261216.md`）；**v453 F160 上楼策略（2026-12-21，342 obs/16 act，SIM_ONLY）**已接入 `F160STAIR` 自动接管 lab/宽踏面/长楼梯（停顶 `FACTORY_STAND`）；flightB（F160 不稳）、flightC（24 cm）、旧石阶仍 v449；`--no-f160` 回退）
@@ -1473,3 +1477,16 @@ cand        = (beforeRear | softCand449) & rearOk        # 下游不变
 - 结果：`tests/test_unified_models.py` **24 OK / 0 FAIL**（含 plant 进入/恢复断言）。F160 键 v+W(0.60)→8：lab 0/±10（4.5 s）3/3 FS（2.32–2.37, z 1.04, up_min .87–.90）；wide 0/+10（8.9 s）2/2（5.76–5.77, z1.25）；long 0/+10（6.4/6.3 s）2/2（−1.30/−1.32, z1.80）；flightB（7.2 s）→−8.12,−1.80,0.67 up_min .94；**flightC 2/2**（−10.5 d6.6 →−7.87,−6.01,.76 up_min .93；−10.35 d6.2 →−8.25,−6.00,.70 up_min .92；扫时 4 起点×5.8–7.0 s 全 FS 落平台）。F160 平地：W3s dx+1.54、零杆+1.30（不停）、反向+0.76 up_min .69 不倒、wz/vy 无效。F160→v449 moved .07；v449(W)→F160 up_min 1.00。v449 原始不变（lab −0.3 xmax 7.61 等）；flip 17 OK+1；y22 30 PASS；AnyMotion strict 2/2。
 - 仍弱/未做：long yaw−10°；lab ±20°、flightB yaw±10°；flightC 24 cm OOD 按 8 ~5.8–7.0 s 时机敏感；`jam_brake` 未实现；速度不跟踪；仅切 model.opt 非 native 全同构（26.0 vs 27.512 kg、轮仅 STL、armature/frictionloss/μ/solref 未改）；SIM_ONLY 未上真机/CPRO。
 - 文档：**`docs/f160-fsm-gap-analysis-20261221.md`**（新，现行根因+证据+修复）；`docs/unified-models-key-switch-20261221.md`、`policies/f160_v453/PROVENANCE.md`、`eval/README.md`、`eval/unified_models_20261221/*`（诊断/消融/扫时日志）更新；P3 同步 + GUI 重启；GitHub `main` + tag `f160-trot-fix-20261221`。
+
+### 2026-12-21（十九）新建独立 FSM `unified_fsm/`：直接使用 F160 原生仿真环境资产（不改老 FSM）
+
+**用户**："既然你是做新的合一模型，直接按照 F160 的仿真环境资产重新做个新的 fsm 独立于老 fsm"。
+
+- 新建 **`unified_fsm/`**（独立于老 `as2w_fsm.py`/老 Y23 机器人/老世界/老 `f160_stair.py`；老 FSM 未改，legacy）：
+  `unified_fsm.py`（READY/F160WALK/FACTORY_STAND/PASSIVE + 键鼠/viewer/headless/script）、`run.sh`、`env/`（F160 `robot.xml`、18 STL meshes、`harness_mj.py` 原样、`world.py`/`world_f160.xml`）、`models/f160_v453/`（policy SHA `c7bb0577…ce22fb`、contract/export/golden/SHA）、`tests/test_unified_fsm.py`（+仅测试用 `reference_f160_stair.py`）、`eval/`。
+- 环境 = F160 交付合同：27.512 kg、5 ms implicitfast/elliptic/impratio10、原生 affine PD（腿 kp55/kd2、轮 kd2 ±15 ctrl ±12）、armature .01/frictionloss .5/.15、圆柱+STL 轮、base/legs μ.35/solref .02、脚 μ1.0/.007；世界地板/台阶 μ1.0/solref .007、**地形全部 world body 0**（轮-世界 loads 正确）；8 lanes：native4(默认)/native10/lab/long/flightB/flightC/wide/flat（`env/world.py` 生成）。
+- 无场景自动逻辑：lane 键/R = 用户显式重置到起点（READY，冻结 F160 reset 姿态，等待不扰动起步）；F160 起步姿态敏感：动态 STAND 等待后直接再走部分硬梯会掉 → 从 STAND 再走需先 R/lane 回 READY；`space` 松杆不停车；`8` 站定、`0` 被动；upright<0.53→PASSIVE（无 GETUP，R/lane 重置）。静态审计：`step()` 不读世界坐标/lane 表；无旧 import；`root_xyz` 只在 telemetry/viewer。
+- 修复复跑顺序依赖：`reset_lane` 清零 MjData ctrl/qacc/qacc_warmstart/qfrc_applied/time + mj_forward → 复用 FSM 连跑 flightB/C 与全新一致。
+- 测试（P3）：`unified_fsm/tests/test_unified_fsm.py` **36 OK / 0 FAIL**（env/合同审计；parity vs golden 参考 80 拍最大差 0；READY 冻结; STAND 保持; F160 v+W(0.45)→8 全部 lanes：native4/10, lab 0/±10, wide 0/+10, long, flightB, flightC 均 FS 站定 up_end .96–1.00；flat 前向 +1.25/零杆 +1.13/反向 +0.88/转向横移无效/space 后 +0.49；键；tilt guard；静态审计；CLI smoke）。按 8 时机：native4 4.3–4.7, native10 6.1–6.5, lab 0 4.2–4.6 (+10 4.1–4.4, −10 4.2–4.6), wide 8.7–9.1, long 6.0–6.5, flightB 4.3–4.7, flightC 4.4–4.7 s（含 0.6 s settle；无自动停顶）。
+- 部署 P3 `/home/robot/unified_fsm` + 新 FSM GUI 重启（停老 GUI；日志 `unified_fsm/eval/p3_gui_unified.log`）；GitHub `main` + tag `unified-fsm-f160-native-20261221`。
+- 限制：仅 F160 一个模型（v449 留老 FSM）；无 gamepad/日志 CSV/空翻/特技/AnyMotion/沙泥圆锥/老石阶；F160 不能倒车转向横移零杆停车、无 GETUP、`jam_brake` 未实现、速度不跟踪、按 8 时机敏感；**SIM_ONLY 未上真机/CPRO**。详见 `unified_fsm/README.md`、`docs/unified-fsm-f160-native-20261221.md`。

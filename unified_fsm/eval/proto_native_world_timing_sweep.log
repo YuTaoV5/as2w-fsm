@@ -1,0 +1,76 @@
+===== FWD=0.45 =====
+native4  yaw +0 fwd=0.45 d=3.60 -> OK   top_t=3.5 fall=None end=(+2.67,+0.02,1.10) up_min=0.89 up_fs=1.00 plat=[2.5,5.5] ztop=0.64
+native4  yaw +0 fwd=0.45 d=3.80 -> OK   top_t=3.5 fall=None end=(+2.78,+0.03,1.10) up_min=0.89 up_fs=1.00 plat=[2.5,5.5] ztop=0.64
+native4  yaw +0 fwd=0.45 d=4.00 -> OK   top_t=3.5 fall=None end=(+2.89,+0.05,1.10) up_min=0.89 up_fs=1.00 plat=[2.5,5.5] ztop=0.64
+native10 yaw +0 fwd=0.45 d=5.60 -> OK   top_t=5.52 fall=None end=(+4.46,+4.21,2.06) up_min=0.89 up_fs=1.00 plat=[4.3,7.3] ztop=1.60
+native10 yaw +0 fwd=0.45 d=5.80 -> OK   top_t=5.52 fall=None end=(+4.58,+4.24,2.06) up_min=0.89 up_fs=1.00 plat=[4.3,7.3] ztop=1.60
+native10 yaw +0 fwd=0.45 d=6.00 -> OK   top_t=5.52 fall=None end=(+4.69,+4.26,2.06) up_min=0.89 up_fs=1.00 plat=[4.3,7.3] ztop=1.60
+lab      yaw +0 fwd=0.45 d=3.60 -> OK   top_t=3.52 fall=None end=(+2.35,-2.99,1.06) up_min=0.89 up_fs=1.00 plat=[2.2,2.6] ztop=0.60
+lab      yaw +0 fwd=0.45 d=3.80 -> OK   top_t=3.52 fall=None end=(+2.44,-2.97,1.05) up_min=0.89 up_fs=1.00 plat=[2.2,2.6] ztop=0.60
+lab      yaw +0 fwd=0.45 d=4.00 -> OK   top_t=3.52 fall=None end=(+2.62,-2.95,1.03) up_min=0.89 up_fs=0.99 plat=[2.2,2.6] ztop=0.60
+lab      yaw+10 fwd=0.45 d=3.50 -> OK   top_t=3.42 fall=None end=(+2.32,-2.66,1.06) up_min=0.88 up_fs=1.00 plat=[2.2,2.6] ztop=0.60
+lab      yaw+10 fwd=0.45 d=3.70 -> OK   top_t=3.42 fall=None end=(+2.50,-2.59,1.05) up_min=0.88 up_fs=1.00 plat=[2.2,2.6] ztop=0.60
+lab      yaw+10 fwd=0.45 d=3.90 -> FAIL top_t=3.42 fall=None end=(+2.79,-1.75,0.13) up_min=-0.94 up_fs=-0.94 plat=[2.2,2.6] ztop=0.60
+lab      yaw-10 fwd=0.45 d=3.60 -> OK   top_t=3.58 fall=None end=(+2.34,-3.22,1.05) up_min=0.91 up_fs=1.00 plat=[2.2,2.6] ztop=0.60
+lab      yaw-10 fwd=0.45 d=3.80 -> OK   top_t=3.58 fall=None end=(+2.37,-3.18,1.05) up_min=0.91 up_fs=1.00 plat=[2.2,2.6] ztop=0.60
+lab      yaw-10 fwd=0.45 d=4.00 -> OK   top_t=3.58 fall=None end=(+2.60,-3.18,1.03) up_min=0.91 up_fs=0.99 plat=[2.2,2.6] ztop=0.60
+wide     yaw +0 fwd=0.45 d=8.10 -> OK   top_t=8.0 fall=None end=(+5.75,-12.32,1.25) up_min=0.91 up_fs=1.00 plat=[6.0,6.8] ztop=0.80
+wide     yaw +0 fwd=0.45 d=8.30 -> OK   top_t=8.0 fall=None end=(+5.86,-12.33,1.25) up_min=0.91 up_fs=1.00 plat=[6.0,6.8] ztop=0.80
+wide     yaw +0 fwd=0.45 d=8.50 -> OK   top_t=8.0 fall=None end=(+5.98,-12.33,1.26) up_min=0.91 up_fs=1.00 plat=[6.0,6.8] ztop=0.80
+wide     yaw +0 fwd=0.45 d=8.70 -> OK   top_t=8.0 fall=None end=(+6.09,-12.35,1.26) up_min=0.91 up_fs=1.00 plat=[6.0,6.8] ztop=0.80
+wide     yaw+10 fwd=0.45 d=8.20 -> OK   top_t=8.1 fall=None end=(+5.76,-12.11,1.26) up_min=0.90 up_fs=1.00 plat=[6.0,6.8] ztop=0.80
+wide     yaw+10 fwd=0.45 d=8.40 -> OK   top_t=8.1 fall=None end=(+5.87,-12.10,1.26) up_min=0.90 up_fs=1.00 plat=[6.0,6.8] ztop=0.80
+wide     yaw+10 fwd=0.45 d=8.60 -> OK   top_t=8.1 fall=None end=(+5.99,-12.09,1.26) up_min=0.90 up_fs=1.00 plat=[6.0,6.8] ztop=0.80
+long     yaw +0 fwd=0.45 d=5.50 -> OK   top_t=5.34 fall=None end=(-1.34,-5.75,1.81) up_min=0.90 up_fs=1.00 plat=[-1.5,-0.7] ztop=1.35
+long     yaw +0 fwd=0.45 d=5.70 -> OK   top_t=5.34 fall=None end=(-1.23,-5.73,1.81) up_min=0.90 up_fs=1.00 plat=[-1.5,-0.7] ztop=1.35
+long     yaw +0 fwd=0.45 d=5.90 -> OK   top_t=5.34 fall=None end=(-1.11,-5.70,1.81) up_min=0.90 up_fs=1.00 plat=[-1.5,-0.7] ztop=1.35
+long     yaw +0 fwd=0.45 d=6.10 -> OK   top_t=5.34 fall=None end=(-1.01,-5.67,1.81) up_min=0.90 up_fs=1.00 plat=[-1.5,-0.7] ztop=1.35
+long     yaw+10 fwd=0.45 d=5.60 -> FAIL top_t=None fall=None end=(-1.96,-5.91,1.67) up_min=0.88 up_fs=0.88 plat=[-1.5,-0.7] ztop=1.35
+long     yaw+10 fwd=0.45 d=5.80 -> FAIL top_t=None fall=None end=(-1.55,-5.84,1.81) up_min=0.89 up_fs=1.00 plat=[-1.5,-0.7] ztop=1.35
+long     yaw+10 fwd=0.45 d=6.00 -> FAIL top_t=None fall=None end=(-1.46,-5.86,1.81) up_min=0.89 up_fs=1.00 plat=[-1.5,-0.7] ztop=1.35
+flightB  yaw +0 fwd=0.45 d=3.50 -> FAIL top_t=None fall=None end=(-8.47,-10.70,0.81) up_min=0.85 up_fs=1.00 plat=[-8.3,-7.5] ztop=0.36
+flightB  yaw +0 fwd=0.45 d=3.70 -> OK   top_t=3.54 fall=None end=(-8.35,-10.72,0.82) up_min=0.85 up_fs=1.00 plat=[-8.3,-7.5] ztop=0.36
+flightB  yaw +0 fwd=0.45 d=3.90 -> OK   top_t=3.54 fall=None end=(-8.24,-10.70,0.80) up_min=0.85 up_fs=1.00 plat=[-8.3,-7.5] ztop=0.36
+flightB  yaw +0 fwd=0.45 d=4.10 -> OK   top_t=3.54 fall=None end=(-8.22,-10.75,0.79) up_min=0.85 up_fs=0.99 plat=[-8.3,-7.5] ztop=0.36
+flightC  yaw +0 fwd=0.45 d=3.50 -> FAIL top_t=None fall=None end=(-9.58,-8.36,0.12) up_min=-1.00 up_fs=-1.00 plat=[-8.3,-7.5] ztop=0.48
+flightC  yaw +0 fwd=0.45 d=3.70 -> FAIL top_t=3.62 fall=None end=(-8.97,-9.18,0.21) up_min=-0.71 up_fs=-0.71 plat=[-8.3,-7.5] ztop=0.48
+flightC  yaw +0 fwd=0.45 d=3.90 -> OK   top_t=3.62 fall=None end=(-8.54,-8.44,0.91) up_min=0.86 up_fs=0.99 plat=[-8.3,-7.5] ztop=0.48
+flightC  yaw +0 fwd=0.45 d=4.10 -> OK   top_t=3.62 fall=None end=(-8.36,-8.43,0.94) up_min=0.86 up_fs=1.00 plat=[-8.3,-7.5] ztop=0.48
+===== FWD=0.60 =====
+native4  yaw +0 fwd=0.60 d=3.60 -> OK   top_t=3.34 fall=None end=(+2.78,+0.04,1.10) up_min=0.90 up_fs=1.00 plat=[2.5,5.5] ztop=0.64
+native4  yaw +0 fwd=0.60 d=3.80 -> OK   top_t=3.34 fall=None end=(+2.89,+0.06,1.10) up_min=0.90 up_fs=1.00 plat=[2.5,5.5] ztop=0.64
+native4  yaw +0 fwd=0.60 d=4.00 -> OK   top_t=3.34 fall=None end=(+3.01,+0.08,1.10) up_min=0.90 up_fs=1.00 plat=[2.5,5.5] ztop=0.64
+native10 yaw +0 fwd=0.60 d=5.60 -> OK   top_t=5.38 fall=None end=(+4.57,+4.27,2.06) up_min=0.90 up_fs=1.00 plat=[4.3,7.3] ztop=1.60
+native10 yaw +0 fwd=0.60 d=5.80 -> OK   top_t=5.38 fall=None end=(+4.68,+4.29,2.06) up_min=0.90 up_fs=1.00 plat=[4.3,7.3] ztop=1.60
+native10 yaw +0 fwd=0.60 d=6.00 -> OK   top_t=5.38 fall=None end=(+4.80,+4.30,2.06) up_min=0.90 up_fs=1.00 plat=[4.3,7.3] ztop=1.60
+lab      yaw +0 fwd=0.60 d=3.60 -> OK   top_t=3.48 fall=None end=(+2.37,-2.91,1.06) up_min=0.89 up_fs=1.00 plat=[2.2,2.6] ztop=0.60
+lab      yaw +0 fwd=0.60 d=3.80 -> OK   top_t=3.48 fall=None end=(+2.59,-2.88,1.04) up_min=0.89 up_fs=1.00 plat=[2.2,2.6] ztop=0.60
+lab      yaw +0 fwd=0.60 d=4.00 -> OK   top_t=3.48 fall=None end=(+2.71,-2.86,1.03) up_min=0.89 up_fs=0.99 plat=[2.2,2.6] ztop=0.60
+lab      yaw+10 fwd=0.60 d=3.50 -> OK   top_t=3.3 fall=None end=(+2.42,-2.69,1.05) up_min=0.89 up_fs=1.00 plat=[2.2,2.6] ztop=0.60
+lab      yaw+10 fwd=0.60 d=3.70 -> OK   top_t=3.3 fall=None end=(+2.50,-2.65,1.04) up_min=0.89 up_fs=0.99 plat=[2.2,2.6] ztop=0.60
+lab      yaw+10 fwd=0.60 d=3.90 -> OK   top_t=3.3 fall=None end=(+2.73,-2.61,1.02) up_min=0.89 up_fs=0.99 plat=[2.2,2.6] ztop=0.60
+lab      yaw-10 fwd=0.60 d=3.60 -> OK   top_t=3.32 fall=None end=(+2.61,-3.22,1.04) up_min=0.91 up_fs=0.99 plat=[2.2,2.6] ztop=0.60
+lab      yaw-10 fwd=0.60 d=3.80 -> OK   top_t=3.32 fall=None end=(+2.65,-3.22,1.03) up_min=0.91 up_fs=0.99 plat=[2.2,2.6] ztop=0.60
+lab      yaw-10 fwd=0.60 d=4.00 -> OK   top_t=3.32 fall=None end=(+2.79,-3.21,1.02) up_min=0.91 up_fs=0.99 plat=[2.2,2.6] ztop=0.60
+wide     yaw +0 fwd=0.60 d=8.10 -> OK   top_t=7.94 fall=None end=(+5.81,-12.40,1.26) up_min=0.92 up_fs=1.00 plat=[6.0,6.8] ztop=0.80
+wide     yaw +0 fwd=0.60 d=8.30 -> OK   top_t=7.94 fall=None end=(+5.92,-12.39,1.26) up_min=0.92 up_fs=1.00 plat=[6.0,6.8] ztop=0.80
+wide     yaw +0 fwd=0.60 d=8.50 -> OK   top_t=7.94 fall=None end=(+6.04,-12.39,1.26) up_min=0.92 up_fs=1.00 plat=[6.0,6.8] ztop=0.80
+wide     yaw +0 fwd=0.60 d=8.70 -> OK   top_t=7.94 fall=None end=(+6.16,-12.39,1.26) up_min=0.92 up_fs=1.00 plat=[6.0,6.8] ztop=0.80
+wide     yaw+10 fwd=0.60 d=8.20 -> OK   top_t=7.86 fall=None end=(+5.92,-12.07,1.25) up_min=0.91 up_fs=1.00 plat=[6.0,6.8] ztop=0.80
+wide     yaw+10 fwd=0.60 d=8.40 -> OK   top_t=7.86 fall=None end=(+6.04,-12.06,1.26) up_min=0.91 up_fs=1.00 plat=[6.0,6.8] ztop=0.80
+wide     yaw+10 fwd=0.60 d=8.60 -> OK   top_t=7.86 fall=None end=(+6.15,-12.05,1.26) up_min=0.91 up_fs=1.00 plat=[6.0,6.8] ztop=0.80
+long     yaw +0 fwd=0.60 d=5.50 -> FAIL top_t=None fall=None end=(-5.08,-5.93,0.10) up_min=-1.00 up_fs=-1.00 plat=[-1.5,-0.7] ztop=1.35
+long     yaw +0 fwd=0.60 d=5.70 -> FAIL top_t=None fall=None end=(-2.00,-6.05,1.67) up_min=0.86 up_fs=0.88 plat=[-1.5,-0.7] ztop=1.35
+long     yaw +0 fwd=0.60 d=5.90 -> FAIL top_t=None fall=None end=(-3.02,-5.99,1.10) up_min=-1.00 up_fs=-1.00 plat=[-1.5,-0.7] ztop=1.35
+long     yaw +0 fwd=0.60 d=6.10 -> FAIL top_t=None fall=None end=(-1.56,-5.92,1.80) up_min=0.86 up_fs=0.99 plat=[-1.5,-0.7] ztop=1.35
+long     yaw+10 fwd=0.60 d=5.60 -> FAIL top_t=None fall=None end=(-5.14,-5.40,0.10) up_min=-1.00 up_fs=-1.00 plat=[-1.5,-0.7] ztop=1.35
+long     yaw+10 fwd=0.60 d=5.80 -> FAIL top_t=None fall=None end=(-4.93,-5.75,0.21) up_min=-0.98 up_fs=-0.98 plat=[-1.5,-0.7] ztop=1.35
+long     yaw+10 fwd=0.60 d=6.00 -> FAIL top_t=None fall=None end=(-1.91,-5.87,1.68) up_min=0.89 up_fs=0.90 plat=[-1.5,-0.7] ztop=1.35
+flightB  yaw +0 fwd=0.60 d=3.50 -> OK   top_t=3.36 fall=None end=(-8.72,-10.54,0.68) up_min=0.90 up_fs=0.95 plat=[-8.3,-7.5] ztop=0.36
+flightB  yaw +0 fwd=0.60 d=3.70 -> OK   top_t=3.36 fall=None end=(-8.72,-10.53,0.68) up_min=0.90 up_fs=0.95 plat=[-8.3,-7.5] ztop=0.36
+flightB  yaw +0 fwd=0.60 d=3.90 -> OK   top_t=3.36 fall=None end=(-8.72,-10.54,0.68) up_min=0.90 up_fs=0.95 plat=[-8.3,-7.5] ztop=0.36
+flightB  yaw +0 fwd=0.60 d=4.10 -> OK   top_t=3.36 fall=None end=(-8.72,-10.55,0.69) up_min=0.90 up_fs=0.94 plat=[-8.3,-7.5] ztop=0.36
+flightC  yaw +0 fwd=0.60 d=3.50 -> FAIL top_t=3.18 fall=None end=(-9.02,-8.35,0.67) up_min=0.66 up_fs=0.66 plat=[-8.3,-7.5] ztop=0.48
+flightC  yaw +0 fwd=0.60 d=3.70 -> OK   top_t=3.18 fall=None end=(-8.49,-8.35,0.93) up_min=0.84 up_fs=0.99 plat=[-8.3,-7.5] ztop=0.48
+flightC  yaw +0 fwd=0.60 d=3.90 -> OK   top_t=3.18 fall=None end=(-8.35,-8.33,0.94) up_min=0.84 up_fs=1.00 plat=[-8.3,-7.5] ztop=0.48
+flightC  yaw +0 fwd=0.60 d=4.10 -> OK   top_t=3.18 fall=None end=(-8.31,-8.32,0.94) up_min=0.84 up_fs=1.00 plat=[-8.3,-7.5] ztop=0.48
