@@ -122,12 +122,37 @@ class TickLogger:
         self.w.writerow(self.cols)
         self.f.flush()
         self.rows = 0
+        self.state_counts = {}
+        self.actions = []
+        self.pad_ticks = 0
+        self.first_wall = None
+        self.last_wall = None
+        self.last = {}
 
     def write(self, **v):
         self.w.writerow([v.get(c, "") for c in self.cols])
         self.rows += 1
+        st = str(v.get("state", ""))
+        self.state_counts[st] = self.state_counts.get(st, 0) + 1
+        for a in str(v.get("pad_actions", "")).split(";"):
+            if a:
+                self.actions.append(a)
+        if v.get("src") == "pad":
+            self.pad_ticks += 1
+        if self.first_wall is None:
+            self.first_wall = v.get("wall_time", "")
+        self.last_wall = v.get("wall_time", "")
+        self.last = v
         if self.rows % 10 == 0:
             self.f.flush()
+
+    def summary(self):
+        last = self.last or {}
+        st = " ".join("%s:%d" % (k, n) for k, n in self.state_counts.items())
+        acts = " ".join(self.actions) if self.actions else "(no pad buttons)"
+        return ("rows=%d  wall %s..%s  sim_t=%s  state_counts={%s}  pad_ticks=%d  pad_actions=[%s]  end=(%s,%s,%s) up=%s model=%s lane=%s" % (
+            self.rows, self.first_wall, self.last_wall, last.get("sim_t", ""), st, self.pad_ticks, acts,
+            last.get("x", ""), last.get("y", ""), last.get("z", ""), last.get("upright", ""), last.get("model", ""), last.get("lane", "")))
 
     def close(self):
         try:
@@ -676,7 +701,9 @@ def main():
     ap.add_argument("--view", default="chase", choices=list(VIEW_MODES),
                     help="GUI camera mode: chase = follow robot heading, robot bottom-center (default); free = old orbit view (mouse)")
     ap.add_argument("--log-csv", default=None, help="GUI per-tick gamepad+sim CSV path (default: auto logs/gui_YYYYmmdd_HHMMSS.csv)")
-    ap.add_argument("--no-log", action="store_true", help="disable GUI per-tick CSV log")
+    ap.add_argument("--no-log", action="store_true", help="disable GUI per-tick CSV log (also disables console full dump)")
+    ap.add_argument("--console-log", default="full", choices=["full", "summary", "none"],
+                    help="after the MuJoCo window closes, print the session log to the terminal: full = summary + ALL CSV rows/37 cols (default, complete); summary = counts only; none = off")
     ap.add_argument("--no-gamepad", action="store_true", help="disable gamepad input (keyboard only)")
     ap.add_argument("--gamepad-dev", default=None, help="evdev device path (default: auto-detect DualSense/generic pad)")
     ap.add_argument("--gamepad-debug", action="store_true", help="print raw evdev events")
@@ -834,9 +861,12 @@ def main():
             os.makedirs(os.path.dirname(os.path.abspath(log_path)), exist_ok=True)
             ticklog = TickLogger(log_path)
             print("[log] 每拍手柄+仿真 CSV -> %s  (%d 列, 50 Hz: 手柄轴/指令/按键、stick、state/model/lane、x/y/z/yaw/upright/tilt、实际cmd、相机、router_up)" % (log_path, len(ticklog.cols)), flush=True)
+            print("[log] 关闭 MuJoCo 窗口后终端将打印：session summary + 全量仿真 log（%s；--console-log full|summary|none 可调，full=全部行×37列不截断）" % args.console_log, flush=True)
         except Exception as ex:
             print("[log] disabled (%s)" % ex, flush=True)
             ticklog = None
+    else:
+        print("[log] per-tick CSV disabled (--no-log): 关闭窗口后不会打印全量仿真 log", flush=True)
     prev_state = fsm.state
     try:
         while win.is_running():
@@ -909,6 +939,21 @@ def main():
         vstate["stop"].set()
         if ticklog is not None:
             ticklog.close()
+            # ---- terminal display AFTER the MuJoCo window closes ----
+            if args.console_log != "none":
+                print("[log] session summary: " + ticklog.summary(), flush=True)
+            if args.console_log == "full":
+                try:
+                    with open(ticklog.path, "r", encoding="utf-8") as fh:
+                        body = fh.read()
+                    print("===== FULL SIM LOG BEGIN (%d rows x %d cols; CSV header = column names) =====" % (ticklog.rows, len(ticklog.cols)), flush=True)
+                    sys.stdout.write(body)
+                    if not body.endswith("\n"):
+                        sys.stdout.write("\n")
+                    sys.stdout.flush()
+                    print("===== FULL SIM LOG END (%d rows x %d cols) =====" % (ticklog.rows, len(ticklog.cols)), flush=True)
+                except Exception as ex:
+                    print("[log] console full dump failed (%s); CSV kept at %s" % (ex, ticklog.path), flush=True)
         if gp is not None:
             try:
                 gp.stop()

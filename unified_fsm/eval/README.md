@@ -4,7 +4,7 @@
 
 | 文件 | 内容 |
 |---|---|
-| `test_unified_fsm.log` | P3 `python tests/test_unified_fsm.py`：**59 OK / 0 FAIL**（env/合同审计、F160 parity 0、READY/STAND、F160 直连老地形 lab 0/±10°/wide/wide+10/long/flightB/flightC → 8 站定、F160 flat、**v454 默认**：flat 满W→vx.60 / halfW / 零杆保持 / 反向/横移/转向 / 沙/泥、v454 flat 分支与旧 v449 80 拍 parity 0、v454 上楼梯 lab(4.3s)/wide(7.8s)/long(6.2s)/flightB(2.9s)/flightC(3.85s) 满W→松杆停→8 站定、legacy `--model v449` flat 1.2 + 旧石阶、v454↔F160 切换、键/lane/tilt guard、gamepad 无 R3 映射 △=F160 □=v454 PS=camera、**camera chase（az=狗头 yaw、lookat 前向/上、平滑/收敛/±π 跨绕）**、`telemetry cmd` + `TickLogger` CSV、静态审计、CLI smoke） |
+| `test_unified_fsm.log` | P3 `python tests/test_unified_fsm.py`：**60 OK / 0 FAIL**（env/合同审计、F160 parity 0、READY/STAND、F160 直连老地形 lab 0/±10°/wide/wide+10/long/flightB/flightC → 8 站定、F160 flat、**v454 默认**：flat 满W→vx.60 / halfW / 零杆保持 / 反向/横移/转向 / 沙/泥、v454 flat 分支与旧 v449 80 拍 parity 0、v454 上楼梯 lab(4.3s)/wide(7.8s)/long(6.2s)/flightB(2.9s)/flightC(3.85s) 满W→松杆停→8 站定、legacy `--model v449` flat 1.2 + 旧石阶、v454↔F160 切换、键/lane/tilt guard、gamepad 无 R3 映射 △=F160 □=v454 PS=camera、**camera chase（az=狗头 yaw、lookat 前向/上、平滑/收敛/±π 跨绕）**、`telemetry cmd` + `TickLogger` CSV/summary、静态审计、CLI smoke） |
 | `p3_cli_smoke.log` | P3 headless CLI：v454 flat、v454 lab 上梯→FS、v454 flightB/C 上梯→FS、F160 直连 lab |
 | `p3_gui_unified.log` | P3 新 FSM GUI（默认 v454）启动日志：`[unified]`/`[plant]`/`[models]`/`[v454] manifest`/`[f160]`/`[pad] connected ... square=v454 triangle=F160`/`[keys]`/`[lane]`，0 error |
 | `probe_v454.log` | v454r2 初探（P3）：flat/steer/reverse/zero-hold（与 v449 一致）；lab/wide/long/flightB/flightC 速度扫 vx 0.3–1.2（lab/wide 1.2 可上；flightB/C 1.2 倾停；long .5/.7/.8/1.0 后段倾停）；lab 零杆停车；旧石阶 1.2 倾停（v454 上分支=F160） |
@@ -15,6 +15,7 @@
 | `probe_flightC_newbase.log` | 定基线后 flightC 扫：F160 x0/drive（−10.35 drive 7.6–8.4）；v449 vx（1.0 可用，1.2 卡顶） |
 | `diag_f160_flightB_old.py` / `diag_oldterrain_loads*.py` / `diag_f160_state_diff2.py` | 调试：flightB 顺序/时序、轮载、fresh vs reused 状态（warmstart 问题 → reset_lane 清零 warmstart） |
 | `proto_*.py` / `probe_*.py` / `diag_new_fsm_*.py` | v1（简化 8-lane 世界）原型与诊断，保留作历史 |
+| `p3_gui_close_full_log_sample.log` / `.csv` / `close_window.py` | **关窗后终端全量 log 实测**（WM_DELETE 真实关窗，909 行）：summary + `FULL SIM LOG BEGIN` + header+全部 909 行×37 列 + `END`，与 CSV 逐行一致；`close_window.py` 发送 WM_DELETE（X11 ctypes） |
 | `p3_gui_user_gamepad_session_2200.csv` / `p3_gui_user_gamepad_session_2200.log` / `analyze_user_session.py` | **用户真实手柄实测**（22:00:28–22:03:15，8247 行×37 列，真实 DualSense；全 spawn/v454/chase；只动摇杆无按键）：爬 lab/long/wide 成功；2 次 PASSIVE 都是地形（long 楼梯下段侧边满舵+左横移；y=−7.2 旧低障碍 obs3 满 W 直行）；详见 `../../docs/gamepad-session-20261221-2200-analysis.md` |
 | `p3_gui_pad_sim_session_sample.csv` / `p3_gui_pad_sim_session.log` / `p3_gui_pad_sim_vpad.log` | **逐拍手柄+仿真 CSV 回归样本**（虚拟手柄 `pad_sim_new.py`）：1320 行 × 37 列；`pad_connected=1` 825 行；动作 △F160/○stand/Start reset/□v454/PS camera/×stop/○stand；x 0→1.79 m；0 error |
 | `p3_gui_user_pad_attempts_2155.log` / `p3_gui_live_session_start.csv` / `p3_gui_unified.log` | 用户 21:55 手柄尝试的**事件级**日志（3 次 v454 stick W → upright<0.53 PASSIVE → reset spawn；当时无逐拍 CSV）；重启后自动逐拍 log 的开头样本；当前 GUI 启动日志 |

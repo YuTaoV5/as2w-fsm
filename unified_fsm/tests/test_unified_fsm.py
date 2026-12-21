@@ -517,8 +517,9 @@ def test_logging(fsm):
     fd, path = tempfile.mkstemp(suffix=".csv"); os.close(fd)
     try:
         tl = U.TickLogger(path)
-        tl.write(state="FLATWALK", x=1.23, y=-2.0, pad_vx=1.2, pad_actions="v454", ax_lx=128, ax_ly=0, cmd_vx=0.6, router_up=0)
-        tl.write(state="F160WALK", x=2.0, pad_actions="f160", pad_connected=1, upright=0.99, yaw=0.1)
+        tl.write(state="FLATWALK", x=1.23, y=-2.0, pad_vx=1.2, pad_actions="v454", ax_lx=128, ax_ly=0, cmd_vx=0.6, router_up=0, src="pad", wall_time="10:00:00.000")
+        tl.write(state="F160WALK", x=2.0, pad_actions="f160", pad_connected=1, upright=0.99, yaw=0.1, wall_time="10:00:00.020")
+        sm = tl.summary()
         tl.close()
         rows = list(csv.DictReader(open(path, encoding="utf-8")))
         hdr = set(rows[0].keys()) if rows else set()
@@ -531,6 +532,8 @@ def test_logging(fsm):
         except OSError:
             pass
     report("TickLogger CSV: gamepad axes/cmd/actions + sim telemetry columns, 2 rows", ok, msg)
+    ok_sm = ("rows=2" in sm and "FLATWALK:1" in sm and "F160WALK:1" in sm and "pad_ticks=1" in sm and "v454" in sm and "f160" in sm and "end=(2.0" in sm)
+    report("TickLogger.summary (for terminal after close): rows/states/pad ticks/actions/end", ok_sm, sm[:190])
 
 
 # ---------------------------------------------------------------- F. static audit

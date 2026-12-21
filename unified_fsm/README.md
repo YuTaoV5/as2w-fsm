@@ -60,7 +60,7 @@
 
 重建世界：`python env/world.py`（stdlib；`env/robot.xml` + `env/legacy/as2w_scene.xml` → `env/world_f160.xml`）。
 
-## 4. 实测（P3；`tests/test_unified_fsm.py` **59 OK / 0 FAIL**；日志 `eval/test_unified_fsm.log`）
+## 4. 实测（P3；`tests/test_unified_fsm.py` **60 OK / 0 FAIL**；日志 `eval/test_unified_fsm.log`）
 
 - **env/contract 审计**：27.512 kg；5 ms implicitfast/elliptic/impratio10；armature .01/frictionloss .5/.15；圆柱+STL 轮；老地形 bodies 7 个（lab_stairs/stair_flights/wide_stair/long_stair/cones/gravel/bounds）、ground μ.62、sand 1.1、mud .42、step μ1.0/solref .007 原样；robot base/legs .35/.02、foot 1.0/.007；v449 档腿 55/2、轮 kd1 ±15/±12；F160 档腿 55/2、轮 kd2；F160 行走中轮载 ~277 N。
 - **F160 contract parity**：ExpertPilot vs golden 已验证参考 80 拍 a/q_target/wheel 最大差 **0.0**。
@@ -90,6 +90,11 @@
   - 相机：`view_mode, cam_az, cam_el, cam_dist`。
 - 手柄按键事件（`[pad] square -> v454` 等）仍在 `gui.log`（stderr/stdout）；CSV 是逐拍数据。**仅 GUI**（headless/script 不落盘；脚本/测试用 `[smoke]` telemetry）。
 - 实测（P3 虚拟手柄 `eval/p3_gui_pad_sim_session_sample.csv`）：**1320 行 / 37 列**；`pad_connected=1` 825 行；`pad_vx` 最大 1.2；动作 `triangle→f160, circle→stand, start→reset, square→v454, ps→camera, cross→stop, circle→stand`；状态 `(v454,FLATWALK)/(v454,FACTORY_STAND)/(v454,READY)/(f160,F160WALK)/(f160,FACTORY_STAND)/(f160,READY)`；x 0→1.79 m；0 error。`eval/test_unified_fsm.py` 增 `test_logging`（telemetry `cmd` 值 v454 0.60 / F160 settle 0→0.45；TickLogger CSV 表头/行）→ **59 OK / 0 FAIL**。
+- **关闭 MuJoCo 窗口后，终端打印全量仿真 log（默认 `--console-log full`）**：窗口关闭 → 进程退出前依次打印
+  `[log] wrote N rows -> <csv>` → `[log] session summary: rows=... state_counts={...} pad_ticks=... pad_actions=[...] end=(x,y,z) up=...` →
+  `===== FULL SIM LOG BEGIN (N rows x 37 cols; CSV header = column names) =====` → **CSV 全部 N 行 × 37 列原样（不截断/不省略）** → `===== FULL SIM LOG END (N rows x 37 cols) =====`。
+  `--console-log full`（默认）/`summary`（只打摘要）/`none`（不打印）；`--no-log` 关闭 CSV 与全量打印；`--log-csv PATH` 指定文件。事件行（`[model]`/`[pad]`/`[view]`/`[lane]` 等）在运行期间已实时打印在终端；关闭后追加全量逐拍数据。`run.sh` 用 `exec python`，stdout 直达其终端；若 GUI 是后台 `> gui.log` 启动的，则全量 log 写入 `gui.log`（`tail -f gui.log` 可在终端看）。
+  实测（P3，WM_DELETE 真实关窗）：909 行 session → 终端 summary + `BEGIN` + 910 行（header+909 rows）+ `END`，与 CSV 逐行一致（`csv rows==body lines: True`），0 error；样本 `eval/p3_gui_close_full_log_sample.log` / `.csv`。
 - 注意：**逐拍 CSV 是 2026-12-21 22:00 之后才加的**；更早的手柄操作只在 `gui.log` 里有事件级记录（`[model] -> ... (stick W)` / `PASSIVE (upright<0.53 guard)` / `[lane]` 等），没有逐拍手柄/仿真数据。用户 21:55 的 3 次尝试事件日志存为 `eval/p3_gui_user_pad_attempts_2155.log`。
 - **用户真实手柄 session（22:00:28–22:03:15，8247 行）**：`eval/p3_gui_user_gamepad_session_2200.csv`；只动摇杆（无按键），实际爬上 **lab / long / wide**；两次 PASSIVE 都是开进地形：① long 楼梯下段近 −y 侧边 + 满舵/左横移 → 侧翻（`router_up=0`）；② 平地 (10.0,−6.7) 满 W 直行撞 y=−7.2 旧低障碍排 `obs3`（`router_up=1` → F160 直连，vx .60 超出 0.30–0.45 训练域）→ 骑上后翻倒。`router_up` 也会在平地/坡面触发（1787 拍中多次）。完整分析：`../docs/gamepad-session-20261221-2200-analysis.md`；建议：楼梯上正向直行、避免台阶边沿满舵+横移；避开 y=−7.2 障碍排（x≈9.0/9.6/10.2）；可 L2 精细或 `--fwd-max 0.45`。
 
@@ -140,11 +145,12 @@ cd /home/robot/unified_fsm
 ./run.sh --model v454 --lane lab            # 默认 v454；F160 直连用 --model f160
 ./run.sh --list-lanes
 ./run.sh --log-csv logs/my_session.csv      # 指定逐拍 CSV；默认自动 logs/gui_<时间>.csv；--no-log 关闭
+./run.sh --console-log summary              # 关窗后终端只打印摘要（full=默认全量；none=不打印）
 ./run.sh --headless --lane flat --model v454 --script "FLATWALK:3.0,FACTORY_STAND:1.5" --cmd 1.2,0,0
 ./run.sh --headless --lane lab --model v454 --script "FLATWALK:4.3,FACTORY_STAND:1.8" --cmd 1.2,0,0
 ./run.sh --headless --lane lab --model f160 --script "F160WALK:4.7,FACTORY_STAND:2.6" --cmd 1.2,0,0
 ./run.sh --headless --lane flightB --model f160 --script "F160WALK:5.9,FACTORY_STAND:2.6" --cmd 1.2,0,0
-python tests/test_unified_fsm.py           # 59 OK / 0 FAIL
+python tests/test_unified_fsm.py           # 60 OK / 0 FAIL
 python env/world.py                        # 重建 world_f160.xml（老地形 + F160 robot）
 ```
 GUI 典型流程：**v454（默认）**：`3`(flat) → `W`/`2` → WASD/QE 走/转/倒/横 → `space` 松杆停/保持或 `8` 站定。**v454 上楼**：`4`(lab)（或 5 wide / 6 long / 7 flightB / 9 flightC）→ 按住 W（满 W→vx .60）→ 到顶松杆（零杆停车）→ `8` 站定；drive 参考 lab 4.3 s / wide 7.8 / long 6.2 / flightB 2.9 / flightC 3.85（到顶/平台附近松杆；太晚走坡可能掉）。**F160 直连**：`v`/`△` 或 `--model f160`，到顶按 8（零杆不停）。**切换**：走行中 `2`↔`v`；`space`/`×` 松杆（v454 停/保持，F160 不停）；`0` 被动；`R` 重置当前 lane。
