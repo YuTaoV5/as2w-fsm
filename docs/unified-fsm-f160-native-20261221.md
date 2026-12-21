@@ -34,3 +34,13 @@
 - **边界**：v454 旧石阶 30 cm 会倾停（v454 上分支=F160 OOD）→ 用 `--model v449`（实测 stones y+5.03）；v454 满 W 平地 0.6 m/s（比旧 v449 1.2 慢；`--fwd-max 1.2` 可恢复但窄梯风险）；F160 训练 kd2/接触限位/jam_brake 未对齐（包明示 `training_equivalent=false`）；包为 SIM_ONLY（`hardware_enabled=false`, `motion_gate=CLOSED`），**禁止实机替换**；无自动停顶；v454 上车时机：到顶/平台附近松杆（lab 4.3 s、wide 7.8、long 6.2、flightB 2.9、flightC 3.85；太晚可能走坡/掉）。
 - P3 `/home/robot/unified_fsm` 同步 + GUI 重启（默认 v454）；日志 `unified_fsm/eval/`；GitHub `main` + tag `unified-fsm-v454-r2-20261221`。
 
+
+## 2026-12-21 晚（第五轮）：GUI 视角默认跟随狗头（底部中央、方向=狗头 yaw）；`c`/`C` / 手柄 `PS` 切换视角
+
+用户："能不能视角一直保持狗头是在底部中央，视角方向和狗头转向一致，按键切换当前视角"。
+- **chase（默认，`--view chase`）**：MuJoCo free 相机 `azimuth = degrees(平滑后的机身 yaw)`（实测 az=0 = 相机在 −x 看 +x = yaw0 的狗后，故 az=yaw_deg 即镜头在狗后、方向与狗头一致）；`lookat = base + 前向×0.75 + (0,0,0.42)`，`distance 3.2`，`elevation −27°`；yaw 平滑（最短角，τ=0.09 s，跨 ±π 正确）。投影：机身基准 (51%,80%)、轮 (51%,95%)、头顶 (51%,70%) → 狗头在画面底部中央、前向视野朝狗头朝向。截图：`unified_fsm/eval/view_chase_spawn.png`、`view_chase_flat.png`、`view_chase_lab_render.png`；XTest 实按 `3` + `W+Q` 2.2 s 后 `view_chase_flat_after_turn.png`（世界随转向旋转、狗头仍底部中央）。
+- **free（`--view free`）**：原 overview 自由视角（鼠标拖拽/滚轮，lookat 跟狗头）；从 chase 切到 free 保留当前相机姿态；再按切回 chase 平滑对准狗头 yaw。
+- 切换：键盘 **`c`/`C`** 或手柄 **`PS`/Guide**（`gamepad.py`: `ps → camera`；`×` 仍松杆）；`[view]` 日志打印当前模式/切换结果；`--view chase|free`。仅 GUI；headless/script 无相机；**不参与控制/状态机**（step 不读相机）。
+- 附带修复：GLFW 窗口给字母键是大写（`W/A/S/D/Q/E/G`），`key_cb`/stdin 现在 `ch.lower()` 传给 `handle_key`（之前 GUI 窗口里这些键不生效；XTest 实按 W+D/Q 验证已生效 → `[model] -> v454 ... (stick W)`）。
+- 测试：`tests/test_unified_fsm.py` **57 OK / 0 FAIL**（新增 `test_camera`：az=狗头 yaw、lookat、平滑速率/收敛、±π 跨绕；gamepad PS=camera）。实测 P3：GUI 启动 `[view] mode=chase`、`[pad] connected ...`、0 error；XTest 按 `c` → `[view] -> free ... 当前 az=0 el=-27 dist=3.20`，再按 `c` → `[view] -> chase`；`3`+`W+Q` 行走/转弯 → 相机随动（截图）。
+- P3 GUI 当前：PID 2553818（默认 chase、lane spawn、READY、v454）；GitHub `main` + tag `unified-fsm-chase-view-20261221`。

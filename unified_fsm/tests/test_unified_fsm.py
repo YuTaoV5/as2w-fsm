@@ -15,6 +15,7 @@ Run on P3: cd /home/robot/unified_fsm && export PATH=/home/robot/venvs/mujoco/bi
 import ast
 import io
 import json
+import math
 import os
 import subprocess
 import sys
@@ -442,8 +443,9 @@ def test_gamepad(fsm):
     mapping_ok = (Gamepad.BTN_ACTION.get("triangle") == "f160" and Gamepad.BTN_ACTION.get("square") == "v454"
                   and Gamepad.BTN_ACTION.get("circle") == "stand" and Gamepad.BTN_ACTION.get("cross") == "stop"
                   and Gamepad.BTN_ACTION.get("select") == "passive" and Gamepad.BTN_ACTION.get("start") == "reset"
-                  and Gamepad.BTN_ACTION.get("l1") == "lane_prev" and Gamepad.BTN_ACTION.get("r1") == "lane_next")
-    report("gamepad mapping: NO R3/L3; triangle=Y=F160, square=X=v454, circle=stand, cross=zero, L1/R1=lane", no_r3 and mapping_ok,
+                  and Gamepad.BTN_ACTION.get("l1") == "lane_prev" and Gamepad.BTN_ACTION.get("r1") == "lane_next"
+                  and Gamepad.BTN_ACTION.get("ps") == "camera")
+    report("gamepad mapping: NO R3/L3; triangle=Y=F160, square=X=v454, circle=stand, cross=zero, L1/R1=lane, PS=camera", no_r3 and mapping_ok,
            "BTN=%s ACTION=%s" % (sorted(Gamepad.BTN), Gamepad.BTN_ACTION))
     gp = Gamepad(dev=None, verbose=False)
     gp.axes = {0: 128, 1: 0, 2: 0, 3: 255}
@@ -465,8 +467,35 @@ def test_gamepad(fsm):
     fsm.handle_pad_action("lane_next"); ok9 = fsm.lane == "lab" and fsm.state == "READY"
     fsm.handle_pad_action("lane_prev"); ok10 = fsm.lane == "flat" and fsm.state == "READY"
     fsm.handle_pad_action("spawn"); ok11 = fsm.lane == "spawn" and fsm.state == "READY"
-    report("pad actions: square v454 / triangle F160(toggle stand) / reset / Select passive / cross zero / L1 R1 lanes", all([ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11]),
+    ok12 = fsm.handle_pad_action("camera") is False   # camera is handled by the GUI loop (not the FSM)
+    report("pad actions: square v454 / triangle F160(toggle stand) / reset / Select passive / cross zero / L1 R1 lanes", all([ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11, ok12]),
            "v454=%s f160=%s toggle=%s reset=%s f160=%s passive=%s v454=%s stop=%s next=%s prev=%s spawn=%s" % (ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11))
+
+
+# ---------------------------------------------------------------- E3. camera views (chase/free)
+def test_camera():
+    base = (1.0, 2.0, 0.46)
+    # yaw=0: azimuth 0 = camera behind at -x looking +x; lookat ahead of robot (+x .75, +z .42) -> robot bottom-center
+    c0 = U.chase_camera_state(base, 0.0, None, 0.02)
+    ok0 = (abs(c0["azimuth"]) < 1e-9 and abs(c0["lookat"][0] - (1.0 + 0.75)) < 1e-9 and abs(c0["lookat"][1] - 2.0) < 1e-9
+           and abs(c0["lookat"][2] - (0.46 + 0.42)) < 1e-9 and c0["distance"] == 3.2 and c0["elevation"] == -27.0)
+    # yaw=+90deg: azimuth 90 (camera behind at -y looking +y), lookat ahead +y
+    c90 = U.chase_camera_state(base, math.pi / 2, None, 0.02)
+    ok90 = abs(c90["azimuth"] - 90.0) < 1e-6 and abs(c90["lookat"][0] - 1.0) < 1e-6 and abs(c90["lookat"][1] - (2.0 + 0.75)) < 1e-6
+    # smoothing: first tick from yaw_s=0 toward yaw=1.0 moves only dt/tau (no jump); converges after enough ticks
+    c1 = U.chase_camera_state(base, 1.0, 0.0, 0.02)
+    ok_smooth = abs(c1["yaw_s"] - 1.0 * 0.02 / U.VIEW_CHASE["tau"]) < 1e-9
+    ys = 0.0
+    for _ in range(120):
+        ys = U.chase_camera_state(base, 0.5, ys, 0.02)["yaw_s"]
+    ok_conv = abs(ys - 0.5) < 1e-3
+    # wrap across +pi/-pi: must follow the short way (increase past pi), not swing the long way
+    cw = U.chase_camera_state(base, -math.pi + 0.03, math.pi - 0.03, 0.02)
+    _dw = cw["yaw_s"] - (-math.pi + 0.03)
+    ok_wrap = cw["yaw_s"] > math.pi - 0.03 and abs(math.atan2(math.sin(_dw), math.cos(_dw))) < 0.05
+    report("camera chase: az=robot yaw (camera behind, looks along heading), robot bottom-center lookat, smooth follow, ±pi wrap", all([ok0, ok90, ok_smooth, ok_conv, ok_wrap]),
+           "yaw0 az=%.1f lookat=(%.2f,%.2f,%.2f) | yaw90 az=%.1f | 1tick yaw_s=%.3f | conv=%.3f | wrap yaw_s=%.3f" % (
+               c0["azimuth"], c0["lookat"][0], c0["lookat"][1], c0["lookat"][2], c90["azimuth"], c1["yaw_s"], ys, cw["yaw_s"]))
 
 
 # ---------------------------------------------------------------- F. static audit
@@ -587,6 +616,8 @@ if __name__ == "__main__":
     test_tilt_guard(fsm)
     print("=== E2. gamepad mapping (no R3) ===")
     test_gamepad(fsm)
+    print("=== E3. camera views (chase/free) ===")
+    test_camera()
     print("=== F. static audit ===")
     test_static_audit()
     print("=== G. CLI smoke ===")

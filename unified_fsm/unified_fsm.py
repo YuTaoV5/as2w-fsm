@@ -37,12 +37,15 @@ foot mesh 碰撞）。地形在静态子体 → 本 FSM 把 `sim.contact_scan()`
 
 **按键**：
   W/S/A/D/Q/E = stick vx+1.2/−0.8, vy±0.4, wz±0.8（v449 原能力；F160 只取 vx≥0→×0.45，vy/wz 不送）
-  space = 松杆（v449 零杆保持/刹停；F160 零杆仍前移 ~0.47 m/s，不是停车）
-  2 / □ = v449 合一模型（READY 开始 / F160WALK 中切回 / FLATWALK 中无操作）
-  v / 手柄 △ = F160 合一模型（READY 开始 / FLATWALK 中切入 / F160WALK 中→FACTORY_STAND）
-  手柄（evdev，自动识别 DualSense/通用；**不使用 R3**）：□=v449  △=F160  ○=站定  ×=松杆  Select=PASSIVE
+  space = 松杆（v454/v449 零杆保持/刹停；F160 直连零杆仍前移 ~0.47 m/s，不是停车）
+  2 / □ = v454 合一模型（默认；READY 开始 / F160WALK 中切回 / FLATWALK 中无操作）
+  v / 手柄 △ = F160 直连模型（READY 开始 / FLATWALK 中切入 / F160WALK 中→FACTORY_STAND）
+  手柄（evdev，自动识别 DualSense/通用；**不使用 R3**）：□=v454  △=F160  ○=站定  ×=松杆  Select=PASSIVE
   Start=重置当前 lane  L1/R1=上一/下一 lane  D-pad ←/→=lane，↑=重置当前 lane，↓=spawn  L2=精细×0.4
   （R3/L3/R2 不使用；没有 R3 的手柄也能用 △ 切 F160；--no-gamepad / --gamepad-dev / --gamepad-debug）
+  `c` / `C`（手柄 `PS`/Guide）= 切换视角：**跟随狗头（默认）**：狗头在画面底部中央、镜头在狗后、
+  方位角=狗头 yaw（平滑跟随转向）；**自由视角**：鼠标拖拽/滚轮环绕（原 overview，lookat 跟狗头）。
+  `--view chase|free` 设初始视角。仅 GUI 生效（headless/script 无相机）。
   8/O = FACTORY_STAND；0/Select = PASSIVE；R = 重置当前 lane → READY
   1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones（用户显式选起点重置，不是自动对正）
   无场景自动逻辑：无 approach 对正/居中、无楼梯/地形识别、无自动接管、无自动停顶、无世界坐标门控；
@@ -75,6 +78,29 @@ from world import LANES, LANE_KEYS, WORLD_XML, build_world, lane_top  # noqa: E4
 
 CTRL_DT = 0.02
 DEFAULT_LANE = "spawn"
+# ---- camera (GUI): chase (default) keeps the robot at bottom-center and camera azimuth = robot yaw;
+#      free = old orbit view (mouse drag/scroll; lookat follows robot).  Toggle with key C / gamepad PS.
+VIEW_CHASE = dict(ahead=0.75, zoff=0.42, dist=3.2, elev=-27.0, tau=0.09)
+VIEW_MODES = ("chase", "free")
+
+
+def chase_camera_state(base, yaw, yaw_s=None, dt=0.02):
+    """Pure helper (no sim/world state): chase-camera params for robot base (x,y,z) & body yaw (rad).
+    MuJoCo free-camera azimuth: az=0 puts the camera at -x looking +x (behind a yaw=0 robot),
+    so azimuth = degrees(robot yaw) == camera sits behind the robot and looks along its heading.
+    yaw_s is smoothed on the circle (shortest angle) with time constant tau; lookat is placed
+    ahead of the robot (+forward*ahead, +zoff) so the robot body sits at the bottom-center (~80% down)."""
+    if yaw_s is None:
+        yaw_s = float(yaw)
+    dy = math.atan2(math.sin(yaw - yaw_s), math.cos(yaw - yaw_s))
+    yaw_s = float(yaw_s + dy * min(1.0, max(0.0, float(dt)) / VIEW_CHASE["tau"]))
+    look = (float(base[0]) + VIEW_CHASE["ahead"] * math.cos(yaw_s),
+            float(base[1]) + VIEW_CHASE["ahead"] * math.sin(yaw_s),
+            float(base[2]) + VIEW_CHASE["zoff"])
+    return dict(azimuth=math.degrees(yaw_s), elevation=VIEW_CHASE["elev"], distance=VIEW_CHASE["dist"],
+                lookat=look, yaw_s=yaw_s)
+
+
 DEFAULT_MODEL = "v454"
 FWD_MAX = 0.60            # v454: full W (1.2) -> v454 vx 0.60 (v454 README smoke range 0.30-0.80; stairs safe)
 F160_FWD_MAX = 0.45       # F160 direct: full W -> vx 0.45 (contract stair range 0.30-0.45)
@@ -604,6 +630,8 @@ def main():
                     help="initial/current model started by W from READY: v454 (default unified; flat/down=v449, up=F160 direct) | f160 (F160 direct) | v449 (legacy, full-speed flat + old stones)")
     ap.add_argument("--yaw", type=float, default=None, help="initial yaw offset override (deg); default = lane preset yaw")
     ap.add_argument("--headless", action="store_true")
+    ap.add_argument("--view", default="chase", choices=list(VIEW_MODES),
+                    help="GUI camera mode: chase = follow robot heading, robot bottom-center (default); free = old orbit view (mouse)")
     ap.add_argument("--no-gamepad", action="store_true", help="disable gamepad input (keyboard only)")
     ap.add_argument("--gamepad-dev", default=None, help="evdev device path (default: auto-detect DualSense/generic pad)")
     ap.add_argument("--gamepad-debug", action="store_true", help="print raw evdev events")
@@ -646,8 +674,8 @@ def main():
     print("[f160] F160 direct: heading_hold=%s (gain=%.1f clip=%.1f, body yaw only) · v454/v449 heading_assist=%s" % (
         "off" if args.no_heading else "on", 0.0 if args.no_heading else HEADING_GAIN, HEADING_CLIP, "on" if args.v449_heading_assist else "off"), flush=True)
     print("[v454] manifest: changed_actions_per_256 flat=0 down=0 up=256 (flat/down=v449 不变, up=F160 direct); SIM_ONLY; hardware_enabled=false; motion_gate=CLOSED", flush=True)
-    print("[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | 2/□=v454 v/△=F160 8/O/○=站定 0/Select=被动 | W/S/A/D/Q/E stick (v454 满W→vx%.2f; F160只取vx≥0) space/×=松杆(v454保持/F160不停)" % args.fwd_max, flush=True)
-    print("[pad] 手柄(自动识别,无R3): □=v454 △=F160 ○=站定 ×=松杆 Select=被动 Start=重置 L1/R1/D-pad←→=上/下一lane | --no-gamepad 关闭; --gamepad-dev 指定", flush=True)
+    print("[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | 2/□=v454 v/△=F160 8/O/○=站定 0/Select=被动 | W/S/A/D/Q/E stick (v454 满W→vx%.2f; F160只取vx≥0) space/×=松杆(v454保持/F160不停) | c=切换视角" % args.fwd_max, flush=True)
+    print("[pad] 手柄(自动识别,无R3): □=v454 △=F160 ○=站定 ×=松杆 Select=被动 Start=重置 L1/R1/D-pad←→=上/下一lane PS=切换视角 | --no-gamepad 关闭; --gamepad-dev 指定", flush=True)
     print("[lane] %s start=(%.2f,%.2f) yaw=%+.0f state=%s | READY=冻结reset姿态; 无场景自动逻辑: 无人为键则不切换/不对正/不停顶" % (
         args.lane, LANES[args.lane]["x0"], LANES[args.lane]["y0"], LANES[args.lane].get("yaw", 0.0), fsm.state), flush=True)
 
@@ -665,6 +693,20 @@ def main():
     # ------------------------------------------------------------ GUI
     import mujoco.viewer as viewer
     vstate = {"last_key": [0.0], "stop": threading.Event()}
+    view = {"mode": args.view if args.view in VIEW_MODES else "chase", "yaw_s": None, "last_toggle": 0.0}
+
+    def toggle_view(now=None):
+        now = time.time() if now is None else now
+        if now - view["last_toggle"] < 0.25:
+            return
+        view["last_toggle"] = now
+        view["mode"] = "free" if view["mode"] == "chase" else "chase"
+        view["yaw_s"] = None
+        if view["mode"] == "chase":
+            print("[view] -> chase 跟随狗头: 狗头底部中央, 视角方位=狗头yaw (平滑跟随); c/PS 切回自由视角", flush=True)
+        else:
+            print("[view] -> free 自由视角: 鼠标拖拽/滚轮环绕狗头 (c/PS 切回跟随); 当前 az=%.0f el=%.0f dist=%.2f" % (
+                win.cam.azimuth, win.cam.elevation, win.cam.distance), flush=True)
     gp = None
     if not args.no_gamepad:
         try:
@@ -684,7 +726,12 @@ def main():
 
     def key_cb(key):
         try:
-            if fsm.handle_key(chr(key)):
+            ch = chr(key)
+            if ch in ("c", "C"):
+                toggle_view()
+                return
+            # GLFW gives uppercase letters for letter keys (W/A/S/D/Q/E/G); handle_key uses lower-case.
+            if fsm.handle_key(ch.lower()):
                 vstate["last_key"][0] = time.time()
         except Exception:
             pass
@@ -701,7 +748,10 @@ def main():
                     r, _, _ = select.select([sys.stdin], [], [], 0.1)
                     if r:
                         ch = sys.stdin.read(1)
-                        if ch and fsm.handle_key(ch):
+                        if ch in ("c", "C"):
+                            toggle_view()
+                            continue
+                        if ch and fsm.handle_key(ch.lower()):
                             vstate["last_key"][0] = time.time()
             finally:
                 termios.tcsetattr(fd, termios.TCSADRAIN, old)
@@ -711,14 +761,23 @@ def main():
     win = viewer.launch_passive(fsm.sim.model, fsm.sim.data, key_callback=key_cb)
     try:
         win.cam.type = mujoco.mjtCamera.mjCAMERA_FREE
-        win.cam.distance = 4.2
-        win.cam.azimuth = 135.0
-        win.cam.elevation = -20.0
+        if view["mode"] == "chase":
+            _b = fsm.sim.root_xyz()
+            _c = chase_camera_state(_b, fsm.sim.yaw(), None, 0.0)
+            view["yaw_s"] = _c["yaw_s"]
+            win.cam.azimuth = _c["azimuth"]; win.cam.elevation = _c["elevation"]; win.cam.distance = _c["distance"]
+            win.cam.lookat[:] = _c["lookat"]
+        else:
+            win.cam.distance = 4.2
+            win.cam.azimuth = 135.0
+            win.cam.elevation = -20.0
         for fl in ("mjVIS_ACTUATOR", "mjVIS_JOINT", "mjVIS_CONTACTFORCE", "mjVIS_TENDON", "mjVIS_RANGEFINDER"):
             if hasattr(mujoco.mjtVisFlag, fl):
                 win.opt.flags[getattr(mujoco.mjtVisFlag, fl)] = 0
     except Exception:
         pass
+    print("[view] mode=%s | c/C 或手柄 PS 切换 跟随狗头(chase: 狗头底部中央, 方位角=狗头yaw, lookat=狗头+前向%.2f, dist=%.1f, elev=%.0f) / 自由视角(free: 鼠标拖拽+滚轮)" % (
+        view["mode"], VIEW_CHASE["ahead"], VIEW_CHASE["dist"], VIEW_CHASE["elev"]), flush=True)
     if sys.stdin.isatty():
         threading.Thread(target=stdin_loop, daemon=True).start()
         print("[keys] type in THIS terminal (no Enter); the viewer window steals WASD", flush=True)
@@ -729,7 +788,9 @@ def main():
             now = time.time()
             if gp is not None:
                 for act in gp.take_actions():
-                    if act == "stop":
+                    if act == "camera":
+                        toggle_view(now)
+                    elif act == "stop":
                         fsm.stick[:] = 0.0
                         pad_suppress[0] = now + 0.35
                     elif fsm.handle_pad_action(act):
@@ -743,7 +804,14 @@ def main():
                 fsm.stick[:] = 0.0
             tel = fsm.step()
             p = fsm.sim.root_xyz()
-            win.cam.lookat[0] = float(p[0]); win.cam.lookat[1] = float(p[1]); win.cam.lookat[2] = float(p[2]) + 0.15
+            dt_cam = max(1e-3, time.time() - t0)
+            if view["mode"] == "chase":
+                cs = chase_camera_state(p, fsm.sim.yaw(), view["yaw_s"], dt_cam)
+                view["yaw_s"] = cs["yaw_s"]
+                win.cam.azimuth = cs["azimuth"]; win.cam.elevation = cs["elevation"]; win.cam.distance = cs["distance"]
+                win.cam.lookat[0], win.cam.lookat[1], win.cam.lookat[2] = cs["lookat"]
+            else:
+                win.cam.lookat[0] = float(p[0]); win.cam.lookat[1] = float(p[1]); win.cam.lookat[2] = float(p[2]) + 0.15
             win.sync()
             dt = time.time() - t0
             if dt < CTRL_DT:

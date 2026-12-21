@@ -39,6 +39,7 @@
 | **`0`** | `PASSIVE` | 零力矩；upright<0.53 自动进入；无 GETUP：R/lane → READY。 |
 | **`W`** | 从 READY 用**当前模型**开始（默认 v454）；`2`/`v` 选模型并开始 | 走行中：`2`→切 v454，`v`→切 F160（F160WALK 中按 v 则→FACTORY_STAND）；v454 中 2 无操作；`--model v449` 为 legacy 对照 |
 | `space` | 松杆 | **v454/v449 零杆保持/刹停**；**F160 直连零杆仍前移 ~0.47 m/s，不是停车** |
+| `c` / `C`（手柄 `PS`/Guide） | **切换视角**：默认 **跟随狗头 chase**（狗头底部中央、镜头在狗后、方位角=狗头 yaw 平滑跟随转向）↔ **自由视角 free**（原 overview：鼠标拖拽旋转 / 滚轮缩放，lookat 跟狗头）；`--view chase|free` 设初始视角；仅 GUI 生效 |
 | `R` | 重置当前 lane → **READY**（冻结 F160 reset 姿态，不推进物理） | 等待不改变起步状态（F160 姿态敏感）；`1`=spawn `3`=flat `4`=lab `5`=wide `6`=long `7`=flightB `9`=flightC `g`=stones（用户显式选起点，不是自动对正） |
 
 **READY / STAND 规则**：lane 键/R → READY（冻结 reset 姿态）；`2`/`v`/`W` 开始；走行中 `8`/O → FACTORY_STAND；**STAND 下 `2`/`v`/W 不启动**（提示先 R/lane → READY）；`0` → PASSIVE；PASSIVE 后 R/lane 重置。
@@ -59,7 +60,7 @@
 
 重建世界：`python env/world.py`（stdlib；`env/robot.xml` + `env/legacy/as2w_scene.xml` → `env/world_f160.xml`）。
 
-## 4. 实测（P3；`tests/test_unified_fsm.py` **56 OK / 0 FAIL**；日志 `eval/test_unified_fsm.log`）
+## 4. 实测（P3；`tests/test_unified_fsm.py` **57 OK / 0 FAIL**；日志 `eval/test_unified_fsm.log`）
 
 - **env/contract 审计**：27.512 kg；5 ms implicitfast/elliptic/impratio10；armature .01/frictionloss .5/.15；圆柱+STL 轮；老地形 bodies 7 个（lab_stairs/stair_flights/wide_stair/long_stair/cones/gravel/bounds）、ground μ.62、sand 1.1、mud .42、step μ1.0/solref .007 原样；robot base/legs .35/.02、foot 1.0/.007；v449 档腿 55/2、轮 kd1 ±15/±12；F160 档腿 55/2、轮 kd2；F160 行走中轮载 ~277 N。
 - **F160 contract parity**：ExpertPilot vs golden 已验证参考 80 拍 a/q_target/wheel 最大差 **0.0**。
@@ -76,6 +77,13 @@
 - 静态审计：无场景/自动标识符、无旧 import、`step()` 无世界坐标/lane 表/TOPS 读取、`root_xyz` 仅在 telemetry/main、TOPS 仅 lane_top/main。
 - CLI：`--headless --lane flat --model v449 --script "FLATWALK:3.0,FACTORY_STAND:1.5" --cmd 0.8,0,0` → FS (6.97,−7.97,.46) up_min 1.0；`--lane lab --model f160 --script "F160WALK:4.7,FACTORY_STAND:2.6" --cmd 1.2,0,0` → FS (2.51,−2.94,1.04) up_min 1.0。
 
+## 4c. 视角（GUI）：默认跟随狗头；`c`/`C` 或手柄 `PS` 切换
+
+- **chase（默认）**：镜头在狗后、方位角 = 狗头机身 yaw（`azimuth = degrees(yaw_s)`，MuJoCo free 相机里 az=0 即 −x 看向 +x = yaw0 的狗后），`lookat = base + 前向×0.75 + (0,0,0.42)`，`distance 3.2 m`，`elevation −27°`；机身 yaw 平滑跟随（圆上最短角，τ=0.09 s，跨 ±π 不绕远）。实测投影：机身基准点屏幕 **(51%, 80%)**、轮 **(51%, 95%)**、头顶 **(51%, 70%)** → 狗头始终在画面**底部中央**、前方视野朝狗头朝向；P3 实际 GUI 截图 `eval/view_chase_spawn.png` / `view_chase_flat.png`（+ 离屏 `view_chase_lab_render.png`）；XTest 实按 `3` + 长按 `W+Q` 转弯后 `view_chase_flat_after_turn.png`：狗头仍底部中央、世界随转向旋转（镜头跟着狗头转）。
+- **free**：原 overview 自由视角（鼠标拖拽/滚轮环绕；lookat 仍跟狗头）；从 chase 切到 free 时保留当前相机姿态，随后由鼠标控制；再按 `c`/PS 切回 chase（平滑重新对准狗头 yaw）。
+- 切换键：键盘 `c` / `C`、手柄 `PS`/Guide（`gamepad.py` 中 `ps → camera`；`×` 仍松杆）；`--view chase|free` 设初始（默认 chase）。**仅 GUI**；headless/script 不建相机。测试 `test_camera`：az=狗头 yaw、lookat 前向/上偏置、平滑速率、收敛、±π 跨绕（57 OK/0 FAIL）。另修复：GLFW 窗口给的大写 `W/A/S/D/Q/E/G` 键现在按小写处理（此前 GUI 窗口里按这些键不生效，只能终端/手柄）。
+- 仅影响显示：相机不参与控制/状态机（`step()` 仍只读按键/摇杆/upright/时间/obs；chase 只读 `root_xyz`/`yaw` 供显示）。
+
 ## 4b. 手柄映射（不使用 R3！）
 
 `unified_fsm/gamepad.py`（Linux evdev 纯 Python，自动识别 DualSense/通用手柄；无 python-evdev 依赖）。**不绑定 R3/L3**，没有 R3 的手柄也能切 F160：
@@ -88,6 +96,7 @@
 | `×` cross / A (0x130) | 松杆 stick=0（v454/v449 保持/刹停；F160 直连零杆仍前移 —— 停车请按 ○/Select） |
 | `Select` (0x13a) | PASSIVE |
 | `Start` (0x13b) | 重置当前 lane → READY（=R） |
+| `PS` / Guide (0x13c) | **切换视角** chase ↔ free（=键盘 `c`） |
 | `L1` / `R1` (0x136/0x137) | 上一 / 下一 lane（重置到该 lane 起点 → READY） |
 | D-pad ← / → / ↑ / ↓ | 上一 lane / 下一 lane / 重置当前 lane / spawn lane |
 | 左摇杆 X/Y、右摇杆 X、L2 | vx/vy（满 +1.2/−0.8、±0.4）、wz（±0.8）、精细 ×0.4（F160 只取 vx≥0→×0.45，vy/wz 不送） |
@@ -118,7 +127,7 @@ cd /home/robot/unified_fsm
 ./run.sh --headless --lane lab --model v454 --script "FLATWALK:4.3,FACTORY_STAND:1.8" --cmd 1.2,0,0
 ./run.sh --headless --lane lab --model f160 --script "F160WALK:4.7,FACTORY_STAND:2.6" --cmd 1.2,0,0
 ./run.sh --headless --lane flightB --model f160 --script "F160WALK:5.9,FACTORY_STAND:2.6" --cmd 1.2,0,0
-python tests/test_unified_fsm.py           # 56 OK / 0 FAIL
+python tests/test_unified_fsm.py           # 57 OK / 0 FAIL
 python env/world.py                        # 重建 world_f160.xml（老地形 + F160 robot）
 ```
 GUI 典型流程：**v454（默认）**：`3`(flat) → `W`/`2` → WASD/QE 走/转/倒/横 → `space` 松杆停/保持或 `8` 站定。**v454 上楼**：`4`(lab)（或 5 wide / 6 long / 7 flightB / 9 flightC）→ 按住 W（满 W→vx .60）→ 到顶松杆（零杆停车）→ `8` 站定；drive 参考 lab 4.3 s / wide 7.8 / long 6.2 / flightB 2.9 / flightC 3.85（到顶/平台附近松杆；太晚走坡可能掉）。**F160 直连**：`v`/`△` 或 `--model f160`，到顶按 8（零杆不停）。**切换**：走行中 `2`↔`v`；`space`/`×` 松杆（v454 停/保持，F160 不停）；`0` 被动；`R` 重置当前 lane。
