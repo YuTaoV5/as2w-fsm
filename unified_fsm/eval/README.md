@@ -15,7 +15,8 @@
 | `probe_flightC_newbase.log` | 定基线后 flightC 扫：F160 x0/drive（−10.35 drive 7.6–8.4）；v449 vx（1.0 可用，1.2 卡顶） |
 | `diag_f160_flightB_old.py` / `diag_oldterrain_loads*.py` / `diag_f160_state_diff2.py` | 调试：flightB 顺序/时序、轮载、fresh vs reused 状态（warmstart 问题 → reset_lane 清零 warmstart） |
 | `proto_*.py` / `probe_*.py` / `diag_new_fsm_*.py` | v1（简化 8-lane 世界）原型与诊断，保留作历史 |
-| `p3_gui_close_full_log_sample.log` / `.csv` / `close_window.py` | **关窗后终端全量 log 实测**（WM_DELETE 真实关窗，909 行）：summary + `FULL SIM LOG BEGIN` + header+全部 909 行×37 列 + `END`，与 CSV 逐行一致；`close_window.py` 发送 WM_DELETE（X11 ctypes） |
+| `p3_gui_close_path_log_sample.log` / `.csv` / `close_window.py` | **关窗后终端显示 save address 实测（默认 path）**：WM_DELETE 真实关窗（856 行）→ `仿真 LOG 保存地址（完整路径）` + 绝对 CSV 路径 + 行/列/字节 + 摘要 + stdout log 地址；无全文 dump；0 error；`close_window.py` 发送 WM_DELETE |
+| `p3_gui_close_full_log_sample.log` / `.csv` | `--console-log full` 模式实测（909 行）：地址块 + `FULL SIM LOG BEGIN` + header+全部 909 行×37 列 + `END`，与 CSV 逐行一致 |
 | `p3_gui_user_gamepad_session_2200.csv` / `p3_gui_user_gamepad_session_2200.log` / `analyze_user_session.py` | **用户真实手柄实测**（22:00:28–22:03:15，8247 行×37 列，真实 DualSense；全 spawn/v454/chase；只动摇杆无按键）：爬 lab/long/wide 成功；2 次 PASSIVE 都是地形（long 楼梯下段侧边满舵+左横移；y=−7.2 旧低障碍 obs3 满 W 直行）；详见 `../../docs/gamepad-session-20261221-2200-analysis.md` |
 | `p3_gui_pad_sim_session_sample.csv` / `p3_gui_pad_sim_session.log` / `p3_gui_pad_sim_vpad.log` | **逐拍手柄+仿真 CSV 回归样本**（虚拟手柄 `pad_sim_new.py`）：1320 行 × 37 列；`pad_connected=1` 825 行；动作 △F160/○stand/Start reset/□v454/PS camera/×stop/○stand；x 0→1.79 m；0 error |
 | `p3_gui_user_pad_attempts_2155.log` / `p3_gui_live_session_start.csv` / `p3_gui_unified.log` | 用户 21:55 手柄尝试的**事件级**日志（3 次 v454 stick W → upright<0.53 PASSIVE → reset spawn；当时无逐拍 CSV）；重启后自动逐拍 log 的开头样本；当前 GUI 启动日志 |

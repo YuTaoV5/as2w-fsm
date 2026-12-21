@@ -116,7 +116,7 @@ class TickLogger:
             "view_mode", "cam_az", "cam_el", "cam_dist", "router_up", "settle_left"]
 
     def __init__(self, path):
-        self.path = str(path)
+        self.path = os.path.abspath(str(path))
         self.f = open(self.path, "w", newline="", encoding="utf-8")
         self.w = csv.writer(self.f, lineterminator="\n")
         self.w.writerow(self.cols)
@@ -702,8 +702,8 @@ def main():
                     help="GUI camera mode: chase = follow robot heading, robot bottom-center (default); free = old orbit view (mouse)")
     ap.add_argument("--log-csv", default=None, help="GUI per-tick gamepad+sim CSV path (default: auto logs/gui_YYYYmmdd_HHMMSS.csv)")
     ap.add_argument("--no-log", action="store_true", help="disable GUI per-tick CSV log (also disables console full dump)")
-    ap.add_argument("--console-log", default="full", choices=["full", "summary", "none"],
-                    help="after the MuJoCo window closes, print the session log to the terminal: full = summary + ALL CSV rows/37 cols (default, complete); summary = counts only; none = off")
+    ap.add_argument("--console-log", default="path", choices=["path", "full", "summary", "none"],
+                    help="after the MuJoCo window closes, print to terminal: path (default) = COMPLETE save address (absolute CSV path, rows x cols, bytes, summary, stdout/event log path); full = path block + ALL CSV rows x 37 cols; summary = one-line summary only; none = off")
     ap.add_argument("--no-gamepad", action="store_true", help="disable gamepad input (keyboard only)")
     ap.add_argument("--gamepad-dev", default=None, help="evdev device path (default: auto-detect DualSense/generic pad)")
     ap.add_argument("--gamepad-debug", action="store_true", help="print raw evdev events")
@@ -860,13 +860,13 @@ def main():
             log_path = args.log_csv or str(ROOT / "logs" / ("gui_%s.csv" % time.strftime("%Y%m%d_%H%M%S")))
             os.makedirs(os.path.dirname(os.path.abspath(log_path)), exist_ok=True)
             ticklog = TickLogger(log_path)
-            print("[log] 每拍手柄+仿真 CSV -> %s  (%d 列, 50 Hz: 手柄轴/指令/按键、stick、state/model/lane、x/y/z/yaw/upright/tilt、实际cmd、相机、router_up)" % (log_path, len(ticklog.cols)), flush=True)
-            print("[log] 关闭 MuJoCo 窗口后终端将打印：session summary + 全量仿真 log（%s；--console-log full|summary|none 可调，full=全部行×37列不截断）" % args.console_log, flush=True)
+            print("[log] 每拍手柄+仿真 CSV（全量 %d 列, 50 Hz）-> %s" % (len(ticklog.cols), ticklog.path), flush=True)
+            print("[log] 关闭 MuJoCo 窗口后终端会显示仿真 log 的完整保存地址（--console-log %s；path=地址+摘要[默认], full=地址+全部行×37列, summary=仅摘要, none=关闭）" % args.console_log, flush=True)
         except Exception as ex:
             print("[log] disabled (%s)" % ex, flush=True)
             ticklog = None
     else:
-        print("[log] per-tick CSV disabled (--no-log): 关闭窗口后不会打印全量仿真 log", flush=True)
+        print("[log] per-tick CSV disabled (--no-log): 关闭窗口后不会保存/打印仿真 log 地址", flush=True)
     prev_state = fsm.state
     try:
         while win.is_running():
@@ -940,7 +940,25 @@ def main():
         if ticklog is not None:
             ticklog.close()
             # ---- terminal display AFTER the MuJoCo window closes ----
-            if args.console_log != "none":
+            # default (--console-log path): show the COMPLETE save address of the full per-tick log.
+            if args.console_log in ("path", "full"):
+                try:
+                    sz = os.path.getsize(ticklog.path)
+                except Exception:
+                    sz = -1
+                print("[log] ===== 仿真 LOG 保存地址（完整路径）=====", flush=True)
+                print("[log] 逐拍 CSV（全量，%d 行 x %d 列，%d bytes）: %s" % (ticklog.rows, len(ticklog.cols), sz, ticklog.path), flush=True)
+                print("[log] 摘要: " + ticklog.summary(), flush=True)
+                try:
+                    out_target = os.readlink("/proc/self/fd/1")
+                    if os.path.isfile(out_target):
+                        print("[log] 终端/事件 log 保存地址: %s" % os.path.abspath(out_target), flush=True)
+                    else:
+                        print("[log] 终端/事件 log: 控制台滚动输出（%s，无单独文件；逐拍全量数据见上面的 CSV）" % out_target, flush=True)
+                except Exception:
+                    pass
+                print("[log] ===========================================", flush=True)
+            elif args.console_log == "summary":
                 print("[log] session summary: " + ticklog.summary(), flush=True)
             if args.console_log == "full":
                 try:
@@ -954,6 +972,8 @@ def main():
                     print("===== FULL SIM LOG END (%d rows x %d cols) =====" % (ticklog.rows, len(ticklog.cols)), flush=True)
                 except Exception as ex:
                     print("[log] console full dump failed (%s); CSV kept at %s" % (ex, ticklog.path), flush=True)
+        elif args.console_log in ("path", "full", "summary"):
+            print("[log] --no-log：未保存逐拍 log（无保存地址）；仿真数据仅本次终端输出", flush=True)
         if gp is not None:
             try:
                 gp.stop()

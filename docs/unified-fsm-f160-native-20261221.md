@@ -54,10 +54,12 @@
 - 测试 `test_logging`：telemetry `cmd`（v454 满 W=0.60；F160 settle 0→0.45）与 `TickLogger` CSV 表头/写入 → **59 OK / 0 FAIL**。
 - P3：GUI 已重启（PID 2554840，真实 DualSense，chase，spawn READY），自动日志 `logs/gui_20261221_220028.csv`（启动 `[log] ... -> ...`；已存首段时间样本 `eval/p3_gui_live_session_start.csv`）。之后每次手柄操作都会逐拍记录（含手柄轴/指令/按键 + 仿真遥测 + 相机）。GitHub `main` + tag `unified-fsm-ticklog-20261221`。
 
-## 2026-12-21 晚（第七轮）：关闭 MuJoCo 窗口后，终端打印全量仿真 log（默认 `--console-log full`）
+## 2026-12-21 晚（第七/八轮）：关闭 MuJoCo 窗口后，终端显示仿真 log 完整保存地址（默认 `--console-log path`；`full` 可选全量打印）
 
-用户："我需要关闭mujoco窗口以后，终端显示仿真log（要全）"。
-- `unified_fsm.py`：`finally`（窗口关闭 / Ctrl+C / SIGINT 都会走）里：`ticklog.close()` 后打印 `[log] session summary: ...`（rows、wall 起止、sim_t、state_counts、pad_ticks、pad_actions、end pos/up/model/lane），然后按 `--console-log full` 读取 CSV 原样输出：`===== FULL SIM LOG BEGIN (N rows x 37 cols; CSV header = column names) =====` → **header + 全部 N 行 × 37 列（不截断）** → `===== FULL SIM LOG END (...) =====`。`--console-log full|summary|none`（默认 full）；`--no-log` 关 CSV+全量打印；`--log-csv PATH`。事件级行（`[model]/[pad]/[view]/[lane]` 等）运行中已实时打印；关窗后追加逐拍全量数据。`TickLogger.summary()` 新方法。
-- 实测（P3，真实 WM_DELETE 关窗，`eval/p3_gui_close_full_log_sample.log` / `.csv`）：`xsend.py 3` + 按住 W+Q 转弯 ~1.1 s → WM_DELETE → 进程退出；终端日志：`[log] wrote 909 rows -> logs/test_close_full.csv`、`[log] session summary: rows=909 wall 22:08:16.346..22:08:34.789 sim_t=18.18 state_counts={READY:447 FLATWALK:462} pad_ticks=0 pad_actions=[(no pad buttons)] end=(5.6831,-7.7651,0.4584) up=1.0 model=v454 lane=flat`、`FULL SIM LOG BEGIN (909 rows x 37 cols)` + 910 行（header+909）+ `END`；脚本核对 **csv rows==body lines: True**、last data 37 列完整、0 error。
-- 测试：`test_logging` 增 `TickLogger.summary` 断言 → **60 OK / 0 FAIL**（原 59 + summary）。`run.sh` 是 `exec python`，终端运行 `./run.sh` 时输出直达该终端；后台 `> gui.log` 启动时全量落 `gui.log`（可 `tail -f` / `less`）。
-- P3：GUI 已用新代码重新拉起（默认 chase、spawn READY、自动逐拍 CSV）；GitHub `main` + tag `unified-fsm-console-log-20261221`。
+用户："我需要关闭mujoco窗口以后，终端显示仿真log（要全）" → 随后澄清 "我需要关闭mujoco窗口以后，终端显示仿真log保存地址（要全）"。
+- **默认 `--console-log path`**（`finally`：窗口关闭/Ctrl+C/SIGINT）：`ticklog.close()` 后打印 `[log] ===== 仿真 LOG 保存地址（完整路径）=====`、`[log] 逐拍 CSV（全量，N 行 x 37 列，bytes）: <绝对路径>`、`[log] 摘要: rows=... state_counts={...} pad_ticks=... pad_actions=[...] end=(...)`、`[log] 终端/事件 log 保存地址: <stdout 文件（若重定向）或控制台滚动输出>`、结束分隔。`TickLogger.path` 强制 `os.path.abspath`（`--log-csv` 相对路径也打印绝对路径）。启动时也打印 `[log] 每拍手柄+仿真 CSV（全量 37 列, 50 Hz）-> <绝对路径>`。
+- `--console-log full`：地址块 + `===== FULL SIM LOG BEGIN (N rows x 37 cols) =====` + **header+全部 N 行原样** + `END`（不截断）；`summary`：只打一行摘要；`none`：不打；`--no-log`：不保存 CSV、不打印地址。事件行（`[model]/[pad]/[view]/[lane]` 等）运行中已实时在终端；关窗后给出保存地址。
+- 实测（P3）：
+  * 默认 path：`xsend.py 3` + W+Q 1 s → WM_DELETE 关窗 → 终端：`[log] wrote 856 rows -> /home/robot/unified_fsm/logs/test_close_path.csv`、`===== 仿真 LOG 保存地址（完整路径）=====`、`逐拍 CSV（全量，856 行 x 37 列，132292 bytes）: /home/robot/unified_fsm/logs/test_close_path.csv`、摘要、`终端/事件 log 保存地址: /tmp/gui_close_path.log`、0 error（`eval/p3_gui_close_path_log_sample.log/.csv`）。
+  * `--console-log full`：909 行 → 地址块 + BEGIN + 910 行（header+909） + END，`csv rows==body lines: True`（`eval/p3_gui_close_full_log_sample.log/.csv`）。
+- 测试 **60 OK / 0 FAIL**（`TickLogger.summary`）；`run.sh` 是 `exec python` → 在终端 `./run.sh` 运行时 stdout 直达该终端；若后台 `> gui.log` 启动，关窗后全量显示地址块会写进 `gui.log`，可在终端 `tail -f /home/robot/unified_fsm/gui.log` 查看。P3 原文件：`/home/robot/unified_fsm/logs/gui_YYYYmmdd_HHMMSS.csv`。GitHub tag `unified-fsm-console-log-path-20261221`。

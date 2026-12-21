@@ -90,11 +90,18 @@
   - 相机：`view_mode, cam_az, cam_el, cam_dist`。
 - 手柄按键事件（`[pad] square -> v454` 等）仍在 `gui.log`（stderr/stdout）；CSV 是逐拍数据。**仅 GUI**（headless/script 不落盘；脚本/测试用 `[smoke]` telemetry）。
 - 实测（P3 虚拟手柄 `eval/p3_gui_pad_sim_session_sample.csv`）：**1320 行 / 37 列**；`pad_connected=1` 825 行；`pad_vx` 最大 1.2；动作 `triangle→f160, circle→stand, start→reset, square→v454, ps→camera, cross→stop, circle→stand`；状态 `(v454,FLATWALK)/(v454,FACTORY_STAND)/(v454,READY)/(f160,F160WALK)/(f160,FACTORY_STAND)/(f160,READY)`；x 0→1.79 m；0 error。`eval/test_unified_fsm.py` 增 `test_logging`（telemetry `cmd` 值 v454 0.60 / F160 settle 0→0.45；TickLogger CSV 表头/行）→ **59 OK / 0 FAIL**。
-- **关闭 MuJoCo 窗口后，终端打印全量仿真 log（默认 `--console-log full`）**：窗口关闭 → 进程退出前依次打印
-  `[log] wrote N rows -> <csv>` → `[log] session summary: rows=... state_counts={...} pad_ticks=... pad_actions=[...] end=(x,y,z) up=...` →
-  `===== FULL SIM LOG BEGIN (N rows x 37 cols; CSV header = column names) =====` → **CSV 全部 N 行 × 37 列原样（不截断/不省略）** → `===== FULL SIM LOG END (N rows x 37 cols) =====`。
-  `--console-log full`（默认）/`summary`（只打摘要）/`none`（不打印）；`--no-log` 关闭 CSV 与全量打印；`--log-csv PATH` 指定文件。事件行（`[model]`/`[pad]`/`[view]`/`[lane]` 等）在运行期间已实时打印在终端；关闭后追加全量逐拍数据。`run.sh` 用 `exec python`，stdout 直达其终端；若 GUI 是后台 `> gui.log` 启动的，则全量 log 写入 `gui.log`（`tail -f gui.log` 可在终端看）。
-  实测（P3，WM_DELETE 真实关窗）：909 行 session → 终端 summary + `BEGIN` + 910 行（header+909 rows）+ `END`，与 CSV 逐行一致（`csv rows==body lines: True`），0 error；样本 `eval/p3_gui_close_full_log_sample.log` / `.csv`。
+- **关闭 MuJoCo 窗口后，终端显示仿真 log 的完整保存地址（默认 `--console-log path`）**：窗口关闭（X 按钮 / Alt-F4 / Ctrl+C 都会走 `finally`）→ 终端打印：
+  ```
+  [log] wrote N rows -> /home/robot/unified_fsm/logs/gui_YYYYmmdd_HHMMSS.csv
+  [log] ===== 仿真 LOG 保存地址（完整路径）=====
+  [log] 逐拍 CSV（全量，N 行 x 37 列，<bytes> bytes）: /home/robot/unified_fsm/logs/gui_YYYYmmdd_HHMMSS.csv
+  [log] 摘要: rows=N wall=... sim_t=... state_counts={...} pad_ticks=... pad_actions=[...] end=(x,y,z) up=... model=... lane=...
+  [log] 终端/事件 log 保存地址: /home/robot/unified_fsm/gui.log        （若 stdout 重定向到文件；终端直跑则是“控制台滚动输出”）
+  [log] ===========================================
+  ```
+  → **完整绝对路径**（`--log-csv` 相对路径也 resolve 成绝对路径）+ 行数/列数/字节数 + 摘要 + 事件/终端 log 地址。**全量逐拍 CSV（50 Hz × 37 列，不抽样/不截断）** 就是该地址文件。
+  `--console-log path`（默认，地址+摘要）/ `full`（地址+摘要+**再把全部 N 行 × 37 列原样打印到终端**）/ `summary`（仅一行摘要）/ `none`（关闭）；`--no-log` 关闭 CSV 与地址输出；`--log-csv PATH` 指定文件（打印时仍是绝对路径）。
+  实测（P3，WM_DELETE 真实关窗）：默认 path 模式 856 行 session → 终端输出上述地址块（`逐拍 CSV（全量，856 行 x 37 列，132292 bytes）: /home/robot/unified_fsm/logs/test_close_path.csv` + `终端/事件 log 保存地址: /tmp/gui_close_path.log`）、无全文 dump、0 error（`eval/p3_gui_close_path_log_sample.log/.csv`）；`--console-log full` 模式另测 909 行 → summary + `FULL SIM LOG BEGIN` + header+909 行 + `END`，与 CSV 逐行一致（`eval/p3_gui_close_full_log_sample.log/.csv`）。
 - 注意：**逐拍 CSV 是 2026-12-21 22:00 之后才加的**；更早的手柄操作只在 `gui.log` 里有事件级记录（`[model] -> ... (stick W)` / `PASSIVE (upright<0.53 guard)` / `[lane]` 等），没有逐拍手柄/仿真数据。用户 21:55 的 3 次尝试事件日志存为 `eval/p3_gui_user_pad_attempts_2155.log`。
 - **用户真实手柄 session（22:00:28–22:03:15，8247 行）**：`eval/p3_gui_user_gamepad_session_2200.csv`；只动摇杆（无按键），实际爬上 **lab / long / wide**；两次 PASSIVE 都是开进地形：① long 楼梯下段近 −y 侧边 + 满舵/左横移 → 侧翻（`router_up=0`）；② 平地 (10.0,−6.7) 满 W 直行撞 y=−7.2 旧低障碍排 `obs3`（`router_up=1` → F160 直连，vx .60 超出 0.30–0.45 训练域）→ 骑上后翻倒。`router_up` 也会在平地/坡面触发（1787 拍中多次）。完整分析：`../docs/gamepad-session-20261221-2200-analysis.md`；建议：楼梯上正向直行、避免台阶边沿满舵+横移；避开 y=−7.2 障碍排（x≈9.0/9.6/10.2）；可 L2 精细或 `--fwd-max 0.45`。
 
@@ -145,7 +152,9 @@ cd /home/robot/unified_fsm
 ./run.sh --model v454 --lane lab            # 默认 v454；F160 直连用 --model f160
 ./run.sh --list-lanes
 ./run.sh --log-csv logs/my_session.csv      # 指定逐拍 CSV；默认自动 logs/gui_<时间>.csv；--no-log 关闭
-./run.sh --console-log summary              # 关窗后终端只打印摘要（full=默认全量；none=不打印）
+./run.sh --console-log path                 # 默认：关窗后终端显示仿真 log 完整保存地址+摘要
+./run.sh --console-log full                 # 关窗后地址+摘要+全部行×37列原样打印
+./run.sh --console-log summary              # 只打一行摘要（none=不打印）
 ./run.sh --headless --lane flat --model v454 --script "FLATWALK:3.0,FACTORY_STAND:1.5" --cmd 1.2,0,0
 ./run.sh --headless --lane lab --model v454 --script "FLATWALK:4.3,FACTORY_STAND:1.8" --cmd 1.2,0,0
 ./run.sh --headless --lane lab --model f160 --script "F160WALK:4.7,FACTORY_STAND:2.6" --cmd 1.2,0,0
