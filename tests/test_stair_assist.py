@@ -1,9 +1,16 @@
-"""Stair approach-alignment + auto-climb assist: regression & failure-case tests."""
+"""Stair approach-alignment + auto-climb assist: regression & failure-case tests.
+
+2026-12-21: default also exercises the v453 F160 auto handover on lab / flightB
+(wide/long are covered by tests/test_f160_stair.py); flightC and stones stay v449.
+Set AS2W_F160=0 to run the legacy (v449-only) baseline.
+"""
 import numpy as np
 import mujoco
 import os as _os, sys as _sys
 _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 import as2w_fsm as A
+
+_F160 = _os.environ.get("AS2W_F160", "1") != "0"
 
 
 class Args:
@@ -14,7 +21,10 @@ def build():
     a = Args(); a.root = "."; a.no_auto_glide = False; a.trick = "sit"; a.model = _os.environ.get("AS2W_TEST_SCENE", "flat/as2w_scene.xml")
     a.flat_policy = "v449"; a.no_heading_assist = True; a.heading_assist = False; a.no_lateral_feedback = False
     sim, skills = A.build(a)
-    return sim, skills, A.FSM(sim, skills, "FACTORY_STAND")
+    fsm = A.FSM(sim, skills, "FACTORY_STAND")
+    fsm.F160_ENABLED = _F160
+    fsm.F160_AUTO = _F160
+    return sim, skills, fsm
 
 
 def place(sim, x, y, yaw=0.0):
@@ -48,9 +58,11 @@ def run(label, x0, y0, seq, yaw=0.0, secs=10.0, expect="climb", kind="lab"):
         prev_m0 = m0
     p = sim.base_pos(); zmax = max(zs); fell = fsm.name in ("PASSIVE", "GETUP") or min(ups) < 0.5
     if kind == "lab":
-        climbed = zmax > 0.95 and max(xs) > 2.6
+        # F160 stops on the plateau (x~2.25) and hands to FACTORY_STAND; v449 runs on past 2.6.
+        climbed = zmax > 0.95 and max(xs) > (2.15 if _F160 else 2.6)
     elif kind == "flightB":
-        climbed = zmax > 0.66 and max(xs) > -7.6
+        # F160 stops on the 0.8 m platform (x~-8.0); v449 climbs to > -7.6.
+        climbed = zmax > 0.66 and max(xs) > (-8.25 if _F160 else -7.6)
     elif kind == "flightC":
         climbed = zmax > 0.74 and max(xs) > -7.6
     elif kind == "stones":

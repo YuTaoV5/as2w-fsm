@@ -1,0 +1,123 @@
+=== A) lab stairs (y=-3.0): approach x0 x speed, v449 (14 s) ===
+--- v449 ---
+  x0=+0.55 v=0.40 -> CLIMBED  end=(6.47,-2.80,0.45) up_min=0.920 zmax=1.02 trig=2 trig_at=[(1.56, 0.72, -2.99, 0.45, 1.0, 45.0), (2.18, 0.76, -2.99, 0.45, 0.99, 59.0)]
+  x0=+0.55 v=0.50 -> CLIMBED  end=(7.50,-2.78,0.45) up_min=0.918 zmax=1.02 trig=2 trig_at=[(1.48, 0.72, -2.99, 0.45, 1.0, 45.0), (2.14, 0.76, -2.98, 0.45, 0.99, 59.0)]
+  x0=+0.55 v=0.60 -> CLIMBED  end=(8.20,-3.04,0.46) up_min=0.918 zmax=1.02 trig=2 trig_at=[(1.44, 0.73, -2.99, 0.45, 1.0, 59.0), (2.12, 0.75, -3.02, 0.45, 0.99, 59.0)]
+  x0=+0.55 v=0.85 -> CLIMBED  end=(10.25,-3.00,0.46) up_min=0.919 zmax=1.02 trig=2 trig_at=[(1.38, 0.74, -2.99, 0.45, 1.0, 59.0), (2.08, 0.74, -3.02, 0.45, 0.99, 59.0)]
+  x0=+0.55 v=1.00 -> CLIMBED  end=(11.57,-2.98,0.46) up_min=0.920 zmax=1.02 trig=2 trig_at=[(1.34, 0.74, -2.99, 0.45, 1.0, 59.0), (2.04, 0.74, -3.02, 0.45, 0.99, 59.0)]
+  x0=+0.00 v=0.40 -> CLIMBED  end=(5.87,-2.77,0.45) up_min=0.926 zmax=1.02 trig=2 trig_at=[(2.8, 0.73, -2.98, 0.45, 1.0, 45.0), (3.38, 0.77, -2.98, 0.46, 0.99, 59.0)]
+  x0=+0.00 v=0.50 -> CLIMBED  end=(6.95,-2.77,0.46) up_min=0.919 zmax=1.02 trig=2 trig_at=[(2.54, 0.73, -2.98, 0.45, 1.0, 45.0), (3.14, 0.75, -2.97, 0.45, 0.99, 59.0)]
+  x0=+0.00 v=0.60 -> CLIMBED  end=(7.67,-2.68,0.46) up_min=0.919 zmax=1.02 trig=2 trig_at=[(2.42, 0.74, -2.98, 0.45, 1.0, 59.0), (3.04, 0.75, -2.97, 0.45, 0.99, 59.0)]
+  x0=+0.00 v=0.85 -> CLIMBED  end=(9.55,-3.03,0.46) up_min=0.922 zmax=1.02 trig=2 trig_at=[(2.16, 0.75, -2.99, 0.45, 1.0, 59.0), (2.88, 0.77, -3.02, 0.45, 0.99, 59.0)]
+  x0=+0.00 v=1.00 -> CLIMBED  end=(10.83,-2.11,0.46) up_min=0.923 zmax=1.02 trig=2 trig_at=[(2.02, 0.74, -2.99, 0.45, 1.0, 59.0), (2.82, 0.79, -3.01, 0.45, 0.99, 59.0)]
+  x0=-0.50 v=0.40 -> CLIMBED  end=(5.59,-2.79,0.48) up_min=0.920 zmax=1.02 trig=2 trig_at=[(3.88, 0.73, -2.98, 0.45, 1.0, 45.0), (4.44, 0.75, -2.97, 0.46, 0.99, 59.0)]
+  x0=-0.50 v=0.50 -> CLIMBED  end=(6.52,-2.79,0.46) up_min=0.918 zmax=1.02 trig=2 trig_at=[(3.44, 0.74, -2.98, 0.45, 1.0, 45.0), (4.04, 0.75, -2.96, 0.45, 0.99, 59.0)]
+  x0=-0.50 v=0.60 -> CLIMBED  end=(7.18,-2.73,0.46) up_min=0.918 zmax=1.02 trig=2 trig_at=[(3.22, 0.74, -2.98, 0.45, 1.0, 59.0), (3.84, 0.75, -2.97, 0.45, 0.99, 59.0)]
+  x0=-0.50 v=0.85 -> CLIMBED  end=(9.07,-2.49,0.46) up_min=0.922 zmax=1.02 trig=2 trig_at=[(2.76, 0.74, -2.98, 0.45, 1.0, 59.0), (3.44, 0.76, -2.99, 0.46, 0.99, 59.0)]
+  x0=-0.50 v=1.00 -> CLIMBED  end=(10.33,-2.02,0.46) up_min=0.919 zmax=1.02 trig=2 trig_at=[(2.54, 0.74, -2.99, 0.45, 1.0, 59.0), (3.46, 0.84, -3.04, 0.47, 0.99, 59.0)]
+  x0=-1.50 v=0.40 -> CLIMBED  end=(4.78,-2.86,0.63) up_min=0.921 zmax=1.02 trig=2 trig_at=[(6.02, 0.73, -2.98, 0.45, 1.0, 45.0), (6.6, 0.75, -2.97, 0.46, 0.99, 59.0)]
+  x0=-1.50 v=0.50 -> CLIMBED  end=(5.65,-2.81,0.47) up_min=0.919 zmax=1.02 trig=2 trig_at=[(5.22, 0.74, -2.98, 0.45, 1.0, 45.0), (5.82, 0.75, -2.97, 0.46, 0.99, 59.0)]
+  x0=-1.50 v=0.60 -> CLIMBED  end=(6.26,-2.81,0.46) up_min=0.919 zmax=1.02 trig=2 trig_at=[(4.8, 0.73, -2.98, 0.45, 1.0, 59.0), (5.42, 0.75, -2.96, 0.45, 0.99, 59.0)]
+  x0=-1.50 v=0.85 -> CLIMBED  end=(8.12,-3.12,0.46) up_min=0.923 zmax=1.02 trig=2 trig_at=[(4.0, 0.75, -2.98, 0.45, 1.0, 59.0), (4.72, 0.77, -3.02, 0.45, 0.99, 59.0)]
+  x0=-1.50 v=1.00 -> CLIMBED  end=(9.37,-2.21,0.46) up_min=0.923 zmax=1.02 trig=2 trig_at=[(3.6, 0.75, -2.99, 0.45, 1.0, 59.0), (4.38, 0.79, -3.0, 0.46, 0.99, 59.0)]
+=== B) flat/terrain maneuvers: false stair-trigger check (v449) ===
+--- v449 ---
+  flat fwd1.2->stop        trig=3 mem0_max=80 up_min=0.99 state=FLATWALK   triggers=[(2.28, 1.17, 0.03, 0.45, 1.0, 59.0), (2.9, 1.46, 0.03, 0.43, 0.99, 59.0), (3.72, 1.88, 0.05, 0.45, 1.0, 80.0)]
+[guard] tilt stop -> PASSIVE
+  flat 0.8->reverse-0.8    trig=0 mem0_max=0 up_min=0.21 state=GETUP      triggers=[]
+  flat 0.4 turn0.8         trig=0 mem0_max=0 up_min=1.00 state=FLATWALK   triggers=[]
+  flat 1.2 turn0.8         trig=0 mem0_max=0 up_min=0.99 state=FLATWALK   triggers=[]
+[guard] fall detected -> PASSIVE
+  flat strafe0.4           trig=0 mem0_max=0 up_min=-0.98 state=GETUP      triggers=[]
+[guard] tilt stop -> PASSIVE
+  flat combo1.2/0.4/0.8    trig=0 mem0_max=0 up_min=-0.97 state=GETUP      triggers=[]
+  gravel 1.2               trig=0 mem0_max=0 up_min=1.00 state=FLATWALK   triggers=[]
+  cone 1.2                 trig=0 mem0_max=0 up_min=0.99 state=FLATWALK   triggers=[]
+  stones 0.6               trig=2 mem0_max=59 up_min=0.98 state=FLATWALK   triggers=[(1.94, -4.21, 0.44, 0.45, 1.0, 59.0), (2.58, -4.2, 0.62, 0.48, 0.99, 59.0)]
+  mud 0.8                  trig=0 mem0_max=0 up_min=1.00 state=FLATWALK   triggers=[]
+  sand 0.8                 trig=0 mem0_max=0 up_min=1.00 state=FLATWALK   triggers=[]
+  water 0.8                trig=1 mem0_max=59 up_min=0.99 state=FLATWALK   triggers=[(1.32, -0.01, 3.15, 0.45, 1.0, 59.0)]
+=== C) trace: green-pad start (0.55,-3.0) v=0.4 ===
+--- v449 ---
+  t=0.02 x=0.54 vx=0.08 fl=0.00 fr=0.00 lfl=0.00 lfr=0.00 avg434=0.00 rear=0.00 | steady=1 hit434=1 soft447=0 drop=0 ready=0 poss=1 rearOk=1 mem=(0,0)
+  t=0.04 x=0.54 vx=0.16 fl=0.00 fr=0.00 lfl=0.00 lfr=0.00 avg434=0.00 rear=0.00 | steady=0 hit434=1 soft447=0 drop=0 ready=0 poss=1 rearOk=1 mem=(0,0)
+  t=0.06 x=0.54 vx=0.24 fl=0.00 fr=0.00 lfl=0.00 lfr=0.00 avg434=0.00 rear=0.01 | steady=0 hit434=1 soft447=0 drop=0 ready=0 poss=1 rearOk=1 mem=(0,0)
+  t=0.08 x=0.54 vx=0.32 fl=0.00 fr=0.01 lfl=0.00 lfr=0.00 avg434=0.00 rear=0.01 | steady=0 hit434=1 soft447=0 drop=0 ready=0 poss=1 rearOk=1 mem=(0,0)
+  t=0.10 x=0.54 vx=0.40 fl=0.00 fr=0.00 lfl=0.00 lfr=0.01 avg434=0.00 rear=0.00 | steady=0 hit434=1 soft447=0 drop=0 ready=0 poss=1 rearOk=1 mem=(0,0)
+  t=0.12 x=0.54 vx=0.40 fl=0.00 fr=0.00 lfl=0.00 lfr=0.00 avg434=0.00 rear=0.00 | steady=0 hit434=1 soft447=0 drop=0 ready=0 poss=1 rearOk=1 mem=(0,0)
+  t=0.14 x=0.54 vx=0.40 fl=0.00 fr=0.00 lfl=0.00 lfr=0.00 avg434=0.00 rear=0.00 | steady=0 hit434=1 soft447=0 drop=1 ready=0 poss=1 rearOk=1 mem=(0,0)
+  t=0.16 x=0.54 vx=0.40 fl=0.00 fr=0.00 lfl=0.00 lfr=0.00 avg434=0.00 rear=0.00 | steady=0 hit434=1 soft447=0 drop=1 ready=1 poss=1 rearOk=1 mem=(0,0)
+  t=0.18 x=0.53 vx=0.40 fl=-0.00 fr=0.00 lfl=0.00 lfr=0.00 avg434=0.00 rear=-0.00 | steady=0 hit434=1 soft447=0 drop=1 ready=1 poss=1 rearOk=1 mem=(0,0)
+  t=0.20 x=0.53 vx=0.40 fl=-0.00 fr=0.01 lfl=-0.00 lfr=0.00 avg434=0.00 rear=-0.00 | steady=1 hit434=1 soft447=0 drop=1 ready=1 poss=1 rearOk=1 mem=(0,0)
+  t=0.22 x=0.53 vx=0.40 fl=-0.00 fr=0.01 lfl=-0.00 lfr=0.01 avg434=0.00 rear=-0.00 | steady=1 hit434=1 soft447=0 drop=1 ready=1 poss=1 rearOk=1 mem=(0,0)
+  t=0.24 x=0.53 vx=0.40 fl=-0.00 fr=0.01 lfl=-0.00 lfr=0.01 avg434=0.00 rear=-0.00 | steady=1 hit434=1 soft447=0 drop=1 ready=1 poss=1 rearOk=1 mem=(0,0)
+  t=0.26 x=0.53 vx=0.40 fl=-0.00 fr=0.01 lfl=-0.00 lfr=0.01 avg434=0.00 rear=0.00 | steady=1 hit434=1 soft447=0 drop=1 ready=1 poss=1 rearOk=1 mem=(0,0)
+  t=0.28 x=0.53 vx=0.40 fl=-0.00 fr=0.02 lfl=-0.00 lfr=0.01 avg434=0.00 rear=0.00 | steady=1 hit434=1 soft447=0 drop=1 ready=1 poss=1 rearOk=1 mem=(0,0)
+  t=0.30 x=0.54 vx=0.40 fl=0.00 fr=0.02 lfl=-0.00 lfr=0.02 avg434=0.00 rear=0.01 | steady=1 hit434=1 soft447=0 drop=1 ready=1 poss=1 rearOk=1 mem=(0,0)
+  t=0.32 x=0.54 vx=0.40 fl=0.00 fr=0.03 lfl=0.00 lfr=0.02 avg434=0.00 rear=0.01 | steady=1 hit434=1 soft447=0 drop=1 ready=1 poss=1 rearOk=1 mem=(0,0)
+  t=0.34 x=0.54 vx=0.40 fl=0.00 fr=0.03 lfl=0.00 lfr=0.03 avg434=0.01 rear=0.02 | steady=1 hit434=1 soft447=0 drop=0 ready=1 poss=1 rearOk=1 mem=(0,0)
+  t=0.36 x=0.54 vx=0.40 fl=0.01 fr=0.04 lfl=0.00 lfr=0.03 avg434=0.01 rear=0.02 | steady=1 hit434=1 soft447=0 drop=0 ready=1 poss=1 rearOk=1 mem=(0,0)
+  t=0.38 x=0.55 vx=0.40 fl=0.01 fr=0.05 lfl=0.01 lfr=0.04 avg434=0.01 rear=0.03 | steady=1 hit434=1 soft447=0 drop=0 ready=1 poss=1 rearOk=1 mem=(0,0)
+  t=0.40 x=0.55 vx=0.40 fl=0.02 fr=0.05 lfl=0.01 lfr=0.05 avg434=0.01 rear=0.05 | steady=1 hit434=1 soft447=0 drop=0 ready=1 poss=1 rearOk=1 mem=(0,0)
+  t=0.42 x=0.56 vx=0.40 fl=0.02 fr=0.05 lfl=0.02 lfr=0.05 avg434=0.02 rear=0.06 | steady=1 hit434=1 soft447=0 drop=0 ready=1 poss=1 rearOk=1 mem=(0,0)
+  t=0.50 x=0.57 vx=0.40 fl=0.05 fr=0.08 lfl=0.04 lfr=0.07 avg434=0.04 rear=0.11 | steady=1 hit434=0 soft447=0 drop=0 ready=1 poss=1 rearOk=1 mem=(0,0)
+  t=0.60 x=0.59 vx=0.40 fl=0.08 fr=0.11 lfl=0.08 lfr=0.11 avg434=0.07 rear=0.20 | steady=1 hit434=0 soft447=0 drop=0 ready=1 poss=1 rearOk=1 mem=(0,0)
+  t=0.70 x=0.61 vx=0.40 fl=0.12 fr=0.13 lfl=0.12 lfr=0.13 avg434=0.10 rear=0.26 | steady=1 hit434=0 soft447=0 drop=0 ready=1 poss=1 rearOk=1 mem=(0,0)
+  t=0.80 x=0.64 vx=0.40 fl=0.17 fr=0.14 lfl=0.16 lfr=0.14 avg434=0.13 rear=0.32 | steady=1 hit434=0 soft447=0 drop=0 ready=1 poss=1 rearOk=1 mem=(0,0)
+  t=0.90 x=0.67 vx=0.40 fl=0.20 fr=0.16 lfl=0.19 lfr=0.16 avg434=0.16 rear=0.38 | steady=1 hit434=0 soft447=0 drop=0 ready=1 poss=1 rearOk=1 mem=(0,0)
+  t=1.00 x=0.70 vx=0.40 fl=0.22 fr=0.19 lfl=0.21 lfr=0.18 avg434=0.19 rear=0.43 | steady=1 hit434=0 soft447=0 drop=0 ready=1 poss=1 rearOk=1 mem=(0,0)
+  t=1.06 x=0.72 vx=0.40 fl=0.23 fr=0.05 lfl=0.22 lfr=0.20 avg434=0.20 rear=0.45 | steady=1 hit434=0 soft447=1 drop=1 ready=1 poss=1 rearOk=1 mem=(45,0)
+  t=1.10 x=0.74 vx=0.56 fl=0.26 fr=0.29 lfl=0.25 lfr=0.24 avg434=0.21 rear=0.50 | steady=0 hit434=0 soft447=0 drop=0 ready=0 poss=1 rearOk=1 mem=(36,16)
+  t=1.20 x=0.77 vx=0.96 fl=0.06 fr=0.20 lfl=0.07 lfr=0.12 avg434=0.21 rear=0.54 | steady=0 hit434=0 soft447=0 drop=1 ready=0 poss=1 rearOk=1 mem=(31,16)
+  t=1.30 x=0.77 vx=1.00 fl=0.35 fr=-0.02 lfl=0.23 lfr=0.02 avg434=0.12 rear=0.39 | steady=0 hit434=0 soft447=0 drop=1 ready=0 poss=1 rearOk=1 mem=(26,16)
+  t=1.32 x=0.77 vx=1.00 fl=0.44 fr=-0.03 lfl=0.35 lfr=-0.02 avg434=0.12 rear=0.41 | steady=1 hit434=0 soft447=1 drop=1 ready=0 poss=1 rearOk=1 mem=(25,16)
+  t=1.34 x=0.77 vx=1.00 fl=0.49 fr=-0.03 lfl=0.44 lfr=-0.03 avg434=0.12 rear=0.44 | steady=1 hit434=0 soft447=1 drop=1 ready=0 poss=1 rearOk=1 mem=(24,16)
+  t=1.36 x=0.77 vx=1.00 fl=0.53 fr=0.01 lfl=0.49 lfr=-0.03 avg434=0.14 rear=0.48 | steady=1 hit434=0 soft447=1 drop=1 ready=0 poss=1 rearOk=1 mem=(23,16)
+  t=1.38 x=0.77 vx=1.00 fl=0.52 fr=0.07 lfl=0.53 lfr=0.01 avg434=0.16 rear=0.50 | steady=1 hit434=0 soft447=1 drop=1 ready=0 poss=1 rearOk=1 mem=(22,16)
+  t=1.40 x=0.77 vx=1.00 fl=0.54 fr=0.06 lfl=0.52 lfr=0.07 avg434=0.20 rear=0.51 | steady=1 hit434=0 soft447=1 drop=1 ready=0 poss=1 rearOk=1 mem=(21,16)
+  t=1.42 x=0.77 vx=1.00 fl=0.55 fr=0.07 lfl=0.54 lfr=0.06 avg434=0.23 rear=0.44 | steady=1 hit434=0 soft447=1 drop=1 ready=0 poss=1 rearOk=1 mem=(20,16)
+  t=1.44 x=0.77 vx=1.00 fl=0.55 fr=0.06 lfl=0.55 lfr=0.07 avg434=0.26 rear=0.33 | steady=1 hit434=0 soft447=1 drop=1 ready=0 poss=1 rearOk=1 mem=(19,16)
+  t=1.46 x=0.76 vx=1.00 fl=0.56 fr=0.09 lfl=0.55 lfr=0.06 avg434=0.29 rear=0.40 | steady=1 hit434=0 soft447=1 drop=1 ready=0 poss=1 rearOk=1 mem=(18,16)
+  t=1.48 x=0.76 vx=1.00 fl=0.52 fr=0.12 lfl=0.56 lfr=0.09 avg434=0.30 rear=0.47 | steady=1 hit434=0 soft447=1 drop=1 ready=0 poss=1 rearOk=1 mem=(17,16)
+  t=1.50 x=0.76 vx=1.00 fl=0.48 fr=0.18 lfl=0.52 lfr=0.12 avg434=0.30 rear=0.48 | steady=1 hit434=0 soft447=0 drop=0 ready=0 poss=1 rearOk=1 mem=(16,16)
+  t=1.60 x=0.75 vx=1.00 fl=0.45 fr=0.38 lfl=0.42 lfr=0.37 avg434=0.33 rear=0.41 | steady=1 hit434=0 soft447=0 drop=0 ready=0 poss=1 rearOk=1 mem=(11,16)
+  t=1.70 x=0.76 vx=1.00 fl=0.38 fr=0.56 lfl=0.44 lfr=0.51 avg434=0.43 rear=0.27 | steady=1 hit434=0 soft447=0 drop=0 ready=0 poss=0 rearOk=1 mem=(59,16)
+  t=1.80 x=0.79 vx=1.00 fl=0.26 fr=0.35 lfl=0.26 lfr=0.39 avg434=0.42 rear=0.47 | steady=1 hit434=0 soft447=0 drop=0 ready=0 poss=0 rearOk=1 mem=(59,16)
+  t=1.90 x=0.85 vx=1.00 fl=0.24 fr=0.20 lfl=0.30 lfr=0.20 avg434=0.32 rear=0.62 | steady=1 hit434=0 soft447=0 drop=0 ready=0 poss=0 rearOk=1 mem=(59,16)
+  t=2.00 x=0.93 vx=1.00 fl=0.28 fr=0.38 lfl=0.35 lfr=0.37 avg434=0.23 rear=0.57 | steady=1 hit434=0 soft447=0 drop=0 ready=0 poss=0 rearOk=1 mem=(59,16)
+  t=2.10 x=1.02 vx=1.00 fl=0.31 fr=0.35 lfl=0.31 lfr=0.36 avg434=0.34 rear=0.62 | steady=1 hit434=0 soft447=0 drop=0 ready=0 poss=0 rearOk=1 mem=(59,16)
+  t=2.20 x=1.11 vx=1.00 fl=0.22 fr=0.30 lfl=0.27 lfr=0.28 avg434=0.36 rear=0.51 | steady=1 hit434=0 soft447=0 drop=0 ready=0 poss=0 rearOk=1 mem=(59,16)
+  t=2.22 x=1.13 vx=1.00 fl=0.18 fr=0.32 lfl=0.22 lfr=0.30 avg434=0.36 rear=0.48 | steady=1 hit434=0 soft447=1 drop=1 ready=0 poss=0 rearOk=1 mem=(59,16)
+  t=2.24 x=1.15 vx=1.00 fl=0.17 fr=0.33 lfl=0.18 lfr=0.32 avg434=0.32 rear=0.51 | steady=1 hit434=0 soft447=1 drop=1 ready=0 poss=0 rearOk=1 mem=(59,16)
+  t=2.30 x=1.20 vx=1.00 fl=0.15 fr=0.37 lfl=0.16 lfr=0.35 avg434=0.25 rear=1.07 | steady=1 hit434=0 soft447=0 drop=0 ready=0 poss=0 rearOk=1 mem=(59,16)
+  t=2.40 x=1.28 vx=1.00 fl=0.28 fr=0.35 lfl=0.28 lfr=0.38 avg434=0.29 rear=0.58 | steady=1 hit434=0 soft447=0 drop=0 ready=0 poss=0 rearOk=1 mem=(59,16)
+  t=2.50 x=1.37 vx=1.00 fl=0.39 fr=0.26 lfl=0.41 lfr=0.35 avg434=0.30 rear=0.68 | steady=1 hit434=0 soft447=0 drop=0 ready=0 poss=0 rearOk=1 mem=(59,16)
+  t=2.60 x=1.47 vx=1.00 fl=0.17 fr=0.30 lfl=0.27 lfr=0.29 avg434=0.29 rear=0.73 | steady=1 hit434=0 soft447=0 drop=0 ready=0 poss=0 rearOk=1 mem=(59,16)
+  t=2.62 x=1.49 vx=1.00 fl=0.11 fr=0.33 lfl=0.17 lfr=0.30 avg434=0.27 rear=0.85 | steady=1 hit434=0 soft447=1 drop=1 ready=0 poss=0 rearOk=1 mem=(59,16)
+  t=2.70 x=1.56 vx=1.00 fl=0.34 fr=0.31 lfl=0.32 lfr=0.33 avg434=0.23 rear=0.54 | steady=1 hit434=0 soft447=0 drop=0 ready=0 poss=0 rearOk=1 mem=(59,16)
+  t=2.80 x=1.65 vx=1.00 fl=0.42 fr=0.43 lfl=0.39 lfr=0.32 avg434=0.32 rear=0.69 | steady=1 hit434=0 soft447=0 drop=0 ready=0 poss=0 rearOk=1 mem=(59,16)
+  t=2.90 x=1.74 vx=1.00 fl=0.26 fr=0.34 lfl=0.24 lfr=0.36 avg434=0.37 rear=0.63 | steady=1 hit434=0 soft447=0 drop=0 ready=0 poss=0 rearOk=1 mem=(59,16)
+  t=2.98 x=1.81 vx=1.00 fl=0.01 fr=0.33 lfl=0.36 lfr=0.30 avg434=0.29 rear=1.14 | steady=1 hit434=0 soft447=1 drop=1 ready=0 poss=0 rearOk=1 mem=(59,16)
+  t=3.00 x=1.83 vx=1.00 fl=0.22 fr=0.29 lfl=0.01 lfr=0.33 avg434=0.30 rear=0.98 | steady=1 hit434=0 soft447=0 drop=0 ready=0 poss=0 rearOk=1 mem=(59,16)
+=== D) high-speed / diagonal stairs: flightB & lab, +-10/15 deg, 0.85/1.0 (v448) ===
+--- v449 ---
+  lab      yaw +0 v=0.85 -> CLIMBED  end=(6.33,-3.06,0.46) up_min=0.922 zmax=1.02 trig=2
+  lab      yaw +0 v=1.00 -> CLIMBED  end=(7.11,-2.67,0.46) up_min=0.923 zmax=1.02 trig=2
+  lab      yaw+10 v=0.85 -> CLIMBED  end=(6.27,-2.90,0.46) up_min=0.922 zmax=1.02 trig=2
+  lab      yaw+10 v=1.00 -> CLIMBED  end=(6.92,-3.03,0.46) up_min=0.921 zmax=1.02 trig=2
+  lab      yaw-10 v=0.85 -> CLIMBED  end=(6.28,-2.80,0.46) up_min=0.918 zmax=1.02 trig=2
+  lab      yaw-10 v=1.00 -> CLIMBED  end=(6.95,-2.71,0.46) up_min=0.923 zmax=1.02 trig=2
+  lab      yaw+15 v=0.85 -> CLIMBED  end=(6.23,-3.01,0.46) up_min=0.918 zmax=1.02 trig=2
+  lab      yaw+15 v=1.00 -> CLIMBED  end=(6.75,-2.61,0.46) up_min=0.920 zmax=1.02 trig=2
+  lab      yaw-15 v=0.85 -> CLIMBED  end=(6.19,-2.88,0.46) up_min=0.919 zmax=1.02 trig=2
+  lab      yaw-15 v=1.00 -> CLIMBED  end=(6.86,-2.72,0.46) up_min=0.917 zmax=1.02 trig=2
+  flightB  yaw +0 v=0.85 -> on-steps end=(-6.18,-1.76,0.54) up_min=0.952 zmax=0.69 trig=6
+  flightB  yaw +0 v=1.00 -> on-steps end=(-5.46,-1.69,0.47) up_min=0.972 zmax=0.68 trig=5
+  flightB  yaw+10 v=0.85 -> on-steps end=(-6.03,-1.77,0.52) up_min=0.964 zmax=0.68 trig=5
+  flightB  yaw+10 v=1.00 -> on-steps end=(-5.39,-2.49,0.46) up_min=0.981 zmax=0.68 trig=5
+  flightB  yaw-10 v=0.85 -> on-steps end=(-6.32,-1.86,0.56) up_min=0.954 zmax=0.69 trig=5
+  flightB  yaw-10 v=1.00 -> on-steps end=(-5.52,-1.75,0.47) up_min=0.952 zmax=0.68 trig=5
+  flightB  yaw+15 v=0.85 -> on-steps end=(-6.10,-1.77,0.53) up_min=0.958 zmax=0.68 trig=6
+  flightB  yaw+15 v=1.00 -> on-steps end=(-5.27,-1.72,0.46) up_min=0.967 zmax=0.68 trig=5
+  flightB  yaw-15 v=0.85 -> on-steps end=(-6.20,-1.84,0.54) up_min=0.955 zmax=0.68 trig=5
+  flightB  yaw-15 v=1.00 -> on-steps end=(-5.75,-2.21,0.49) up_min=0.968 zmax=0.68 trig=5

@@ -18,7 +18,11 @@ def build(policy="v449", hdg=False):
     a.heading_assist = hdg
     a.no_lateral_feedback = False
     sim, skills = A.build(a)
-    return sim, skills, A.FSM(sim, skills, "FACTORY_STAND")
+    fsm = A.FSM(sim, skills, "FACTORY_STAND")
+    # v449 lane / heading-assist study: F160 lab handover disabled to isolate v449.
+    fsm.F160_ENABLED = False
+    fsm.F160_AUTO = False
+    return sim, skills, fsm
 
 
 def place(sim, x, y, yaw=0.0):

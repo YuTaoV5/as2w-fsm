@@ -1,8 +1,8 @@
 # AS2-W MuJoCo FSM（as2w-fsm）
 
-轮足机器人 **AS2-W** 的 MuJoCo 仿真 FSM 演示平台：统一世界地图（实验室楼梯 / 台阶 B、C / 旧石阶 / 碎石路 / 圆锥 / 沙水泥 / 障碍测试带）+ 平地策略 **Y23 v449**（L28/D6 权重 + 楼梯前轮减速入口 + soft-gate）+ 后空翻 / 侧空翻 / 特技 + 2026-12-18 新增：**宽踏面楼梯**（5 级×0.16 m、踏面 0.70 m、宽 2.0 m）与**长楼梯**（9 级×0.15 m、踏面 0.30 m、宽 1.6 m）+ DualSense 手柄与键盘控制 + 运动日志 / 验收脚本。
+轮足机器人 **AS2-W** 的 MuJoCo 仿真 FSM 演示平台：统一世界地图（实验室楼梯 / 台阶 B、C / 旧石阶 / 碎石路 / 圆锥 / 沙水泥 / 障碍测试带）+ 平地策略 **Y23 v449**（L28/D6 权重 + 楼梯前轮减速入口 + soft-gate）+ 后空翻 / 侧空翻 / 特技 + 2026-12-18 新增：**宽踏面楼梯**（5 级×0.16 m、踏面 0.70 m、宽 2.0 m）与**长楼梯**（9 级×0.15 m、踏面 0.30 m、宽 1.6 m）+ **v453 F160 上楼策略（2026-12-21，SIM_ONLY）**（lab/宽踏面/长楼梯自动上楼停顶）+ DualSense 手柄与键盘控制 + 运动日志 / 验收脚本。
 
-> 代码仓库：<https://github.com/YuTaoV5/as2w-fsm>（public；2026-12-16 整理版；**FSM 按原本体配置**（世界地图 + 我们的 Y23 机器人 + 原 FSM 环境/增益：楼梯/空翻/特技等全部保留）；**官方 AnyMotion 104 动作独立脚本** `anymotion.py` / `run_anymotion.sh`（官方场景/机器人/环境；**长程：播完不回起点、位置累积**）；Stunt42 已全部移除；官方 mjlab 配置/资产包见 `official_mjlab/README.md`；全局统一迁移已尝试并在验收门失败后**停止/回退**（`unify-official-mjlab` 分支归档；见 `docs/global-unify-migrate-status-20261216.md` 与 `docs/fsm-original-anymotion-split-20261216.md`））
+> 代码仓库：<https://github.com/YuTaoV5/as2w-fsm>（public；2026-12-16 整理版；**FSM 按原本体配置**（世界地图 + 我们的 Y23 机器人 + 原 FSM 环境/增益：楼梯/空翻/特技等全部保留）；**官方 AnyMotion 104 动作独立脚本** `anymotion.py` / `run_anymotion.sh`（官方场景/机器人/环境；**长程：播完不回起点、位置累积**）；Stunt42 已全部移除；官方 mjlab 配置/资产包见 `official_mjlab/README.md`；全局统一迁移已尝试并在验收门失败后**停止/回退**（`unify-official-mjlab` 分支归档；见 `docs/global-unify-migrate-status-20261216.md` 与 `docs/fsm-original-anymotion-split-20261216.md`）；**v453 F160 上楼策略（2026-12-21，342 obs/16 act，SIM_ONLY）**已接入 `F160STAIR` 自动接管 lab/宽踏面/长楼梯（停顶 `FACTORY_STAND`）；flightB（F160 不稳）、flightC（24 cm）、旧石阶仍 v449；`--no-f160` 回退）
 > **SIM_ONLY**：本仓库是仿真侧代码与数据；真机动作必须按现场许可另行执行，仿真通过 ≠ 实机可用。
 > 本页顶部为**当前状态**；「历史记录」按时间追加（2026-12-08 起），其中旧文件名/路径按当时布局，当前布局以本页为准。
 
@@ -43,20 +43,21 @@
 ### 当前默认与开关（FSM 原配置）
 | 项 | 默认 | 说明 |
 |---|---|---|
-| 地图模型 | **`flat/as2w_scene.xml`** | 唯一世界地图 + 我们的 Y23 机器人（原 FSM 本体配置）；**2026-12-18 新增宽踏面楼梯（y=-10.2）与长楼梯（y=-5.2）**（见下方"新增楼梯"节；未登记自动楼梯辅助）；`flat/as2w_scene_any.xml`/`make_any_scene.py` 为双合同历史产物，已不再默认使用；官方统一模型仅在归档分支 |
+| 地图模型 | **`flat/as2w_scene.xml`** | 唯一世界地图 + 我们的 Y23 机器人（原 FSM 本体配置）；**2026-12-18 新增宽踏面楼梯（y=-10.2）与长楼梯（y=-5.2）**（见下方"新增楼梯"节；2026-12-21 起由 F160 自动上楼）；`flat/as2w_scene_any.xml`/`make_any_scene.py` 为双合同历史产物，已不再默认使用；官方统一模型仅在归档分支 |
 | `--flat-policy` | **v449** | L28/D6 权重 + 前轮减速入口 + 起始滚动门控 + 软入口门控（`v449-L28-D6 soft-gate`）；包内 `UNEVALUATED`，仅本机联调 |
-| 速度包络 | vx **+1.2 / −0.8**，vy **±0.4**，wz **±0.8** | 满摇杆/满键即满能力；L2 慢速 ×0.4；`R2`/`R3`/`L3` 在 FSM 中不使用（AnyMotion 组合键在独立脚本） |
+| 速度包络 | vx **+1.2 / −0.8**，vy **±0.4**，wz **±0.8** | 满摇杆/满键即满能力；L2 慢速 ×0.4；`R2`/`L3` 在 FSM 中不使用；`R3`=F160 上楼手动开关（AnyMotion 组合键在独立脚本） |
 | 航向辅助 | 关 | v441..v449 按包内合同跑 raw graph；`--heading-assist` 可开（v398 默认开） |
-| 楼梯辅助 | 开 | 入口对正/居中 + 上台阶自动爬完（`--no-stair-assist` 关闭对照） |
+| 楼梯辅助 | 开 | 入口对正/居中 + 上台阶自动爬完（`--no-stair-assist` 关闭对照；同时禁 F160 自动） |
+| **上楼策略（2026-12-21）** | **v453 F160**（`policies/f160_v453/`，342 obs / 16 act，SIM_ONLY） | **lab / 宽踏面 / 长楼梯**：`FLATWALK`→刹车→`FACTORY_STAND`→`F160STAIR`→四轮到顶 0.30 s→`FACTORY_STAND`（松杆前保持）；`v`/`R3` 手动；`--no-f160` 回退 v449；`--no-f160-auto` 仅手动；**flightB**（F160 平台边漂移/交接不稳）、**flightC**（24 cm OOD）、旧石阶仍 v449 |
 | 手柄高速抖动过滤 | 开 | `|vx|≥0.6` 时忽略 `|vy|<0.2`、`|wz|<0.12`（`--no-input-filter` 关闭） |
 | 空翻 | 先刹停 → FACTORY_STAND 0.2 s → 起跳 | 走/滑行中按 L1/R1 也可以；连续按进入队列（≤5）；落地站定后才交回 FACTORY_STAND |
 | 倾倒保护 | 开 | 平地/站立倾倒 → PASSIVE（空翻/起身/SPIN 期间豁免） |
 | AnyMotion | **独立脚本** `anymotion.py` / `run_anymotion.sh` | 官方场景/机器人/环境；104 动作；长程：播完不回起点、位置累积；不在 FSM 内（见下方 AnyMotion 节） |
 
 ### 按键与手柄（FSM）
-- **键盘（焦点在终端，无需回车）**：`W/S` vx、`A/D` vy、`Q/E` wz（可组合）；`空格`停、`0`被动、`1`起身、`2`走、`3/4/5/9`坐/摇/扭/跳、`7`轮换特技、`6`后空翻、`t`旋转、`f`侧空翻、`j..p`特技 11 项、`8`官方站姿、`R`重置、`L`日志、`C`力矩配色；鼠标左键拖 = 转视角。
-- **手柄（DualSense 自动识别）**：左摇杆走（满=+1.2/−0.8，vy ±0.4）、右摇杆转（±0.8）、`L2` 慢速、`X` 停、`O` 站（行走中会先刹停再站）、`△` 起身、`□` 走、`L1` 侧空翻、`R1` 后空翻、方向键 ↑跳 ↓坐 ←扭 →摇、`Select` 被动、`Start` 重置、`PS` 停；`--no-gamepad`、`--gamepad-dev`、`--gamepad-test`、`--gamepad-debug`。
-- 空翻进行中的 O/□/△/特技请求会被忽略（PASSIVE/`reset` 立即生效）；上台阶自动爬完期间同样忽略这些请求（可排队空翻，爬完到平台再翻）。
+- **键盘（焦点在终端，无需回车）**：`W/S` vx、`A/D` vy、`Q/E` wz（可组合）；`空格`停、`0`被动、`1`起身、`2`走、`v`=F160 上楼（手动进入/离开；自动接管见下）、`3/4/5/9`坐/摇/扭/跳、`7`轮换特技、`6`后空翻、`t`旋转、`f`侧空翻、`j..p`特技 11 项、`8`官方站姿、`R`重置、`L`日志、`C`力矩配色；鼠标左键拖 = 转视角。
+- **手柄（DualSense 自动识别）**：左摇杆走（满=+1.2/−0.8，vy ±0.4）、右摇杆转（±0.8）、`L2` 慢速、`X` 停、`O` 站（行走中会先刹停再站）、`△` 起身、`□` 走、`L1` 侧空翻、`R1` 后空翻、`R3`=F160 上楼（手动）、方向键 ↑跳 ↓坐 ←扭 →摇、`Select` 被动、`Start` 重置、`PS` 停；`--no-gamepad`、`--gamepad-dev`、`--gamepad-test`、`--gamepad-debug`。
+- 空翻进行中的 O/□/△/特技请求会被忽略（PASSIVE/`reset` 立即生效）；上台阶自动爬完期间同样忽略这些请求（可排队空翻，爬完到平台再翻）。**F160 爬楼期间**也忽略方向/转身/后退/其它状态（只接受 `PASSIVE`）；到顶后 `FACTORY_STAND` 等摇杆松开，再前推才是普通 FLATWALK。
 - **AnyMotion 组合键**在独立脚本里：`./run_anymotion.sh`（键盘/手柄组合键见下方 AnyMotion 节）。
 
 ### 官方 AnyMotion 104 动作：独立脚本 `anymotion.py` / `run_anymotion.sh`（2026-12-16 晚；长程不回起点）
@@ -95,19 +96,35 @@
 - 手动起步建议：宽踏面从 x≈1.5、y=-10.2（第一级前 1.0 m）；长楼梯从 x≈-4.7..-4.4、y=-5.2 沿 flightB(y=-2)/flightC(y=-6.2) 之间通道进入（x=-5.2 即 1.0 m 前，P3 探针会漂出 1.6 m 梯段）。
 - 验证（P3，`eval/world_wide_long_stairs_20261218/`）：`tests/probe_new_stairs.py` 精确 AABB **无重叠**（宽踏面 y 边到翻转空地 (6,-8) 净距 1.0 m；长楼梯 x 到 flightC 坡道 1.30 m）；P3 专家独立探针（未接入）**宽踏面 3/3 到顶**（9.9–12.1 s，up_min 0.93–0.94）、**长楼梯 2/2 到顶**（x0=-4.7/-4.4，4.8–6.2 s，up_min 0.84–0.89）；FSM 新场景回归：`test_stair_assist` **53 OK/0 FAIL**、`test_flip_chain` **17 OK+1 故意 PASSIVE**、`verify_v441` 与基线一致。详见 `docs/world-wide-long-stairs-20261218.md`。
 
+### 上楼策略 v453 F160（2026-12-21 接入；SIM_ONLY）
+
+在**当前 FSM MuJoCo 世界/机器人/物理**（1.25 ms Euler + 软件 PD kp55/kd2、kp0/kd2）里实测 v453 F160（`v453_rlfix_l28_broad_s601` m160；342 obs / 16 act；`policies/f160_v453/`；ONNX SHA `c7bb0577…`），通过后接入：
+
+- **自动接管**：`lab`（1.2 m 宽、17/15/15/13 cm）、`wide`（0.70 m 踏面 × 2.0 m 宽、5×0.16 m）、`long`（9×0.15 m、0.30 m 踏面）。流程：v449 approach 对正/居中 + 限速 0.45 → `stand_arm` 刹车到 `FACTORY_STAND` → `F160STAIR`（30 拍零指令 settle → vx=0.32 + 外部航向保持 `wz=clip(1.0*(axis−yaw), ±0.6)`）→ 四轮在顶平台连续 0.30 s → `FACTORY_STAND`（blend=0）→ 保持到摇杆松开（`zero_latch`）。
+- **不接管**：`flightB`（F160 实测横向漂到平台边/交接姿态敏感，不稳；v449 4/4 通过）、`flightC`（24 cm 踢面 > 训练最大 20 cm，F160 0/2）、旧石阶（30 cm）、平地/转向/下行/停启 → 全部仍走 v449 原逻辑。
+- **手动**：`v` / `R3` 进入 `F160STAIR`（在三个梯区带 kind；否则 manual 直行）；再按（manual）回 `FACTORY_STAND`；`--no-f160` 完全关闭；`--no-f160-auto` 只保留手动；`--no-stair-assist` 同时禁 F160 自动。
+- **实测（P3；`eval/f160_stair_20261221/`；`docs/f160-stair-20261221.md`）**：
+  - 接口对拍 `golden.json` 120 帧：obs/raw/applied/q_target/wheel_target 误差 **全 0**；
+  - `tests/test_f160_stair.py` **22 OK / 0 FAIL**：F160 自动 lab 4/4（x0=0.0/−1.5/yaw+15/−20；end FS ≈(2.27,−3.05,1.05)，up_min 0.88–0.90）、wide 2/2（end FS ≈(5.68,−10.0,1.25)）、long 2/2（end FS ≈(−1.42,−5.5,1.80)）；`--no-f160` 回退 v449（lab xmax 7.49 / flightB xmax −3.23）；flightB 4/4、flightC 2/2、stones、flat 不劫持；manual/latch 通过；
+  - `tests/test_stair_assist.py` **53 OK / 0 FAIL**（F160 默认）；`AS2W_F160=0` **53 OK / 0 FAIL**（v449 基线）；
+  - `verify_v441`：lab 0.4/0.8/1.0/1.2 均 end=(2.29,−2.94,1.05) FS zmax 1.06；flat/flightB/flightC 与基线一致；`test_flip_chain` 17 OK + 1 故意 PASSIVE；gamepad/v398 unit 通过；AnyMotion smoke strict 2/2；P3 GUI 已重启（0 error）；
+  - 原始 F160 探针（未经 FSM 状态）：lab 6/6、wide 3/3（yaw±10/20 4/4）、long 3/3（yaw±10 2/2；yaw±20 0/2）、flightB 正对 5/5 但 yaw±10 0/2、flightC 0/2；
+  - **速度风险复现**：cmd 0.32 时实际水平速度中位数 lab≈0.53–0.66、wide≈0.45–0.51、long≈0.69–0.79 m/s；轮动作饱和中位数 0.78–0.93 → **命令不能当限速**；**jam_brake 未实现**（与交付评测同口径）；**SIM_ONLY，禁止直接上机**；未做原 13 门/双引擎/实机验证。
+
 ### 目录结构
 | 路径 | 内容 |
 |---|---|
-| `as2w_fsm.py`、`run.sh` | **FSM 入口（原本体配置）**：世界地图 + 我们的 Y23 机器人 + 原 FSM 环境/增益；技能（FLATWALK v449/v446/v447/v448、FACTORY_STAND、GETUP、TRICKS、BACKFLIP、SIDEFLIP、SPIN、STUNT 旧 11 个）、FSM（混合/空翻队列/楼梯对正/倾倒保护/输入过滤）、手柄与键盘、运动日志。**不含 AnyMotion** |
+| `as2w_fsm.py`、`run.sh` | **FSM 入口（原本体配置）**：世界地图 + 我们的 Y23 机器人 + 原 FSM 环境/增益；技能（FLATWALK v449/v446/v447/v448、**F160STAIR（v453 F160 上楼，2026-12-21）**、FACTORY_STAND、GETUP、TRICKS、BACKFLIP、SIDEFLIP、SPIN、STUNT 旧 11 个）、FSM（混合/空翻队列/楼梯对正/`_f160_stair_trigger` 刹车→FS→F160 交接/停顶 zero_latch/倾倒保护/输入过滤）、手柄与键盘、运动日志。**不含 AnyMotion** |
+| `f160_stair.py` | **v453 F160 上楼策略实现**：342 obs（6×57，最新在前，上拍=摆腿限制后动作）/16 act；ONNX（EMA/cap 已烘图）+ 摆腿软限位（轮-世界法向力 <5 N）；腿 `default+0.25a`、轮 `10a`；SHA 校验；被 `as2w_fsm.py` 的 `F160STAIR` 使用；独立于 AnyMotion |
 | `anymotion.py`、`run_anymotion.sh`、`gamepad.py` | **官方 AnyMotion 独立脚本（104 动作；长程）**：官方场景/机器人/环境；`obs_hist[1,10,60]+goal[1,470]→action[1,16]`；**播完不回起点、位置累积**（anchor=当前 root xy；`--start` 为初始锚点）；`--all/--clips/--loop/--cycles/--duration`；窗口（键盘+手柄）与 `--headless`；CSV/官方对照；手柄读取类从原 FSM 提取 |
 | `official_mjlab/`、`dist/` | **官方 mjlab 配置/资产包（迁移前冻结基线）**：`README.md`、`official_mjlab.json`、`robot_as2w_official.xml`、`provenance.json`、`SHA256SUMS`；`dist/as2w-official-mjlab-20261216.tar.gz`（42.3 MB / 166 文件，SHA-256 `24dcb052…`）；`python tools/pack_official_mjlab.py` 重建 |
 | `flat/` | **唯一世界地图** `as2w_scene.xml`（28×24 m 地面/边界墙 ±13.6/±11.6：实验室楼梯、台阶 B/C、旧石阶+下坡、**2026-12-18 新增宽踏面楼梯（y=-10.2）与长楼梯（y=-5.2）**、碎石路、4 圆锥、沙/泥/水、障碍测试带、7 个相机）；`make_world.py` 可逐字节复现（读 `flat/src/as2w_terrain_lab.xml`）；`flat/meshes/*.STL` 机器人网格（运行必需）；`as2w_scene_any.xml`/`make_any_scene.py` 为双合同历史产物（不再默认）；统一模型 `as2w_scene_official.xml`/`make_official_scene.py` 仅在归档分支 `unify-official-mjlab` |
-| `policies/` | ONNX 策略与运行时资产：`v449/v448/v447/v446/v441/v439/v398/v346`、`y22_kd1`、`y21`、`getup16/18`、`backflip`、`sideflip_actor.npz`、`stunt*.onnx`、`flatstep/landing/bipedstand/glide*/stair20/b22v3b2` 等；各版本 `*_MANIFEST.json` / `*_deploy.yaml` / `*_actual_runtime_flags.json` / `*_README.md`；**`p3_stair_u11a_m40/`（P3 楼梯专家主推）、`p3_stair_u10a_m120/`（备选）——2026-12-17 交付包，存档未接入 FSM**（用户 2026-12-18"先不替换"） |
+| `policies/` | ONNX 策略与运行时资产：`v449/v448/v447/v446/v441/v439/v398/v346`、`y22_kd1`、`y21`、`getup16/18`、`backflip`、`sideflip_actor.npz`、`stunt*.onnx`、`flatstep/landing/bipedstand/glide*/stair20/b22v3b2` 等；各版本 `*_MANIFEST.json` / `*_deploy.yaml` / `*_actual_runtime_flags.json` / `*_README.md`；**`p3_stair_u11a_m40/`（P3 楼梯专家主推）、`p3_stair_u10a_m120/`（备选）——2026-12-17 交付包，存档未接入 FSM**（用户 2026-12-18"先不替换"）；**`f160_v453/`**（v453 F160 上楼：`policy.onnx` + `export.json` + `contract.json` + `golden.json` + `README.md`/`SIM2REAL.md` + `PROVENANCE.md`，2026-12-21 接入） |
 | `assets/` | 空翻/特技参考资产：`backflip-reference.npz`、`sideflip-reference.npz`、`spin_tapes.npz`、`sideflip/`、`stunt/*.npz`（11 个参考动作）；**`anymotion/`**：官方 104 技能（`policy.onnx`、`reference/*.bin` 104、`scene.xml`、`scene_323.xml`（3.2.3 兼容副本）、`policy_spec.json`、`clips.json`、`golden.json`、`cpu_eval.json`） |
-| `tests/` | 回归与诊断：`verify_v441.py`/`verify_v398.py`/`verify_y22.py`、`test_entry_v447/448/449.py`、`test_flip_chain.py`、`test_stair_assist.py`、`test_stairs_lane.py`、`diag_stairs2.py`、`diag_stair_fail.py`、`diag_stair_fail449.py`、`test_gamepad_unit.py`、`test_v398_unit.py`、**`test_anymotion_long.py`**（独立 AnyMotion 脚本：逻辑/位置承接/长程/104 全量/官方对照）、**`probe_new_stairs.py`**（新楼梯精确 AABB + P3 专家独立探针，未经 FSM）、`pad_sim.py`、`replay_log449.py`、`extra449.py`；旧的 in-world 测试 `test_anymotion_world.py`/`test_mimic_combo.py` 已随 in-world 移除（在 `f38ea78`/归档分支） |
+| `tests/` | 回归与诊断：`verify_v441.py`/`verify_v398.py`/`verify_y22.py`、`test_entry_v447/448/449.py`、`test_flip_chain.py`、`test_stair_assist.py`、`test_stairs_lane.py`、`diag_stairs2.py`、`diag_stair_fail.py`、`diag_stair_fail449.py`、`test_gamepad_unit.py`、`test_v398_unit.py`、**`test_anymotion_long.py`**（独立 AnyMotion 脚本：逻辑/位置承接/长程/104 全量/官方对照）、**`probe_new_stairs.py`**（新楼梯精确 AABB + P3 专家独立探针，未经 FSM）、**`test_f160_stair.py`**（F160 golden 120 帧 + FSM 世界自动/手动/legacy/latch 22 项）、**`probe_f160_fsm.py`**/**`probe_f160_extra.py`**（F160 直驱 FSM 世界探针：梯段/角度/速度）、`pad_sim.py`、`replay_log449.py`、`extra449.py`；旧的 in-world 测试 `test_anymotion_world.py`/`test_mimic_combo.py` 已随 in-world 移除（在 `f38ea78`/归档分支） |
 | `tools/` | `anymotion_core.py`（AnyMotion 合同/指标 + 官方机器人玩家，独立脚本与 runner 共用）、`anymotion_run.py`（官方场景批量复验/对照运行器：单条/`--all`/`--compare`）、`pack_official_mjlab.py`、`make448.py`/`make449.py`、视频脚本；**`p3_stair_ref_policy.py`**（P3 楼梯专家交付包黄金参考）、**`p3_stair_policy.py`**（ONNX/obs486/Option A 独立模块，**未接入 FSM**）；`tools/patches/`、`tools/legacy/` 存档 |
-| `eval/` | `eval/y23/`、`eval/y22/`、`eval/official/`、`eval/real_course/`、`eval/anymotion/`（官方 104 复现证据）、`eval/stunt_mimic/`（已移除 Stunt42 存档）、**`eval/migration_20261216/`**（统一迁移证据/阻塞项）、**`eval/fsm_anymotion_split_20261216/`**（最终方案验证日志）、**`eval/world_wide_long_stairs_20261218/`**（新楼梯探针 + 新场景 FSM 回归）、**`eval/p3_stair_20261217/`**（P3 楼梯专家存档说明）；详见 `eval/README.md` |
-| `docs/` | 诊断/交付报告：后空翻落地、侧空翻修复/复核、特技失败数据、执行层对拍、`anymotion-inworld-config-20261216.md`、**`global-unify-mjlab-plan-20261216.md`**（未采用方案）、**`global-unify-migrate-status-20261216.md`**（迁移尝试记录/阻塞/回退）、**`fsm-original-anymotion-split-20261216.md`**（最终方案：FSM 原配置 + AnyMotion 独立长程脚本）、**`world-wide-long-stairs-20261218.md`**（新楼梯几何/验证/未接入说明）、**`p3-stair-handoff-20261217/`**（P3 楼梯专家交付包存档，含 `00-ARCHIVE-NOTE.md`） |
+| `eval/` | `eval/y23/`、`eval/y22/`、`eval/official/`、`eval/real_course/`、`eval/anymotion/`（官方 104 复现证据）、`eval/stunt_mimic/`（已移除 Stunt42 存档）、**`eval/migration_20261216/`**（统一迁移证据/阻塞项）、**`eval/fsm_anymotion_split_20261216/`**（最终方案验证日志）、**`eval/world_wide_long_stairs_20261218/`**（新楼梯探针 + 新场景 FSM 回归）、**`eval/p3_stair_20261217/`**（P3 楼梯专家存档说明）、**`eval/f160_stair_20261221/`**（F160 golden/FSM 世界探针/自动接入/回归日志）；详见 `eval/README.md` |
+| `docs/` | 诊断/交付报告：后空翻落地、侧空翻修复/复核、特技失败数据、执行层对拍、`anymotion-inworld-config-20261216.md`、**`global-unify-mjlab-plan-20261216.md`**（未采用方案）、**`global-unify-migrate-status-20261216.md`**（迁移尝试记录/阻塞/回退）、**`fsm-original-anymotion-split-20261216.md`**（最终方案：FSM 原配置 + AnyMotion 独立长程脚本）、**`world-wide-long-stairs-20261218.md`**（新楼梯几何/验证/未接入说明）、**`p3-stair-handoff-20261217/`**（P3 楼梯专家交付包存档，含 `00-ARCHIVE-NOTE.md`）、**`f160-stair-20261221.md`**（F160 FSM MuJoCo 测试/接入/风险）、**`f160-stair-handoff-20261221/`**（F160 交付包关键文件副本：README/SIM2REAL/contract/export/identity/train_config/train.sh/clip；权重在 `policies/f160_v453/`） |
 | `data/` | 诊断数据：`backflip_diag*.csv`、`sideflip_*` CSV/PNG/npz、`stunt_gui_*`、`stunt_run7_1325/`、`glide*_contract.json` |
 | `logs/` | 关键评估日志：`entry447/448/449.log`、`flip_base.log`、`flip_after*.log`、`verify_v398_rerun_20261216.log` |
 | `videos/` | 演示视频与截图 |
@@ -148,6 +165,7 @@ P3 上把 `python` 换成 `/home/robot/venvs/mujoco/bin/python`（`run.sh`/`run_
 - **全局统一迁移已停止/回退（2026-12-16 晚）**：统一官方配置下 v449 楼梯/入口/旧石阶/慢速爬楼与 STUNT 2/4/5/6/8/11 未过门（`test_stair_assist` 7 OK/46 FAIL、`test_entry_v449` 11 FALL 等；诊断：primitive 碰撞机器人 + 训练合同失配，需按新合同重训）。当前 FSM 已恢复原配置（`test_stair_assist` 53 OK/0 FAIL 等全部恢复）；统一模型/迁移证据归档在分支 `unify-official-mjlab`、`docs/global-unify-migrate-status-20261216.md`、`eval/migration_20261216/`。
 - **AnyMotion 独立脚本**：在**官方场景**（无限平面，无我们的世界地图/楼梯/障碍）单独跑；不与 FSM 互操作（互不共享实时状态）；长程为**位置累积**（anchor=当前 root xy；`--start`/`R` 才回起点）；104 全序列净位移近似相消（终点可能接近起点，但过程不回起点；单动作循环/中途会累积移动）；Stop 当前动作时机器人留在原地（可能中途姿态），下一个 clip 会在该位置重置到 reference 第 0 帧姿态；未做 self-collision 审计与 GPU strict；`scene.xml` 与官方 MJB 有毫米/小角度级差异（104/104 结论一致）；mujoco 3.2.3 自动用 `scene_323.xml` 兼容副本；`tools/anymotion_run.py` 保留为官方场景批量复验工具（3.11 viewer 退出用 `os._exit(0)` 规避段错误）；手柄 R2 组合键仅在独立脚本里（FSM 的 R2/R3/L3 不使用）。
 - **新增楼梯（2026-12-18）**：宽踏面楼梯（y=-10.2，宽 2.0 m，5 级×0.16 m，踏面 0.70 m，x 2.5..9.8）与长楼梯（y=-5.2，宽 1.6 m，9 级×0.15 m，踏面 0.30 m，x -4.2..3.3）已加入世界地图；**未登记**到 v449 自动楼梯辅助（`_stair_info`/`_stair_assist`）→ 不会自动接管或改变现有自动爬楼/回归；需手动驾驶到梯前（宽踏面 x≈1.5、y=-10.2；长楼梯 x≈-4.7..-4.4、y=-5.2）。长楼梯 x0=-5.2（第一级前 1.0 m）会让 P3 专家探针横向漂出 1.6 m 梯段；宽踏面到翻转空地 (6,-8) 净距 1.0 m（已从 y=-9.3 南移，避免干扰 flip 链）。
+- **v453 F160 上楼策略（2026-12-21 接入，SIM_ONLY）**：自动仅 **lab / wide（宽踏面）/ long（长楼梯）**；`flightB`（F160 平台边漂移/交接敏感，v449 4/4 通过）、`flightC`（24 cm OOD，F160 0/2）、旧石阶（30 cm）仍 v449。**只上行**：平地长距离/转向/下行/停启未验证（v449 仍负责）；停顶 = 四轮在顶平台 0.30 s → `FACTORY_STAND`（0.8 m 平台 wide/long 实测稳，非通用半阶停车）；`jam_brake=1` **未实现**（与交付评测同口径，训练有）；**速度不跟踪**（cmd 0.32 → 实际 0.53–0.79 m/s、轮饱和 78–93%）；FSM 物理（1.25 ms Euler + 软件 PD + 10.58 kg 基座 + STL 轮）≠ F160 评测物理（5 ms implicitfast/elliptic + native PD + armature/frictionloss + 圆柱+网格轮），本次未改 FSM 模型/增益；未做原 13 门/双引擎/实机（`motion_gate=CLOSED`）；**禁止直接上机**。详见 `docs/f160-stair-20261221.md`。
 - **P3 楼梯专家（U11a m40 / U10a m120）已存档、未接入 FSM**（用户 2026-12-18"先不替换"）：`policies/p3_stair_*`、`docs/p3-stair-handoff-20261217/`、`tools/p3_stair_ref_policy.py`、`tools/p3_stair_policy.py`、`tests/probe_new_stairs.py`。此前 2026-12-17 的 FSM 集成实验（台阶 B/C 自动由 P3 爬、实验室 1.2 m 仍 v449）已回退；`as2w_fsm.py` 当前无 P3 集成。**能力边界**：上行楼梯专家（0.30–0.38 m/s 直行、yaw_ref 航向保持）；向下/长距离直行/停启/转向未成；训练包络 riser 0.10–0.20 m、tread 0.30–0.90 m、宽 1.6–4.0 m、n 2–9（实验室 1.2 m、旧石阶 30 cm 在包络外）；交付包未过全部验收门（空抬/早抬 43/48%、clean 22% 等）；真机/ARM64 未做（SIM_ONLY）。
 
 ---
@@ -1397,3 +1415,24 @@ cand        = (beforeRear | softCand449) & rearOk        # 下游不变
 
 **官方 AnyMotion 上传 GitHub**
 - `main` 已含 2026-12-16 晚拆分后的 `anymotion.py`/`run_anymotion.sh`/`gamepad.py` + `assets/anymotion/`（官方 104 动作：policy.onnx、reference 104、scene.xml/scene_323.xml、policy_spec.json、clips.json 等）+ `tools/anymotion_core.py`/`anyMotion_run.py`（批量复验）+ 文档/证据；连同本次场景更新一起推送到 `https://github.com/YuTaoV5/as2w-fsm`（`main`；tag：`baseline-dual-contract`、`fsm-original-anymotion-20261216`、`scene-wide-long-stairs-20261218`）。
+
+### 2026-12-21（十六）v453 F160 上楼策略在 FSM MuJoCo 测试并接入（lab / 宽踏面 / 长楼梯；flightB/flightC/石阶留 v449）
+
+**用户**："请你在当前 fsm 的 mujoco 里面测试这个上楼梯权重，如果效果可以，并入 fsm"。
+
+**测试（先测再并）**
+- 交付包 v453 F160（`v453_rlfix_l28_broad_s601` m160；342 obs / 16 act；ONNX SHA `c7bb0577…`；`SIM_ONLY`、`hardware_enabled=false`）拷入 `policies/f160_v453/`（含 golden 120 帧/contract/export/README/SIM2REAL/train_config/train.sh/clip/PROVENANCE；PT 留在交付包，仅追溯）。
+- 接口：`f160_stair.py` 按合同实现 6×57 obs（最新在前；上拍动作=摆腿限制后）/ONNX（腿 EMA 0.6、轮 cap ±0.7558 已烘图）/摆腿限制（轮-世界法向力和 <5 N → thigh≤1.20、calf≥−2.65）/目标（腿 default+0.25a、轮 10a）；golden 120 帧对拍 **最大误差全 0.0**。
+- **在当前 FSM MuJoCo 世界**（`flat/as2w_scene.xml` Y23 网格机器人、1.25 ms Euler、软件 PD kp55/kd2 腿、kp0/kd2 轮；未改模型/增益；仅轮 ctrlrange ±12）直驱探针（30 拍零指令 + vx=0.32 + 航向保持；到顶=四轮平台 0.30 s）：**lab 6/6、wide 3/3（yaw±10/20 4/4）、long 3/3（yaw±10 2/2；yaw±20 0/2）到顶**；**flightB 正对 5/5 但 yaw±10 0/2**、**flightC 0/2**（24 cm 踢面 > 训练最大 20 cm）；速度不跟踪复现：cmd 0.32 → 实际 median lab 0.53–0.66、wide 0.45–0.51、long 0.69–0.79 m/s，轮饱和 0.78–0.93；`jam_brake` 未实现（训练有、交付评测无）。
+- 结论：**lab / 宽踏面 / 长楼梯可用 → 接入**；**flightB 不稳（平台边漂移、交接姿态敏感）→ 留 v449**（v449 4/4 通过）；flightC、旧石阶、平地保持 v449。
+
+**接入**
+- `as2w_fsm.py`：新增 `F160STAIR` 状态（`f160_stair.py`）；`F160_KINDS=("lab","wide","long")`；`_stair_info()` 新增 wide/long 走廊；`_stair_assist` wide/long 只做 approach 对正/居中/限速（v449 不自动爬它们）；自动交接：`FLATWALK` approach 窗口内对正/居中/前推 → `stand_arm` 刹车到 `FACTORY_STAND` → 仍满足条件 → `F160STAIR`（30 拍零指令 settle → vx=0.32 + `wz=clip(1.0*(axis−yaw),±0.6)`）→ 四轮在顶平台 0.30 s → `FACTORY_STAND`（blend=0）→ `zero_latch` 等摇杆松开；爬楼期间忽略方向/转身/后退/其它状态（只收 PASSIVE）；upright<0.53/fallen → PASSIVE；`v`/`R3` 手动（梯区带 kind，否则 manual 直行）；`--no-f160` / `--no-f160-auto` / `--no-stair-assist`（同时禁 F160 自动）；帮助/状态/`[f160]` 日志。
+- 交接细节：先在 y=-9.3 放 wide 干扰翻转空地→此前已南移 y=-10.2（保留）；此处新增：approach 限速 0.45 只在 F160 窗口内（更近起步 0.65–0.75 m 留 v449 全速，避免 0.75 m yaw−10 被 0.45 卡住）；F160 直接从 v449 走姿切会晃，改为刹车到 FS 站立再起（flightC/临近起步不受影响）。
+
+**验证（P3，`eval/f160_stair_20261221/`）**
+- `tests/test_f160_stair.py` **22 OK / 0 FAIL**（golden 0 误差；F160 自动 lab 4/4（end FS 2.26–2.29, z 1.05, xmax 2.29–2.31, up_min 0.88–0.90）、wide 2/2（5.67–5.69, z 1.25）、long 2/2（−1.42, z 1.80）；legacy lab 0.75 yaw−10（v449, xmax 7.30）、flightB 4/4（v449, xmax −3.23…−1.64）、flightC 2/2、stones 1/1、`--no-f160` lab/flightB 2/2、flat 不劫持；manual `v`（lab 停顶 FS；平地 manual→FS 稳 up_min 1.00）；zero_latch 保持 FS→松开→FLATWALK 不重触发）。
+- `tests/test_stair_assist.py`：F160 默认 **53 OK/0 FAIL**；`AS2W_F160=0` **53 OK/0 FAIL**（v449 基线）。
+- `verify_v441`：lab 0.4/0.8/1.0/1.2 均 end=(2.29,−2.94,1.05) `FACTORY_STAND` zmax 1.06；flat/flightB/flightC/碎石/石阶与基线一致；`test_flip_chain` 17 OK+1 故意 PASSIVE；`test_gamepad_unit`/`test_v398_unit` 通过；v449 专项（`test_stairs_lane` 28 CLIMBED/2 FAIL 已知斜向+转向案例、`test_entry_v447/448/449`、`verify_v398`/`verify_y22`）隔离 F160 保持原义；AnyMotion smoke strict 2/2。
+- P3 `/home/robot/as2w_fsm` 同步 + GUI 重启（`flat/as2w_scene.xml`、0 error、帮助含 `v=F160上楼`、`[f160]` 状态）；README/eval/README/文档更新；commit/push GitHub `main` + tag `f160-stair-20261221`。
+- **未做/风险**：`jam_brake` 未复现；速度不跟踪（命令≠限速）；只上行；无原 13 门/双引擎/实机/ARM64；**SIM_ONLY 禁止直接上机**；P3 专家包仍存档未接入。

@@ -33,7 +33,11 @@ def build(policy="y22", mode="flat", fb=True, auto=True):
     a.no_lateral_feedback = not fb
     a.no_auto_mode = not auto
     sim, skills = A.build(a)
-    return sim, skills, A.FSM(sim, skills, "FACTORY_STAND")
+    fsm = A.FSM(sim, skills, "FACTORY_STAND")
+    # legacy flat-policy verification: isolate from the 2026-12-21 F160 stair handover.
+    fsm.F160_ENABLED = False
+    fsm.F160_AUTO = False
+    return sim, skills, fsm
 
 
 def place(sim, x, y, z=0.45):
