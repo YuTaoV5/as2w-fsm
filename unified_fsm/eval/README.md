@@ -15,6 +15,7 @@
 | `probe_flightC_newbase.log` | 定基线后 flightC 扫：F160 x0/drive（−10.35 drive 7.6–8.4）；v449 vx（1.0 可用，1.2 卡顶） |
 | `diag_f160_flightB_old.py` / `diag_oldterrain_loads*.py` / `diag_f160_state_diff2.py` | 调试：flightB 顺序/时序、轮载、fresh vs reused 状态（warmstart 问题 → reset_lane 清零 warmstart） |
 | `proto_*.py` / `probe_*.py` / `diag_new_fsm_*.py` | v1（简化 8-lane 世界）原型与诊断，保留作历史 |
+| `p3_gui_user_gamepad_session_2200.csv` / `p3_gui_user_gamepad_session_2200.log` / `analyze_user_session.py` | **用户真实手柄实测**（22:00:28–22:03:15，8247 行×37 列，真实 DualSense；全 spawn/v454/chase；只动摇杆无按键）：爬 lab/long/wide 成功；2 次 PASSIVE 都是地形（long 楼梯下段侧边满舵+左横移；y=−7.2 旧低障碍 obs3 满 W 直行）；详见 `../../docs/gamepad-session-20261221-2200-analysis.md` |
 | `p3_gui_pad_sim_session_sample.csv` / `p3_gui_pad_sim_session.log` / `p3_gui_pad_sim_vpad.log` | **逐拍手柄+仿真 CSV 回归样本**（虚拟手柄 `pad_sim_new.py`）：1320 行 × 37 列；`pad_connected=1` 825 行；动作 △F160/○stand/Start reset/□v454/PS camera/×stop/○stand；x 0→1.79 m；0 error |
 | `p3_gui_user_pad_attempts_2155.log` / `p3_gui_live_session_start.csv` / `p3_gui_unified.log` | 用户 21:55 手柄尝试的**事件级**日志（3 次 v454 stick W → upright<0.53 PASSIVE → reset spawn；当时无逐拍 CSV）；重启后自动逐拍 log 的开头样本；当前 GUI 启动日志 |
 | `view_chase_spawn.png` / `view_chase_flat.png` / `view_chase_flat_after_turn.png` / `view_chase_lab_render.png` | 视角证据：GUI 默认 chase（狗头底部中央、镜头在狗后、方位角=狗头 yaw）；flat 起步；XTest 实按 `3`+`W+Q` 转弯后（相机随狗头转、狗头仍底部中央）；lab 离屏渲染 |

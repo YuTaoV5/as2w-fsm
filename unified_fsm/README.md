@@ -91,6 +91,7 @@
 - 手柄按键事件（`[pad] square -> v454` 等）仍在 `gui.log`（stderr/stdout）；CSV 是逐拍数据。**仅 GUI**（headless/script 不落盘；脚本/测试用 `[smoke]` telemetry）。
 - 实测（P3 虚拟手柄 `eval/p3_gui_pad_sim_session_sample.csv`）：**1320 行 / 37 列**；`pad_connected=1` 825 行；`pad_vx` 最大 1.2；动作 `triangle→f160, circle→stand, start→reset, square→v454, ps→camera, cross→stop, circle→stand`；状态 `(v454,FLATWALK)/(v454,FACTORY_STAND)/(v454,READY)/(f160,F160WALK)/(f160,FACTORY_STAND)/(f160,READY)`；x 0→1.79 m；0 error。`eval/test_unified_fsm.py` 增 `test_logging`（telemetry `cmd` 值 v454 0.60 / F160 settle 0→0.45；TickLogger CSV 表头/行）→ **59 OK / 0 FAIL**。
 - 注意：**逐拍 CSV 是 2026-12-21 22:00 之后才加的**；更早的手柄操作只在 `gui.log` 里有事件级记录（`[model] -> ... (stick W)` / `PASSIVE (upright<0.53 guard)` / `[lane]` 等），没有逐拍手柄/仿真数据。用户 21:55 的 3 次尝试事件日志存为 `eval/p3_gui_user_pad_attempts_2155.log`。
+- **用户真实手柄 session（22:00:28–22:03:15，8247 行）**：`eval/p3_gui_user_gamepad_session_2200.csv`；只动摇杆（无按键），实际爬上 **lab / long / wide**；两次 PASSIVE 都是开进地形：① long 楼梯下段近 −y 侧边 + 满舵/左横移 → 侧翻（`router_up=0`）；② 平地 (10.0,−6.7) 满 W 直行撞 y=−7.2 旧低障碍排 `obs3`（`router_up=1` → F160 直连，vx .60 超出 0.30–0.45 训练域）→ 骑上后翻倒。`router_up` 也会在平地/坡面触发（1787 拍中多次）。完整分析：`../docs/gamepad-session-20261221-2200-analysis.md`；建议：楼梯上正向直行、避免台阶边沿满舵+横移；避开 y=−7.2 障碍排（x≈9.0/9.6/10.2）；可 L2 精细或 `--fwd-max 0.45`。
 
 ## 4c. 视角（GUI）：默认跟随狗头；`c`/`C` 或手柄 `PS` 切换
 
