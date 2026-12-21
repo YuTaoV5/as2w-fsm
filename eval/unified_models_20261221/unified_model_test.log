@@ -1,0 +1,47 @@
+=== 1) F160 golden parity ===
+[f160] GOLDEN PARITY PASS 120 frames; max abs err: {'obs': 0.0, 'raw': 0.0, 'applied': 0.0, 'q_target': 0.0, 'wheel_target': 0.0}
+=== 2) static audit (no scene/approach/auto logic) ===
+static audit: no scene/geometry/auto identifiers in state machine OK   forbidden_in_file=[] FSM_geo=[] F160_geo=[] F160_worldxy=False
+=== 3) 合一模型 F160 (key v) on stairs -> 8 stand at top ===
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+F160 key+W -> 8 on lab (x0=-0.3 yaw=+0, drive 4.7s) OK   end=(+2.31,-3.05,1.05) FACTORY_STAND up_min=0.89 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+F160 key+W -> 8 on lab (x0=-0.3 yaw=+10, drive 4.8s) OK   end=(+2.52,-2.75,1.03) FACTORY_STAND up_min=0.88 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+F160 key+W -> 8 on lab (x0=-0.3 yaw=-10, drive 4.8s) OK   end=(+2.37,-3.38,1.05) FACTORY_STAND up_min=0.90 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+F160 key+W -> 8 on wide (x0=1.2 yaw=+0, drive 9.3s) OK   end=(+5.76,-10.03,1.25) FACTORY_STAND up_min=0.92 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+F160 key+W -> 8 on wide (x0=1.2 yaw=+10, drive 9.6s) OK   end=(+5.94,-9.73,1.25) FACTORY_STAND up_min=0.89 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+F160 key+W -> 8 on long (x0=-5.5 yaw=+0, drive 6.8s) OK   end=(-1.28,-5.45,1.80) FACTORY_STAND up_min=0.90 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+F160 key+W -> 8 on long (x0=-5.5 yaw=+10, drive 7.0s) OK   end=(-1.08,-5.17,1.80) FACTORY_STAND up_min=0.90 up_end=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+F160 key+W -> 8 on flightB (x0=-10.7 yaw=+0, drive 6.8s) OK   end=(-7.90,-1.58,0.69) FACTORY_STAND up_min=0.87 up_end=1.00
+=== 4) 合一模型 switching (F160 -> v449; v449 -> F160) ===
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+[model] -> v449 合一模型 (342+mem4；平地/转向/倒车/楼梯)
+F160 top -> key 2 (v449) zero stick holds        OK   end=(+2.64,-3.06,1.03) FLATWALK moved=0.07 up_min=0.89
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+v449(W) -> key v -> F160 while walking           OK   end=(+7.04,-8.12,0.41) up_min=1.00 states=['F160WALK', 'FLATWALK']
+=== 5) 合一模型 F160 on flat (forward / zero creep / no reverse/turn/strafe) ===
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+F160 flat forward W 3s                           OK   dx=+1.47 dy=+0.01 z=0.41 up_min=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+F160 zero stick creeps forward (no stop; documented) OK   dx=+1.28 (expected creep ~0.47 m/s) up_min=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+F160 reverse stick: no reverse (clamped), stable OK   dx=+0.78 (forward creep, not reverse) up_min=0.94
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+F160 turn stick: ignored (no yaw change), stable OK   dyaw=-2.0deg dx=+1.05 up_min=1.00
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+F160 strafe stick: ignored (no lateral motion), stable OK   dy=+0.00 dx=+1.05 up_min=1.00
+=== 6) 合一模型 v449 raw (no auto assist) ===
+v449 raw (no assist) lab W=1.2                   OK   xmax=+7.61 zmax=1.02 up_min=0.93 state=FLATWALK
+v449 raw (no assist) wide W=1.2                  OK   xmax=+9.20 zmax=1.26 up_min=0.94 state=FLATWALK
+v449 raw (no assist) long W=1.2                  OK   xmax=+3.44 zmax=1.80 up_min=0.92 state=FLATWALK
+v449 raw (no assist) flightB W=1.2               OK   xmax=-0.72 zmax=0.69 up_min=0.98 state=FLATWALK
+=== 7) --no-f160 ===
+[model] F160 合一模型 disabled (--no-f160)
+--no-f160: key v ignored (v449 default, no F160) OK   states=['FLATWALK'] end=(+6.22,-7.97) up_min=1.00
+=== UNIFIED-MODEL SUMMARY: 21 OK / 0 FAIL ===

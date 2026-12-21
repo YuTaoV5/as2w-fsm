@@ -1,0 +1,45 @@
+=== FLAT: zero / forward speed sweep / reverse / strafe / turn (no stairs in corridor) ===
+flat zero hold 5s @ (4.8,-8.0)                 end=(+7.02,-8.04,0.41) up_min=1.00 tilt_max=3.2 vx_med=+0.47 vx_last=0.46 sat=0.44 xmax=+7.02 y=[-8.04,-7.98] zmax=0.45
+flat fwd vx=0.30 2.5s                          end=(+6.27,-8.00,0.41) up_min=1.00 tilt_max=3.4 vx_med=+0.52 vx_last=0.52 sat=0.45 xmax=+6.27 y=[-8.00,-7.97] zmax=0.45
+flat fwd vx=0.45 2.5s                          end=(+6.33,-7.99,0.41) up_min=1.00 tilt_max=3.8 vx_med=+0.55 vx_last=0.55 sat=0.44 xmax=+6.33 y=[-8.00,-7.97] zmax=0.45
+flat fwd vx=0.60 2.5s                          end=(+6.37,-7.99,0.41) up_min=1.00 tilt_max=3.8 vx_med=+0.57 vx_last=0.57 sat=0.53 xmax=+6.37 y=[-8.00,-7.97] zmax=0.45
+flat fwd vx=0.80 2.5s                          end=(+6.42,-7.99,0.41) up_min=1.00 tilt_max=3.7 vx_med=+0.58 vx_last=0.58 sat=0.57 xmax=+6.42 y=[-8.00,-7.97] zmax=0.45
+flat fwd vx=1.00 2.5s                          end=(+6.46,-7.99,0.41) up_min=1.00 tilt_max=3.6 vx_med=+0.60 vx_last=0.60 sat=0.70 xmax=+6.46 y=[-8.00,-7.97] zmax=0.45
+flat fwd vx=1.20 2.5s                          end=(+6.49,-7.98,0.41) up_min=1.00 tilt_max=3.5 vx_med=+0.61 vx_last=0.61 sat=0.75 xmax=+6.49 y=[-8.00,-7.97] zmax=0.45
+flat rev vx=-0.30 2.5s                         end=(+8.81,-7.94,0.43) up_min=0.42 tilt_max=65.4 vx_med=+0.28 vx_last=0.14 sat=0.65 xmax=+8.81 y=[-8.01,-7.94] zmax=0.45
+flat rev vx=-0.60 2.5s                         end=(+8.77,-8.00,0.35) up_min=0.96 tilt_max=17.1 vx_med=+0.31 vx_last=0.10 sat=0.55 xmax=+8.77 y=[-8.01,-7.98] zmax=0.45
+flat strafe vy=+0.20 2.0s                      end=(+7.09,-8.00,0.41) up_min=1.00 tilt_max=3.1 vx_med=+0.46 vx_last=0.47 sat=0.45 xmax=+7.09 y=[-8.00,-7.98] zmax=0.45
+flat strafe vy=-0.20 2.0s                      end=(+7.10,-8.00,0.41) up_min=1.00 tilt_max=3.3 vx_med=+0.47 vx_last=0.47 sat=0.43 xmax=+7.10 y=[-8.00,-7.98] zmax=0.45
+flat turn wz=+0.30 2.0s                        end=(+7.08,-7.98,0.41) up_min=1.00 tilt_max=3.1 vx_med=+0.46 vx_last=0.46 sat=0.47 xmax=+7.08 y=[-8.00,-7.98] zmax=0.45
+flat turn wz=-0.30 2.0s                        end=(+7.12,-8.01,0.41) up_min=1.00 tilt_max=3.5 vx_med=+0.48 vx_last=0.49 sat=0.40 xmax=+7.12 y=[-8.01,-7.97] zmax=0.45
+flat turn wz=+0.60 2.0s                        end=(+7.07,-7.98,0.41) up_min=1.00 tilt_max=3.1 vx_med=+0.45 vx_last=0.45 sat=0.46 xmax=+7.07 y=[-8.00,-7.98] zmax=0.45
+flat fwd 0.45 1.5s then zero 2.5s              end=(+6.90,-8.03,0.41) up_min=1.00 tilt_max=3.8 vx_med=+0.47 vx_last=0.47 sat=0.45 xmax=+6.90 y=[-8.03,-7.97] zmax=0.45
+=== STAIRS: manual stick vx sweep, heading hold from entry yaw (no approach assist) ===
+lab x0=-0.3 vx=0.45                            end=(+3.21,-3.00,0.90) up_min=0.89 tilt_max=27.4 vx_med=+0.55 vx_last=0.58 sat=0.63 xmax=+3.21 y=[-3.07,-2.97] zmax=1.02 TOP=True top_t=4.48
+lab x0=-0.3 vx=0.60                            end=(+3.21,-3.10,0.90) up_min=0.89 tilt_max=26.8 vx_med=+0.57 vx_last=0.55 sat=0.67 xmax=+3.21 y=[-3.10,-2.97] zmax=1.02 TOP=True top_t=4.52
+lab x0=-0.3 vx=0.80                            end=(+3.20,-3.14,0.91) up_min=0.89 tilt_max=26.6 vx_med=+0.58 vx_last=0.55 sat=0.70 xmax=+3.20 y=[-3.14,-2.97] zmax=1.02 TOP=True top_t=4.48
+lab x0=-0.3 vx=1.20                            end=(+3.21,-3.10,0.90) up_min=0.90 tilt_max=25.9 vx_med=+0.63 vx_last=0.59 sat=0.76 xmax=+3.21 y=[-3.12,-2.97] zmax=1.02 TOP=True top_t=4.38
+wide x0=1.2 vx=0.45                            end=(+7.17,-10.04,1.13) up_min=0.92 tilt_max=23.2 vx_med=+0.54 vx_last=0.63 sat=0.69 xmax=+7.17 y=[-10.20,-10.00] zmax=1.22 TOP=True top_t=9.16
+wide x0=1.2 vx=0.60                            end=(+7.40,-9.92,1.07) up_min=0.92 tilt_max=22.6 vx_med=+0.56 vx_last=0.76 sat=0.73 xmax=+7.40 y=[-10.20,-9.91] zmax=1.22 TOP=True top_t=8.88
+wide x0=1.2 vx=0.80                            end=(+7.40,-9.85,1.07) up_min=0.92 tilt_max=22.9 vx_med=+0.58 vx_last=0.76 sat=0.76 xmax=+7.40 y=[-10.20,-9.85] zmax=1.22 TOP=True top_t=8.74
+long x0=-5.5 vx=0.45                           end=(-0.19,-5.55,1.59) up_min=0.90 tilt_max=26.0 vx_med=+0.60 vx_last=0.26 sat=0.74 xmax=-0.19 y=[-5.55,-5.17] zmax=1.78 TOP=True top_t=6.54
+long x0=-5.5 vx=0.60                           end=(-2.99,-5.45,1.21) up_min=0.43 tilt_max=64.4 vx_med=+0.56 vx_last=-0.82 sat=0.88 xmax=-2.76 y=[-5.56,-5.17] zmax=1.27 TOP=False top_t=None
+long x0=-5.5 vx=0.80                           end=(-0.10,-5.42,1.59) up_min=0.90 tilt_max=25.4 vx_med=+0.62 vx_last=0.40 sat=0.78 xmax=-0.10 y=[-5.48,-5.17] zmax=1.77 TOP=True top_t=6.1
+flightB x0=-10.65 vx=0.45                      end=(-7.40,-1.60,0.64) up_min=0.87 tilt_max=29.1 vx_med=+0.49 vx_last=0.51 sat=0.76 xmax=-7.40 y=[-2.02,-1.58] zmax=0.71 TOP=True top_t=6.62
+flightC x0=-10.35 vx=0.45                      end=(-7.46,-5.85,0.71) up_min=0.89 tilt_max=26.5 vx_med=+0.43 vx_last=0.56 sat=0.80 xmax=-7.46 y=[-6.24,-5.85] zmax=0.73 TOP=True top_t=6.94
+flightB x0=-10.65 vx=0.60                      end=(-7.56,-1.60,0.64) up_min=0.89 tilt_max=27.5 vx_med=+0.46 vx_last=0.60 sat=0.80 xmax=-7.56 y=[-2.05,-1.60] zmax=0.70 TOP=True top_t=7.04
+flightC x0=-10.35 vx=0.60                      end=(-7.18,-6.13,0.69) up_min=0.94 tilt_max=19.3 vx_med=+0.47 vx_last=0.47 sat=0.74 xmax=-7.18 y=[-6.21,-6.11] zmax=0.73 TOP=True top_t=6.34
+=== STAIRS: release at top / stop on plateau (vx=0.45, zero cmd after top+0.4s) ===
+lab vx=0.45 4.5s then zero 3.5s                end=(+3.20,-3.03,0.90) up_min=0.89 tilt_max=27.4 vx_med=+0.55 vx_last=0.59 sat=0.63 xmax=+3.20 y=[-3.07,-2.97] zmax=1.02 TOP=True top_t=4.48
+wide vx=0.45 9.5s then zero 3.5s               end=(+7.41,-10.20,1.07) up_min=0.91 tilt_max=25.0 vx_med=+0.47 vx_last=0.35 sat=0.71 xmax=+7.41 y=[-10.20,-10.02] zmax=1.22 TOP=True top_t=9.16
+long vx=0.45 6.5s then zero 3.5s               end=(-0.10,-5.61,1.59) up_min=0.90 tilt_max=26.3 vx_med=+0.56 vx_last=0.51 sat=0.74 xmax=-0.10 y=[-5.63,-5.17] zmax=1.78 TOP=True top_t=6.54
+flightB vx=0.45 7.0s then zero 3.5s            end=(-6.89,-1.65,0.59) up_min=0.87 tilt_max=29.1 vx_med=+0.42 vx_last=0.38 sat=0.70 xmax=-6.89 y=[-2.02,-1.58] zmax=0.71 TOP=True top_t=6.62
+=== STAIRS: yaw offset / lateral offset, manual (no approach alignment) ===
+lab x0=-0.3 yaw=+10 vx=0.45                    end=(+3.21,-2.68,0.90) up_min=0.88 tilt_max=28.9 vx_med=+0.55 vx_last=0.57 sat=0.63 xmax=+3.21 y=[-3.00,-2.68] zmax=1.02 TOP=True top_t=4.5
+lab x0=-0.3 yaw=-10 vx=0.45                    end=(+3.21,-3.48,0.90) up_min=0.90 tilt_max=25.8 vx_med=+0.55 vx_last=0.49 sat=0.65 xmax=+3.21 y=[-3.48,-3.00] zmax=1.02 TOP=True top_t=4.66
+lab x0=-0.3 yaw=+20 vx=0.45                    end=(+0.65,-2.54,0.47) up_min=0.45 tilt_max=63.3 vx_med=+0.52 vx_last=0.21 sat=0.66 xmax=+0.73 y=[-3.00,-2.54] zmax=0.47 TOP=False top_t=None
+lab x0=-0.3 yaw=-20 vx=0.45                    end=(+1.34,-4.40,0.33) up_min=0.44 tilt_max=63.9 vx_med=+0.49 vx_last=0.06 sat=0.72 xmax=+1.34 y=[-4.40,-3.00] zmax=0.57 TOP=False top_t=None
+wide x0=1.2 yaw=+10 vx=0.45                    end=(+7.40,-9.67,1.07) up_min=0.91 tilt_max=24.0 vx_med=+0.54 vx_last=0.72 sat=0.70 xmax=+7.40 y=[-10.20,-9.66] zmax=1.22 TOP=True top_t=9.02
+long x0=-5.5 yaw=+10 vx=0.45                   end=(-0.09,-5.23,1.59) up_min=0.90 tilt_max=25.7 vx_med=+0.60 vx_last=0.51 sat=0.75 xmax=-0.09 y=[-5.27,-4.99] zmax=1.78 TOP=True top_t=6.44
+wide x0=1.2 yaw=-10 vx=0.45                    end=(+7.40,-10.28,1.07) up_min=0.92 tilt_max=23.3 vx_med=+0.54 vx_last=0.73 sat=0.68 xmax=+7.40 y=[-10.42,-10.20] zmax=1.22 TOP=True top_t=9.12
+long x0=-5.5 yaw=-10 vx=0.45                   end=(-0.09,-5.78,1.59) up_min=0.91 tilt_max=24.9 vx_med=+0.60 vx_last=0.55 sat=0.74 xmax=-0.09 y=[-5.78,-5.20] zmax=1.78 TOP=True top_t=6.52

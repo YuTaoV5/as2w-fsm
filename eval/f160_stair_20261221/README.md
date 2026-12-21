@@ -1,3 +1,5 @@
+> ⚠ **已被 2026-12-21 晚版本取代 / SUPERSEDED**：本文件记录的是当日早先"approach 对正/居中 + 自动接管 + 自动停顶"的 F160 集成实验；用户随后明确**严格禁止**任何非本体可观测的 approach 对正/居中、自动场景识别进入状态机。该自动实现及对应测试已全部删除；现行方案见 `docs/unified-models-key-switch-20261221.md` 与 `eval/unified_models_20261221/`（按键切换「合一模型」：`2`=v449、`v`=F160）。
+
 # eval/f160_stair_20261221/ — v453 F160 在 FSM MuJoCo 的测试与接入证据
 
 方案/结论/风险：`docs/f160-stair-20261221.md`；策略与合同：`policies/f160_v453/`（`PROVENANCE.md`）；实现：`f160_stair.py` + `as2w_fsm.py`（`F160STAIR`）。

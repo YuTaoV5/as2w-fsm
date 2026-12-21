@@ -1,0 +1,45 @@
+=== MAP: geoms=267  meshes=23  boards=['real_step_1', 'real_step_2', 'real_step_3', 'real_step_4', 'real_platform', 'real_ramp', 'flightB_bump0', 'flightB_bump1', 'flightB_bump2', 'flightB_bump3', 'flightB_step1', 'flightB_step2', 'flightB_step3', 'flightB_platform', 'flightB_ramp', 'flightC_bump0', 'flightC_bump1', 'flightC_bump2', 'flightC_bump3', 'flightC_step1', 'flightC_step2', 'flightC_step3', 'flightC_platform', 'flightC_ramp', 'cone1', 'cone2', 'cone3', 'cone4', 'gravel_bed'] ===
+  cone1            id=74
+  cone2            id=75
+  cone3            id=76
+  cone4            id=77
+  gravel_bed       id=78
+  flightB_platform id=45
+  flightC_platform id=54
+  real_platform    id=36
+  st1              id=8
+  st3              id=10
+=== A) flat tracking at origin (4 s/cmd, tail 1.5 s) ===
+(0.4, 0, 0)                  v=(+0.407,+0.001,-0.002) err=(0.007,0.001,0.002) up_min=0.998 z_max=0.470 end=(1.42,0.02,0.47) yaw=0.00 state=FLATWALK
+(-0.4, 0, 0)                 v=(-0.343,-0.003,+0.007) err=(0.057,0.003,0.007) up_min=0.999 z_max=0.466 end=(-1.17,-0.06,0.47) yaw=0.07 state=FLATWALK
+(0, 0.2, 0)                  v=(-0.026,+0.251,-0.005) err=(0.026,0.051,0.005) up_min=1.000 z_max=0.456 end=(-0.08,0.76,0.46) yaw=-0.01 state=FLATWALK
+(0, 0, 0.4)                  v=(+0.009,-0.043,+0.339) err=(0.009,0.043,0.061) up_min=1.000 z_max=0.455 end=(0.03,-0.05,0.45) yaw=1.22 state=FLATWALK
+(0.4, 0.2, 0.4)              v=(+0.442,+0.242,+0.398) err=(0.042,0.042,0.002) up_min=0.999 z_max=0.460 end=(0.21,1.42,0.45) yaw=1.59 state=FLATWALK
+(0.4, -0.2, -0.4)            v=(+0.467,-0.278,-0.400) err=(0.067,0.078,0.000) up_min=0.999 z_max=0.461 end=(0.18,-1.55,0.45) yaw=-1.59 state=FLATWALK
+(0, 0, 0)                    v=(+0.000,-0.000,-0.000) err=(0.000,0.000,0.000) up_min=1.000 z_max=0.452 end=(-0.01,-0.00,0.45) yaw=-0.00 state=FACTORY_STAND
+=== B) stop / hold / resume (origin) ===
+stop 3s: last1s |v|=(0.009,0.003,0.004) up_min=0.996 state=FLATWALK
+resume 3s: last1s v=(+0.438,+0.000,-0.000) up_min=1.000 state=FLATWALK
+=== C) turn + straight (heading assist on/off): W2s -> (0.4,0,0.4)1s -> W5s ===
+hdg=1: yaw_after_turn=0.385  yaw_drift_last4s=0.007  y_end=0.892  up_min=0.998
+hdg=0: yaw_after_turn=0.393  yaw_drift_last4s=-0.001  y_end=0.914  up_min=0.998
+=== D) lab stairs: (0.55,-3.0) W 16 s; and stop mid-stairs + resume ===
+lab W16s                     v=(+0.435,+0.000,-0.000) err=(0.035,0.000,0.000) up_min=0.910 z_max=1.050 end=(7.30,-2.98,0.45) yaw=0.00 state=FLATWALK
+mid-stairs stop: |v_last1s|=(0.006,0.019,0.027) up_min=0.867 z=0.81 end=(1.76,-2.90,0.81) state=FLATWALK
+resume W11s                  v=(+0.400,+0.002,+0.000) err=(0.000,0.002,0.000) up_min=0.866 z_max=1.041 end=(6.17,-2.93,0.46) yaw=0.01 state=FLATWALK
+=== E) stairs flights: B 12cm class (y=-2.0) & C 16cm class (y=-6.2), from x=-10.6, W 13 s ===
+flightB W13s                 v=(+0.415,+0.001,-0.001) err=(0.015,0.001,0.001) up_min=0.942 z_max=0.697 end=(-5.55,-1.93,0.47) yaw=0.01 state=FLATWALK
+flightC W13s                 v=(+0.422,+0.002,-0.000) err=(0.022,0.002,0.000) up_min=0.972 z_max=0.776 end=(-5.53,-6.09,0.48) yaw=0.02 state=FLATWALK
+=== F) gravel road (y=8.4): (-4.0, 8.4) W 16 s ===
+gravel W16s                  v=(+0.417,+0.005,+0.002) err=(0.017,0.005,0.002) up_min=0.999 z_max=0.466 end=(2.53,8.45,0.46) yaw=0.01 state=FLATWALK
+  gravel: y_drift=0.05  up_min=0.999  max_tilt=1.9 deg  vx_mean=0.417
+=== G) conical ramps ===
+cone1 from -y    up_min=0.986 z_max=0.826 end=(7.79,3.33,0.63) state=FLATWALK
+cone2 from -x    up_min=0.983 z_max=0.767 end=(8.68,5.61,0.61) state=FLATWALK
+cone3 from -y    up_min=0.986 z_max=0.777 end=(-7.51,3.64,0.60) state=FLATWALK
+cone1 from -x    up_min=0.987 z_max=0.826 end=(8.50,2.22,0.73) state=FLATWALK
+cone4 from -x    up_min=0.986 z_max=0.680 end=(-6.28,5.81,0.47) state=FLATWALK
+=== H) old stone steps (x=-4.2, 10/20/30 cm) from (-4.2, 0.0) facing +y ===
+stones: up_min=0.972 z_max=0.709 end=(-4.15,2.30,0.70) state=FLATWALK
+=== I) reverse: origin S 3 s ===
+reverse S3s                  v=(-0.369,+0.001,+0.009) err=(0.031,0.001,0.009) up_min=1.000 z_max=0.453 end=(-0.84,-0.03,0.45) yaw=0.06 state=FLATWALK

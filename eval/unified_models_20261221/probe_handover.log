@@ -1,0 +1,33 @@
+=== v449 RAW (no auto assist / no heading assist), stick W=1.2 (lab/wide/long), 1.0 flight ===
+v449 raw lab x0=-0.3 vx=1.2                  end=(+8.16,-2.97,0.46) up_min=0.92 xmax=+8.16 zmax=1.02
+v449 raw lab x0=0.55 vx=1.2                  end=(+0.58,-2.03,0.10) up_min=-1.00 xmax=+0.99 zmax=0.53
+v449 raw lab x0=-1.0 vx=1.2                  end=(+0.20,-2.65,0.10) up_min=-1.00 xmax=+0.99 zmax=0.54
+v449 raw wide x0=1.2 vx=1.2                  end=(+11.01,-9.92,0.46) up_min=0.94 xmax=+11.01 zmax=1.26
+v449 raw long x0=-5.5 vx=1.2                 end=(+5.09,-4.31,0.46) up_min=0.92 xmax=+5.09 zmax=1.80
+v449 raw flightB x0=-10.65 vx=1.0            end=(-2.47,-1.54,0.46) up_min=0.98 xmax=-2.47 zmax=0.68
+v449 raw flightC x0=-10.35 vx=1.0            end=(-3.99,-6.74,0.16) up_min=-1.00 xmax=-3.69 zmax=0.75
+v449 raw lab x0=0.0 vx=0.4                   end=(+4.60,-2.78,0.67) up_min=0.92 xmax=+4.60 zmax=1.05
+=== v449 zero-command stop from walking ===
+v449 flat 1.2->zero                          v0=6.33 -> end=(+6.60,-7.97,0.45) moved=0.27 up=1.00
+v449 flat 0.6->zero                          v0=5.91 -> end=(+5.99,-7.97,0.45) moved=0.08 up=1.00
+=== F160 -> FACTORY_STAND at top (blend 0 / 1 / 3) ===
+lab F160->FS blend 0                         p0=(+2.51,1.00) end=(+2.67,-3.02,1.03) up_min=0.99 tilt_max=6.8 xmax=+2.67
+lab F160->FS blend 1                         p0=(+2.51,1.00) end=(+2.63,-3.03,1.03) up_min=0.99 tilt_max=6.1 xmax=+2.63
+lab F160->FS blend 3                         p0=(+2.51,1.00) end=(+2.62,-3.03,1.02) up_min=0.99 tilt_max=6.4 xmax=+2.62
+wide F160->FS blend 0                        p0=(+5.95,1.21) end=(+6.03,-10.03,1.25) up_min=1.00 tilt_max=3.8 xmax=+6.06
+wide F160->FS blend 1                        p0=(+5.95,1.21) end=(+6.00,-10.03,1.25) up_min=1.00 tilt_max=3.9 xmax=+6.01
+wide F160->FS blend 3                        p0=(+5.95,1.21) end=(+6.00,-10.03,1.25) up_min=1.00 tilt_max=4.6 xmax=+6.00
+long F160->FS blend 0                        p0=(-1.19,1.76) end=(-1.12,-5.45,1.80) up_min=1.00 tilt_max=3.0 xmax=-1.08
+long F160->FS blend 1                        p0=(-1.19,1.76) end=(-1.13,-5.46,1.80) up_min=1.00 tilt_max=3.3 xmax=-1.12
+long F160->FS blend 3                        p0=(-1.19,1.76) end=(-1.14,-5.46,1.80) up_min=1.00 tilt_max=3.9 xmax=-1.14
+flightB F160->FS blend 0                     p0=(-7.81,0.66) end=(-7.76,-1.60,0.69) up_min=1.00 tilt_max=1.7 xmax=-7.73
+flightB F160->FS blend 1                     p0=(-7.81,0.66) end=(-7.76,-1.61,0.69) up_min=1.00 tilt_max=1.8 xmax=-7.75
+flightB F160->FS blend 3                     p0=(-7.81,0.66) end=(-7.76,-1.60,0.69) up_min=1.00 tilt_max=2.3 xmax=-7.76
+=== F160 -> v449 (no reset; stick 0 or held W) ===
+lab F160->v449 zero stick                    p0=(+2.51,1.00,yaw4.2) end=(+2.64,-3.02,1.03) moved=0.13 up_min=1.00 xmax=+2.65
+wide F160->v449 zero stick                   p0=(+5.95,1.21,yaw1.2) end=(+6.05,-10.02,1.25) moved=0.10 up_min=1.00 xmax=+6.07
+long F160->v449 zero stick                   p0=(-1.19,1.76,yaw2.9) end=(-1.10,-5.44,1.80) moved=0.09 up_min=1.00 xmax=-1.07
+flightB F160->v449 zero stick                p0=(-7.81,0.66,yaw0.5) end=(-7.74,-1.60,0.69) moved=0.06 up_min=1.00 xmax=-7.72
+=== v449 -> F160 while walking (flat) ===
+flat v449(1.2)->F160 stick 1.2               p0=(+5.88,0.45,vx0.51) end=(+7.14,-8.07,0.41) moved=1.25 up_min=1.00 xmax=+7.14
+flat v449(1.2)->F160 stick 0.0               p0=(+5.88,0.45,vx0.44) end=(+7.02,-8.07,0.41) moved=1.13 up_min=1.00 xmax=+7.02

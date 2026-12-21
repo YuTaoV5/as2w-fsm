@@ -20,22 +20,25 @@ Keys (type in the terminal, no Enter needed)
   right stick = wz (full ±0.8), L2 fine (x0.4);
   X stop, O stand, Triangle getup, Square walk, L1 sideflip, R1 backflip,
   D-pad: up jump/down sit/left twist/right shake, Select passive, Start reset,
-  PS stop.  R3 = v453 F160 上楼（手动/切换）.  (--gamepad-test SECS: monitor only)
-  v (keyboard) / R3 (pad) = v453 F160 上楼（手动进入/离开；自动接管见下）
+  PS stop.  R3 = 合一模型 F160.  (--gamepad-test SECS: monitor only)
+  2 = 合一模型 v449（默认）    v / R3 = 合一模型 F160（v453；直行/上楼）
 Single unified world map: flat/as2w_scene.xml — flat/obstacle playground + lab
 4-step stairs (17/15/15/13 cm + platform + 3 m ramp) + extra stair flights
 (6/12/18->24 cm, 8/16/24->32 cm, small 10 cm stone steps) + gravel road
 (碎石子路) + 4 conical ramps (圆锥斜坡) + 2026-12-18: wide-tread stairs
 (5 steps x 0.16 m, tread 0.70 m, width 2.0 m, at y=-10.2) and long stairs
 (9 steps x 0.15 m, tread 0.30 m, width 1.6 m, at y=-5.2).
-2026-12-21: v453 F160 (342 obs / 16 act, SIM_ONLY) up-stairs policy integrated as
-state F160STAIR: auto-engages on lab / wide / long from FLATWALK approach (brake to
-FACTORY_STAND at rest, 30-step settle, vx=0.32 + external heading hold, top = 4 wheels
-on plateau for 0.30 s -> FACTORY_STAND hold until stick release); flightB (fragile with
-F160: platform-edge drift), flightC (24 cm) and old stone steps stay v449;
---no-f160 / --no-f160-auto disable.  F160 only does up-stairs (not flat/turn/down);
-it is not a v449 replacement.  v/R3 manual toggle.  See docs/f160-stair-20261221.md.
-No map/scene switching.
+2026-12-21 (later): ALL scene/geometry-aware state logic REMOVED (no approach
+alignment/centering, no stair recognition, no auto handover, no top/plateau detection,
+no world-position gates).  The state machine only uses body-observable signals
+(IMU, joint q/dq, wheel contact forces, stick/keys, time, entry yaw for heading hold).
+"合一模型" = one selectable walking model: v449 (default; flat/steer/slope/stairs,
+342 obs + memory 4) and F160 (v453 up-stair/forward; 342 obs, no memory; kp55/kd2 wheel).
+Keys switch models directly: 2 = v449, v = F160 (R3 on pad); 8/O stand, 0/Select passive.
+F160 walks/creeps forward even at zero stick and cannot reverse/turn/strafe -> press 8
+(stand; tested stable at stair tops) or 2 (v449 holds at zero) to stop.  --no-f160
+disables the F160 model; --no-f160-heading-hold turns off the body-yaw heading hold.
+No map/scene switching, no auto model selection.  See docs/unified-models-key-switch-20261221.md.
 Flat policy: Y23 v449 (AS2W-v449-L28-D6 soft-gate, v449.onnx; --flat-policy v449|v448|v447|v446|v441|v439|v398|y22|y21|old).
 Mode switching (flat/stairs/slope/obstacle) is automatic inside the graph.
 v441..v448 run the raw graph (no heading assist, per package actual_runtime_flags);
@@ -76,18 +79,6 @@ SPEED = np.array([25.0, 25.0, 16.67] * 4 + [98.47] * 4)
 JOINT_LO = np.array([-0.785, -2.0, -2.7677] * 4 + [-1e3] * 4)
 JOINT_HI = np.array([0.785, 3.492, -0.8133] * 4 + [1e3] * 4)
 
-# v453 F160 stair policy (2026-12-21): validated up-stairs flights in the FSM world.
-#   F160_ENTRY_X : auto-engage window [entry, first_riser-0.40] on the approach.
-#   F160_TOP     : (top height, min wheel x) for the "4 wheels on plateau" check;
-#                  same rule as the handoff eval _top_ok: z > top_h + 0.086 - 0.05.
-# flightB (6/12/18 cm + 15 cm gap + 1.6 m platform) was tested with F160 but is
-# fragile (lateral drift to the platform edge, handover-pose sensitive) -> kept on
-# v449; only the three flights that passed reliably in the FSM world are F160.
-F160_KINDS = ("lab", "wide", "long")
-F160_ENTRY_X = {"lab": -0.30, "wide": 1.20, "long": -5.50}
-F160_FIRST_X = {"lab": 1.00, "wide": 2.50, "long": -4.20}
-F160_TOP = {"lab": (0.60, 1.75), "wide": (0.80, 5.15), "long": (1.35, -1.95)}
-F160_WHEEL_R = 0.086
 
 # joint name lists (CANON order)
 CANON = ([f"{leg}_{j}" for leg in ("FL", "FR", "RL", "RR")
@@ -1655,69 +1646,67 @@ class Backflip(Skill):
     def status(self):
         return f"backflip {self.phase} frame={self.frame}"
 
-class F160Stair(Skill):
-    """v453 F160 上楼策略（342 obs / 16 act，6 帧历史，50 Hz；SIM_ONLY）。
+class F160Walk(Skill):
+    """v453 F160 合一模型（上楼/直行；342 obs / 16 act；SIM_ONLY）— 按键选择的第二个合一模型。
 
-    合同（policies/f160_v453/{contract.json,SIM2REAL.md}）：
-      obs 342 = 6 x 57（最新在前）：gyro*0.25 | gravity | [vx,vy,wz] | (q-default，轮 q=0)
-                | dq*0.05（含轮）| 上拍最终应用动作（摆腿限制后）；初态 6 帧复制全 0。
-      ONNX 输出 = 最终动作（腿 EMA 0.6、轮 cap ±0.7558 已烘进图；±100 clip）；不得再 EMA/cap。
-      摆腿限制：应用前轮-世界法向力之和 < 5 N 的腿：thigh ≤1.20 rad、calf ≥-2.65 rad；回填历史。
-      目标：腿 q = default + 0.25*a（12 轴，含 hip）；轮 vel = 10*a[12:16] rad/s；
-            kp55/kd2（腿）、kp0/kd2（轮）、effort 60/60/90/15。
-      闭环：30 拍零指令 settle（保持历史）；之后 vx=0.32 + 外部航向保持
-            wz = clip(1.0*(axis - yaw), ±0.6)（训练 0.30–0.45；0.32 为交付默认）。
-      成功/停顶：四轮全部在顶平台（z > top_h+0.086-0.05 且 x > x_min）连续 0.30 s
-            -> done -> FSM 切 FACTORY_STAND（blend=0 直接；仿真停稳，见 eval）。
-      已知偏差：训练 jam_brake=1 未复现（交付评测 sim_jam_brake=false）；训练摆腿阈值用
-            接触模长 ≤5 N、此处用轮-世界法向力和 <5 N（同交付 MuJoCo 评测）。
-      未验证：下行/长距离平地直行/转向/停启；不用于 flightC（24 cm OOR）与旧石阶。
+    与 v449 一样是"一个模型完成一类行走"；**不含任何场景/楼梯坐标/自动切换逻辑**：
+      * 只由按键 v / 手柄 R3 进入；按 2 切回 v449；8/O 站定；0/Select 被动；全部由用户决定。
+      * 只用本体可观测：IMU（gyro/gravity/四元数 yaw）、关节 q/dq、轮-世界接触法向力（摆腿限制）、
+        手柄/键盘指令、接管瞬间 yaw（航向保持参考；不读任何场景/世界坐标）。
+      * 合同（policies/f160_v453/contract.json / SIM2REAL.md）：342 obs（6×57 newest-first；
+        上拍动作=摆腿限制后）/ 16 act；ONNX 内已烘腿 EMA 0.6 + 轮 cap ±0.7558；
+        摆腿限制（轮-世界法向力和 <5 N → thigh≤1.20、calf≥−2.65）；腿 target=default+0.25a、轮 target=10a；
+        kp55/kd2 腿、kp0/kd2 轮、effort 60/60/90/15；进入后 30 拍零指令 settle（保持历史）。
+      * 指令：只支持"前推直行/上楼"：stick vx∈[0,1.2] 线性映射到 F160 vx∈[0,0.45]（训练楼梯速度域
+        0.30–0.45；满 W=0.45）；vy、wz 不映射给 F160（该策略在 FSM 世界实测不能倒车/横移/转向）；
+        航向保持 = 本体 yaw 相对进入模型瞬间 yaw：wz=clip(1.0*(heading_ref−yaw), ±0.6)
+        （交付评测协议的外部航向保持；--no-f160-heading-hold 可关）。
+      * 行为边界（FSM 世界实测）：W 直行/上楼（lab/wide/long/flightB 从对正静止起可上）；
+        **flightC 不稳定**（对起点/姿态敏感：部分起点可上、部分掉；v449 原始策略同样会掉，
+        不要把它当可靠路径）；零指令/松杆 **不会停**（会继续约 0.47 m/s 前移）——到顶/要停请
+        按 8/O 站定（F160→FACTORY_STAND 在平台上实测稳）或按 2 切 v449（零杆会刹停）；
+        不能倒车/转向/横移（vy/wz 不映射；反向 stick 被钳为 0，仍会缓慢前移）。
+      * 失败保护：upright<0.53 或 fallen → PASSIVE（沿用 FSM 倾斜保护）。
     """
 
-    name = "F160STAIR"
+    name = "F160WALK"
     kp = np.array([55.0] * 12 + [0.0] * 4)
     kd = np.array([2.0] * 12 + [2.0] * 4)
-    VX = 0.32                 # trained 0.30-0.45; handoff default 0.32
-    SETTLE = 30               # zero-command cycles before the command (handoff protocol)
-    TOP_S = 0.30              # continuous 4-wheels-on-plateau (handoff success)
+    SRC_VX = 1.2
+    FWD_VX = 0.45       # full stick -> trained stair-up command (0.30-0.45)
     HEADING_GAIN = 1.0
     HEADING_CLIP = 0.6
+    SETTLE = 30
     FALL_GZ = -0.53
 
     def __init__(self, sim, cfg):
         super().__init__(sim, cfg)
         self.policy_path = cfg.get("f160_policy_path")
         self.pol = F160StairPolicy(self.policy_path) if self.policy_path else None
-        self.wheels = [int(sim.model.body(nm).id) for nm in ("FL_foot", "FR_foot", "RL_foot", "RR_foot")]
-        self.kind = "manual"
-        self.axis = 0.0
-        self.rearm()
-
-    def rearm(self):
-        self.t = 0.0
-        self.settle_left = self.SETTLE
-        self.top_run = 0.0
-        self.done = False
-        self.fallen = False
-        self.last_action[:] = 0.0
-        if self.pol is not None:
-            self.pol.reset()
-
-    def begin(self, kind, axis):
-        self.kind = kind
-        self.axis = float(axis)
-        self.rearm()
-
-    def enter(self):
-        super().enter()
+        self.heading_hold = bool(cfg.get("f160_heading_hold", True))
+        self.wheels = {int(sim.model.body(nm).id): i for i, nm in enumerate(
+            ("FL_foot", "FR_foot", "RL_foot", "RR_foot"))}
         self.rearm()
 
     def _yaw(self):
         w, x, y, z = [float(v) for v in self.sim.data.qpos[3:7]]
         return float(np.arctan2(2.0 * (w * z + x * y), 1.0 - 2.0 * (y * y + z * z)))
 
+    def rearm(self):
+        self.t = 0.0
+        self.settle_left = self.SETTLE
+        self.heading_ref = self._yaw()
+        self.fallen = False
+        self.last_action[:] = 0.0
+        if self.pol is not None:
+            self.pol.reset()
+
+    def enter(self):
+        super().enter()
+        self.rearm()
+
     def _wheel_loads(self):
-        """Wheel-body vs world contact normal force sum (same as handoff contact_scan loads)."""
+        """Wheel-body vs world contact normal force sum (proprioceptive contact load)."""
         m, d = self.sim.model, self.sim.data
         loads = np.zeros(4)
         for c in range(d.ncon):
@@ -1727,9 +1716,8 @@ class F160Stair(Skill):
                 continue
             if b1 == 0 or b2 == 0:
                 rb = b2 if b1 == 0 else b1
-                for k, wb in enumerate(self.wheels):
-                    if rb == wb:
-                        loads[k] += float(d.efc_force[con.efc_address]) if con.efc_address >= 0 else 0.0
+                if rb in self.wheels:
+                    loads[self.wheels[rb]] += float(d.efc_force[con.efc_address]) if con.efc_address >= 0 else 0.0
         return loads
 
     def step(self, cmd):
@@ -1739,36 +1727,24 @@ class F160Stair(Skill):
             c = (0.0, 0.0, 0.0)
             self.settle_left -= 1
         else:
-            wz = float(np.clip(self.HEADING_GAIN * (self.axis - self._yaw()),
-                               -self.HEADING_CLIP, self.HEADING_CLIP))
-            c = (self.VX, 0.0, wz)
+            vx = float(np.clip(cmd[0], 0.0, self.SRC_VX)) * (self.FWD_VX / self.SRC_VX)
+            wz = 0.0
+            if self.heading_hold:
+                wz = float(np.clip(self.HEADING_GAIN * (self.heading_ref - self._yaw()),
+                                   -self.HEADING_CLIP, self.HEADING_CLIP))
+            c = (vx, 0.0, wz)
         rec = self.pol.act(self.sim.angvel_b(), self.sim.gravity_b(), c, q, dq, self._wheel_loads())
         self.last_action = rec["applied"].astype(np.float32)
         target = STAND.copy()
         target[:12] = rec["q_target"]
         target[12:] = rec["wheel_target"]
-        if self.kind in F160_TOP:
-            top_h, x_min = F160_TOP[self.kind]
-            top_ok = all(self.sim.data.xpos[bid][2] > top_h + F160_WHEEL_R - 0.05
-                         and self.sim.data.xpos[bid][0] > x_min for bid in self.wheels)
-            if top_ok and self.settle_left == 0:
-                self.top_run += CTRL_DT
-            else:
-                self.top_run = 0.0
-            if self.top_run >= self.TOP_S - 1e-9:
-                self.done = True
         if float(self.sim.gravity_b()[2]) > self.FALL_GZ:
             self.fallen = True
         return target
 
-    def auto_next(self):
-        return "FACTORY_STAND" if self.done else None
-
     def status(self):
-        top = ""
-        if self.kind in F160_TOP:
-            top = " top=%.2f/%.2fs" % (self.top_run, self.TOP_S)
-        return "v453-F160 m160 342/16 kp55/2 wheelkd2 kind=%s axis=%.2f%s" % (self.kind, self.axis, top)
+        return "v453-F160 m160 342/16 kp55/2 wheelkd2 [合一模型·上楼/直行] settle_left=%d hdg=%s" % (
+            self.settle_left, "on" if self.heading_hold else "off")
 
 
 class FSM:
@@ -1778,23 +1754,8 @@ class FSM:
     FLIP_REST_UP = 0.90       # upright to launch a flip
     FLIP_SETTLE_S = 0.20      # FACTORY_STAND hold before launching the flip
     FLIP_QUEUE_MAX = 5        # queued consecutive flip requests
-    # stair approach alignment + auto-climb (2026-12-16, from the 11:43 GUI log):
-    # the up-stair policy falls when entering with >~8 deg yaw error or with lateral
-    # offset near the 1.2 m-wide lab stairs, and a small wz command while climbing
-    # (even 0.06 rad/s) veers it off; slowing/reversing on the steps stalls it.
-    # So: align yaw + centre laterally on the approach, and once the stair mode is
-    # active keep a steady forward 1.0 m/s straight until the platform.
-    STAIR_VX = 1.0
-    STAIR_ALIGN = True
-    # v453 F160 stair policy integration (2026-12-21).  Auto only on the three
-    # flights validated in the FSM world (lab/wide/long); flightB, flightC and stones
-    # stay v449.
+    # v453 F160 合一模型（按键 v / R3；--no-f160 关闭）。无自动切换/无场景识别。
     F160_ENABLED = True
-    F160_AUTO = True
-    F160_APPROACH_VX = 0.45   # cap v449 approach speed before the F160 handover
-    F160_YAW_TOL = 0.12       # 6.9 deg: F160 takes over once v449 approach aligned
-    F160_LAT_TOL = 0.22       # m lateral error allowed at handover
-    F160_SETTLE_S = 0.30      # plateau dwell before the FS handover (handoff success)
 
     def __init__(self, sim, skills, start="FACTORY_STAND"):
         self.sim = sim
@@ -1820,9 +1781,6 @@ class FSM:
         self.flip_queue = []      # flip requests queued behind the running flip
         self.settle_t = 0.0
         self.stand_arm = False    # O while walking: brake first, then FACTORY_STAND
-        self.stair_locked = False  # auto-climbing the steps (ignore reverse / slow / turn)
-        self.zero_latch = False    # after F160 top -> FACTORY_STAND: wait for stick release
-        self.f160_arm = None       # (kind, axis) after the brake -> FS -> F160 handover is armed
         self.switch(start)
 
     # -- helpers
@@ -1853,42 +1811,25 @@ class FSM:
         * any other state request while a flip is running is ignored (except PASSIVE
           and reset); requesting another state while armed cancels the flip.
         """
-        self.zero_latch = False
-        self.f160_arm = None
-        # v453 F160: while climbing, only PASSIVE (or the manual-mode toggle) is accepted.
-        if self.name == "F160STAIR" and name != "PASSIVE":
-            if name == "F160STAIR":
-                sk = self.skills["F160STAIR"]
-                if getattr(sk, "kind", "manual") == "manual":
-                    self.switch("FACTORY_STAND", blend=1.0)
-                    print("[f160] manual stop -> FACTORY_STAND", flush=True)
-                else:
-                    print("[f160] climbing, ignored toggle", flush=True)
-                return
-            print(f"[f160] active, ignored request {name}", flush=True)
-            return
-        if name == "F160STAIR":
+        # 合一模型切换：v/R3 -> F160（直接切；无场景/自动判断）。v449 由 2/□ 正常进入。
+        if name == "F160WALK":
             if not self.F160_ENABLED:
-                print("[f160] disabled (--no-f160)", flush=True)
+                print("[model] F160 合一模型 disabled (--no-f160)", flush=True)
                 return
-            if self._flip_busy() or self.flip_arm is not None:
-                print(f"[f160] flip busy, ignored {name}", flush=True)
+            if self._flip_busy():
+                print(f"[model] flip busy, ignored {name}", flush=True)
                 return
-            if self.name == "FLATWALK" and self.stair_locked:
-                print("[stair] climbing, ignored request F160STAIR", flush=True)
-                return
-            info = self._stair_info()
-            if info is not None and info[0] in F160_KINDS:
-                kind, axis = info[0], info[2]
-            else:
-                kind, axis = "manual", self._yaw()
-            self.flip_arm = None
-            self.flip_queue.clear()
+            if self.flip_arm is not None or self.flip_queue:
+                self.flip_arm = None
+                self.flip_queue.clear()
+                self.settle_t = 0.0
+                print("[flip] disarmed", flush=True)
             self.stand_arm = False
-            self.skills["F160STAIR"].begin(kind, axis)
-            self.switch("F160STAIR", blend=0.0)
-            print(f"[f160] manual start kind={kind} axis={axis:+.2f}", flush=True)
+            self.switch("F160WALK", blend=0.0)
+            print("[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)", flush=True)
             return
+        if name == "FLATWALK" and self.name == "F160WALK":
+            print("[model] -> v449 合一模型 (342+mem4；平地/转向/倒车/楼梯)", flush=True)
         if name in ("BACKFLIP", "SIDEFLIP"):
             if self.name == "PASSIVE" and not self._flip_busy():
                 print(f"[flip] passive, ignored {name} (getup first)", flush=True)
@@ -1905,10 +1846,10 @@ class FSM:
             self.flip_arm = name
             self.stand_arm = False
             self.settle_t = 0.0
+            if self.name == "F160WALK":
+                # F160 has no stand/brake branch: hand to FACTORY_STAND first, then arm.
+                self.switch("FACTORY_STAND")
             print(f"[flip] arm {name}: brake -> FACTORY_STAND -> flip", flush=True)
-            return
-        if self.name == "FLATWALK" and self.stair_locked and name != "PASSIVE":
-            print(f"[stair] climbing, ignored request {name}", flush=True)
             return
         if self._flip_busy():
             if name == "PASSIVE":
@@ -1958,202 +1899,6 @@ class FSM:
             print(f"[flip] launch {want} (rest v={sp:.2f}, stand {self.FLIP_SETTLE_S:.2f}s)", flush=True)
             self.switch(want)
 
-    # -- stair approach / climb assist -----------------------------------
-    def _yaw(self):
-        w, x, y, z = self.sim.data.qpos[3:7]
-        return float(np.arctan2(2.0 * (w * z + x * y), 1.0 - 2.0 * (y * y + z * z)))
-
-    def _stair_info(self):
-        """Return (kind, phase, axis, lat_err_left, yaw_err) for the nearest stair flight.
-
-        phase: 'approach' (in front of the first step) or 'steps' (on the flight);
-        axis: world heading of the flight (+x for lab / flight B / flight C / wide /
-        long; +y for the old stone steps); lat_err_left: offset of the robot from the
-        flight centreline along its body-left direction.
-        """
-        p = self.sim.base_pos()
-        x = float(p[0]); y = float(p[1]); yaw = self._yaw()
-
-        def wrap(a):
-            return float(np.arctan2(np.sin(a), np.cos(a)))
-
-        def mk(kind, axis, cx, cy, phase):
-            err_left = -(x - cx) * np.sin(axis) + (y - cy) * np.cos(axis)
-            return kind, phase, axis, err_left, wrap(yaw - axis)
-
-        # lab stairs (flight A): steps x 1.0..2.2, platform 2.2..2.6, centre y=-3.0
-        if abs(y + 3.0) <= (0.62 if x <= 0.70 else 0.82):
-            if -1.80 <= x <= 0.70:
-                return mk("lab", 0.0, 0.0, -3.0, "approach")
-            if 0.70 < x <= 2.35:
-                return mk("lab", 0.0, 0.0, -3.0, "steps")
-        # flight B: bumps -10.0..-9.57, steps -9.35..-8.45, platform -8.3..-7.5, centre y=-2.0
-        if abs(y + 2.0) <= (0.68 if x <= -9.60 else 0.90):
-            if -12.20 <= x <= -9.60:
-                return mk("flightB", 0.0, 0.0, -2.0, "approach")
-            if -9.60 < x <= -8.02:
-                return mk("flightB", 0.0, 0.0, -2.0, "steps")
-        # flight C: centre y=-6.2
-        if abs(y + 6.2) <= (0.68 if x <= -9.60 else 0.90):
-            if -12.20 <= x <= -9.60:
-                return mk("flightC", 0.0, 0.0, -6.2, "approach")
-            if -9.60 < x <= -8.02:
-                return mk("flightC", 0.0, 0.0, -6.2, "steps")
-        # old stone steps: 10/20/30 cm, x -4.5..-3.9, ascend +y from y=0.7 to 3.7
-        if abs(x + 4.2) <= (0.58 if y <= 0.45 else 0.80):
-            if -0.90 <= y <= 0.45:
-                return mk("stones", np.pi / 2, -4.2, 0.0, "approach")
-            if 0.45 < y <= 4.55:
-                return mk("stones", np.pi / 2, -4.2, 0.0, "steps")
-        # 2026-12-18 wide-tread stairs: steps x 2.5..6.0, platform 6.0..6.8, centre y=-10.2
-        if abs(y + 10.2) <= (0.95 if x <= 2.5 else 0.98):
-            if 1.00 <= x <= 2.50:
-                return mk("wide", 0.0, 0.0, -10.2, "approach")
-            if 2.50 < x <= 6.00:
-                return mk("wide", 0.0, 0.0, -10.2, "steps")
-        # 2026-12-18 long stairs: steps x -4.2..-1.5, platform -1.5..-0.7, centre y=-5.2
-        if abs(y + 5.2) <= 0.80:
-            if -5.80 <= x <= -4.20:
-                return mk("long", 0.0, 0.0, -5.2, "approach")
-            if -4.20 < x <= -1.50:
-                return mk("long", 0.0, 0.0, -5.2, "steps")
-        return None
-
-    def _stair_context(self):
-        """Backward-compatible 4-tuple view of _stair_info (phase, axis, err, yaw_err)."""
-        info = self._stair_info()
-        return None if info is None else info[1:]
-
-    def _f160_stair_trigger(self, target):
-        """Auto hand FLATWALK -> FACTORY_STAND (brake at rest) -> F160STAIR.
-
-        F160 asks for a standing start (30 zero-command settle cycles), so the handover
-        is: v449 approach/align -> arm -> existing stand_arm brake to rest -> FS ->
-        F160STAIR.  The arm only fires inside the validated approach window
-        [F160_ENTRY_X, first_riser-0.40] when the stick is forward and the robot is
-        aligned/centred; the FS launch re-checks the window and the final pose.
-        """
-        if not (self.F160_ENABLED and self.F160_AUTO):
-            self.f160_arm = None
-            return
-        ux, uy, uz = (float(v) for v in target)
-        fwd = (ux >= 0.20 and abs(uy) <= 0.45 and abs(uz) <= 0.45)
-        if self.name == "FLATWALK":
-            if self.f160_arm is not None or self.stair_locked or not fwd:
-                return
-            info = self._stair_info()
-            if info is None:
-                return
-            kind, phase, axis, err_left, yaw_err = info
-            if kind not in F160_KINDS:
-                return
-            p = self.sim.base_pos()
-            x = float(p[0])
-            top_h, _ = F160_TOP[kind]
-            if float(p[2]) > top_h + 0.30:        # already on the top plateau: never auto-start
-                return
-            entry = F160_ENTRY_X[kind]
-            if not (phase == "approach" and entry <= x <= F160_FIRST_X[kind] - 0.40):
-                return
-            if abs(yaw_err) > self.F160_YAW_TOL or abs(err_left) > self.F160_LAT_TOL:
-                return
-            self.f160_arm = (kind, axis)
-            self.stand_arm = True
-            self.stair_locked = False
-            print("[f160] arm kind=%s x=%+.2f y=%+.2f yaw_err=%+.1fdeg: brake -> FACTORY_STAND -> F160" % (
-                kind, x, float(p[1]), np.degrees(yaw_err)), flush=True)
-            return
-        if self.name == "FACTORY_STAND" and self.f160_arm is not None:
-            if not fwd:
-                self.f160_arm = None
-                return
-            kind, axis = self.f160_arm
-            info = self._stair_info()
-            if info is None or info[0] != kind:
-                self.f160_arm = None
-                return
-            _, phase, axis_i, err_left, yaw_err = info
-            p = self.sim.base_pos()
-            x = float(p[0])
-            sp = float(np.hypot(*np.asarray(self.sim.data.qvel[:2], float)))
-            om = float(np.linalg.norm(self.sim.angvel_b()))
-            if sp > 0.12 or om > 1.0 or float(self.sim.upright()) < 0.90:
-                return                            # wait for rest; FS holds, arm stays
-            if not (F160_ENTRY_X[kind] - 0.15 <= x <= F160_FIRST_X[kind] - 0.15):
-                self.f160_arm = None
-                return
-            if abs(yaw_err) > 0.35 or abs(err_left) > 0.35:
-                self.f160_arm = None
-                return
-            self.f160_arm = None
-            self.skills["F160STAIR"].begin(kind, axis)
-            self.stair_locked = False
-            self.stand_arm = False
-            self.zero_latch = False
-            self.switch("F160STAIR", blend=0.0)
-            print("[f160] auto kind=%s x=%+.2f y=%+.2f yaw_err=%+.1fdeg -> F160STAIR" % (
-                kind, x, float(p[1]), np.degrees(yaw_err)), flush=True)
-
-    def _stair_assist(self, target):
-        """Align the robot in front of a flight; once on the steps drive straight.
-
-        * approach: steer yaw -> flight axis, centre laterally, slow down while the
-          yaw error is still large; user forward stick is required (vx >= 0.2) and
-          intentional turns/strafes (|wz| > 0.45, |vy| > 0.45) disable the assist;
-        * steps (stair mode active or just entered): forward >= STAIR_VX, no wz,
-          gentle lateral centring -> no reverse-off-the-step, no turn-off-the-side,
-          no stall from releasing the stick; user can still go faster (up to 1.2).
-        * 2026-12-21: lab/flightB are handed to F160STAIR at the entry window when
-          enabled; wide/long only get the approach alignment (v449 is not validated
-          on them) and are handed to F160 there.  When F160 is enabled the approach
-          speed is capped at F160_APPROACH_VX so the handover starts from <=0.45 m/s.
-        """
-        if not self.STAIR_ALIGN or self.name != "FLATWALK":
-            self.stair_locked = False
-            return target
-        out = np.asarray(target, float).copy()
-        info = self._stair_info()
-        if info is None:
-            self.stair_locked = False
-            return out
-        kind, phase, axis, err_left, yaw_err = info
-        sk = self.skills["FLATWALK"]
-        m0 = float(getattr(sk, "memory", np.zeros(4))[0])
-        ux, uy, uz = out
-        f160_kind = kind in F160_KINDS
-        if kind in ("wide", "long"):
-            # new stairs: v449 is NOT auto-climbing here; only align/centre/slow on
-            # the approach while F160 auto is on (F160 itself takes over at entry).
-            self.stair_locked = False
-            if (self.F160_ENABLED and phase == "approach" and ux >= 0.20
-                    and abs(uz) <= 0.45 and abs(uy) <= 0.45 and abs(yaw_err) <= 0.55):
-                out[0] = min(ux, self.F160_APPROACH_VX) if abs(yaw_err) <= 0.12 else min(ux, 0.12)
-                out[1] = float(np.clip(-1.8 * err_left, -0.40, 0.40))
-                out[2] = float(np.clip(-2.6 * yaw_err, -0.60, 0.60))
-            return out
-        if phase == "steps" and (m0 > 0.0 or self.stair_locked):
-            # on the steps: steady forward, no turn, gentle centring; never reverse
-            self.stair_locked = True
-            out[0] = max(ux, self.STAIR_VX)
-            out[1] = float(np.clip(-1.2 * err_left, -0.15, 0.15))
-            out[2] = 0.0
-        elif (phase == "approach" or (phase == "steps" and not self.stair_locked)) and m0 <= 0.0:
-            # in front of the first step: align & centre; creep/rotate when the yaw
-            # error is large (covers starts only 10-25 cm before the step)
-            self.stair_locked = False
-            if (ux >= 0.20 and abs(uz) <= 0.45 and abs(uy) <= 0.45
-                    and abs(yaw_err) <= 0.55):
-                out[0] = ux if abs(yaw_err) <= 0.12 else min(ux, 0.12)
-                out[1] = float(np.clip(-1.8 * err_left, -0.40, 0.40))
-                out[2] = float(np.clip(-2.6 * yaw_err, -0.60, 0.60))
-                if (f160_kind and self.F160_ENABLED
-                        and float(self.sim.base_pos()[0]) <= F160_FIRST_X[kind] - 0.40):
-                    # handover window only; closer starts stay full-speed legacy v449
-                    out[0] = min(out[0], self.F160_APPROACH_VX)
-        else:
-            self.stair_locked = self.stair_locked and phase == "steps"
-        return out
-
     def _stand_arm_step(self):
         if self.name != "FLATWALK":
             self.stand_arm = False
@@ -2177,13 +1922,17 @@ class FSM:
         if blend is None:
             # the flip must reach 55/2 immediately: a gain ramp here happens exactly
             # during the launch phase and the legs are too soft to jump
-            blend = (0.0 if (name in ("BACKFLIP", "SIDEFLIP") or name.startswith("STUNT"))
+            blend = (0.0 if (name in ("BACKFLIP", "SIDEFLIP", "F160WALK") or name.startswith("STUNT"))
                      else 3.0 if name == "FACTORY_STAND"
                      else 1.5 if name in ("FLATWALK", "BIPED_LAND") else 0.8)
         sk = self.skills[name]
         # the trick tapes and the backflip reference all start from the official
         # stand pose: normalise the legs so the first frame does not yank them
-        if name in ("FLATWALK", "TRICKS", "BACKFLIP", "SIDEFLIP"):
+        if (name in ("FLATWALK", "TRICKS", "BACKFLIP", "SIDEFLIP")
+                and self.name not in ("FLATWALK", "F160WALK")):
+            # entering a pose-based state from stand/other: normalise legs.
+            # Model switch between the two walking models (v449 <-> F160) must NOT
+            # teleport the legs in mid-stride (direct key switching).
             self._reset_legs_to_stand()
         self.kp_from = np.asarray(self.kp_cur, float).copy()
         self.kd_from = np.asarray(self.kd_cur, float).copy()
@@ -2228,6 +1977,13 @@ class FSM:
 
     def shape(self, target):
         target = np.asarray(target, float).copy()
+        if self.name == "F160WALK":
+            # F160 model consumes the raw stick itself (only forward vx is mapped);
+            # no v449 command shaper / no heading-assist graph wrapper here.
+            self.cmd = np.array([np.clip(target[0], -0.8, 1.2),
+                                 np.clip(target[1], -0.6, 0.6),
+                                 np.clip(target[2], -1.2, 1.2)], float)
+            return self.cmd
         sk_flat = self.skills.get("FLATWALK")
         if ((self.name == "FLATWALK" or self.name == "FACTORY_STAND")
                 and getattr(sk_flat, "OWN_SHAPER", False)):
@@ -2256,22 +2012,16 @@ class FSM:
     def step(self, target_cmd):
         self.state_t += CTRL_DT
         self.getup_cool = max(0.0, self.getup_cool - CTRL_DT)
-        if self.zero_latch:
-            # after F160 top -> FACTORY_STAND: hold until the stick is released
-            if float(np.abs(target_cmd).max()) < 0.02:
-                self.zero_latch = False
-            else:
-                target_cmd = np.zeros(3)
-        if self.name != "F160STAIR":
-            self._f160_stair_trigger(target_cmd)
-        target_cmd = self._stair_assist(target_cmd)
+        # NOTE (2026-12-21): the state machine does NOT read scene/stair geometry or
+        # world position; stick -> model / keys -> model.  No approach assist, no
+        # auto terrain/stair recognition, no auto top/platform detection.
         cmd = self.shape(target_cmd)
         # flip arming: brake to rest, sit in FACTORY_STAND, then launch
         if self.flip_arm is not None:
-            cmd = self.shape(self._stair_assist(np.zeros(3)))
+            cmd = self.shape(np.zeros(3))
             self._flip_arm_step()
         elif self.stand_arm:
-            cmd = self.shape(self._stair_assist(np.zeros(3)))
+            cmd = self.shape(np.zeros(3))
             self._stand_arm_step()
         # a pending policy only starts once a non-zero command arrives
         if self.pending and self.state_t >= 1.5:
@@ -2289,7 +2039,7 @@ class FSM:
         # fall guard
         _guard_exempt = (self.name in ("PASSIVE", "GETUP", "BACKFLIP", "SIDEFLIP", "SPIN")
                          or self.name.startswith("STUNT"))
-        _tilt_stop = ((self.name == "FLATWALK" or self.name == "F160STAIR")
+        _tilt_stop = ((self.name == "FLATWALK" or self.name == "F160WALK")
                       and (float(self.sim.upright()) < 0.53
                            or getattr(sk, "fallen", False)))
         if _tilt_stop:
@@ -2298,8 +2048,6 @@ class FSM:
             self.flip_queue.clear()
             self.settle_t = 0.0
             self.stand_arm = False
-            self.stair_locked = False
-            self.f160_arm = None
             print("[guard] tilt stop -> PASSIVE", flush=True)
             self.switch("PASSIVE", blend=0.0)
             out = self.skills[self.name].step(cmd)
@@ -2314,8 +2062,6 @@ class FSM:
                 self.flip_queue.clear()
                 self.settle_t = 0.0
                 self.stand_arm = False
-                self.stair_locked = False
-                self.f160_arm = None
                 print("[guard] fall detected -> PASSIVE", flush=True)
                 self.switch("PASSIVE", blend=0.0)
                 out = self.skills[self.name].step(cmd)
@@ -2342,13 +2088,7 @@ class FSM:
         elif _hold_zero:
             self.zero_t = 0.0
         if nxt:
-            if self.name == "F160STAIR" and nxt == "FACTORY_STAND":
-                self.zero_latch = True
-                self.f160_arm = None
-                print("[f160] top -> FACTORY_STAND (hold until stick release)", flush=True)
-                self.switch(nxt, blend=0.0)
-            else:
-                self.switch(nxt)
+            self.switch(nxt)
             if nxt == "FACTORY_STAND" and self.flip_queue:
                 self.flip_arm = self.flip_queue.pop(0)
                 self.settle_t = 0.0
@@ -2507,7 +2247,9 @@ def build(args):
         "FACTORY_STAND": FactoryStand(sim, cfg),
         "GETUP": mk(GetUp, "getup"),
         "FLATWALK": _flat,
-        "F160STAIR": F160Stair(sim, dict(cfg, f160_policy_path=str(root / "policies" / "f160_v453" / "policy.onnx"))),
+        "F160WALK": F160Walk(sim, dict(
+            cfg, f160_policy_path=str(root / "policies" / "f160_v453" / "policy.onnx"),
+            f160_heading_hold=not getattr(args, "no_f160_heading_hold", False))),
         "FLATWALK_OLD": mk(FlatWalk, "flatstep"),
         "TRICKS": Tricks(sim, cfg),
         "BACKFLIP": mk(Backflip, "backflip"),
@@ -2545,7 +2287,7 @@ class Gamepad:
       Cross (X)    : stop (zero command)      Circle (O)  : FACTORY_STAND
       Triangle     : GETUP                    Square ([]) : FLATWALK
       L1           : SIDEFLIP (侧空翻)         R1          : BACKFLIP (后空翻)
-      R3           : v453 F160 上楼（手动进入/离开）
+      R3           : 合一模型 F160（直行/上楼；8/O 站定，2/□ 切回 v449）
       D-pad        : up=jump down=sit left=twist right=shake
       Select       : PASSIVE (motion off)     Start       : reset (R)
       PS           : stop
@@ -2563,7 +2305,7 @@ class Gamepad:
         "cross": "stop", "circle": "stand", "triangle": "getup",
         "square": "walk", "l1": "sideflip", "r1": "backflip",
         "select": "passive", "start": "reset", "ps": "stop",
-        "r3": "f160stair",
+        "r3": "f160walk",
     }
     DPAD_ACTION = {(0, -1): "jump", (0, 1): "sit", (-1, 0): "twist", (1, 0): "shake"}
     AX_X, AX_Y, AX_Z, AX_RX, AX_RY, AX_RZ = 0, 1, 2, 3, 4, 5
@@ -2791,12 +2533,10 @@ def main():
                     help="print raw gamepad events")
     ap.add_argument("--gamepad-test", type=float, default=0.0, metavar="SECS",
                     help="only monitor the gamepad for SECS seconds (no MuJoCo) and exit")
-    ap.add_argument("--no-stair-assist", action="store_true",
-                    help="disable the stair approach alignment / auto-climb assist (FSM-level; default on); also disables F160 auto")
     ap.add_argument("--no-f160", action="store_true",
-                    help="disable the v453 F160 up-stairs policy (auto + manual): legacy v449 stairs only")
-    ap.add_argument("--no-f160-auto", action="store_true",
-                    help="keep F160 available via v/R3 but do not auto-engage on lab/flightB/wide/long")
+                    help="disable the v453 F160 unified model (key v / R3 ignored): models = v449 only")
+    ap.add_argument("--no-f160-heading-hold", action="store_true",
+                    help="disable the F160 model's body-yaw heading hold (default: hold the entry yaw via IMU yaw)")
     ap.add_argument("--no-input-filter", action="store_true",
                     help="disable the high-speed gamepad stick-noise filter (|vx|>=0.6: ignore |vy|<0.2 / |wz|<0.12)")
     ap.add_argument("--cmd", default="0,0,0")
@@ -2822,14 +2562,8 @@ def main():
 
     sim, skills = build(args)
     fsm = FSM(sim, skills, "FACTORY_STAND")
-    if getattr(args, "no_stair_assist", False):
-        fsm.STAIR_ALIGN = False
-        fsm.F160_AUTO = False
     if getattr(args, "no_f160", False):
         fsm.F160_ENABLED = False
-        fsm.F160_AUTO = False
-    if getattr(args, "no_f160_auto", False):
-        fsm.F160_AUTO = False
     cmd = np.array([float(x) for x in args.cmd.split(",")])
     log = MotionLog(args.log, sim) if args.log else None
 
@@ -2905,7 +2639,7 @@ def main():
         elif ch in ("w", "s", "a", "d", "q", "e"):
             # full key = v398 capability: vx +1.2 / -0.8, vy +-0.4, wz +-0.8;
             # axes combine (press keys together -> vx+vy+wz command vector)
-            if fsm.name in ("FACTORY_STAND", "F160STAIR"):
+            if fsm.name == "FACTORY_STAND":
                 req["state"] = "FLATWALK"
             if ch == "w":
                 v["vx"] = 1.2
@@ -2921,7 +2655,7 @@ def main():
                 v["wz"] = -0.8
             last_move[0] = time.time()
         elif ch == "v":
-            req["state"] = "F160STAIR"
+            req["state"] = "F160WALK"
         elif ch == "r":
             req["reset"] = True
         elif ch == "c":
@@ -2996,7 +2730,7 @@ def main():
         return w
 
     win = make_viewer()
-    print("[keys] 8=stand 1=getup 2=walk(v449) v=F160上楼 3=sit 4=shake 5=twist 9=jump "
+    print("[keys] 8=stand 1=getup 2=合一模型v449 v=合一模型F160(直行/上楼；8停) 3=sit 4=shake 5=twist 9=jump "
           "6=backflip t=spin f=sideflip j=jump k=back360 l=left360 b=back450 n=front450 m=front450d g=stand2handstand h=handstand2stand o=hjump u=hjump2 p=l360dr 0=passive "
           "W/S=vx+1.2/-0.8 A/D=vy±0.4 Q/E=wz±0.8 (可组合,按 v398 能力满量程) space=stop R=reset  + 手柄DualSense(自动识别: 左摇杆走[满=+1.2/-0.8]/右摇杆转[满=±0.8]/L2慢速×0.4/X停/O站/△起身/□走/L1侧空翻/R1后空翻/方向键小动作)  鼠标左键拖动=旋转视角", flush=True)
     if sys.stdin.isatty():
@@ -3008,7 +2742,7 @@ def main():
     except Exception:
         pass
     try:
-        print(f"[f160] {skills['F160STAIR'].status()} enabled={fsm.F160_ENABLED} auto={fsm.F160_AUTO}", flush=True)
+        print(f"[f160] {skills['F160WALK'].status()} enabled={fsm.F160_ENABLED}", flush=True)
     except Exception:
         pass
     try:
@@ -3031,16 +2765,13 @@ def main():
                         req["state"] = {"stand": "FACTORY_STAND", "getup": "GETUP",
                                         "walk": "FLATWALK", "spin": "SPIN",
                                         "backflip": "BACKFLIP", "sideflip": "SIDEFLIP",
-                                        "passive": "PASSIVE", "f160stair": "F160STAIR"}.get(act)
+                                        "passive": "PASSIVE", "f160walk": "F160WALK"}.get(act)
             if req["reset"]:
                 req["reset"] = False
                 fsm.flip_arm = None
                 fsm.flip_queue.clear()
                 fsm.settle_t = 0.0
                 fsm.stand_arm = False
-                fsm.stair_locked = False
-                fsm.zero_latch = False
-                fsm.f160_arm = None
                 fsm.sim.reset()
                 fsm.switch("FACTORY_STAND", _direct=True)
                 print("[key] reset -> FACTORY_STAND", flush=True)

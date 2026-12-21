@@ -1,0 +1,53 @@
+=== A) FLAT tracking (terrain origin, 4 s/cmd, tail 1.5 s) ===
+y22       auto(s=0)    cmd=(0.4, 0, 0)        v=(+0.399,+0.020,+0.011) err=(0.001,0.020,0.011) up_min=0.992 PASS
+y22       auto(s=0)    cmd=(0, 0.2, 0)        v=(-0.003,+0.178,-0.031) err=(0.003,0.022,0.031) up_min=1.000 PASS
+y22       auto(s=0)    cmd=(0, 0, 0.4)        v=(+0.023,-0.049,+0.325) err=(0.023,0.049,0.075) up_min=1.000 PASS
+y22       auto(s=0)    cmd=(0.4, 0.2, 0.4)    v=(+0.424,+0.221,+0.381) err=(0.024,0.021,0.019) up_min=1.000 PASS
+y22       auto(s=0)    cmd=(0.4, -0.2, -0.4)  v=(+0.433,-0.169,-0.403) err=(0.033,0.031,0.003) up_min=1.000 PASS
+y22       auto(s=0)    cmd=(0, 0, 0)          v=(+0.000,-0.000,-0.000) err=(0.000,0.000,0.000) up_min=1.000 PASS
+  -> auto(s=0): 6/6 pass
+y22       s=-145 fb    cmd=(0.4, 0, 0)        v=(+0.399,+0.020,+0.011) err=(0.001,0.020,0.011) up_min=0.992 PASS
+y22       s=-145 fb    cmd=(0, 0.2, 0)        v=(-0.003,+0.178,-0.031) err=(0.003,0.022,0.031) up_min=1.000 PASS
+y22       s=-145 fb    cmd=(0, 0, 0.4)        v=(+0.023,-0.049,+0.325) err=(0.023,0.049,0.075) up_min=1.000 PASS
+y22       s=-145 fb    cmd=(0.4, 0.2, 0.4)    v=(+0.424,+0.221,+0.381) err=(0.024,0.021,0.019) up_min=1.000 PASS
+y22       s=-145 fb    cmd=(0.4, -0.2, -0.4)  v=(+0.433,-0.169,-0.403) err=(0.033,0.031,0.003) up_min=1.000 PASS
+y22       s=-145 fb    cmd=(0, 0, 0)          v=(+0.000,-0.000,-0.000) err=(0.000,0.000,0.000) up_min=1.000 PASS
+  -> s=-145 fb: 6/6 pass
+y22       s=-145 nofb  cmd=(0.4, 0, 0)        v=(+0.399,+0.020,+0.011) err=(0.001,0.020,0.011) up_min=0.992 PASS
+y22       s=-145 nofb  cmd=(0, 0.2, 0)        v=(-0.003,+0.178,-0.031) err=(0.003,0.022,0.031) up_min=1.000 PASS
+y22       s=-145 nofb  cmd=(0, 0, 0.4)        v=(+0.023,-0.049,+0.325) err=(0.023,0.049,0.075) up_min=1.000 PASS
+y22       s=-145 nofb  cmd=(0.4, 0.2, 0.4)    v=(+0.424,+0.221,+0.381) err=(0.024,0.021,0.019) up_min=1.000 PASS
+y22       s=-145 nofb  cmd=(0.4, -0.2, -0.4)  v=(+0.433,-0.169,-0.403) err=(0.033,0.031,0.003) up_min=1.000 PASS
+y22       s=-145 nofb  cmd=(0, 0, 0)          v=(+0.000,-0.000,-0.000) err=(0.000,0.000,0.000) up_min=1.000 PASS
+  -> s=-145 nofb: 6/6 pass
+y21       y21          cmd=(0.4, 0, 0)        v=(+0.399,+0.020,+0.011) err=(0.001,0.020,0.011) up_min=0.992 PASS
+y21       y21          cmd=(0, 0.2, 0)        v=(-0.003,+0.178,-0.031) err=(0.003,0.022,0.031) up_min=1.000 PASS
+y21       y21          cmd=(0, 0, 0.4)        v=(+0.023,-0.049,+0.325) err=(0.023,0.049,0.075) up_min=1.000 PASS
+y21       y21          cmd=(0.4, 0.2, 0.4)    v=(+0.424,+0.221,+0.381) err=(0.024,0.021,0.019) up_min=1.000 PASS
+y21       y21          cmd=(0.4, -0.2, -0.4)  v=(+0.433,-0.169,-0.403) err=(0.033,0.031,0.003) up_min=1.000 PASS
+y21       y21          cmd=(0, 0, 0)          v=(+0.000,-0.000,-0.000) err=(0.000,0.000,0.000) up_min=1.000 PASS
+  -> y21: 6/6 pass
+=== B) LAB STAIRS: auto from teleport (0.55,-3.0), vx=0.4, 16 s ===
+auto: z_max=1.016 up_min=0.914 end=(7.24,-3.62,0.45) state=FLATWALK mode=flat
+manual slope : z_max=1.016 up_min=0.914 end=(6.42,-3.52,0.45) FLATWALK
+manual stairs: z_max=1.016 up_min=0.914 end=(6.42,-3.52,0.45) FLATWALK
+manual flat  : z_max=1.016 up_min=0.914 end=(6.42,-3.52,0.45) FLATWALK
+=== C) LAB RAMP descent from platform (x=2.35), auto=>slope, 6 s ===
+fb=1 cmd=(0.4, 0, 0)      n_ramp=195 v=(+0.491,+0.014,-0.192) err=(0.091,0.014,0.192) up_min=0.989 end=(4.68,-3.57,0.58)
+[guard] tilt stop -> PASSIVE
+fb=1 cmd=(0.4, 0.2, 0.3)  n_ramp= 83 v=(+0.809,+0.452,+0.450) err=(0.409,0.252,0.150) up_min=-1.000 end=(2.42,-1.35,0.31)
+[guard] tilt stop -> PASSIVE
+fb=1 cmd=(0.4, -0.2, -0.3) n_ramp= 76 v=(+0.774,-0.476,-0.272) err=(0.374,0.276,0.028) up_min=-0.998 end=(3.16,-4.03,0.18)
+fb=0 cmd=(0.4, 0, 0)      n_ramp=195 v=(+0.491,+0.014,-0.192) err=(0.091,0.014,0.192) up_min=0.989 end=(4.68,-3.57,0.58)
+[guard] tilt stop -> PASSIVE
+fb=0 cmd=(0.4, 0.2, 0.3)  n_ramp= 83 v=(+0.809,+0.452,+0.450) err=(0.409,0.252,0.150) up_min=-1.000 end=(2.42,-1.35,0.31)
+[guard] tilt stop -> PASSIVE
+fb=0 cmd=(0.4, -0.2, -0.3) n_ramp= 76 v=(+0.774,-0.476,-0.272) err=(0.374,0.276,0.028) up_min=-0.998 end=(3.16,-4.03,0.18)
+=== D) release/hold ===
+[guard] fall detected -> PASSIVE
+mid-stairs release 2.5s: pos=[ 0.9  -3.77  0.15] up=-0.508 up_min=-0.878 state=PASSIVE mode=flat
+resume W 10s: pos=[ 0.34 -3.72  0.18] up_min=-0.999 state=GETUP mode=flat
+ramp release 3s: pos=[ 2.5  -3.19  1.04] up=0.999 up_min=0.999 state=FACTORY_STAND mode=flat
+reverse S 3s: pos=[-0.26 -3.01  0.45] up_min=1.000 state=FLATWALK mode=flat
+=== E) terrain slope box crossing: (2.9,0) W 8 s (auto=flat) ===
+slope box: z_max=0.505 up_min=0.978 end=(6.48,1.25,0.47) state=FLATWALK

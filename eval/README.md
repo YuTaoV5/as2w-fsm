@@ -13,3 +13,5 @@
 - `world_wide_long_stairs_20261218/`：2026-12-18 新场景（宽踏面楼梯 y=-10.2 + 长楼梯 y=-5.2）验证：精确 AABB/探针（P3 专家独立，未接入）、`test_flip_chain`（17 OK+1 故意 PASSIVE）、`test_stair_assist`（53 OK/0 FAIL）、`verify_v441`（与基线一致）、P3 新场景 GUI 日志
 - `p3_stair_20261217/`：P3 楼梯专家交付包（U11a m40/U10a m120）存档说明（未接入 FSM，用户 2026-12-18"先不替换"）；权重在 `policies/p3_stair_*`，文档在 `docs/p3-stair-handoff-20261217/`
 - `f160_stair_20261221/`：2026-12-21 v453 F160 上楼策略在 FSM MuJoCo 的测试与接入证据：golden 120 帧误差 0；`test_f160_stair` 22 OK/0 FAIL（lab/wide/long 自动→停顶 FS、flightB/flightC/stones/flat legacy、manual、latch）；`test_stair_assist` F160 53 OK/0 FAIL / legacy 53 OK/0 FAIL；`verify_v441`（lab 停顶 FS x=2.29）；flip 链 17 OK+1；probe 直驱（lab/wide/long 到顶，flightB yaw±10 0/2，flightC 0/2）；P3 GUI 日志
+- `unified_models_20261221/`：2026-12-21 晚 — **删除全部场景/几何自动逻辑**（无 approach 对正/居中、自动识别/接管/停顶）+ F160 作为第二个「合一模型」按键切换（`2`=v449、`v`=F160）证据：`test_unified_models` 21 OK/0 FAIL（含静态审计）、F160 手动平/梯/切换探针、v449 原始楼梯、flightC 起点敏感诊断、verify_v441_raw/y22/v398、flip 链、P3 GUI 日志
+- `f160_stair_20261221/`：**历史/已被取代** — 当日早先的 F160 approach 自动接管实验（代码/测试已删除）；保留作历史，现行见 `unified_models_20261221/`

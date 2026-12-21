@@ -1,0 +1,23 @@
+=== direct F160 flightC, x0 sweep (vx=0.45) ===
+direct flightC x0=-10.80                     pre_fs=0 end=(-7.44,-5.93,0.72) up_min=0.90 xmax=-7.44 TOP=True t=7.82
+direct flightC x0=-10.65                     pre_fs=0 end=(-8.60,-6.83,0.61) up_min=0.76 xmax=-8.39 TOP=False t=None
+direct flightC x0=-10.50                     pre_fs=0 end=(-7.12,-6.29,0.68) up_min=0.90 xmax=-7.12 TOP=True t=6.92
+direct flightC x0=-10.35                     pre_fs=0 end=(-6.92,-5.77,0.65) up_min=0.89 xmax=-6.92 TOP=True t=6.96
+direct flightC x0=-10.20                     pre_fs=0 end=(-6.92,-6.48,0.65) up_min=0.89 xmax=-6.92 TOP=True t=6.52
+direct flightC x0=-10.00                     pre_fs=0 end=(-8.96,-6.69,0.49) up_min=0.44 xmax=-8.41 TOP=False t=None
+direct flightC x0=-9.90                      pre_fs=0 end=(-7.45,-5.67,0.72) up_min=0.90 xmax=-7.45 TOP=True t=7.94
+=== pre FS stand 25 steps then F160 ===
+direct flightC x0=-10.50                     pre_fs=25 end=(-7.02,-6.08,0.66) up_min=0.90 xmax=-7.02 TOP=True t=7.02
+direct flightC x0=-10.35                     pre_fs=25 end=(-7.18,-6.34,0.69) up_min=0.92 xmax=-7.18 TOP=True t=7.36
+direct flightC x0=-10.20                     pre_fs=25 end=(-6.62,-5.80,0.60) up_min=0.90 xmax=-6.62 TOP=True t=6.22
+=== FSM flightC x0 sweep (request F160, W, 7.2s) ===
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+FSM flightC x0=-10.65 end=(-8.54,-6.40,0.62) up_min=0.91 state=F160WALK
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+FSM flightC x0=-10.50 end=(-8.40,-6.76,0.55) up_min=0.89 state=F160WALK
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+[guard] tilt stop -> PASSIVE
+FSM flightC x0=-10.35 end=(-8.56,-6.08,0.68) up_min=0.46 state=PASSIVE
+[model] -> F160 合一模型 (v453 F160；前推直行/上楼；8=站定 2=v449)
+[guard] tilt stop -> PASSIVE
+FSM flightC x0=-10.20 end=(-8.60,-6.19,0.67) up_min=0.39 state=PASSIVE
