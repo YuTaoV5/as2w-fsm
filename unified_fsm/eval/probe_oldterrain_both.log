@@ -1,0 +1,67 @@
+=== plant === dt=0.00500 integ=3 cone=1 impr=10.0
+mass=27.512 robot_bodies=17 ngeom=285 nbody=25
+terrain bodies: ['lab_stairs', 'stair_flights', 'wide_stair', 'long_stair', 'cones', 'gravel', 'bounds']
+loads @flat: [659.0, 659.8, 553.0, 554.0] sum=2425.7 N
+loads @lab: [659.0, 659.8, 553.0, 554.0] sum=2425.7 N
+=== v449 on legacy terrain (F160 plant) ===
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+v449 flat     cmd=(+0.60,+0.00,+0.00) 3.0s -> end=(+6.53,-7.95,0.45) dx=+1.73 dy=+0.05 dyaw=+0.02 vx=+0.61 vy=-0.00 | up_min=1.00 up_end=1.00 state=FLATWALK
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+v449 flat     cmd=(+1.20,+0.00,+0.00) 3.0s -> end=(+7.62,-7.96,0.45) dx=+2.82 dy=+0.04 dyaw=-0.00 vx=+1.00 vy=-0.00 | up_min=1.00 up_end=1.00 state=FLATWALK
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+v449 flat     cmd=(+0.00,+0.00,+0.00) 2.0s -> end=(+4.80,-7.99,0.46) dx=+0.00 dy=+0.01 dyaw=+0.03 vx=-0.00 vy=-0.00 | up_min=1.00 up_end=1.00 state=FLATWALK
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+v449 flat     cmd=(-0.40,+0.00,+0.00) 3.0s -> end=(+3.79,-8.04,0.45) dx=-1.01 dy=-0.04 dyaw=+0.05 vx=-0.36 vy=-0.00 | up_min=1.00 up_end=1.00 state=FLATWALK
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+v449 flat     cmd=(+0.00,+0.30,+0.00) 3.0s -> end=(+4.81,-7.18,0.46) dx=+0.01 dy=+0.82 dyaw=+0.00 vx=+0.01 vy=+0.30 | up_min=1.00 up_end=1.00 state=FLATWALK
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+v449 flat     cmd=(+0.00,+0.00,+0.50) 3.0s -> end=(+4.84,-7.98,0.45) dx=+0.04 dy=+0.02 dyaw=+1.39 vx=-0.01 vy=-0.04 | up_min=1.00 up_end=1.00 state=FLATWALK
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+v449 flat     cmd=(+0.80,+0.00,+0.40) 3.0s -> end=(+6.40,-6.79,0.46) dx=+1.60 dy=+1.21 dyaw=+1.20 vx=+0.75 vy=+0.03 | up_min=1.00 up_end=1.00 state=FLATWALK
+--- zero hold after walking: walk 1.5s then zero 2.5s ---
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+zero hold: x moved in 2.5s = +0.128 m | state=FLATWALK up=1.00
+--- spawn forward over sand (6s, 0.6) / reverse onto mud (4s, -0.6) ---
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+v449 spawn    cmd=(+0.60,+0.00,+0.00) 6.0s -> end=(+3.28,-0.03,0.49) dx=+3.28 dy=-0.03 dyaw=-0.04 vx=+0.62 vy=-0.00 | up_min=1.00 up_end=1.00 state=FLATWALK
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+v449 spawn    cmd=(-0.60,+0.00,+0.00) 4.0s -> end=(-1.58,-0.08,0.47) dx=-1.58 dy=-0.08 dyaw=+0.06 vx=-0.04 vy=+0.01 | up_min=1.00 up_end=1.00 state=FLATWALK
+--- stairs: v449 raw W=1.2, 10-12 s (no assist) ---
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+v449 lab      cmd=(+1.20,+0.00,+0.00) 12.0s -> end=(+7.70,-3.52,0.46) dx=+8.00 dy=-0.52 dyaw=-0.12 vx=+1.01 vy=-0.00 | up_min=0.87 up_end=1.00 state=FLATWALK
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+v449 wide     cmd=(+1.20,+0.00,+0.00) 13.0s -> end=(+9.72,-10.24,0.48) dx=+8.22 dy=-0.04 dyaw=+0.03 vx=+0.99 vy=-0.14 | up_min=0.95 up_end=1.00 state=FLATWALK
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+v449 long     cmd=(+1.20,+0.00,+0.00) 11.0s -> end=(+3.56,-5.24,0.42) dx=+8.76 dy=-0.04 dyaw=-0.18 vx=+0.79 vy=+0.01 | up_min=0.92 up_end=0.98 state=FLATWALK
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+v449 flightB  cmd=(+1.20,+0.00,+0.00) 12.0s -> end=(-9.32,-1.79,0.21) dx=+1.03 dy=+0.21 dyaw=+0.61 vx=-0.00 vy=-0.00 | up_min=0.32 up_end=0.97 state=PASSIVE
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+v449 flightC  cmd=(+1.20,+0.00,+0.00) 12.0s -> end=(-1.85,-7.09,0.46) dx=+8.50 dy=-0.89 dyaw=-0.20 vx=+0.99 vy=+0.00 | up_min=0.98 up_end=1.00 state=FLATWALK
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+v449 stones   cmd=(+1.20,+0.00,+0.00) 8.0s -> end=(-4.15,+4.73,0.53) dx=+0.05 dy=+4.73 dyaw=-0.03 vx=+0.94 vy=-0.03 | up_min=0.98 up_end=1.00 state=FLATWALK
+--- v449 descending: lab start on top platform facing -x (x=2.4,y=-3,yaw=180) ---
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+v449 lab      cmd=(+1.20,+0.00,+0.00) 4.0s -> end=(+6.30,-2.92,0.46) dx=+3.90 dy=+0.08 dyaw=-0.03 vx=+1.01 vy=+0.00 | up_min=0.99 up_end=1.00 state=FLATWALK
+=== F160 on legacy terrain (F160 plant; contact_scan override) ===
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+F160 lab      yaw +0 -> top_t=4.44 fall=None xmax=+5.43 zmax=1.02 up_min=0.89 end=(+5.43,-2.93,0.46) state=F160WALK
+[lane] lab start=(-0.30,-3.00) yaw=+10.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+F160 lab      yaw+10 -> top_t=5.38 fall=None xmax=+4.71 zmax=1.02 up_min=0.86 end=(+4.71,-3.09,0.61) state=F160WALK
+[lane] lab start=(-0.30,-3.00) yaw=-10.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+F160 lab      yaw-10 -> top_t=4.54 fall=9.98 xmax=+5.33 zmax=1.02 up_min=0.44 end=(+5.33,-3.73,0.41) state=PASSIVE
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+F160 wide     yaw +0 -> top_t=8.58 fall=None xmax=+6.36 zmax=1.22 up_min=0.91 end=(+6.36,-9.94,1.22) state=F160WALK
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+F160 long     yaw +0 -> top_t=5.84 fall=None xmax=+0.18 zmax=1.77 up_min=0.87 end=(+0.14,-4.72,1.34) state=F160WALK
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+F160 flightB  yaw +0 -> top_t=None fall=6.18 xmax=-8.25 zmax=0.62 up_min=0.41 end=(-8.25,-0.95,0.46) state=PASSIVE
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+F160 flightC  yaw +0 -> top_t=8.68 fall=None xmax=-7.26 zmax=0.74 up_min=0.92 end=(-7.26,-5.62,0.70) state=F160WALK
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+F160 stones   yaw +0 -> top_t=None fall=8.36 xmax=-4.20 zmax=0.72 up_min=0.45 end=(-4.70,+3.91,0.46) state=PASSIVE

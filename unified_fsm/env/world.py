@@ -1,75 +1,82 @@
-"""F160-native world for the new unified-model FSM (independent of the old FSM world).
+"""F160-native world with the LEGACY FSM terrain (`flat/as2w_scene.xml`, copied to env/legacy/).
 
-Built from the F160 delivery `sim/robot.xml` + `sim/meshes/` with the *same* scene rules as
-`harness_mj.scene_stairs_up`: floor & every box have friction 1.0 / solref 0.007 / contype 1 /
-conaffinity 1 and all terrain geoms live in the **world body 0** (so the F160 harness
-`contact_scan()` wheel-vs-world loads work unchanged); robot foot geoms get mu=1.0,
-solref 0.007 and an extra STL-mesh collision geom (`{leg}_foot_mesh_col`), base/legs keep
-mu=0.35 / solref 0.02 (robot.xml), physics option 5 ms implicitfast/elliptic/impratio10.
+Terrain identical to the old FSM world: flat ground, sand/mud, water, gravel, 4 conical ramps,
+5 obstacles, old stone steps (10/20/30 cm) with ramp, lab stairs (17/15/15/13 + platform + 3 m
+ramp), flightB (6/12/18 + gap + platform + ramp), flightC (8/16/24 + gap + platform + ramp),
+wide stairs (5 x 0.16, tread 0.70, width 2.0), long stairs (9 x 0.15, tread 0.30) -- all boxes,
+friction, materials, lights and overview cameras unchanged from the old scene.
 
-Lanes (explicit user-selected reset presets; the FSM never auto-detects/aligns/stops):
-  native4  : F160 eval base 4 x 0.16 m, tread 0.30, width 1.6, first 1.3, platform 3.0, ramp 1.5   (default, y=0)
-  native10 : F160 eval 10 x 0.16 m, tread 0.30, width 1.6, first 1.3, platform 3.0, ramp 2.0    (y=+4.0)
-  lab      : old-style lab: 17/15/15/13 cm, tread 0.30, width 1.2, first 1.0, platform 0.4, ramp 3.0 (y=-3.0)
-  long     : 9 x 0.15 m, tread 0.30, width 1.6, first -4.2, platform 0.8, ramp 2.0                (y=-6.0)
-  flightB  : 6/12/18 cm, gap 0.15, platform 0.8, ramp 1.5, first -9.35, width 1.6                  (y=-10.4)
-  flightC  : 8/16/24 cm, gap 0.15, platform 0.8, ramp 1.5, first -9.35, width 1.6                  (y=-8.2)
-  wide     : 5 x 0.16 m, tread 0.70, width 2.0, first 2.5, platform 0.8, ramp 2.0                 (y=-12.6)
-  flat     : flat start at (-6.0, 0) facing +x (7.3 m flat before native4)
+Only the ROBOT + PHYSICS are F160-native: robot body/actuators from `env/robot.xml`
+(27.512 kg, 5 ms implicitfast/elliptic/impratio10, native affine PD, armature .01,
+frictionloss .5/.15, cylinder+STL wheel, base/legs mu .35/solref .02) and the harness
+`_patch_robot` additions (foot mu 1.0 / solref .007 + extra `{leg}_foot_mesh_col` mesh).
+
+Terrain geoms in the old scene are static child bodies (lab_stairs, stair_flights, wide_stair,
+long_stair, ...) and keep MuJoCo default contype=1/conaffinity=1 -> they collide with the F160
+robot (base/legs contype1 conaff0, feet contype1 conaff1), exactly as the F160 eval scene.
+Because they are NOT in body 0, the unified FSM overrides `sim.contact_scan()` to sum wheel
+contacts against ALL non-robot bodies (world + static terrain); otherwise the F160 swing-load
+classifier would miss every stair contact (the same bug found in the old FSM integration).
+
+Lanes (explicit user reset presets; NOT auto alignment/detection):
+  1 spawn   (0.0, 0.0)     yaw 0     -- old spawn, flat strip between sand/mud (default)
+  3 flat    (4.8, -8.0)    yaw 0     -- old flip/open area, ~4 m flat ahead
+  4 lab     (-0.3, -3.0)   yaw 0     -- old lab stairs (first riser x=1.0)
+  5 wide    (1.5, -10.2)   yaw 0     -- wide stairs (first x=2.5)
+  6 long    (-5.2, -5.2)   yaw 0     -- long stairs (first x=-4.2)
+  7 flightB (-10.20, -2.0) yaw 0     -- flightB (F160 start -10.20 works with F160 plant; bumps at x=-10.0..-9.57)
+  9 flightC (-10.35, -6.2) yaw 0     -- flightC (24 cm riser, OOD)
+  g stones  (-4.2, 0.0)    yaw +90   -- old stone steps 10/20/30 cm facing +y
 """
+import copy
 import math
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ENV_DIR = Path(__file__).resolve().parent
 ROBOT_XML = ENV_DIR / "robot.xml"
+OLD_SCENE = ENV_DIR / "legacy" / "as2w_scene.xml"
 WORLD_XML = ENV_DIR / "world_f160.xml"
-MU = 1.0
 LEGS = ("FL", "FR", "RL", "RR")
+ROBOT_MESHES = {"base_link", "FL_hip", "FL_thigh", "FL_calf", "FL_foot", "FR_hip", "FR_thigh", "FR_calf", "FR_foot",
+                "RL_hip", "RL_thigh", "RL_calf", "RL_foot", "RR_hip", "RR_thigh", "RR_calf", "RR_foot", "JT128"}
 
-# name -> dict(x0, y, first, risers, tread, width, plen, ramp, gap)
 LANES = {
-    "native4":  dict(x0=0.3,   y=0.0,   first=1.3,  risers=[0.16] * 4,                  tread=0.30, width=1.6, plen=3.0, ramp=1.5, gap=0.0),
-    "native10": dict(x0=0.3,   y=4.0,   first=1.3,  risers=[0.16] * 10,                 tread=0.30, width=1.6, plen=3.0, ramp=2.0, gap=0.0),
-    "lab":      dict(x0=0.0,   y=-3.0,  first=1.0,  risers=[0.17, 0.15, 0.15, 0.13],     tread=0.30, width=1.2, plen=0.4, ramp=3.0, gap=0.0),
-    "long":     dict(x0=-5.2,  y=-6.0,  first=-4.2, risers=[0.15] * 9,                  tread=0.30, width=1.6, plen=0.8, ramp=2.0, gap=0.0),
-    "flightB":  dict(x0=-10.35, y=-10.4, first=-9.35, risers=[0.06, 0.12, 0.18],          tread=0.30, width=1.6, plen=0.8, ramp=1.5, gap=0.15),
-    "flightC":  dict(x0=-10.35, y=-8.2, first=-9.35, risers=[0.08, 0.16, 0.24],          tread=0.30, width=1.6, plen=0.8, ramp=1.5, gap=0.15),
-    "wide":     dict(x0=1.5,   y=-12.6, first=2.5,  risers=[0.16] * 5,                  tread=0.70, width=2.0, plen=0.8, ramp=2.0, gap=0.0),
-    "flat":     dict(x0=-6.0,  y=0.0,   first=1.3,  risers=[0.16] * 4,                  tread=0.30, width=1.6, plen=3.0, ramp=1.5, gap=0.0),
+    "spawn":   dict(x0=0.0,    y0=0.0,   yaw=0.0),
+    "flat":    dict(x0=4.8,    y0=-8.0,  yaw=0.0),
+    "lab":     dict(x0=-0.3,   y0=-3.0,  yaw=0.0),
+    "wide":    dict(x0=1.5,    y0=-10.2, yaw=0.0),
+    "long":    dict(x0=-5.2,   y0=-5.2,  yaw=0.0),
+    "flightB": dict(x0=-10.20, y0=-2.0,  yaw=0.0),
+    "flightC": dict(x0=-10.35, y0=-6.2,  yaw=0.0),
+    "stones":  dict(x0=-4.2,   y0=0.0,   yaw=90.0),
 }
-LANE_KEYS = {"1": "native4", "2": "native10", "3": "lab", "4": "long", "5": "flightB", "6": "flightC", "7": "wide", "9": "flat"}
+LANE_KEYS = {"1": "spawn", "3": "flat", "4": "lab", "5": "wide", "6": "long", "7": "flightB", "9": "flightC", "g": "stones"}
+
+# stair-top geometry from the OLD scene (evaluation/tests only; never used by the state machine)
+TOPS = {
+    "lab":     dict(top_h=0.60, x_min=1.75, ramp_x=2.60, yc=-3.0,  half=0.60),
+    "wide":    dict(top_h=0.80, x_min=5.15, ramp_x=6.80, yc=-10.2, half=1.00),
+    "long":    dict(top_h=1.35, x_min=-1.95, ramp_x=-0.70, yc=-5.2, half=0.80),
+    "flightB": dict(top_h=0.24, x_min=-8.90, ramp_x=-7.50, yc=-2.0,  half=0.80),
+    "flightC": dict(top_h=0.32, x_min=-8.90, ramp_x=-7.50, yc=-6.2,  half=0.80),
+    "stones":  dict(top_h=0.30, x_min=None, ramp_x=None, yc=3.0, half=0.50, y_min=2.60, y_max=3.60, xc=-4.2),
+}
 
 
 def lane_top(name):
-    """Test/evaluation helper only: top height, x from which all 4 wheels are 'on top', platform x range."""
-    g = LANES[name]
-    top_h = float(sum(g["risers"]))
-    x_last_riser = g["first"] + (len(g["risers"]) - 1) * g["tread"]
-    x_end_steps = g["first"] + len(g["risers"]) * g["tread"]
-    plat0 = x_end_steps + g["gap"]
-    return dict(top_h=top_h, x_min=x_last_riser - 0.15, plat0=plat0, plat1=plat0 + g["plen"])
+    t = TOPS.get(name)
+    return dict(t) if t else None
 
 
-def _base_tree():
-    tree = ET.parse(ROBOT_XML)
-    root = tree.getroot()
-    root.find("compiler").set("meshdir", ".")
-    world = root.find("worldbody")
-    for g in list(world.findall("geom")):
-        world.remove(g)
-    for l in list(world.findall("light")):
-        world.remove(l)
-    return tree, root, world
-
-
-def _patch_robot(root, mu):
-    fric = "%f 0.005 0.0001" % mu
+def _patch_robot_foot(root):
+    """Same foot collision additions/friction as harness_mj._patch_robot (mu=1.0, solref 0.007)."""
+    fric = "1.0 0.005 0.0001"
     for leg in LEGS:
         foot = None
-        for body in root.iter("body"):
-            if body.get("name") == "%s_foot" % leg:
-                foot = body
+        for b in root.iter("body"):
+            if b.get("name") == "%s_foot" % leg:
+                foot = b
                 break
         assert foot is not None, leg
         for g in list(foot.findall("geom")):
@@ -80,44 +87,37 @@ def _patch_robot(root, mu):
                       rgba="0.62 0.62 0.66 1")
 
 
-def _box(world, name, cx, cy, cz, sx, sy, sz, mu=MU, rgba="0.55 0.45 0.33 1", quat=None):
-    attrs = dict(name=name, type="box", size="%.6f %.6f %.6f" % (sx / 2, sy / 2, sz / 2),
-                 pos="%.6f %.6f %.6f" % (cx, cy, cz), friction="%f 0.005 0.0001" % mu, rgba=rgba,
-                 contype="1", conaffinity="1", solref="0.007 1")
-    if quat is not None:
-        attrs["quat"] = " ".join("%.8f" % v for v in quat)
-    ET.SubElement(world, "geom", **attrs)
-
-
 def build_world(force=False, path=None):
     path = Path(path) if path else WORLD_XML
     if path.exists() and not force:
         return str(path)
-    tree, root, world = _base_tree()
-    ET.SubElement(world, "geom", name="floor", type="plane", size="0 0 0.05", pos="0 0 0",
-                  friction="%f 0.005 0.0001" % MU, rgba="0.30 0.32 0.35 1", contype="1", conaffinity="1", solref="0.007 1")
-    for lane, g in LANES.items():
-        xk = g["first"]; hk = 0.0; y = g["y"]; w = g["width"]
-        for k, dk in enumerate(g["risers"]):
-            hk += dk
-            _box(world, "%s_step%d" % (lane, k + 1), xk + g["tread"] / 2, y, hk / 2, g["tread"], w, hk)
-            xk += g["tread"]
-        top_h = hk
-        x0 = xk + g["gap"]
-        if g["plen"] > 0:
-            _box(world, "%s_platform" % lane, x0 + g["plen"] / 2, y, top_h / 2, g["plen"], w, top_h,
-                 rgba="0.50 0.42 0.30 1")
-        if g["ramp"] > 0:
-            L = math.hypot(g["ramp"], top_h)
-            th = math.atan2(top_h, g["ramp"])
-            t = 0.05
-            cx = x0 + g["plen"] + g["ramp"] / 2 + math.sin(th) * t / 2
-            cz = top_h / 2 - math.cos(th) * t / 2
-            _box(world, "%s_ramp" % lane, cx, y, cz, L, w, t, rgba="0.42 0.36 0.28 1",
-                 quat=[math.cos(th / 2), 0.0, math.sin(th / 2), 0.0])
-    ET.SubElement(world, "light", pos="2 2 8", dir="-0.3 -0.3 -1", diffuse="0.7 0.7 0.7", specular="0.2 0.2 0.2")
-    ET.SubElement(world, "light", pos="-5 -4 6", dir="0.6 0.5 -1", diffuse="0.35 0.35 0.4", specular="0.1 0.1 0.1")
-    _patch_robot(root, MU)
+    old = ET.parse(OLD_SCENE).getroot()
+    rob = ET.parse(ROBOT_XML).getroot()
+    out = ET.Element("mujoco", {"model": "AS2W_F160_legacyterrain"})
+    comp = copy.deepcopy(rob.find("compiler"))
+    comp.set("meshdir", ".")                            # env/ has meshes/*.STL (F160) ; F160 mesh file names already start with meshes/
+    out.append(comp)
+    out.append(copy.deepcopy(rob.find("option")))       # 5 ms implicitfast elliptic impratio10
+    asset = ET.SubElement(out, "asset")
+    for c in rob.find("asset"):
+        asset.append(copy.deepcopy(c))
+    for c in old.find("asset"):
+        if c.tag == "mesh" and c.get("name") in ROBOT_MESHES:
+            continue                                     # old robot meshes excluded; F160 meshes used above
+        asset.append(copy.deepcopy(c))                   # textures/materials/inline terrain meshes
+    vis = old.find("visual")
+    if vis is not None:
+        out.append(copy.deepcopy(vis))
+    wb = ET.SubElement(out, "worldbody")
+    rob_body = [c for c in rob.find("worldbody") if c.tag == "body"][0]
+    wb.append(copy.deepcopy(rob_body))                   # F160 robot (base_link + legs + wheels)
+    for c in old.find("worldbody"):
+        if c.tag == "body" and c.get("name") == "base_link":
+            continue                                     # old Y23 robot removed
+        wb.append(copy.deepcopy(c))                      # all old terrain geoms/bodies/lights/cameras
+    out.append(copy.deepcopy(rob.find("actuator")))      # F160 native actuators
+    _patch_robot_foot(out)
+    tree = ET.ElementTree(out)
     tree.write(path, encoding="unicode")
     return str(path)
 

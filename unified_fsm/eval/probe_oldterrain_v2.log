@@ -1,0 +1,138 @@
+=== v449 descending stairs (placed at top platform facing -x) ===
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+v449 wide cmd=(1.2, 0, 0) 3.0s      -> end=(+3.83,-10.28,0.56) dx=-2.57 dy=-0.08 up_min=-0.72 state=PASSIVE
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+v449 long cmd=(1.2, 0, 0) 4.0s      -> end=(-3.61,-4.96,0.57) dx=-2.51 dy=+0.24 up_min=-0.67 state=PASSIVE
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+v449 flightB cmd=(1.2, 0, 0) 3.0s   -> end=(-9.35,-2.19,0.47) dx=-1.45 dy=-0.19 up_min=0.98 state=FLATWALK
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+v449 flightC cmd=(1.2, 0, 0) 3.0s   -> end=(-9.43,-6.30,0.47) dx=-1.53 dy=-0.10 up_min=0.93 state=FLATWALK
+=== v449 flightB speeds ===
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+v449 flightB cmd=(0.6, 0, 0) 10.0s  -> end=(-5.78,-2.58,0.50) dx=+4.57 dy=-0.58 up_min=0.96 state=FLATWALK
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+v449 flightB cmd=(0.8, 0, 0) 10.0s  -> end=(-5.50,-2.11,0.47) dx=+4.85 dy=-0.11 up_min=0.96 state=FLATWALK
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+v449 flightB cmd=(1.0, 0, 0) 10.0s  -> end=(-8.23,-2.06,0.35) dx=+2.12 dy=-0.06 up_min=0.49 state=PASSIVE
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+v449 flightB cmd=(1.2, 0, 0) 10.0s  -> end=(-9.32,-1.79,0.21) dx=+1.03 dy=+0.21 up_min=0.32 state=PASSIVE
+=== v449 flightC speeds ===
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+v449 flightC cmd=(0.6, 0, 0) 10.0s  -> end=(-5.47,-6.39,0.47) dx=+4.88 dy=-0.19 up_min=0.97 state=FLATWALK
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+v449 flightC cmd=(0.8, 0, 0) 10.0s  -> end=(-4.60,-5.96,0.45) dx=+5.75 dy=+0.24 up_min=0.97 state=FLATWALK
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+v449 flightC cmd=(1.0, 0, 0) 10.0s  -> end=(-5.03,-6.24,0.46) dx=+5.32 dy=-0.04 up_min=0.96 state=FLATWALK
+[model] -> v449 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; wheel kd1]
+v449 flightC cmd=(1.2, 0, 0) 10.0s  -> end=(-3.81,-6.73,0.46) dx=+6.54 dy=-0.53 up_min=0.98 state=FLATWALK
+=== F160 8-at-top timing (legacy terrain, F160 plant) ===
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 lab      yaw +0 drive=4.50 -> OK end=(+2.33,-2.97,1.06) up_min=0.89 up_end=1.00 state=FACTORY_STAND
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 lab      yaw +0 drive=4.70 -> OK end=(+2.50,-2.94,1.05) up_min=0.89 up_end=1.00 state=FACTORY_STAND
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 lab      yaw +0 drive=4.90 -> OK end=(+2.67,-2.91,1.03) up_min=0.89 up_end=0.99 state=FACTORY_STAND
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 lab      yaw +0 drive=5.10 -> OK end=(+2.79,-2.90,1.02) up_min=0.89 up_end=0.99 state=FACTORY_STAND
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 wide     yaw +0 drive=8.60 -> OK end=(+5.68,-9.98,1.26) up_min=0.91 up_end=1.00 state=FACTORY_STAND
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 wide     yaw +0 drive=8.80 -> OK end=(+5.80,-9.97,1.26) up_min=0.91 up_end=1.00 state=FACTORY_STAND
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 wide     yaw +0 drive=9.00 -> OK end=(+5.91,-9.97,1.26) up_min=0.91 up_end=1.00 state=FACTORY_STAND
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 wide     yaw +0 drive=9.20 -> OK end=(+6.01,-9.97,1.26) up_min=0.91 up_end=1.00 state=FACTORY_STAND
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 wide     yaw +0 drive=9.40 -> OK end=(+6.12,-9.97,1.26) up_min=0.91 up_end=1.00 state=FACTORY_STAND
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 long     yaw +0 drive=5.90 -> OK end=(-1.37,-4.99,1.80) up_min=0.90 up_end=1.00 state=FACTORY_STAND
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 long     yaw +0 drive=6.10 -> OK end=(-1.26,-4.97,1.81) up_min=0.90 up_end=1.00 state=FACTORY_STAND
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 long     yaw +0 drive=6.30 -> OK end=(-1.15,-4.95,1.81) up_min=0.90 up_end=1.00 state=FACTORY_STAND
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 long     yaw +0 drive=6.50 -> OK end=(-1.04,-4.93,1.81) up_min=0.90 up_end=1.00 state=FACTORY_STAND
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+F160 flightB  yaw +0 drive=5.70 -> FAIL end=(-8.58,-0.57,0.12) up_min=-0.75 up_end=-0.75 state=PASSIVE
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+F160 flightB  yaw +0 drive=5.90 -> FAIL end=(-8.80,-0.56,0.12) up_min=-0.99 up_end=-0.74 state=PASSIVE
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+F160 flightB  yaw +0 drive=6.10 -> FAIL end=(-8.55,-0.42,0.14) up_min=-0.71 up_end=-0.68 state=PASSIVE
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+[model] passive: press R or a lane key to reset to READY (no GETUP policy)
+F160 flightB  yaw +0 drive=6.30 -> FAIL end=(-8.49,-0.75,0.18) up_min=-0.20 up_end=0.32 state=PASSIVE
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+[model] passive: press R or a lane key to reset to READY (no GETUP policy)
+F160 flightB  yaw +0 drive=6.50 -> FAIL end=(-8.49,-0.75,0.18) up_min=-0.20 up_end=0.33 state=PASSIVE
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 flightC  yaw +0 drive=8.60 -> OK end=(-7.91,-5.81,0.77) up_min=0.92 up_end=1.00 state=FACTORY_STAND
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 flightC  yaw +0 drive=8.80 -> OK end=(-7.81,-5.77,0.78) up_min=0.92 up_end=1.00 state=FACTORY_STAND
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 flightC  yaw +0 drive=9.00 -> OK end=(-7.70,-5.74,0.77) up_min=0.92 up_end=1.00 state=FACTORY_STAND
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 flightC  yaw +0 drive=9.20 -> OK end=(-7.53,-5.70,0.76) up_min=0.92 up_end=1.00 state=FACTORY_STAND
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 flightC  yaw +0 drive=9.40 -> OK end=(-7.41,-5.67,0.75) up_min=0.92 up_end=0.99 state=FACTORY_STAND
+[lane] lab start=(-0.30,-3.00) yaw=+10.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 lab      yaw+10 drive=5.40 -> OK end=(+2.25,-2.59,1.06) up_min=0.86 up_end=1.00 state=FACTORY_STAND
+[lane] lab start=(-0.30,-3.00) yaw=+10.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 lab      yaw+10 drive=5.60 -> OK end=(+2.36,-2.60,1.06) up_min=0.86 up_end=1.00 state=FACTORY_STAND
+[lane] lab start=(-0.30,-3.00) yaw=+10.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 lab      yaw+10 drive=5.80 -> OK end=(+2.57,-2.61,1.04) up_min=0.86 up_end=1.00 state=FACTORY_STAND
+[lane] lab start=(-0.30,-3.00) yaw=+10.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 lab      yaw+10 drive=6.00 -> OK end=(+2.69,-2.62,1.03) up_min=0.86 up_end=0.99 state=FACTORY_STAND
+[lane] lab start=(-0.30,-3.00) yaw=-10.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 lab      yaw-10 drive=4.60 -> OK end=(+2.33,-3.26,1.06) up_min=0.90 up_end=1.00 state=FACTORY_STAND
+[lane] lab start=(-0.30,-3.00) yaw=-10.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 lab      yaw-10 drive=4.80 -> OK end=(+2.54,-3.23,1.04) up_min=0.90 up_end=1.00 state=FACTORY_STAND
+[lane] lab start=(-0.30,-3.00) yaw=-10.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 lab      yaw-10 drive=5.00 -> OK end=(+2.68,-3.22,1.03) up_min=0.90 up_end=0.99 state=FACTORY_STAND
+[lane] lab start=(-0.30,-3.00) yaw=-10.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 lab      yaw-10 drive=5.20 -> OK end=(+2.79,-3.21,1.02) up_min=0.90 up_end=0.99 state=FACTORY_STAND

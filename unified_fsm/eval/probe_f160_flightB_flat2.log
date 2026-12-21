@@ -1,0 +1,90 @@
+=== F160 flightB: start x sweep, drive sweep ===
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+F160 flightB x0=-10.65 d=5.80 -> FAIL end=(-8.31,-0.89,0.25) up_min=0.02 up_end=0.46 state=PASSIVE
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+F160 flightB x0=-10.65 d=6.10 -> FAIL end=(-8.04,-1.51,0.42) up_min=0.23 up_end=0.42 state=PASSIVE
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+F160 flightB x0=-10.65 d=6.40 -> FAIL end=(-8.10,-0.99,0.22) up_min=-0.05 up_end=0.75 state=PASSIVE
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+[model] passive: press R or a lane key to reset to READY (no GETUP policy)
+F160 flightB x0=-10.65 d=6.70 -> FAIL end=(-8.24,-0.94,0.16) up_min=0.39 up_end=0.81 state=PASSIVE
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+[model] passive: press R or a lane key to reset to READY (no GETUP policy)
+F160 flightB x0=-10.65 d=7.00 -> FAIL end=(-8.24,-0.94,0.16) up_min=0.39 up_end=0.81 state=PASSIVE
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+F160 flightB x0=-10.50 d=5.80 -> FAIL end=(-8.32,-0.91,0.27) up_min=0.04 up_end=0.33 state=PASSIVE
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+F160 flightB x0=-10.50 d=6.10 -> FAIL end=(-8.54,-0.46,0.11) up_min=-0.99 up_end=-0.80 state=PASSIVE
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+F160 flightB x0=-10.50 d=6.40 -> FAIL end=(-8.30,-0.75,0.18) up_min=0.23 up_end=0.80 state=PASSIVE
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+[model] passive: press R or a lane key to reset to READY (no GETUP policy)
+F160 flightB x0=-10.50 d=6.70 -> FAIL end=(-8.13,-0.90,0.23) up_min=-0.04 up_end=0.51 state=PASSIVE
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+[model] passive: press R or a lane key to reset to READY (no GETUP policy)
+F160 flightB x0=-10.50 d=7.00 -> FAIL end=(-8.13,-0.91,0.23) up_min=-0.04 up_end=0.51 state=PASSIVE
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+F160 flightB x0=-10.35 d=5.80 -> FAIL end=(-9.03,-0.56,0.18) up_min=-0.99 up_end=0.21 state=PASSIVE
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+F160 flightB x0=-10.35 d=6.10 -> FAIL end=(-8.55,-0.42,0.14) up_min=-0.71 up_end=-0.68 state=PASSIVE
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+[model] passive: press R or a lane key to reset to READY (no GETUP policy)
+F160 flightB x0=-10.35 d=6.40 -> FAIL end=(-8.49,-0.75,0.18) up_min=-0.20 up_end=0.32 state=PASSIVE
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+[model] passive: press R or a lane key to reset to READY (no GETUP policy)
+F160 flightB x0=-10.35 d=6.70 -> FAIL end=(-8.49,-0.75,0.18) up_min=-0.20 up_end=0.33 state=PASSIVE
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+[model] passive: press R or a lane key to reset to READY (no GETUP policy)
+F160 flightB x0=-10.35 d=7.00 -> FAIL end=(-8.49,-0.75,0.18) up_min=-0.20 up_end=0.34 state=PASSIVE
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 flightB x0=-10.20 d=5.80 -> OK end=(-8.30,-1.97,0.63) up_min=0.95 up_end=0.97 state=FACTORY_STAND
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+F160 flightB x0=-10.20 d=6.10 -> OK end=(-8.30,-1.97,0.63) up_min=0.89 up_end=0.97 state=FACTORY_STAND
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+F160 flightB x0=-10.20 d=6.40 -> FAIL end=(-8.59,-1.96,0.39) up_min=0.53 up_end=0.95 state=PASSIVE
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+[model] passive: press R or a lane key to reset to READY (no GETUP policy)
+F160 flightB x0=-10.20 d=6.70 -> FAIL end=(-9.14,-1.99,0.21) up_min=-1.00 up_end=-1.00 state=PASSIVE
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+[model] passive: press R or a lane key to reset to READY (no GETUP policy)
+F160 flightB x0=-10.20 d=7.00 -> FAIL end=(-9.14,-1.99,0.21) up_min=-1.00 up_end=-1.00 state=PASSIVE
+=== F160 on flat lane (same as old flat checks) ===
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+F160 flat cmd=(1.2, 0, 0) 2.5s -> dx=+1.25 dy=+0.01 dyaw=-0.02 up_min=1.00 state=F160WALK
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+F160 flat cmd=(0.0, 0, 0) 2.5s -> dx=+1.13 dy=-0.00 dyaw=-0.03 up_min=1.00 state=F160WALK
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+F160 flat cmd=(-0.8, 0, 0) 2.0s -> dx=+0.89 dy=+0.00 dyaw=-0.03 up_min=1.00 state=F160WALK
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+F160 flat cmd=(0, 0, 0.8) 2.0s -> dx=+0.89 dy=+0.00 dyaw=-0.03 up_min=1.00 state=F160WALK
+[model] -> F160 合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
+F160 flat cmd=(0, 0.4, 0) 2.0s -> dx=+0.89 dy=+0.00 dyaw=-0.03 up_min=1.00 state=F160WALK

@@ -1,9 +1,9 @@
 [run] DISPLAY=:1  已关闭息屏/DPMS
-[run] 启动 unified_fsm.py 
-[unified] 合一模型 FSM · F160-native 独立版 (SIM_ONLY) | world=env/world_f160.xml
-[plant] F160 env: robot.xml 27.512 kg · 5 ms implicitfast/elliptic/impratio10 · kp55/kd2 · armature .01 · frictionloss .5/.15 · cyl+mesh wheel
-[model] F160 v453 (v453_rlfix_l28_broad_s601 m160) 342 obs / 16 act · policy SHA c7bb0577…ce22fb · fwd_max=0.45
-[f160] settle=30 ticks · heading_hold=on (gain=1.0 clip=0.6, body yaw only) · stand kp200/kd4
-[keys] 1=native4 2=native10 3=lab 4=long 5=flightB 6=flightC 7=wide 9=flat R=重置当前lane(READY) | v/R3=开始/停 F160 8/O=站定 0=被动 | W/S/A/D/Q/E stick (F160只取vx≥0) space=松杆(不停!) | lane键=用户显式选起点(不是自动对正)
-[lane] native4 start=(0.30,0.00) state=READY | READY=冻结在F160 reset姿态(等待不改变初始状态); 无场景自动逻辑: 无人为键则不切换/不对正/不停顶
-[keys] scene env/world_f160.xml  state READY
+[run] 启动 unified_fsm.py --lane spawn --model v449
+[unified] 合一模型 FSM · F160-native 环境 + 老 FSM 地形 · 独立版 (SIM_ONLY) | world=env/world_f160.xml
+[plant] F160 env: 27.512 kg · 5 ms implicitfast/elliptic/impratio10 · armature .01 · frictionloss .5/.15 · cyl+mesh wheel | 地形=老 FSM(沙泥水/圆锥/障碍/石阶/全部楼梯/斜坡)
+[models] 2/□ = v449 合一模型 (平地/转向/倒车/横移/坡/下楼梯/零杆保持; 342+mem4; kp55/kd2 wheel kd1) | v/R3 = F160 合一模型 (上楼/直行; 342/16; kp55/kd2 wheel kd2; 满W→vx0.45; settle=30)
+[f160] heading_hold=on (gain=1.0 clip=0.6, body yaw only) · v449 heading_assist=off
+[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | 2/□=v449 v/R3=F160 8/O=站定 0=被动 | W/S/A/D/Q/E stick (F160只取vx≥0) space=松杆(v449保持/F160不停)
+[lane] spawn start=(0.00,0.00) yaw=+0 state=READY | READY=冻结F160 reset姿态; 无场景自动逻辑: 无人为键则不切换/不对正/不停顶
+[keys] scene env/world_f160.xml (legacy terrain + F160 robot)  state READY
