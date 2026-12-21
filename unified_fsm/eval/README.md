@@ -1,17 +1,22 @@
-# eval/ — 新独立 FSM unified_fsm/（v2：F160-native 环境 + 老 FSM 地形 + v449/F160 双合一模型）证据
+# eval/ — 新独立 FSM `unified_fsm/`（v454 r2 默认 + F160 直连 + legacy v449；F160-native 环境 + 老 FSM 地形）证据
 
-实现：../unified_fsm.py；说明：../README.md；设计：../../docs/unified-fsm-f160-native-20261221.md。**SIM_ONLY**；无场景自动逻辑。
+实现：`../unified_fsm.py`；说明：`../README.md`；设计：`../../docs/unified-fsm-f160-native-20261221.md`。**SIM_ONLY**；无场景自动逻辑。
 
 | 文件 | 内容 |
 |---|---|
-| 	est_unified_fsm.log | P3 python tests/test_unified_fsm.py：**55 OK / 0 FAIL**（env/合同审计、F160 parity 0、READY/STAND、F160 老地形 lab 0/±10°/wide/wide+10/long/flightB/flightC → 8 站定、F160 flat、v449 flat/零杆保持/反向/横移/转向/沙/泥/旧石阶/lab+wide+long 上梯下坡/flightC 1.0/flightB 0.7、v449↔F160 切换、键/lane/tilt guard、**gamepad 映射（无 R3；△=F160、□=v449、轴/精细、pad 动作序列）**、静态审计、CLI smoke） |
-| p3_cli_smoke.log | P3 headless CLI：v449 flat（FLATWALK→FACTORY_STAND）、F160 lab、F160 flightB、v449 stones、v449 lab（12 s 上梯+下坡） |
-| p3_gui_unified.log | P3 新 FSM GUI（v2）启动日志：[unified]/[plant]/[models]/[f160]/[keys]/[lane]，0 error |
-| probe_oldterrain_both.log | v2 初探：v449 老地形（flat/转向/倒车/横移/零杆/沙/泥/旧石阶/lab/wide/long/flightB→fail at1.2/flightC）+ F160 老地形（lab/wide/long/flightB/flightC/ stones 32cm fail；8-at-top 前） |
-| probe_oldterrain_v2.log | F160 8-at-top 扫时（lab 4.5–5.1、wide 8.6–9.4、long 5.9–6.5、flightB/flightC 初扫）+ v449 flightB/flightC 速度扫 + v449 wide/long 正下台阶 PASSIVE（限制） |
-| probe_f160_flightB_flat2.log | F160 flightB 起点 x 扫（−10.20 可用 → 改 lane start）+ F160 flat 前向/零杆/反向/转向/横移 |
-| probe_flightC_newbase.log | 定基线后 flightC 扫：F160 x0/drive（−10.35 drive 7.6–8.4 可用 → 8.2）；v449 vx（1.0 可用，1.2 卡顶） |
-| diag_f160_flightB_old.py / diag_oldterrain_loads*.py / diag_f160_state_diff2.py | 调试：flightB 顺序/时序、轮载、fresh vs reused 状态（warmstart 问题 → reset_lane 清零 warmstart） |
-| proto_*.py / probe_*.py / diag_new_fsm_*.py | v1（简化 8-lane 世界）原型与诊断，保留作历史 |
+| `test_unified_fsm.log` | P3 `python tests/test_unified_fsm.py`：**56 OK / 0 FAIL**（env/合同审计、F160 parity 0、READY/STAND、F160 直连老地形 lab 0/±10°/wide/wide+10/long/flightB/flightC → 8 站定、F160 flat、**v454 默认**：flat 满W→vx.60 / halfW / 零杆保持 / 反向/横移/转向 / 沙/泥、v454 flat 分支与旧 v449 80 拍 parity 0、v454 上楼梯 lab(4.3s)/wide(7.8s)/long(6.2s)/flightB(2.9s)/flightC(3.85s) 满W→松杆停→8 站定、legacy `--model v449` flat 1.2 + 旧石阶、v454↔F160 切换、键/lane/tilt guard、gamepad 无 R3 映射 △=F160 □=v454、静态审计、CLI smoke） |
+| `p3_cli_smoke.log` | P3 headless CLI：v454 flat、v454 lab 上梯→FS、v454 flightB/C 上梯→FS、F160 直连 lab |
+| `p3_gui_unified.log` | P3 新 FSM GUI（默认 v454）启动日志：`[unified]`/`[plant]`/`[models]`/`[v454] manifest`/`[f160]`/`[pad] connected ... square=v454 triangle=F160`/`[keys]`/`[lane]`，0 error |
+| `probe_v454.log` | v454r2 初探（P3）：flat/steer/reverse/zero-hold（与 v449 一致）；lab/wide/long/flightB/flightC 速度扫 vx 0.3–1.2（lab/wide 1.2 可上；flightB/C 1.2 倾停；long .5/.7/.8/1.0 后段倾停）；lab 零杆停车；旧石阶 1.2 倾停（v454 上分支=F160） |
+| `probe_v454_stop.log` | v454 cmd .60 到顶/松杆停车时机：lab top 3.80 s（stop 4.2–4.6）、wide 7.16（7.56–7.96）、long 5.60（6.0–6.4）、flightB 2.48（2.88）、flightC 3.24（3.84）→ 测试用 drive 4.3/7.8/6.2/2.9/3.85 s + 松杆 1.5 s + 8 站定 |
+| `probe_oldterrain_both.log` | 更早 v2 初探：v449 老地形 + F160 直连老地形（8-at-top 前） |
+| `probe_oldterrain_v2.log` | F160 8-at-top 扫时 + v449 速度扫；v449 wide/long 正下台阶 PASSIVE（限制） |
+| `probe_f160_flightB_flat2.log` | F160 flightB 起点 x 扫（−10.20 可用 → lane start）+ F160 flat |
+| `probe_flightC_newbase.log` | 定基线后 flightC 扫：F160 x0/drive（−10.35 drive 7.6–8.4）；v449 vx（1.0 可用，1.2 卡顶） |
+| `diag_f160_flightB_old.py` / `diag_oldterrain_loads*.py` / `diag_f160_state_diff2.py` | 调试：flightB 顺序/时序、轮载、fresh vs reused 状态（warmstart 问题 → reset_lane 清零 warmstart） |
+| `proto_*.py` / `probe_*.py` / `diag_new_fsm_*.py` | v1（简化 8-lane 世界）原型与诊断，保留作历史 |
+| `../models/v454_r2/` | 交付包原样：`v454r2.onnx` SHA `259d841f…c9ee`、`manifest.json`、`actual_runtime_flags.json`、`README.md`、`build.py`、`smoke.py`、`smoke.csv`、`r1_reference.csv` |
 
-复跑：cd /home/robot/unified_fsm && export PATH=/home/robot/venvs/mujoco/bin: && python tests/test_unified_fsm.py
+复跑：`cd /home/robot/unified_fsm && export PATH=/home/robot/venvs/mujoco/bin:$PATH && python tests/test_unified_fsm.py`
+
+CLI：`./run.sh --headless --lane flat --model v454 --script "FLATWALK:3.0,FACTORY_STAND:1.5" --cmd 1.2,0,0`（v454 flat）；`./run.sh --headless --lane lab --model v454 --script "FLATWALK:4.3,FACTORY_STAND:1.8" --cmd 1.2,0,0`（v454 上 lab → FS）；`./run.sh --headless --lane lab --model f160 --script "F160WALK:4.7,FACTORY_STAND:2.6" --cmd 1.2,0,0`（F160 直连）；`./run.sh --headless --lane stones --model v449 --script "FLATWALK:8.0,FACTORY_STAND:1.5" --cmd 1.2,0,0`（legacy v449 旧石阶）。
