@@ -1,0 +1,22 @@
+[run] DISPLAY=:1  已关闭息屏/DPMS
+[run] 启动 unified_fsm.py 
+[0;93m2026-12-21 21:48:47.339487210 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-21 21:48:47.339518888 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-21 21:48:47.339521152 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-21 21:48:47.339522304 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[unified] 合一模型 FSM · F160-native 环境 + 老 FSM 地形 · 独立版 (SIM_ONLY) | world=env/world_f160.xml
+[plant] F160 env: 27.512 kg · 5 ms implicitfast/elliptic/impratio10 · armature .01 · frictionloss .5/.15 · cyl+mesh wheel | 地形=老 FSM(沙泥水/圆锥/障碍/石阶/全部楼梯/斜坡)
+[models] 2/□/W = v454 合一模型 (v454r2 SHA 259d841f…; 平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60) | v/△ = F160 直连合一模型 (v453; 342/16; wheel kd2; 满W→vx0.45; settle=30) | 老 v449 仅 --model v449 (满W 1.2 + 旧石阶)
+[f160] F160 direct: heading_hold=on (gain=1.0 clip=0.6, body yaw only) · v454/v449 heading_assist=off
+[v454] manifest: changed_actions_per_256 flat=0 down=0 up=256 (flat/down=v449 不变, up=F160 direct); SIM_ONLY; hardware_enabled=false; motion_gate=CLOSED
+[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | 2/□=v454 v/△=F160 8/O/○=站定 0/Select=被动 | W/S/A/D/Q/E stick (v454 满W→vx0.60; F160只取vx≥0) space/×=松杆(v454保持/F160不停) | c=切换视角
+[pad] 手柄(自动识别,无R3): □=v454 △=F160 ○=站定 ×=松杆 Select=被动 Start=重置 L1/R1/D-pad←→=上/下一lane PS=切换视角 | --no-gamepad 关闭; --gamepad-dev 指定
+[lane] spawn start=(0.00,0.00) yaw=+0 state=READY | READY=冻结reset姿态; 无场景自动逻辑: 无人为键则不切换/不对正/不停顶
+[pad] Sony Interactive Entertainment DualSense Wireless Controller @ /dev/input/event19
+[pad] LX/LY=move(vx +1.2/-0.8, vy ±0.4) RX=turn(wz ±0.8) L2=fine(x0.4) | □=v454  △=F160(切换/站定)  ○=站定  ×=松杆 | L1/R1=上一/下一 lane  D-pad ←→=lane ↑=重置 ↓=spawn | Select=passive Start=重置 PS=切换视角 | R3/L3/R2 不用(无R3手柄可用△)
+[pad] connected: Sony Interactive Entertainment DualSense Wireless Controller @ /dev/input/event19 | square=v454 triangle=F160 circle=stand cross=zero Select=passive L1/R1=lane (R3 unused)
+[view] mode=chase | c/C 或手柄 PS 切换 跟随狗头(chase: 狗头底部中央, 方位角=狗头yaw, lookat=狗头+前向0.75, dist=3.2, elev=-27) / 自由视角(free: 鼠标拖拽+滚轮)
+[keys] scene env/world_f160.xml (legacy terrain + F160 robot)  state READY
+[view] -> free 自由视角: 鼠标拖拽/滚轮环绕狗头 (c/PS 切回跟随); 当前 az=0 el=-27 dist=3.20
+[view] -> chase 跟随狗头: 狗头底部中央, 视角方位=狗头yaw (平滑跟随); c/PS 切回自由视角
+[lane] flat start=(4.80,-8.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)

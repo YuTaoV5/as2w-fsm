@@ -17,3 +17,10 @@
 [pad] connected: Sony Interactive Entertainment DualSense Wireless Controller @ /dev/input/event19 | square=v454 triangle=F160 circle=stand cross=zero Select=passive L1/R1=lane (R3 unused)
 [view] mode=chase | c/C 或手柄 PS 切换 跟随狗头(chase: 狗头底部中央, 方位角=狗头yaw, lookat=狗头+前向0.75, dist=3.2, elev=-27) / 自由视角(free: 鼠标拖拽+滚轮)
 [keys] scene env/world_f160.xml (legacy terrain + F160 robot)  state READY
+[model] -> v454 合一模型 FLATWALK (stick W)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+[lane] spawn start=(0.00,0.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 FLATWALK (stick W)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+[lane] spawn start=(0.00,0.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 FLATWALK (stick W)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
