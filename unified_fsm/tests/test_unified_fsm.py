@@ -274,21 +274,21 @@ def test_f160_flat(fsm):
 
 # ---------------------------------------------------------------- D. v449 unified model
 def test_v454_flat(fsm):
-    # full W -> v454 K1012 vx 0.80 (default cap, was 0.60); flat branch = v449 unchanged
+    # DEFAULT: flat NOT speed-limited -> full W 1.2 = v449 range (vx ~1.0, dx 2.82/3s)
     fsm.reset_lane("flat"); fsm.request("v454")
     p0 = fsm.sim.root_xyz().copy(); ups = []; vs = []
     for _ in range(int(3.0 / 0.02)):
         tel = fsm.step((1.2, 0, 0)); ups.append(tel["upright"]); vs.append(tel["vx"])
     p = fsm.sim.root_xyz()
-    report("v454 flat full W (->vx .80) 3 s", fsm.state == "FLATWALK" and fsm.model == "v454" and min(ups) > 0.96 and p[0] - p0[0] > 1.9 and abs(float(np.median(vs)) - 0.76) < 0.10,
-           "dx=%+.2f vx_med=%+.2f up_min=%.2f" % (p[0] - p0[0], float(np.median(vs)), min(ups)))
+    report("v454 flat full W UNSET speed-limited (->vx 1.2 ~1.00) 3 s", fsm.state == "FLATWALK" and fsm.model == "v454" and min(ups) > 0.96 and p[0] - p0[0] > 2.4 and abs(float(np.median(vs)) - 1.0) < 0.10 and abs(fsm.last_cmd[0] - 1.2) < 1e-9,
+           "dx=%+.2f vx_med=%+.2f cmd=%+.2f up_min=%.2f" % (p[0] - p0[0], float(np.median(vs)), fsm.last_cmd[0], min(ups)))
     fsm.reset_lane("flat"); fsm.request("v454")
     p0 = fsm.sim.root_xyz().copy(); ups = []
     for _ in range(int(3.0 / 0.02)):
-        ups.append(fsm.step((0.6, 0, 0))["upright"])   # half W -> v454 vx 0.40
+        ups.append(fsm.step((0.6, 0, 0))["upright"])   # half W -> cmd 0.6 -> vx ~0.61
     p = fsm.sim.root_xyz()
-    report("v454 flat half W (->vx .40, 3 s)", fsm.state == "FLATWALK" and min(ups) > 0.96 and p[0] - p0[0] > 0.9,
-           "dx=%+.2f up_min=%.2f" % (p[0] - p0[0], min(ups)))
+    report("v454 flat half W (cmd .60 -> vx .61, 3 s)", fsm.state == "FLATWALK" and min(ups) > 0.96 and p[0] - p0[0] > 1.4 and abs(fsm.last_cmd[0] - 0.6) < 1e-9,
+           "dx=%+.2f cmd=%+.2f up_min=%.2f" % (p[0] - p0[0], fsm.last_cmd[0], min(ups)))
     # zero-command holds/brakes (v449 HOLD_ON_ZERO behaviour preserved)
     fsm.reset_lane("flat"); fsm.request("v454")
     for _ in range(int(1.5 / 0.02)):
@@ -319,6 +319,29 @@ def test_v454_flat(fsm):
     report("v454 turn wz=+0.5 (3 s)", min(ups) > 0.96 and fsm.sim.yaw() - y0 > 1.0, "dyaw=%+.2f rad up_min=%.2f" % (fsm.sim.yaw() - y0, min(ups)))
 
 
+def test_slow_mode(fsm):
+    """z / --slow: x0.5 (full W -> vx 0.60, stair timing); default OFF = flat unlimited."""
+    if fsm.slow:
+        fsm.handle_key("z")
+    fsm.reset_lane("flat"); fsm.request("v454")
+    p0 = fsm.sim.root_xyz().copy(); ups = []
+    for _ in range(int(3.0 / 0.02)):
+        ups.append(fsm.step((1.2, 0, 0))["upright"])
+    p = fsm.sim.root_xyz(); dx_fast = p[0] - p0[0]
+    fsm.handle_key("z")           # slow ON
+    ok_on = fsm.slow is True
+    fsm.reset_lane("flat"); fsm.request("v454")
+    p0 = fsm.sim.root_xyz().copy(); ups2 = []; cmdv = []
+    for _ in range(int(3.0 / 0.02)):
+        tel = fsm.step((1.2, 0, 0)); ups2.append(tel["upright"]); cmdv.append(tel["cmd"][0])
+    p = fsm.sim.root_xyz(); dx_slow = p[0] - p0[0]
+    fsm.handle_key("z")           # slow OFF
+    ok_off = fsm.slow is False
+    ok = ok_on and ok_off and min(ups) > 0.96 and min(ups2) > 0.96 and dx_fast > 2.4 and abs(cmdv[-1] - 0.6) < 1e-9 and 1.5 < dx_slow < 1.95
+    report("slow mode z (x0.5): ON -> full W cmd 0.60 (dx ~1.73/3s, stair timing); OFF -> full W cmd 1.20 (dx ~2.82)", ok,
+           "fast dx=%+.2f (cmd 1.2) | slow dx=%+.2f (cmd %.2f) | slow_on=%s slow_off=%s" % (dx_fast, dx_slow, cmdv[-1], ok_on, ok_off))
+
+
 def test_v454_flat_parity(fsm):
     """v454 flat branch == old v449: identical raw actions & trajectory on flat (80 ticks, cmd 0.6)."""
     def rollout(pilot):
@@ -335,7 +358,9 @@ def test_v454_flat_parity(fsm):
 
 
 def run_v454_up(fsm, lane, drive, zero_hold=1.5, stand=1.6):
-    """reset -> v454 full W (cmd vx .60) for drive s -> release (zero=park) -> 8 stand -> hold."""
+    """reset -> v454 with SLOW mode (z: full W x0.5 -> cmd vx .60) for drive s -> release -> 8 stand."""
+    if not fsm.slow:
+        fsm.handle_key("z")     # slow ON (stairs); default flat is unlimited (vx 1.20)
     fsm.reset_lane(lane); fsm.request("v454")
     ups = []
     for _ in range(int(round(drive / 0.02))):
@@ -349,21 +374,23 @@ def run_v454_up(fsm, lane, drive, zero_hold=1.5, stand=1.6):
 
 
 def test_v454_terrain(fsm):
+    if fsm.slow:
+        fsm.handle_key("z")     # default full speed for flat/sand/mud
     # sand / mud (flat/down branch = v449 unchanged)
     r = run_v454(fsm, "spawn", (1.2, 0, 0), 6.0)
-    report("v454 spawn forward over sand (full W -> 0.6, 6 s)", r["up_min"] > 0.94 and r["end"]["x"] > 2.6 and r["end"]["state"] == "FLATWALK",
+    report("v454 spawn forward over sand (full W -> 1.2/1.0 m/s, 6 s)", r["up_min"] > 0.94 and r["end"]["x"] > 4.5 and r["end"]["state"] == "FLATWALK",
            "end=(%+.2f,%+.2f,%.2f) up_min=%.2f" % (r["end"]["x"], r["end"]["y"], r["end"]["z"], r["up_min"]))
     r = run_v454(fsm, "spawn", (-0.6, 0, 0), 4.0)
     report("v454 spawn reverse onto mud (-0.6, 4 s)", r["up_min"] > 0.94 and r["end"]["x"] < -1.0,
            "end=(%+.2f,%+.2f,%.2f) up_min=%.2f" % (r["end"]["x"], r["end"]["y"], r["end"]["z"], r["up_min"]))
     # v454 UNIFIED up-stairs: flat/down unchanged, up = direct F160; full W -> vx .60; zero parks; 8 stands on top
-    # K1012 m120 (up branch) at full W->cmd 0.60: drive -> release(zero park) -> 8 stand
-    cases = [("lab", 4.1), ("wide", 7.0), ("long", 5.3), ("flightB", 2.3), ("flightC", 2.7)]
+    # K1012 m120 up branch with SLOW mode (z: full W x0.5 -> cmd 0.60): drive -> release(zero park) -> 8 stand
+    cases = [("lab", 4.3), ("wide", 7.6), ("long", 5.4), ("flightB", 2.65), ("flightC", 3.3)]
     for lane, drive in cases:
         r = run_v454_up(fsm, lane, drive)
         e = r["end"]
         ok = fsm.state == "FACTORY_STAND" and fsm.model == "v454" and r["up_min"] > 0.70 and e["upright"] > 0.92 and on_platform(lane, e)
-        report("v454 K1012 up %s (drive %.2f s): full W -> release -> 8 on platform" % (lane, drive), ok,
+        report("v454 K1012 up %s (slow z, drive %.2f s): full W -> release -> 8 on platform" % (lane, drive), ok,
                "end=(%+.2f,%+.2f,%.2f) FS up_min=%.2f up_end=%.2f top=%.2f" % (e["x"], e["y"], e["z"], r["up_min"], e["upright"], TOPS[lane]["top_h"]))
 
 
@@ -371,6 +398,7 @@ def test_v454_old_fallback(fsm):
     """--model v454_old: previous v454r2 (up = v453 F160) still available for A-B / fallback."""
     f2 = U.UnifiedFSM(lane="lab", model="v454_old")
     assert f2.model == "v454_old"
+    f2.handle_key("z")          # slow x0.5 -> vx .60 (old v454/F160 timing)
     f2.request("v454_old")
     ups = []
     for _ in range(int(4.7 / 0.02)):
@@ -550,9 +578,11 @@ def test_camera():
 
 # ---------------------------------------------------------------- E4. per-tick log (telemetry cmd + TickLogger CSV)
 def test_logging(fsm):
+    if fsm.slow:
+        fsm.handle_key("z")     # slow OFF -> default flat unlimited
     fsm.reset_lane("flat"); fsm.request("v454")
     t = fsm.step((1.2, 0, 0))
-    ok_v454 = abs(t["cmd"][0] - 0.8) < 1e-6 and abs(t["cmd"][1]) < 1e-9
+    ok_v454 = abs(t["cmd"][0] - 1.2) < 1e-6 and abs(t["cmd"][1]) < 1e-9 and t.get("slow") is False
     fsm.reset_lane("flat"); fsm.request("f160")
     t0 = fsm.step((1.2, 0, 0))
     ok_settle = abs(t0["cmd"][0]) < 1e-9
@@ -560,7 +590,7 @@ def test_logging(fsm):
         fsm.step((1.2, 0, 0))
     t1 = fsm.step((1.2, 0, 0))
     ok_f160 = abs(t1["cmd"][0] - 0.45) < 0.02
-    report("telemetry cmd: v454 K1012 full W -> 0.80; F160 settle=0 then 0.45", ok_v454 and ok_settle and ok_f160,
+    report("telemetry cmd: v454 flat full W -> 1.20 (unlimited); F160 settle=0 then 0.45", ok_v454 and ok_settle and ok_f160,
            "v454 cmd=%s | F160 settle cmd=%s, post-settle cmd=%s" % (t["cmd"], t0["cmd"], t1["cmd"]))
     fd, path = tempfile.mkstemp(suffix=".csv"); os.close(fd)
     try:
@@ -657,15 +687,15 @@ def test_static_audit():
 # ---------------------------------------------------------------- G. CLI smoke
 def test_cli_smoke():
     ok_all = True; msgs = []
-    cases = [("flat", "v454", "FLATWALK:3.0,FACTORY_STAND:1.5", "1.2,0,0"),
-             ("lab", "v454", "FLATWALK:4.1,FACTORY_STAND:1.8", "1.2,0,0"),
-             ("lab", "f160", "F160WALK:4.7,FACTORY_STAND:2.6", "1.2,0,0")]
-    for lane, model, script, cmd in cases:
+    cases = [("flat", "v454", "FLATWALK:3.0,FACTORY_STAND:1.5", "1.2,0,0", []),
+             ("lab", "v454", "FLATWALK:4.3,FACTORY_STAND:1.8", "1.2,0,0", ["--slow"]),
+             ("lab", "f160", "F160WALK:4.7,FACTORY_STAND:2.6", "1.2,0,0", [])]
+    for lane, model, script, cmd, extra in cases:
         p = subprocess.run([sys.executable, str(ROOT / "unified_fsm.py"), "--headless", "--lane", lane, "--model", model,
-                            "--script", script, "--cmd", cmd], cwd=str(ROOT), capture_output=True, text=True, timeout=180)
+                            "--script", script, "--cmd", cmd] + extra, cwd=str(ROOT), capture_output=True, text=True, timeout=180)
         rows = [json.loads(l[len("[smoke] "):]) for l in p.stdout.splitlines() if l.startswith("[smoke] ")]
         if model == "v454" and lane == "flat":
-            ok = p.returncode == 0 and len(rows) == 2 and rows[-1]["state"] == "FACTORY_STAND" and rows[-1]["model"] == "v454" and rows[-1]["x"] > 6.6 and rows[-1]["up_min"] > 0.9
+            ok = p.returncode == 0 and len(rows) == 2 and rows[-1]["state"] == "FACTORY_STAND" and rows[-1]["model"] == "v454" and rows[-1]["x"] > 7.3 and rows[-1]["up_min"] > 0.9
         elif model == "v454":
             ok = p.returncode == 0 and len(rows) == 2 and rows[-1]["state"] == "FACTORY_STAND" and rows[-1]["z"] > 0.9 and rows[-1]["up_min"] > 0.7
         else:
@@ -694,6 +724,7 @@ if __name__ == "__main__":
     test_f160_flat(fsm)
     print("=== D. v454 UNIFIED model (default): flat/steer/reverse/zero-hold + legacy terrain up-stairs ===")
     test_v454_flat(fsm)
+    test_slow_mode(fsm)
     test_v454_flat_parity(fsm)
     test_v454_terrain(fsm)
     print("=== D2. fallback / legacy models ===")

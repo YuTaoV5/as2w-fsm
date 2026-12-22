@@ -166,8 +166,8 @@ class TickLogger:
 
 
 DEFAULT_MODEL = "v454"
-FWD_MAX = 0.80            # v454 K1012: full W (1.2) -> vx 0.80. Probe: .80 all 5 stairs climb & stop->8 windows work; .85 straight OK but stop windows tight; .90 long tilt-stops; 1.0 lab/wide/long fail; 1.2 all tilt-stop. flat vx~0.76 m/s (was 0.61 at old .60; old v449 1.2->1.00; flat-only use --fwd-max 1.2)
-FWD_MAX_OLD = 0.60        # v454_old (up=v453 F160): keep old safe full-W cap 0.60
+FWD_MAX = 1.20            # DEFAULT: flat branch is NOT speed-limited (full W 1.2 = v449 range -> vx ~1.00 m/s). Stairs: use slow mode z (x0.5 -> vx 0.60) / gamepad L2 (x0.4 -> 0.48) / --fwd-max 0.80. (K1012 full W 1.2 on stairs tilt-stops; probe: .80/.85 straight OK, .90 long / 1.0 lab+wide+long / 1.2 all fail)
+SLOW_SCALE = 0.5          # keyboard z / --slow: scales stick x0.5 (v454/v454_old/v449 FLATWALK only; vx 1.2->0.60 = validated stair timing)
 F160_FWD_MAX = 0.45       # F160 direct: full W -> vx 0.45 (contract stair range 0.30-0.45)
 HEADING_GAIN = 1.0
 HEADING_CLIP = 0.6
@@ -372,6 +372,7 @@ class UnifiedFSM:
                       ("v449" if m in ("v449", "v449walk") else
                        ("v454_old" if m in ("v454_old", "v454old", "v454r2_old") else "v454")))
         self.stick = np.zeros(3)
+        self.slow = False                 # keyboard z / --slow: x0.5 for v454/v454_old/v449 (stairs). F160 direct ignores it.
         self.last_cmd = (0.0, 0.0, 0.0)   # last command sent to the policy (logging only)
         self.state = "READY"
         self.lane = lane
@@ -473,14 +474,14 @@ class UnifiedFSM:
             self._set_gains("v454")
             self.v454.reset()
             self.state = "FLATWALK"
-            print("[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (%s)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx%.2f]" % (
-                why, self.fwd_max), flush=True)
+            print("[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (%s)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx%.2f%s]" % (
+                why, self.fwd_max, "（平地不限速；上梯 z 慢速×0.5 或 --fwd-max 0.8）" if self.fwd_max >= 1.0 else ""), flush=True)
         elif model == "v454_old":
             self._set_gains("v454")
             self.v454_old.reset()
             self.state = "FLATWALK"
-            print("[model] -> 旧 v454r2 (up=v453 F160) FLATWALK (%s)  [fallback/A-B; flat/down=v449; 342+mem4; wheel kd1; 满W→vx%.2f]" % (
-                why, min(self.fwd_max, FWD_MAX_OLD)), flush=True)
+            print("[model] -> 旧 v454r2 (up=v453 F160) FLATWALK (%s)  [fallback/A-B; flat/down=v449; 342+mem4; wheel kd1; 满W→vx%.2f%s]" % (
+                why, self.fwd_max, "（平地不限速；上梯 z 慢速×0.5 或 --fwd-max 0.8）" if self.fwd_max >= 1.0 else ""), flush=True)
         elif model == "v449":
             self._set_gains("v449")
             self.v449.reset()
@@ -608,6 +609,10 @@ class UnifiedFSM:
                 self._enter_stand("key v")
             else:
                 self._enter_walk("f160", "key v")
+        elif ch == "z":
+            self.slow = not self.slow
+            print("[slow] %s  [v454/v454_old/v449 stick ×%.1f -> full W vx %.2f；上梯用；F160 直连不受影响；键盘 z 切换 / 手柄按住 L2 ×0.4]" % (
+                "ON" if self.slow else "OFF", SLOW_SCALE, self.fwd_max * SLOW_SCALE), flush=True)
         elif ch == "2":
             if not (self.state == "FLATWALK" and self.model == "v454"):
                 self._enter_walk("v454", "key 2")
@@ -640,15 +645,15 @@ class UnifiedFSM:
             if self.state == "READY":
                 return self.telemetry()
         if self.state == "FLATWALK":
+            eff = self.stick * (SLOW_SCALE if self.slow else 1.0)   # z / --slow (stairs); default flat = unlimited
             if self.model in ("v454", "v454_old"):
-                # full W (1.2) -> vx = cap; reverse/strafe/turn keep full range.
-                cap = self.fwd_max if self.model == "v454" else min(self.fwd_max, FWD_MAX_OLD)
-                vx = float(self.stick[0]) * (cap / 1.2) if self.stick[0] > 0.0 else float(self.stick[0])
-                cmd = np.clip(np.array([vx, self.stick[1], self.stick[2]]), V449_LIMITS_LO, V449_LIMITS)
+                # full W (1.2) -> vx = fwd_max (default 1.2 => unlimited flat, vx~1.0); reverse/strafe/turn keep full range.
+                vx = float(eff[0]) * (self.fwd_max / 1.2) if eff[0] > 0.0 else float(eff[0])
+                cmd = np.clip(np.array([vx, eff[1], eff[2]]), V449_LIMITS_LO, V449_LIMITS)
                 self.last_cmd = (float(cmd[0]), float(cmd[1]), float(cmd[2]))
                 (self.v454 if self.model == "v454" else self.v454_old).step(cmd)
             else:
-                cmd = np.clip(self.stick, V449_LIMITS_LO, V449_LIMITS)
+                cmd = np.clip(eff, V449_LIMITS_LO, V449_LIMITS)
                 self.last_cmd = (float(cmd[0]), float(cmd[1]), float(cmd[2]))
                 self.v449.step(cmd)
         elif self.state == "F160WALK":
@@ -677,7 +682,7 @@ class UnifiedFSM:
                     x=round(float(p[0]), 4), y=round(float(p[1]), 4), z=round(float(p[2]), 4),
                     yaw=round(self._yaw(), 4), upright=round(self._upright(), 4), tilt=round(float(self.sim.tilt_deg()), 2),
                     vx=round(float(vb[0]), 3), vy=round(float(vb[1]), 3), settle_left=int(self.settle_left),
-                    fwd_max=self.fwd_max, f160_fwd_max=self.f160_fwd_max,
+                    fwd_max=self.fwd_max, f160_fwd_max=self.f160_fwd_max, slow=bool(self.slow),
                     cmd=[round(float(c), 3) for c in self.last_cmd])
 
 
@@ -734,7 +739,8 @@ def main():
     ap.add_argument("--script", default=None, help='e.g. "FLATWALK:4.0,FACTORY_STAND:1.5" or "F160WALK:4.4,FACTORY_STAND:2.6"')
     ap.add_argument("--cmd", default="1.2,0,0", help="stick (vx,vy,wz) during walking segments / headless run")
     ap.add_argument("--seconds", type=float, default=5.0)
-    ap.add_argument("--fwd-max", type=float, default=FWD_MAX, help="v454 K1012 full-W vx (default 0.80: all 5 stairs climb + stop->8 verified; flat vx~0.76 m/s. .85 straight OK but stop windows tight; .90 long / 1.0 lab+wide+long / 1.2 all tilt-stop. For flat-only full v449 speed use --fwd-max 1.2 (vx 1.0 m/s) but do NOT climb stairs with it)")
+    ap.add_argument("--fwd-max", type=float, default=FWD_MAX, help="v454 full-W vx. DEFAULT 1.20 = flat NOT speed-limited (v449 range, vx~1.00 m/s). K1012 full W 1.2 on stairs tilt-stops -> for stairs use keyboard z (slow x0.5 -> vx 0.60), gamepad L2 (x0.4 -> 0.48), or --fwd-max 0.80 (verified stop->8 timings) ")
+    ap.add_argument("--slow", action="store_true", help="start in slow mode (same as keyboard z: stick x0.5 -> full W vx 0.60; recommended for stairs / headless stair scripts)")
     ap.add_argument("--f160-fwd-max", type=float, default=F160_FWD_MAX, help="F160-direct full-W vx (default 0.45 = contract stair range max)")
     ap.add_argument("--no-heading", action="store_true", help="disable F160 body-yaw heading hold")
     ap.add_argument("--v449-heading-assist", action="store_true", help="enable graph-external heading assist for v449 (old FSM default: off)")
@@ -765,6 +771,8 @@ def main():
                      v454_policy=args.policy_v454, v454_old_policy=args.policy_v454_old, world_path=args.world)
     if args.yaw is not None:
         fsm.reset_lane(args.lane, yaw_deg=args.yaw)
+    if args.slow:
+        fsm.slow = True
     print("[unified] 合一模型 FSM · F160-native 环境 + 老 FSM 地形 · 独立版 (SIM_ONLY) | world=%s" % os.path.relpath(str(args.world or WORLD_XML), str(ROOT)), flush=True)
     print("[plant] F160 env: 27.512 kg · 5 ms implicitfast/elliptic/impratio10 · armature .01 · frictionloss .5/.15 · cyl+mesh wheel | 地形=老 FSM(沙泥水/圆锥/障碍/石阶/全部楼梯/斜坡)", flush=True)
     print("[models] 2/□/W = v454 合一模型 (K1012 m120 diagnostic v454r2 SHA f4e580e7…; 平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx%.2f) | v/△ = F160 直连 v453 (342/16; wheel kd2; 满W→vx%.2f; settle=%d) | --model v454_old 旧 v454r2(v453 up) | --model v449 legacy" % (args.fwd_max, args.f160_fwd_max, SETTLE_TICKS), flush=True)
@@ -772,8 +780,8 @@ def main():
         "off" if args.no_heading else "on", 0.0 if args.no_heading else HEADING_GAIN, HEADING_CLIP, "on" if args.v449_heading_assist else "off"), flush=True)
     print("[v454] K1012 m120 diagnostic: manifest changed_actions_per_256 flat=0 down=0 up=256; parent=v449 1bda23a2…; up=K1012 native b8258567…; wheel_kd_sim=1 DIAGNOSTIC (training kd2 -> NOT training-equivalent); SIM_ONLY; hardware_enabled=false; motion_gate=CLOSED", flush=True)
     print("[k1012] native/train contract: leg kp55/kd2, wheel kp0/kd2.0, leg_action_alpha=0.6, max_wheel_surface_speed=0.65, jam_brake=0, native_wheel_servo=true | m120 (not real-robot cleared; left-front stance-band in-rate 9.5% needs review)", flush=True)
-    print("[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | 2/□=v454 v/△=F160 8/O/○=站定 0/Select=被动 | W/S/A/D/Q/E stick (v454 满W→vx%.2f; F160只取vx≥0) space/×=松杆(v454保持/F160不停) | c=切换视角" % args.fwd_max, flush=True)
-    print("[pad] 手柄(自动识别,无R3): □=v454 △=F160 ○=站定 ×=松杆 Select=被动 Start=重置 L1/R1/D-pad←→=上/下一lane PS=切换视角 | --no-gamepad 关闭; --gamepad-dev 指定", flush=True)
+    print("[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | 2/□=v454 v/△=F160 8/O/○=站定 0/Select=被动 | W/S/A/D/Q/E stick (v454 满W→vx%.2f 平地不限速; F160只取vx≥0→%.2f) space/×=松杆(v454保持/F160不停) | z=慢速×0.5(上梯: vx→%.2f) | c=切换视角" % (args.fwd_max, args.f160_fwd_max, args.fwd_max * SLOW_SCALE), flush=True)
+    print("[pad] 手柄(自动识别,无R3): □=v454 △=F160 ○=站定 ×=松杆 Select=被动 Start=重置 L1/R1/D-pad←→=上/下一lane PS=切换视角 | L2=精细×0.4(上梯请按住 L2: vx→%.2f) | --no-gamepad 关闭; --gamepad-dev 指定" % (args.fwd_max * 0.4), flush=True)
     print("[lane] %s start=(%.2f,%.2f) yaw=%+.0f state=%s | READY=冻结reset姿态; 无场景自动逻辑: 无人为键则不切换/不对正/不停顶" % (
         args.lane, LANES[args.lane]["x0"], LANES[args.lane]["y0"], LANES[args.lane].get("yaw", 0.0), fsm.state), flush=True)
 
