@@ -1,0 +1,42 @@
+[0;93m2026-12-22 12:51:49.528001777 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:51:49.528048515 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:51:49.528052429 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:51:49.528053843 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:51:49.569092288 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:51:49.569124433 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:51:49.569127532 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:51:49.569128973 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+=== flat speed vs cmd (3 s) ===
+flat cmd=0.60 -> dx=+1.73 vx_med=+0.61 vx_end=+0.61
+flat cmd=0.70 -> dx=+1.88 vx_med=+0.66 vx_end=+0.66
+flat cmd=0.80 -> dx=+2.14 vx_med=+0.76 vx_end=+0.76
+flat cmd=0.90 -> dx=+2.39 vx_med=+0.85 vx_end=+0.85
+flat cmd=1.00 -> dx=+2.65 vx_med=+0.95 vx_end=+0.95
+flat cmd=1.10 -> dx=+2.77 vx_med=+0.99 vx_end=+0.98
+flat cmd=1.20 -> dx=+2.82 vx_med=+1.00 vx_end=+1.00
+=== stairs speed sweep .80-.1.10 (12 s) ===
+K1012 lab      vx=0.80 -> xmax=+7.78 zmax=1.03 end=(+7.78,-2.93,0.46) up_min=0.93 tiltstop=None
+K1012 lab      vx=0.85 -> xmax=+8.16 zmax=1.03 end=(+8.16,-2.94,0.46) up_min=0.92 tiltstop=None
+K1012 lab      vx=0.90 -> xmax=+8.49 zmax=1.03 end=(+8.49,-3.10,0.46) up_min=0.93 tiltstop=None
+K1012 lab      vx=1.00 -> xmax=+1.40 zmax=0.53 end=(+1.40,-4.15,0.37) up_min=0.49 tiltstop=6.36
+K1012 lab      vx=1.10 -> xmax=+8.10 zmax=1.04 end=(+8.10,-3.20,0.46) up_min=0.90 tiltstop=None
+K1012 wide     vx=0.80 -> xmax=+9.23 zmax=1.25 end=(+9.23,-10.66,0.61) up_min=0.93 tiltstop=None
+K1012 wide     vx=0.85 -> xmax=+10.09 zmax=1.25 end=(+10.09,-10.86,0.46) up_min=0.94 tiltstop=None
+K1012 wide     vx=0.90 -> xmax=+10.01 zmax=1.25 end=(+10.01,-10.65,0.46) up_min=0.93 tiltstop=None
+K1012 wide     vx=1.00 -> xmax=+2.39 zmax=0.46 end=(+1.89,-10.74,0.33) up_min=0.49 tiltstop=2.22
+K1012 wide     vx=1.10 -> xmax=+2.78 zmax=0.54 end=(+2.45,-10.88,0.40) up_min=0.50 tiltstop=4.96
+K1012 long     vx=0.80 -> xmax=+3.65 zmax=1.78 end=(+3.65,-4.40,0.46) up_min=0.93 tiltstop=None
+K1012 long     vx=0.85 -> xmax=+3.53 zmax=1.78 end=(+3.53,-4.55,0.46) up_min=0.93 tiltstop=None
+K1012 long     vx=0.90 -> xmax=-3.67 zmax=0.70 end=(-3.67,-6.21,0.59) up_min=0.49 tiltstop=4.88
+K1012 long     vx=1.00 -> xmax=-3.68 zmax=0.61 end=(-3.68,-6.56,0.35) up_min=0.49 tiltstop=6.8
+K1012 long     vx=1.10 -> xmax=-4.28 zmax=0.47 end=(-4.50,-5.33,0.31) up_min=0.46 tiltstop=1.7
+K1012 flightB  vx=0.80 -> xmax=-1.49 zmax=0.68 end=(-1.49,-1.37,0.45) up_min=0.99 tiltstop=None
+K1012 flightB  vx=0.85 -> xmax=-2.14 zmax=0.68 end=(-2.14,-2.63,0.46) up_min=0.97 tiltstop=None
+K1012 flightB  vx=0.90 -> xmax=-2.19 zmax=0.67 end=(-2.19,-1.54,0.46) up_min=0.97 tiltstop=None
+K1012 flightB  vx=1.00 -> xmax=-1.45 zmax=0.67 end=(-1.45,-2.15,0.46) up_min=0.96 tiltstop=None
+K1012 flightB  vx=1.10 -> xmax=-0.64 zmax=0.68 end=(-0.64,-3.42,0.45) up_min=0.88 tiltstop=None
+K1012 flightC  vx=0.80 -> xmax=-2.83 zmax=0.78 end=(-2.83,-6.71,0.46) up_min=0.97 tiltstop=None
+K1012 flightC  vx=0.85 -> xmax=-3.47 zmax=0.76 end=(-3.47,-6.38,0.46) up_min=0.94 tiltstop=None
+K1012 flightC  vx=0.90 -> xmax=-3.32 zmax=0.75 end=(-3.32,-6.32,0.47) up_min=0.67 tiltstop=None
+K1012 flightC  vx=1.00 -> xmax=-4.32 zmax=0.76 end=(-4.37,-5.46,0.43) up_min=0.83 tiltstop=None
+K1012 flightC  vx=1.10 -> xmax=-2.06 zmax=0.74 end=(-2.06,-6.20,0.46) up_min=0.95 tiltstop=None

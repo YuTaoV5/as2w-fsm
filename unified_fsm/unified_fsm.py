@@ -166,7 +166,8 @@ class TickLogger:
 
 
 DEFAULT_MODEL = "v454"
-FWD_MAX = 0.60            # v454: full W (1.2) -> v454 vx 0.60 (v454 README smoke range 0.30-0.80; stairs safe)
+FWD_MAX = 0.80            # v454 K1012: full W (1.2) -> vx 0.80. Probe: .80 all 5 stairs climb & stop->8 windows work; .85 straight OK but stop windows tight; .90 long tilt-stops; 1.0 lab/wide/long fail; 1.2 all tilt-stop. flat vx~0.76 m/s (was 0.61 at old .60; old v449 1.2->1.00; flat-only use --fwd-max 1.2)
+FWD_MAX_OLD = 0.60        # v454_old (up=v453 F160): keep old safe full-W cap 0.60
 F160_FWD_MAX = 0.45       # F160 direct: full W -> vx 0.45 (contract stair range 0.30-0.45)
 HEADING_GAIN = 1.0
 HEADING_CLIP = 0.6
@@ -479,7 +480,7 @@ class UnifiedFSM:
             self.v454_old.reset()
             self.state = "FLATWALK"
             print("[model] -> 旧 v454r2 (up=v453 F160) FLATWALK (%s)  [fallback/A-B; flat/down=v449; 342+mem4; wheel kd1; 满W→vx%.2f]" % (
-                why, self.fwd_max), flush=True)
+                why, min(self.fwd_max, FWD_MAX_OLD)), flush=True)
         elif model == "v449":
             self._set_gains("v449")
             self.v449.reset()
@@ -640,8 +641,9 @@ class UnifiedFSM:
                 return self.telemetry()
         if self.state == "FLATWALK":
             if self.model in ("v454", "v454_old"):
-                # full W (1.2) -> vx = self.fwd_max; reverse/strafe/turn keep full range.
-                vx = float(self.stick[0]) * (self.fwd_max / 1.2) if self.stick[0] > 0.0 else float(self.stick[0])
+                # full W (1.2) -> vx = cap; reverse/strafe/turn keep full range.
+                cap = self.fwd_max if self.model == "v454" else min(self.fwd_max, FWD_MAX_OLD)
+                vx = float(self.stick[0]) * (cap / 1.2) if self.stick[0] > 0.0 else float(self.stick[0])
                 cmd = np.clip(np.array([vx, self.stick[1], self.stick[2]]), V449_LIMITS_LO, V449_LIMITS)
                 self.last_cmd = (float(cmd[0]), float(cmd[1]), float(cmd[2]))
                 (self.v454 if self.model == "v454" else self.v454_old).step(cmd)
@@ -732,7 +734,7 @@ def main():
     ap.add_argument("--script", default=None, help='e.g. "FLATWALK:4.0,FACTORY_STAND:1.5" or "F160WALK:4.4,FACTORY_STAND:2.6"')
     ap.add_argument("--cmd", default="1.2,0,0", help="stick (vx,vy,wz) during walking segments / headless run")
     ap.add_argument("--seconds", type=float, default=5.0)
-    ap.add_argument("--fwd-max", type=float, default=FWD_MAX, help="v454 full-W vx (default 0.60; v454 smoke range 0.30-0.80; can set 1.2 for v449-speed flat but stairs risk)")
+    ap.add_argument("--fwd-max", type=float, default=FWD_MAX, help="v454 K1012 full-W vx (default 0.80: all 5 stairs climb + stop->8 verified; flat vx~0.76 m/s. .85 straight OK but stop windows tight; .90 long / 1.0 lab+wide+long / 1.2 all tilt-stop. For flat-only full v449 speed use --fwd-max 1.2 (vx 1.0 m/s) but do NOT climb stairs with it)")
     ap.add_argument("--f160-fwd-max", type=float, default=F160_FWD_MAX, help="F160-direct full-W vx (default 0.45 = contract stair range max)")
     ap.add_argument("--no-heading", action="store_true", help="disable F160 body-yaw heading hold")
     ap.add_argument("--v449-heading-assist", action="store_true", help="enable graph-external heading assist for v449 (old FSM default: off)")

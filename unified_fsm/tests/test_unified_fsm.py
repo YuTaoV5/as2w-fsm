@@ -274,20 +274,20 @@ def test_f160_flat(fsm):
 
 # ---------------------------------------------------------------- D. v449 unified model
 def test_v454_flat(fsm):
-    # full W -> v454 vx 0.60 (default cap); flat branch = v449 unchanged
+    # full W -> v454 K1012 vx 0.80 (default cap, was 0.60); flat branch = v449 unchanged
     fsm.reset_lane("flat"); fsm.request("v454")
     p0 = fsm.sim.root_xyz().copy(); ups = []; vs = []
     for _ in range(int(3.0 / 0.02)):
         tel = fsm.step((1.2, 0, 0)); ups.append(tel["upright"]); vs.append(tel["vx"])
     p = fsm.sim.root_xyz()
-    report("v454 flat full W (->vx .60) 3 s", fsm.state == "FLATWALK" and fsm.model == "v454" and min(ups) > 0.96 and p[0] - p0[0] > 1.4 and abs(float(np.median(vs)) - 0.6) < 0.12,
+    report("v454 flat full W (->vx .80) 3 s", fsm.state == "FLATWALK" and fsm.model == "v454" and min(ups) > 0.96 and p[0] - p0[0] > 1.9 and abs(float(np.median(vs)) - 0.76) < 0.10,
            "dx=%+.2f vx_med=%+.2f up_min=%.2f" % (p[0] - p0[0], float(np.median(vs)), min(ups)))
     fsm.reset_lane("flat"); fsm.request("v454")
     p0 = fsm.sim.root_xyz().copy(); ups = []
     for _ in range(int(3.0 / 0.02)):
-        ups.append(fsm.step((0.6, 0, 0))["upright"])   # half W -> v454 vx 0.30
+        ups.append(fsm.step((0.6, 0, 0))["upright"])   # half W -> v454 vx 0.40
     p = fsm.sim.root_xyz()
-    report("v454 flat half W (->vx .30, 3 s)", fsm.state == "FLATWALK" and min(ups) > 0.96 and p[0] - p0[0] > 0.7,
+    report("v454 flat half W (->vx .40, 3 s)", fsm.state == "FLATWALK" and min(ups) > 0.96 and p[0] - p0[0] > 0.9,
            "dx=%+.2f up_min=%.2f" % (p[0] - p0[0], min(ups)))
     # zero-command holds/brakes (v449 HOLD_ON_ZERO behaviour preserved)
     fsm.reset_lane("flat"); fsm.request("v454")
@@ -358,7 +358,7 @@ def test_v454_terrain(fsm):
            "end=(%+.2f,%+.2f,%.2f) up_min=%.2f" % (r["end"]["x"], r["end"]["y"], r["end"]["z"], r["up_min"]))
     # v454 UNIFIED up-stairs: flat/down unchanged, up = direct F160; full W -> vx .60; zero parks; 8 stands on top
     # K1012 m120 (up branch) at full W->cmd 0.60: drive -> release(zero park) -> 8 stand
-    cases = [("lab", 4.3), ("wide", 7.6), ("long", 5.4), ("flightB", 2.65), ("flightC", 3.3)]
+    cases = [("lab", 4.1), ("wide", 7.0), ("long", 5.3), ("flightB", 2.3), ("flightC", 2.7)]
     for lane, drive in cases:
         r = run_v454_up(fsm, lane, drive)
         e = r["end"]
@@ -552,7 +552,7 @@ def test_camera():
 def test_logging(fsm):
     fsm.reset_lane("flat"); fsm.request("v454")
     t = fsm.step((1.2, 0, 0))
-    ok_v454 = abs(t["cmd"][0] - 0.6) < 1e-6 and abs(t["cmd"][1]) < 1e-9
+    ok_v454 = abs(t["cmd"][0] - 0.8) < 1e-6 and abs(t["cmd"][1]) < 1e-9
     fsm.reset_lane("flat"); fsm.request("f160")
     t0 = fsm.step((1.2, 0, 0))
     ok_settle = abs(t0["cmd"][0]) < 1e-9
@@ -560,7 +560,7 @@ def test_logging(fsm):
         fsm.step((1.2, 0, 0))
     t1 = fsm.step((1.2, 0, 0))
     ok_f160 = abs(t1["cmd"][0] - 0.45) < 0.02
-    report("telemetry cmd: v454 full W -> 0.60; F160 settle=0 then 0.45", ok_v454 and ok_settle and ok_f160,
+    report("telemetry cmd: v454 K1012 full W -> 0.80; F160 settle=0 then 0.45", ok_v454 and ok_settle and ok_f160,
            "v454 cmd=%s | F160 settle cmd=%s, post-settle cmd=%s" % (t["cmd"], t0["cmd"], t1["cmd"]))
     fd, path = tempfile.mkstemp(suffix=".csv"); os.close(fd)
     try:
@@ -658,14 +658,14 @@ def test_static_audit():
 def test_cli_smoke():
     ok_all = True; msgs = []
     cases = [("flat", "v454", "FLATWALK:3.0,FACTORY_STAND:1.5", "1.2,0,0"),
-             ("lab", "v454", "FLATWALK:4.3,FACTORY_STAND:1.8", "1.2,0,0"),
+             ("lab", "v454", "FLATWALK:4.1,FACTORY_STAND:1.8", "1.2,0,0"),
              ("lab", "f160", "F160WALK:4.7,FACTORY_STAND:2.6", "1.2,0,0")]
     for lane, model, script, cmd in cases:
         p = subprocess.run([sys.executable, str(ROOT / "unified_fsm.py"), "--headless", "--lane", lane, "--model", model,
                             "--script", script, "--cmd", cmd], cwd=str(ROOT), capture_output=True, text=True, timeout=180)
         rows = [json.loads(l[len("[smoke] "):]) for l in p.stdout.splitlines() if l.startswith("[smoke] ")]
         if model == "v454" and lane == "flat":
-            ok = p.returncode == 0 and len(rows) == 2 and rows[-1]["state"] == "FACTORY_STAND" and rows[-1]["model"] == "v454" and rows[-1]["x"] > 6.2 and rows[-1]["up_min"] > 0.9
+            ok = p.returncode == 0 and len(rows) == 2 and rows[-1]["state"] == "FACTORY_STAND" and rows[-1]["model"] == "v454" and rows[-1]["x"] > 6.6 and rows[-1]["up_min"] > 0.9
         elif model == "v454":
             ok = p.returncode == 0 and len(rows) == 2 and rows[-1]["state"] == "FACTORY_STAND" and rows[-1]["z"] > 0.9 and rows[-1]["up_min"] > 0.7
         else:

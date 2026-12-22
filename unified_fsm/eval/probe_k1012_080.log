@@ -1,0 +1,239 @@
+[0;93m2026-12-22 12:52:45.203834706 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:52:45.203891639 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:52:45.203895312 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:52:45.203896622 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:52:45.243429388 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:52:45.243464177 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:52:45.243467449 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:52:45.243468891 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+fwd_max= 0.8
+[lane] lab start=(-0.30,-3.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+lab      top_t=3.70 up_min=0.93
+[lane] lab start=(-0.30,-3.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+K1012@0.80 lab      drive=3.50 -> state=PASSIVE end=(+1.16,-2.01,0.18) up_min=-0.98 up_end=0.35 onplat=False
+[lane] lab start=(-0.30,-3.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+K1012@0.80 lab      drive=3.60 -> state=PASSIVE end=(+1.57,-1.81,0.19) up_min=-0.99 up_end=0.14 onplat=False
+[lane] lab start=(-0.30,-3.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 lab      drive=3.70 -> state=FACTORY_STAND end=(+1.79,-3.01,0.95) up_min=0.91 up_end=0.93 onplat=True
+[lane] lab start=(-0.30,-3.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 lab      drive=3.80 -> state=FACTORY_STAND end=(+1.87,-3.03,0.96) up_min=0.93 up_end=0.95 onplat=True
+[lane] lab start=(-0.30,-3.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 lab      drive=3.90 -> state=FACTORY_STAND end=(+1.74,-3.06,0.95) up_min=0.90 up_end=0.92 onplat=True
+[lane] lab start=(-0.30,-3.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 lab      drive=4.00 -> state=FACTORY_STAND end=(+2.24,-3.04,1.06) up_min=0.93 up_end=1.00 onplat=True
+[lane] lab start=(-0.30,-3.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 lab      drive=4.10 -> state=FACTORY_STAND end=(+2.29,-3.04,1.06) up_min=0.93 up_end=1.00 onplat=True
+[lane] lab start=(-0.30,-3.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 lab      drive=4.20 -> state=FACTORY_STAND end=(+2.34,-3.04,1.06) up_min=0.93 up_end=1.00 onplat=True
+[lane] lab start=(-0.30,-3.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 lab      drive=4.30 -> state=FACTORY_STAND end=(+2.53,-3.03,1.04) up_min=0.93 up_end=1.00 onplat=True
+[lane] lab start=(-0.30,-3.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 lab      drive=4.40 -> state=FACTORY_STAND end=(+2.59,-3.03,1.04) up_min=0.93 up_end=1.00 onplat=True
+[lane] wide start=(1.50,-10.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+wide     top_t=6.44 up_min=0.93
+[lane] wide start=(1.50,-10.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+K1012@0.80 wide     drive=6.24 -> state=PASSIVE end=(+4.47,-10.14,0.64) up_min=-1.00 up_end=-0.75 onplat=False
+[lane] wide start=(1.50,-10.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+K1012@0.80 wide     drive=6.34 -> state=PASSIVE end=(+4.42,-10.56,0.73) up_min=-0.97 up_end=-0.97 onplat=False
+[lane] wide start=(1.50,-10.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+K1012@0.80 wide     drive=6.44 -> state=PASSIVE end=(+4.32,-10.52,0.59) up_min=-1.00 up_end=-0.99 onplat=False
+[lane] wide start=(1.50,-10.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+[model] passive: press R or a lane key to reset to READY (no GETUP policy)
+K1012@0.80 wide     drive=6.54 -> state=PASSIVE end=(+5.56,-11.24,0.96) up_min=0.16 up_end=0.16 onplat=False
+[lane] wide start=(1.50,-10.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+K1012@0.80 wide     drive=6.64 -> state=PASSIVE end=(+4.39,-10.75,0.65) up_min=-1.00 up_end=-0.99 onplat=False
+[lane] wide start=(1.50,-10.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+K1012@0.80 wide     drive=6.74 -> state=PASSIVE end=(+5.01,-9.79,0.82) up_min=-0.81 up_end=0.53 onplat=False
+[lane] wide start=(1.50,-10.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 wide     drive=6.84 -> state=FACTORY_STAND end=(+5.71,-10.75,1.26) up_min=0.93 up_end=1.00 onplat=True
+[lane] wide start=(1.50,-10.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 wide     drive=6.94 -> state=FACTORY_STAND end=(+5.75,-10.75,1.25) up_min=0.93 up_end=1.00 onplat=True
+[lane] wide start=(1.50,-10.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 wide     drive=7.04 -> state=FACTORY_STAND end=(+5.81,-10.75,1.26) up_min=0.93 up_end=1.00 onplat=True
+[lane] wide start=(1.50,-10.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 wide     drive=7.14 -> state=FACTORY_STAND end=(+5.86,-10.75,1.26) up_min=0.93 up_end=1.00 onplat=True
+[lane] long start=(-5.20,-5.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+long     top_t=4.84 up_min=0.93
+[lane] long start=(-5.20,-5.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+K1012@0.80 long     drive=4.64 -> state=PASSIVE end=(-2.64,-3.65,0.16) up_min=-0.87 up_end=-0.43 onplat=False
+[lane] long start=(-5.20,-5.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+K1012@0.80 long     drive=4.74 -> state=PASSIVE end=(-2.59,-5.30,1.22) up_min=-0.70 up_end=-0.70 onplat=False
+[lane] long start=(-5.20,-5.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 long     drive=4.84 -> state=FACTORY_STAND end=(-1.92,-5.27,1.68) up_min=0.90 up_end=0.90 onplat=True
+[lane] long start=(-5.20,-5.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+K1012@0.80 long     drive=4.94 -> state=PASSIVE end=(-2.16,-4.55,1.34) up_min=-0.51 up_end=-0.32 onplat=False
+[lane] long start=(-5.20,-5.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+K1012@0.80 long     drive=5.04 -> state=PASSIVE end=(-1.99,-4.38,1.36) up_min=-0.74 up_end=-0.55 onplat=False
+[lane] long start=(-5.20,-5.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 long     drive=5.14 -> state=FACTORY_STAND end=(-1.42,-5.23,1.81) up_min=0.93 up_end=1.00 onplat=True
+[lane] long start=(-5.20,-5.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 long     drive=5.24 -> state=FACTORY_STAND end=(-1.37,-5.23,1.80) up_min=0.93 up_end=1.00 onplat=True
+[lane] long start=(-5.20,-5.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 long     drive=5.34 -> state=FACTORY_STAND end=(-1.32,-5.22,1.80) up_min=0.93 up_end=1.00 onplat=True
+[lane] long start=(-5.20,-5.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 long     drive=5.44 -> state=FACTORY_STAND end=(-1.26,-5.22,1.80) up_min=0.93 up_end=1.00 onplat=True
+[lane] long start=(-5.20,-5.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 long     drive=5.54 -> state=FACTORY_STAND end=(-1.20,-5.21,1.80) up_min=0.93 up_end=1.00 onplat=True
+[lane] flightB start=(-10.20,-2.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+flightB  top_t=2.04 up_min=0.99
+[lane] flightB start=(-10.20,-2.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 flightB  drive=1.84 -> state=FACTORY_STAND end=(-9.18,-2.08,0.54) up_min=0.98 up_end=0.99 onplat=True
+[lane] flightB start=(-10.20,-2.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 flightB  drive=1.94 -> state=FACTORY_STAND end=(-9.13,-2.13,0.53) up_min=0.95 up_end=0.98 onplat=False
+[lane] flightB start=(-10.20,-2.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 flightB  drive=2.04 -> state=FACTORY_STAND end=(-9.10,-2.14,0.54) up_min=0.95 up_end=0.98 onplat=False
+[lane] flightB start=(-10.20,-2.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 flightB  drive=2.14 -> state=FACTORY_STAND end=(-8.84,-2.05,0.60) up_min=0.98 up_end=0.99 onplat=True
+[lane] flightB start=(-10.20,-2.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 flightB  drive=2.24 -> state=FACTORY_STAND end=(-8.78,-2.19,0.60) up_min=0.98 up_end=0.99 onplat=True
+[lane] flightB start=(-10.20,-2.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 flightB  drive=2.34 -> state=FACTORY_STAND end=(-8.63,-2.11,0.58) up_min=0.99 up_end=1.00 onplat=True
+[lane] flightB start=(-10.20,-2.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 flightB  drive=2.44 -> state=FACTORY_STAND end=(-8.77,-2.09,0.60) up_min=0.90 up_end=0.99 onplat=True
+[lane] flightB start=(-10.20,-2.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 flightB  drive=2.54 -> state=FACTORY_STAND end=(-8.69,-2.06,0.60) up_min=0.98 up_end=0.99 onplat=True
+[lane] flightB start=(-10.20,-2.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 flightB  drive=2.64 -> state=FACTORY_STAND end=(-8.65,-2.09,0.58) up_min=0.96 up_end=1.00 onplat=True
+[lane] flightB start=(-10.20,-2.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 flightB  drive=2.74 -> state=FACTORY_STAND end=(-8.31,-2.07,0.65) up_min=0.94 up_end=0.98 onplat=True
+[lane] flightC start=(-10.35,-6.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+flightC  top_t=2.54 up_min=0.97
+[lane] flightC start=(-10.35,-6.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+K1012@0.80 flightC  drive=2.34 -> state=PASSIVE end=(-8.84,-5.83,0.38) up_min=0.04 up_end=0.30 onplat=False
+[lane] flightC start=(-10.35,-6.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 flightC  drive=2.44 -> state=FACTORY_STAND end=(-8.65,-6.32,0.64) up_min=0.97 up_end=1.00 onplat=True
+[lane] flightC start=(-10.35,-6.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 flightC  drive=2.54 -> state=FACTORY_STAND end=(-8.65,-6.34,0.64) up_min=0.97 up_end=1.00 onplat=True
+[lane] flightC start=(-10.35,-6.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 flightC  drive=2.64 -> state=FACTORY_STAND end=(-8.65,-6.35,0.64) up_min=0.97 up_end=1.00 onplat=True
+[lane] flightC start=(-10.35,-6.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 flightC  drive=2.74 -> state=FACTORY_STAND end=(-8.65,-6.35,0.63) up_min=0.97 up_end=1.00 onplat=True
+[lane] flightC start=(-10.35,-6.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 flightC  drive=2.84 -> state=FACTORY_STAND end=(-8.66,-6.34,0.64) up_min=0.96 up_end=0.99 onplat=True
+[lane] flightC start=(-10.35,-6.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 flightC  drive=2.94 -> state=FACTORY_STAND end=(-8.74,-6.41,0.64) up_min=0.95 up_end=0.98 onplat=True
+[lane] flightC start=(-10.35,-6.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+K1012@0.80 flightC  drive=3.04 -> state=FACTORY_STAND end=(-8.65,-6.34,0.63) up_min=0.97 up_end=1.00 onplat=True
+[lane] flightC start=(-10.35,-6.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+K1012@0.80 flightC  drive=3.14 -> state=PASSIVE end=(-9.74,-6.26,0.21) up_min=-1.00 up_end=-0.97 onplat=False
+[lane] flightC start=(-10.35,-6.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.80]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+K1012@0.80 flightC  drive=3.24 -> state=PASSIVE end=(-9.67,-6.32,0.15) up_min=-1.00 up_end=-1.00 onplat=False

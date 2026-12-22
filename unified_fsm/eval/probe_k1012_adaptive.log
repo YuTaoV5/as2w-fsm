@@ -1,0 +1,25 @@
+[0;93m2026-12-22 12:51:33.231367771 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:51:33.231421546 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:51:33.231425599 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:51:33.231427209 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:51:33.272484449 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:51:33.272524461 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:51:33.272527734 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:51:33.272529153 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+=== adaptive flat/up speeds: flat full W 3s / zero hold ===
+ADAPT flat full W 3s: dx=+2.82 up_min=1.00 upflag_seen=0
+ADAPT flat zero hold after walk: moved=+0.239 up_min=1.00
+=== adaptive up-climb (flatcap 1.2, upcap 0.60) ===
+ADAPT lab      upcap=0.60 -> xmax=+1.04 zmax=0.55 end=(+1.04,-2.83,0.55) up_min=0.47 tiltstop=2.92 top_t=None flips=[(1.26, 1, 0.78, -2.97, 0.45), (2.44, 0, 0.85, -2.85, 0.37)]
+ADAPT wide     upcap=0.60 -> xmax=+9.24 zmax=1.25 end=(+9.24,-10.60,0.60) up_min=0.94 tiltstop=None top_t=7.4 flips=[(0.96, 1, 2.27, -10.17, 0.45), (2.14, 0, 2.28, -10.34, 0.5), (3.02, 1, 2.91, -10.31, 0.6), (9.06, 0, 6.24, -10.56, 1.22)]
+ADAPT long     upcap=0.60 -> xmax=-4.30 zmax=0.47 end=(-4.55,-5.33,0.28) up_min=0.44 tiltstop=1.68 top_t=None flips=[(0.96, 1, -4.43, -5.17, 0.45)]
+ADAPT flightB  upcap=0.60 -> xmax=-9.35 zmax=0.47 end=(-9.35,-1.70,0.35) up_min=0.44 tiltstop=1.54 top_t=None flips=[(0.86, 1, -9.57, -1.98, 0.47)]
+ADAPT flightC  upcap=0.60 -> xmax=-9.18 zmax=0.47 end=(-9.18,-5.97,0.37) up_min=0.50 tiltstop=2.46 top_t=None flips=[(1.0, 1, -9.58, -6.17, 0.46), (2.18, 0, -9.28, -6.01, 0.34)]
+=== adaptive top/stop: drives near top_t ===
+  no top lab
+  wide     drive=7.90 (top+0.5) -> end=(+5.67,-10.56,1.22) up_min=1.00 onplat
+  wide     drive=8.10 (top+0.7) -> end=(+5.78,-10.56,1.21) up_min=1.00 onplat
+  wide     drive=8.30 (top+0.9) -> end=(+5.87,-10.55,1.21) up_min=1.00 onplat
+  no top long
+  no top flightB
+  no top flightC
