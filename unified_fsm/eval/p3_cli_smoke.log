@@ -1,17 +1,21 @@
---- v454 flat ---
-[models] 2/□/W = v454 合一模型 (v454r2 SHA 259d841f…; 平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60) | v/△ = F160 直连合一模型 (v453; 342/16; wheel kd2; 满W→
-[v454] manifest: changed_actions_per_256 flat=0 down=0 up=256 (flat/down=v449 不变, up=F160 direct); SIM_ONLY; hardware_enabled=false; motion_gate=CLOSED
-[smoke] {"state": "FLATWALK", "model": "v454", "lane": "flat", "t": 3.0, "x": 6.5313, "y": -7.9516, "z": 0.4539, "yaw": 0.0229, "upright": 0.9999, "tilt": 0.66, "vx": 0.608, "vy": -0.0, "settle_left": 0, "fwd_max": 0.6, "f160_fwd_max": 0.45
-[smoke] {"state": "FACTORY_STAND", "model": "v454", "lane": "flat", "t": 4.5, "x": 6.5526, "y": -7.9623, "z": 0.4554, "yaw": -0.0198, "upright": 1.0, "tilt": 0.04, "vx": 0.001, "vy": 0.0, "settle_left": 0, "fwd_max": 0.6, "f160_fwd_max": 0.
---- v454 lab up ---
-[smoke] {"state": "FLATWALK", "model": "v454", "lane": "lab", "t": 4.3, "x": 2.1118, "y": -3.1565, "z": 1.0139, "yaw": 0.0654, "upright": 0.9998, "tilt": 1.17, "vx": 0.697, "vy": 0.025, "settle_left": 0, "fwd_max": 0.6, "f160_fwd_max": 0.45
-[smoke] {"state": "FACTORY_STAND", "model": "v454", "lane": "lab", "t": 6.1, "x": 2.1976, "y": -3.1594, "z": 1.0525, "yaw": 0.1671, "upright": 0.9998, "tilt": 1.1, "vx": 0.0, "vy": -0.0, "settle_left": 0, "fwd_max": 0.6, "f160_fwd_max": 0.4
---- v454 flightB up ---
-[smoke] {"state": "FLATWALK", "model": "v454", "lane": "flightB", "t": 2.9, "x": -8.8973, "y": -2.004, "z": 0.5572, "yaw": -0.0674, "upright": 0.9821, "tilt": 10.85, "vx": 0.35, "vy": -0.046, "settle_left": 0, "fwd_max": 0.6, "f160_fwd_max"
-[smoke] {"state": "FACTORY_STAND", "model": "v454", "lane": "flightB", "t": 4.7, "x": -9.0336, "y": -2.0334, "z": 0.569, "yaw": -0.1517, "upright": 0.9537, "tilt": 17.49, "vx": -0.064, "vy": -0.023, "settle_left": 0, "fwd_max": 0.6, "f160_f
---- v454 flightC up ---
-[smoke] {"state": "FLATWALK", "model": "v454", "lane": "flightC", "t": 3.84, "x": -8.6264, "y": -6.2465, "z": 0.6417, "yaw": 0.0607, "upright": 0.9994, "tilt": 1.92, "vx": 0.181, "vy": -0.18, "settle_left": 0, "fwd_max": 0.6, "f160_fwd_max"
-[smoke] {"state": "FACTORY_STAND", "model": "v454", "lane": "flightC", "t": 5.64, "x": -8.7307, "y": -6.2311, "z": 0.6447, "yaw": 0.035, "upright": 0.9808, "tilt": 11.26, "vx": 0.003, "vy": 0.001, "settle_left": 0, "fwd_max": 0.6, "f160_fwd
---- F160 direct lab ---
-[smoke] {"state": "F160WALK", "model": "f160", "lane": "lab", "t": 4.7, "x": 2.3616, "y": -2.9588, "z": 1.0151, "yaw": 0.1736, "upright": 0.9996, "tilt": 1.53, "vx": 0.543, "vy": -0.007, "settle_left": 0, "fwd_max": 0.6, "f160_fwd_max": 0.4
-[smoke] {"state": "FACTORY_STAND", "model": "f160", "lane": "lab", "t": 7.3, "x": 2.5088, "y": -2.9391, "z": 1.0449, "yaw": 0.1547, "upright": 0.9986, "tilt": 3.08, "vx": 0.026, "vy": 0.0, "settle_left": 0, "fwd_max": 0.6, "f160_fwd_max": 0
+--- v454 (K1012 m120) flat ---
+[models] 2/□/W = v454 合一模型 (K1012 m120 diagnostic v454r2 SHA f4e580e7…; 平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.60) | v/△ = F160 直连 v453 (342/16; whee
+[v454] K1012 m120 diagnostic: manifest changed_actions_per_256 flat=0 down=0 up=256; parent=v449 1bda23a2…; up=K1012 native b8258567…; wheel_kd_sim=1 DIAGNOSTIC (training kd2 -> NOT training-equivalent); SIM_ONLY; hardware_enabled=false; motion_gate=CLOSED
+[k1012] native/train contract: leg kp55/kd2, wheel kp0/kd2.0, leg_action_alpha=0.6, max_wheel_surface_speed=0.65, jam_brake=0, native_wheel_servo=true | m120 (not real-robot cleared; left-front stance-band in-rate 9.5% needs review)
+[smoke] {"state": "FLATWALK", "model": "v454", "lane": "flat", "t": 3.0, "x": 6.5313, "y": -7.9516, "z": 0.4539, "yaw": 0.0229, "upright": 0.9999, "tilt": 0.66, "vx": 0.608, "vy": -0.0, "settle_left": 0, "fwd_max": 0.6, "f160_fwd_max": 0.45, "cmd": [0.6, 0.0, 
+[smoke] {"state": "FACTORY_STAND", "model": "v454", "lane": "flat", "t": 4.5, "x": 6.5526, "y": -7.9623, "z": 0.4554, "yaw": -0.0198, "upright": 1.0, "tilt": 0.04, "vx": 0.001, "vy": 0.0, "settle_left": 0, "fwd_max": 0.6, "f160_fwd_max": 0.45, "cmd": [0.0, 0.0
+--- v454 (K1012 m120) lab up ---
+[smoke] {"state": "FLATWALK", "model": "v454", "lane": "lab", "t": 4.3, "x": 2.3096, "y": -3.1798, "z": 1.0246, "yaw": 0.0691, "upright": 1.0, "tilt": 0.31, "vx": 0.588, "vy": 0.017, "settle_left": 0, "fwd_max": 0.6, "f160_fwd_max": 0.45, "cmd": [0.6, 0.0, 0.0
+[smoke] {"state": "FACTORY_STAND", "model": "v454", "lane": "lab", "t": 6.1, "x": 2.3603, "y": -3.174, "z": 1.054, "yaw": 0.0642, "upright": 1.0, "tilt": 0.38, "vx": 0.0, "vy": 0.0, "settle_left": 0, "fwd_max": 0.6, "f160_fwd_max": 0.45, "cmd": [0.0, 0.0, 0.0]
+--- v454 (K1012 m120) flightB up ---
+[smoke] {"state": "FLATWALK", "model": "v454", "lane": "flightB", "t": 2.64, "x": -8.6455, "y": -2.0838, "z": 0.5771, "yaw": 0.1666, "upright": 0.9976, "tilt": 3.97, "vx": 0.673, "vy": 0.005, "settle_left": 0, "fwd_max": 0.6, "f160_fwd_max": 0.45, "cmd": [0.6,
+[smoke] {"state": "FACTORY_STAND", "model": "v454", "lane": "flightB", "t": 4.44, "x": -8.6458, "y": -2.0619, "z": 0.5886, "yaw": 0.0947, "upright": 0.9985, "tilt": 3.14, "vx": 0.006, "vy": 0.005, "settle_left": 0, "fwd_max": 0.6, "f160_fwd_max": 0.45, "cmd": 
+--- v454 (K1012 m120) flightC up ---
+[smoke] {"state": "FLATWALK", "model": "v454", "lane": "flightC", "t": 3.3, "x": -8.5191, "y": -6.329, "z": 0.628, "yaw": 0.1574, "upright": 0.9945, "tilt": 6.0, "vx": 0.021, "vy": 0.114, "settle_left": 0, "fwd_max": 0.6, "f160_fwd_max": 0.45, "cmd": [0.6, 0.0
+[smoke] {"state": "FACTORY_STAND", "model": "v454", "lane": "flightC", "t": 5.1, "x": -8.6531, "y": -6.3104, "z": 0.6345, "yaw": 0.0905, "upright": 0.9964, "tilt": 4.87, "vx": 0.0, "vy": 0.0, "settle_left": 0, "fwd_max": 0.6, "f160_fwd_max": 0.45, "cmd": [0.0,
+--- F160 direct (v453) lab ---
+[smoke] {"state": "F160WALK", "model": "f160", "lane": "lab", "t": 4.7, "x": 2.3616, "y": -2.9588, "z": 1.0151, "yaw": 0.1736, "upright": 0.9996, "tilt": 1.53, "vx": 0.543, "vy": -0.007, "settle_left": 0, "fwd_max": 0.6, "f160_fwd_max": 0.45, "cmd": [0.45, 0.0
+[smoke] {"state": "FACTORY_STAND", "model": "f160", "lane": "lab", "t": 7.3, "x": 2.5088, "y": -2.9391, "z": 1.0449, "yaw": 0.1547, "upright": 0.9986, "tilt": 3.08, "vx": 0.026, "vy": 0.0, "settle_left": 0, "fwd_max": 0.6, "f160_fwd_max": 0.45, "cmd": [0.0, 0.
+--- v454_old (prev r2, v453 up) lab ---
+[smoke] {"state": "FLATWALK", "model": "v454_old", "lane": "lab", "t": 4.3, "x": 2.1118, "y": -3.1565, "z": 1.0139, "yaw": 0.0654, "upright": 0.9998, "tilt": 1.17, "vx": 0.697, "vy": 0.025, "settle_left": 0, "fwd_max": 0.6, "f160_fwd_max": 0.45, "cmd": [0.6, 0
+[smoke] {"state": "FACTORY_STAND", "model": "v454_old", "lane": "lab", "t": 6.1, "x": 2.1976, "y": -3.1594, "z": 1.0525, "yaw": 0.1671, "upright": 0.9998, "tilt": 1.1, "vx": 0.0, "vy": -0.0, "settle_left": 0, "fwd_max": 0.6, "f160_fwd_max": 0.45, "cmd": [0.0, 

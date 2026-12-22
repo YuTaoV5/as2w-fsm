@@ -1,0 +1,15 @@
+{
+  "policy_id": "wrap_F120_k500",
+  "model": "v454r2.onnx",
+  "sha256": "f4e580e7f91d2120b90413b4ac7c8f99e819cfb02bb372f9482e44a72c8571c2",
+  "parent": "1bda23a21beb179b3a28e1770e628b147499a34728cf5be2cecead9548f9f8de",
+  "up": "b82585670cb6a33ea575550f4268789aaa0675b3fd0f87fcdbf6f5f404c4e017",
+  "motion_gate": "CLOSED",
+  "hardware_enabled": false,
+  "changed_actions_per_256": {
+    "flat": 0,
+    "down": 0,
+    "up": 256
+  },
+  "unchanged_outside_up": true
+}

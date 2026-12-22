@@ -1,5 +1,10 @@
 # unified_fsm/ — 合一模型 FSM（F160 原生环境 + 老 FSM 地形；独立版，SIM_ONLY）
 
+> **v4（2026-12-22：默认 v454r2 换成 K1012 m120 诊断版）**：用户交付 `K1012_m120_SIM_ONLY`（原生 ONNX `b8258567…`；合一诊断 ONNX `f4e580e7…`）→ `models/k1012_m120/` 已放入 `v454r2.onnx`（SHA `f4e580e7…`，manifest parent=v449 `1bda23a2…`、up=K1012 native `b8258567…`、changed flat=0/down=0/up=256、motion_gate=CLOSED、hardware_enabled=false）+ `policy.onnx`（native `b8258567…`）+ `manifest.json/build.py/export.json/identity.json/train_config.json/README.md`。
+> **默认 `2`/□/W = v454（K1012 m120 诊断合一模型）**：同 v449 接口（342+mem4；raw；腿 kp55/kd2、**轮 kd1 diagnostic**）；平地/转向/倒车/横移/零杆保持 = v449 不变；**上楼梯分支 = K1012 m120 native**（替换旧 v453 F160）；满 W→vx 0.60。**诊断合同说明**：包 `diagnostic_only/v454r2.onnx` 明确是 "memory wrapper for the v454 FSM kd1 diagnostic"；K1012 **训练轮 kd=2.0**，本 FSM 诊断用 kd1 → **非训练等价**，不得当作培训合同验收；`motion_gate=CLOSED`、`hardware_enabled=false`、**未获真机放行**；左前腿承重姿态带内率 9.5% 待复核。
+> **旧 v454r2（up=v453 F160，SHA `259d841f…`）保留为 `--model v454_old`**（fallback/A-B）；`v`/△ 仍是 **v453 F160 直连**（`--model f160`，不变）；`--model v449` legacy（满 W 1.2 + 旧石阶）不变。
+> K1012 实测（P3，63 OK / 0 FAIL）：flat 与 v449 逐拍一致（0 差）；平地向导/倒车/横移/零杆保持不变；**满 W(0.6) 上 lab/wide/long/flightB/flightC 全部成功**（到顶松杆停 → 8 站定）：drive lab 4.3 s、wide 7.6 s、long 5.4 s、flightB 2.65 s、flightC 3.3 s（比旧 v454 更快；top_t 3.66/6.62/4.72/2.32/2.70 s）；vx 1.2 全梯倾停（超域）；旧石阶 30 cm 仍不行（用 `--model v449`）；flightC 过冲（drive 3.6 s）会掉、3.2–3.4 s 可；详见 §2b/§4。
+
 > **v3（2026-12-21 晚，按 v454 重新部署）**：用户交付 `AS2W-v454-F160-Unified-SIM_ONLY-r2.zip` → 已并入 `models/v454_r2/`（`v454r2.onnx` SHA `259d841f…c9ee`；manifest: `changed_actions_per_256 flat=0 down=0 up=256`；同 v449 接口/外层路由/停车/切换保护；**上楼梯分支改为 F160 直连**，取消旧 vx 0.48 裁剪/镜像/转向注入/动作差动；wheel kd1 沿用，F160 训练 kd2/接触限位/jam_brake 未对齐，**SIM_ONLY / hardware_enabled=false / motion_gate=CLOSED**）。
 > **现在默认模型 = v454**：`2`/`□` → **v454 合一模型**（`FLATWALK`；平地/转向/倒车/横移/零杆保持 = v449 不变；上楼梯 = F160 直连；342+mem4；wheel kd1；**满 W→vx 0.60**；零杆会停/保持）；`v`/`△` → **F160 直连模型**（v453；342/16；wheel kd2；满 W→vx 0.45；30 拍 settle；机头 yaw 航向保持；零杆不停）；老 v449 仅作 **CLI 对照 `--model v449`**（满 W 1.2 平地 + 旧石阶 30 cm；无按键）。
 > v454 实测（P3，56 OK / 0 FAIL）：flat 与旧 v449 逐拍动作/qpos 完全一致（80 拍 max|d|=0）；flat 满 W→vx .61；零杆保持（2.5 s 滑 0.042 m）；沙/泥/倒车/横移/转向正常；**上 lab/wide/long/flightB/flightC**：满 W(0.6) → 松杆(零杆停车) → 按 8 → FACTORY_STAND 在平台（lab 4.3 s、wide 7.8 s、long 6.2 s、flightB 2.9 s、flightC 3.85 s）；旧石阶 30 cm 在 v454 下会倾停（F160 上楼梯分支 OOD）→ 需旧石阶用 `--model v449` 或纯 F160 也行不了。详见 §2b / §4。
@@ -22,28 +27,14 @@
 
 ## 2. 合一模型（v454 默认 + F160 直连；走行中可 `2`↔`v` 直接换，不瞬移）
 
-### 2b. v454 合一模型（默认，按交付包 r2 部署）
+### 2b. v454 合一模型（默认 = K1012 m120 诊断版，2026-12-22）
 
-- `models/v454_r2/v454r2.onnx`（SHA `259d841fa0066bfa4d33ea91a97419793c35b6deb094bdbedc27c43cc201c9ee`；`manifest.json` parent=v449 `1bda23a2…`、up=v453 F160 `c7bb0577…`；`changed_actions_per_256={flat:0,down:0,up:256}`；`unchanged_outside_up=true`）。
-- 接口 = v449：342 obs + memory 4；raw graph；`V449Pilot` 包装（ACCEL/DECEL 整形、raw*RATIO、clip±100、腿 default+0.25a、轮 10a；腿 kp55/kd2、**轮 kd1**）；`--v449-heading-assist` 默认关；零杆由图内停车网络保持/刹停（v449 同款）。
-- 行为：**平地/转向/倒车/横移/坡/下坡 = v449 不变**（80 拍 flat 对拍 0 差）；**上楼梯 = F160 直连**（取消旧 0.48 裁剪等）→ lab/wide/long/flightB/flightC 满 W(→0.6) 可上；**满 W 映射 0.60**（`--fwd-max`，smoke 域 0.30–0.80；反向/横移/转向不裁）；**旧石阶 30 cm 会倾停**（v454 上楼梯分支=F160；旧 v449 的旧石阶能力不保）→ 用 `--model v449`（CLI legacy，无按键）或接受 v454 边界。
-- 止停：`space`/`×`=松杆 → v454 零杆停车/保持（实测走 1.5 s 松杆 2.5 s 只滑 0.042 m）；`8`/`○`=FACTORY_STAND；`v`/`△`→F160 直连（零杆不停）；`0`/`Select`=PASSIVE。
-- 手册：包 `models/v454_r2/README.md` / `actual_runtime_flags.json`（`wheel_kd_sim=1`、`up_training_wheel_kd=2`、`training_equivalent=false`、`changed flat=0/down=0/up=256`、`motion_gate=CLOSED`、`hardware_enabled=false`）；`build.py`/`smoke.py`/`smoke.csv`/`r1_reference.csv` 原样保留。
-
-
-| 键 | 模型 | 合同 / 能力（本 FSM 实测） |
-|---|---|---|
-| **`2` / □** | **v454 合一模型** `FLATWALK`（默认） | `v454r2.onnx` SHA `259d841f…`；同 v449 接口（342 obs + mem4；raw；腿 55/2、轮 kd1）；**平地/转向/倒车/横移/零杆保持 = v449 不变；上楼梯 = F160 直连**；满 W→vx **0.60**；lab/wide/long/flightB/flightC 可上；旧石阶 30 cm 会倾停（用 `--model v449`）。 |
-| **`v` / 手柄 `△`** | **F160 直连模型** `F160WALK`（对照/备选） | v453 F160；342 obs / 16 act；腿 kp55/kd2、**轮 kd2**；30 拍零指令 settle；满 W→vx 0.45（合同域 0.30–0.45）；航向保持只用机身 yaw `wz=clip(1.0*(entry_yaw−yaw),±0.6)`；`--no-heading` 关。**上 lab（0/±10°）/wide（0/+10°）/long/flightB/flightC + 8 站定**；平地前向/零杆前移；不能倒车/转向/横移/零杆停车；旧石阶 30 cm 不行。 |
-| **`8` / O** | `FACTORY_STAND` | 动态站定 DEFAULT_POS（腿 kp200/kd4、轮 kd2）；平台实测稳。走行中按 8；**要再走先 `R`/lane 回 READY**。 |
-| **`0`** | `PASSIVE` | 零力矩；upright<0.53 自动进入；无 GETUP：R/lane → READY。 |
-| **`W`** | 从 READY 用**当前模型**开始（默认 v454）；`2`/`v` 选模型并开始 | 走行中：`2`→切 v454，`v`→切 F160（F160WALK 中按 v 则→FACTORY_STAND）；v454 中 2 无操作；`--model v449` 为 legacy 对照 |
-| `space` | 松杆 | **v454/v449 零杆保持/刹停**；**F160 直连零杆仍前移 ~0.47 m/s，不是停车** |
-| `c` / `C`（手柄 `PS`/Guide） | **切换视角**：默认 **跟随狗头 chase**（狗头底部中央、镜头在狗后、方位角=狗头 yaw 平滑跟随转向）↔ **自由视角 free**（原 overview：鼠标拖拽旋转 / 滚轮缩放，lookat 跟狗头）；`--view chase|free` 设初始视角；仅 GUI 生效 |
-| `R` | 重置当前 lane → **READY**（冻结 F160 reset 姿态，不推进物理） | 等待不改变起步状态（F160 姿态敏感）；`1`=spawn `3`=flat `4`=lab `5`=wide `6`=long `7`=flightB `9`=flightC `g`=stones（用户显式选起点，不是自动对正） |
-
-**READY / STAND 规则**：lane 键/R → READY（冻结 reset 姿态）；`2`/`v`/`W` 开始；走行中 `8`/O → FACTORY_STAND；**STAND 下 `2`/`v`/W 不启动**（提示先 R/lane → READY）；`0` → PASSIVE；PASSIVE 后 R/lane 重置。
-**无场景自动逻辑**：无 approach 对正/居中、无楼梯/地形识别、无自动接管、无自动停顶、无世界坐标门控；`step()` 只读按键/摇杆、upright、时间、策略 obs；`root_xyz` 只在 telemetry/viewer 相机；`TOPS`（测试/评测几何）只在 `lane_top`/`--list-lanes`（AST 审计断言）。
+- 资产：`models/k1012_m120/v454r2.onnx`（SHA **`f4e580e7f91d2120b90413b4ac7c8f99e819cfb02bb372f9482e44a72c8571c2`**；`manifest.json`: policy_id=wrap_F120_k500, parent=v449 `1bda23a2…`, up=K1012 native `b8258567…`, `changed_actions_per_256={flat:0,down:0,up:256}`, `unchanged_outside_up=true`, `motion_gate=CLOSED`, `hardware_enabled=false`）；`policy.onnx`=K1012 m120 native `b8258567…`；`build.py/export.json/identity.json/train_config.json/README.md` 原样（来自 `02-训练/权重/K1012_m120_SIM_ONLY`）。
+- 行为：同 v449 接口/外层路由/停车/切换保护；**平地/转向/倒车/横移/下坡 = v449 不变**（80 拍 flat 对拍 action/qpos 0 差）；**上楼梯分支 = K1012 m120 native**（替代旧 v453 F160）。`V449Pilot` 包装：342 obs + memory 4；raw graph；腿 kp55/kd2、**轮 kd1（diagnostic）**；heading assist 默认关；零杆由图内停车网络保持/刹停；满 W→vx **0.60**（反向/横移/转向不裁）。
+- **合同差异（必须如实）**：K1012 训练 `leg_kp/kd=55/2.0`、`wheel_kp/kd=0/2.0`、`leg_action_alpha=0.6`、`max_wheel_surface_speed=0.65`、`max_wheel_action_abs=0.75581395`、`jam_brake=0`、`native_wheel_servo=true`（`native/export.json` + `train_config.json`）。本 FSM 的 `diagnostic_only/v454r2.onnx` 按包说明是 **for the v454 FSM kd1 diagnostic** → **轮 kd1，非训练等价（training_equivalent=false）**；**不得继承旧 v454 的 actual_runtime_flags**，未做/未通过 C++ parity、髋符号审计、双引擎验收；**SIM_ONLY / motion_gate=CLOSED / hardware_enabled=false / 未获真机放行**；`m120` 左前腿承重姿态带内率仅 9.5%，待复核；包 `eval/wrapdiag_F120_k500.json` 中 wide v0.3 seed4 倾停（up_min .486, 215 steps），long/lab 6/6 通过、wide .45 6/6 通过；`eval/nine_k500.json` 12/12 true（仅 k500 短筛，`promotable=false`）；**不作完整验收/登顶率结论**。
+- 实测（P3 老地形 + F160-native 植物，63 OK / 0 FAIL）：flat 满 W dx +1.73/3 s（vx .61）；零杆保持 2.5 s 滑 .042 m；倒车 −1.01、横移 +0.82、转向 +1.39 rad；沙 +3.23、泥 −1.73；**满 W→0.60 上梯 → 松杆(零杆停) → 8 站定**：lab drive 4.3 s → z 1.05（top_t 3.66）；wide 7.6 s → z 1.25（top 6.62）；long 5.4 s → z 1.81（top 4.72）；flightB 2.65 s → z 0.60（top 2.32）；flightC 3.3 s → z 0.63（top 2.70）全部 FACTORY_STAND 在平台，up_min .93–.98；速度扫 vx .3/.45/.5/.6/.8 五梯均可上（long .45 up_min .71 稍晃），**vx 1.2 五梯全部倾停**；旧石阶 1.2 倾停（不改）；flightC 过冲 drive 3.6 s 会掉（3.2–3.4/3.9 s 可）→ 时机按表，太晚走坡/掉；不自动停顶。
+- **fallback**：`--model v454_old` = 旧 v454r2（`models/v454_r2/v454r2.onnx` SHA `259d841f…`；up=v453 F160；kd1）；实测 lab 4.7 s → FS 平台。`--model f160` = v453 F160 直连（`v`/△；不变）。`--model v449` legacy（旧石阶/满 W 1.2）。
+- 交付包原件（未改）：`X:/Items/as2w-ultra/02-训练/权重/K1012_m120_SIM_ONLY/`（含 `diagnostic_only/v454r2.onnx`、`native/policy.onnx`、`native/model_120.pt`、eval、training 等 56 文件 SHA 校验）。
 
 ## 3. Lanes（老世界坐标；`--list-lanes`）
 
@@ -60,7 +51,7 @@
 
 重建世界：`python env/world.py`（stdlib；`env/robot.xml` + `env/legacy/as2w_scene.xml` → `env/world_f160.xml`）。
 
-## 4. 实测（P3；`tests/test_unified_fsm.py` **60 OK / 0 FAIL**；日志 `eval/test_unified_fsm.log`）
+## 4. 实测（P3；`tests/test_unified_fsm.py` **63 OK / 0 FAIL**；日志 `eval/test_unified_fsm.log`）
 
 - **env/contract 审计**：27.512 kg；5 ms implicitfast/elliptic/impratio10；armature .01/frictionloss .5/.15；圆柱+STL 轮；老地形 bodies 7 个（lab_stairs/stair_flights/wide_stair/long_stair/cones/gravel/bounds）、ground μ.62、sand 1.1、mud .42、step μ1.0/solref .007 原样；robot base/legs .35/.02、foot 1.0/.007；v449 档腿 55/2、轮 kd1 ±15/±12；F160 档腿 55/2、轮 kd2；F160 行走中轮载 ~277 N。
 - **F160 contract parity**：ExpertPilot vs golden 已验证参考 80 拍 a/q_target/wheel 最大差 **0.0**。
@@ -149,7 +140,7 @@
 ```bash
 cd /home/robot/unified_fsm
 ./run.sh                                   # GUI（默认 lane spawn, model v449, READY）
-./run.sh --model v454 --lane lab            # 默认 v454；F160 直连用 --model f160
+./run.sh --model v454 --lane lab            # 默认 K1012 m120 v454；旧 v454 用 --model v454_old；F160 直连用 --model f160
 ./run.sh --list-lanes
 ./run.sh --log-csv logs/my_session.csv      # 指定逐拍 CSV；默认自动 logs/gui_<时间>.csv；--no-log 关闭
 ./run.sh --console-log path                 # 默认：关窗后终端显示仿真 log 完整保存地址+摘要
@@ -159,14 +150,15 @@ cd /home/robot/unified_fsm
 ./run.sh --headless --lane lab --model v454 --script "FLATWALK:4.3,FACTORY_STAND:1.8" --cmd 1.2,0,0
 ./run.sh --headless --lane lab --model f160 --script "F160WALK:4.7,FACTORY_STAND:2.6" --cmd 1.2,0,0
 ./run.sh --headless --lane flightB --model f160 --script "F160WALK:5.9,FACTORY_STAND:2.6" --cmd 1.2,0,0
-python tests/test_unified_fsm.py           # 60 OK / 0 FAIL
+python tests/test_unified_fsm.py           # 63 OK / 0 FAIL
 python env/world.py                        # 重建 world_f160.xml（老地形 + F160 robot）
 ```
-GUI 典型流程：**v454（默认）**：`3`(flat) → `W`/`2` → WASD/QE 走/转/倒/横 → `space` 松杆停/保持或 `8` 站定。**v454 上楼**：`4`(lab)（或 5 wide / 6 long / 7 flightB / 9 flightC）→ 按住 W（满 W→vx .60）→ 到顶松杆（零杆停车）→ `8` 站定；drive 参考 lab 4.3 s / wide 7.8 / long 6.2 / flightB 2.9 / flightC 3.85（到顶/平台附近松杆；太晚走坡可能掉）。**F160 直连**：`v`/`△` 或 `--model f160`，到顶按 8（零杆不停）。**切换**：走行中 `2`↔`v`；`space`/`×` 松杆（v454 停/保持，F160 不停）；`0` 被动；`R` 重置当前 lane。
+GUI 典型流程：**v454（默认 K1012）**：`3`(flat) → `W`/`2` → WASD/QE 走/转/倒/横 → `space` 松杆停/保持或 `8` 站定。**v454 上楼**：`4`(lab)（或 5 wide / 6 long / 7 flightB / 9 flightC）→ 按住 W（满 W→vx .60）→ 到顶松杆（零杆停车）→ `8` 站定；drive 参考 lab **4.3 s** / wide **7.6** / long **5.4** / flightB **2.65** / flightC **3.3**（K1012 m120；到顶/平台附近松杆；太晚走坡/掉）。**F160 直连**：`v`/`△` 或 `--model f160`，到顶按 8（零杆不停）。**切换**：走行中 `2`↔`v`；`space`/`×` 松杆（v454 停/保持，F160 不停）；`0` 被动；`R` 重置当前 lane。
 CLI 额外：`--model {v454,f160,v449}`（默认 v454；v449=legacy 对照）、`--yaw`、`--fwd-max 0.60`（v454 满 W→vx）、`--f160-fwd-max 0.45`、`--no-heading`、`--v449-heading-assist`、`--stand-kp/kd`、`--policy-v454/--policy-f160/--policy-v449`、`--world`、`--seconds`。
 
 ## 7. 关联文档
 
 - 根因/诊断（老 FSM 里 F160 效果差）：`../docs/f160-fsm-gap-analysis-20261221.md`；第一阶段（只有 F160、简世界）`../docs/unified-fsm-f160-native-20261221.md`（含 v2 更新）。
 - 老 FSM（legacy）：`../as2w_fsm.py`、`../README.md`、`../docs/unified-models-key-switch-20261221.md`。
+- K1012 证据：`eval/probe_k1012.log`（速度扫 .3–1.2 五梯）、`eval/probe_k1012_fsm.log`（drive→松杆→8 站定）、`eval/p3_cli_smoke.log`、`eval/test_unified_fsm.log`；`models/k1012_m120/` 原样资产。
 - 证据：`eval/`（`test_unified_fsm.log`、`p3_*`、`probe_oldterrain_*.log`、`probe_flightC_newbase.log`、原型/诊断脚本）。

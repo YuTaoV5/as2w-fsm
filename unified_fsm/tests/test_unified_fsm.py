@@ -151,6 +151,34 @@ def test_runtime_contract(fsm):
     report("harness WHEEL_BODY/BASE_BODY ids match legacy-terrain world", ids["FL_foot"] == H.WHEEL_BODY["FL"] and ids["RR_foot"] == H.WHEEL_BODY["RR"] and int(fsm.sim.body_id["base_link"]) == H.BASE_BODY, "ids=%s" % ids)
 
 
+# ---------------------------------------------------------------- A2. K1012 m120 assets / contract (default v454)
+def test_k1012_contract():
+    import hashlib
+
+    def sha(p):
+        return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+    ok_sha = (sha(U.V454_POLICY) == U.V454_SHA == "f4e580e7f91d2120b90413b4ac7c8f99e819cfb02bb372f9482e44a72c8571c2"
+              and sha(U.K1012_NATIVE_POLICY) == U.K1012_NATIVE_SHA == "b82585670cb6a33ea575550f4268789aaa0675b3fd0f87fcdbf6f5f404c4e017"
+              and sha(U.V454_OLD_POLICY) == U.V454_OLD_SHA == "259d841fa0066bfa4d33ea91a97419793c35b6deb094bdbedc27c43cc201c9ee")
+    report("K1012 m120 SHAs: v454r2 f4e580e7 / native b8258567 / old v454 259d841f", ok_sha,
+           "v454=%s native=%s old=%s" % (sha(U.V454_POLICY)[:8], sha(U.K1012_NATIVE_POLICY)[:8], sha(U.V454_OLD_POLICY)[:8]))
+    man = json.loads((U.V454_POLICY.parent / "manifest.json").read_text(encoding="utf-8"))
+    exp = json.loads((U.K1012_NATIVE_POLICY.parent / "export.json").read_text(encoding="utf-8"))
+    cfg = json.loads((U.K1012_NATIVE_POLICY.parent / "train_config.json").read_text(encoding="utf-8"))
+    ok_man = (man["sha256"] == U.V454_SHA and man["parent"] == "1bda23a21beb179b3a28e1770e628b147499a34728cf5be2cecead9548f9f8de"
+              and man["up"] == U.K1012_NATIVE_SHA and man["changed_actions_per_256"] == {"flat": 0, "down": 0, "up": 256}
+              and man["unchanged_outside_up"] is True and man["motion_gate"] == "CLOSED" and man["hardware_enabled"] is False)
+    ok_exp = (exp["max_wheel_surface_speed_mps"] == 0.65 and exp["leg_action_alpha"] == 0.6
+              and abs(exp["max_wheel_action_abs"] - 0.7558139534883722) < 1e-9 and exp["onnx_sha256"] == U.K1012_NATIVE_SHA
+              and cfg.get("native_wheel_servo") is True and abs(float(cfg.get("stair_jam_brake", 1))) < 1e-12
+              and cfg.get("leg_action_alpha") == 0.6 and cfg.get("max_wheel_surface_speed_mps") == 0.65)
+    report("K1012 diagnostic manifest + native export contract (alpha .6, wheel cap .7558, max wheel .65, jam_brake 0, SIM_ONLY)", ok_man and ok_exp,
+           "manifest changed flat/down/up=%s parent=%s up=%s | exp alpha=%s cap=%.4f maxwheel=%s jam=%s servo=%s" % (
+               man["changed_actions_per_256"], man["parent"][:8], man["up"][:8], exp["leg_action_alpha"], exp["max_wheel_action_abs"],
+               exp["max_wheel_surface_speed_mps"], cfg.get("stair_jam_brake"), cfg.get("native_wheel_servo")))
+
+
 # ---------------------------------------------------------------- B. F160 contract parity
 def test_contract_parity():
     if F160StairPolicy is None:
@@ -329,13 +357,33 @@ def test_v454_terrain(fsm):
     report("v454 spawn reverse onto mud (-0.6, 4 s)", r["up_min"] > 0.94 and r["end"]["x"] < -1.0,
            "end=(%+.2f,%+.2f,%.2f) up_min=%.2f" % (r["end"]["x"], r["end"]["y"], r["end"]["z"], r["up_min"]))
     # v454 UNIFIED up-stairs: flat/down unchanged, up = direct F160; full W -> vx .60; zero parks; 8 stands on top
-    cases = [("lab", 4.3), ("wide", 7.8), ("long", 6.2), ("flightB", 2.9), ("flightC", 3.85)]
+    # K1012 m120 (up branch) at full W->cmd 0.60: drive -> release(zero park) -> 8 stand
+    cases = [("lab", 4.3), ("wide", 7.6), ("long", 5.4), ("flightB", 2.65), ("flightC", 3.3)]
     for lane, drive in cases:
         r = run_v454_up(fsm, lane, drive)
         e = r["end"]
         ok = fsm.state == "FACTORY_STAND" and fsm.model == "v454" and r["up_min"] > 0.70 and e["upright"] > 0.92 and on_platform(lane, e)
-        report("v454 unified up %s: full W -> release -> 8 on platform" % lane, ok,
+        report("v454 K1012 up %s (drive %.2f s): full W -> release -> 8 on platform" % (lane, drive), ok,
                "end=(%+.2f,%+.2f,%.2f) FS up_min=%.2f up_end=%.2f top=%.2f" % (e["x"], e["y"], e["z"], r["up_min"], e["upright"], TOPS[lane]["top_h"]))
+
+
+def test_v454_old_fallback(fsm):
+    """--model v454_old: previous v454r2 (up = v453 F160) still available for A-B / fallback."""
+    f2 = U.UnifiedFSM(lane="lab", model="v454_old")
+    assert f2.model == "v454_old"
+    f2.request("v454_old")
+    ups = []
+    for _ in range(int(4.7 / 0.02)):
+        ups.append(f2.step((1.2, 0, 0))["upright"])
+    for _ in range(int(1.5 / 0.02)):
+        ups.append(f2.step(np.zeros(3))["upright"])
+    f2.request("FACTORY_STAND")
+    for _ in range(int(1.6 / 0.02)):
+        ups.append(f2.step(np.zeros(3))["upright"])
+    e = f2.telemetry()
+    ok = f2.state == "FACTORY_STAND" and min(ups) > 0.70 and e["upright"] > 0.92 and on_platform("lab", e)
+    report("--model v454_old (prev v454r2, up=v453 F160) lab full W->release->8", ok,
+           "state=%s end=(%+.2f,%+.2f,%.2f) up_min=%.2f" % (f2.state, e["x"], e["y"], e["z"], min(ups)))
 
 
 def test_v449_legacy_cli_model(fsm):
@@ -634,6 +682,8 @@ def test_cli_smoke():
 if __name__ == "__main__":
     print("=== A. F160-native env + legacy terrain audit ===")
     test_env_audit()
+    print("=== A2. K1012 m120 assets / diagnostic contract ===")
+    test_k1012_contract()
     fsm = U.UnifiedFSM(lane="flat", model="v454")
     test_runtime_contract(fsm)
     print("=== B. F160 contract parity ===")
@@ -646,7 +696,8 @@ if __name__ == "__main__":
     test_v454_flat(fsm)
     test_v454_flat_parity(fsm)
     test_v454_terrain(fsm)
-    print("=== D2. legacy --model v449 (CLI only) ===")
+    print("=== D2. fallback / legacy models ===")
+    test_v454_old_fallback(fsm)
     test_v449_legacy_cli_model(fsm)
     print("=== E. key switching / keys / tilt guard ===")
     test_key_switching(fsm)

@@ -1,14 +1,19 @@
 [run] DISPLAY=:1  已关闭息屏/DPMS
 [run] 启动 unified_fsm.py 
-[0;93m2026-12-21 22:10:52.702785299 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-21 22:10:52.702811003 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-21 22:10:52.702813531 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-21 22:10:52.702814683 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:21.535974775 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:21.536003304 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:21.536006589 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:21.536007969 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:21.574200450 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:21.574224862 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:21.574227840 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:21.574229273 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
 [unified] 合一模型 FSM · F160-native 环境 + 老 FSM 地形 · 独立版 (SIM_ONLY) | world=env/world_f160.xml
 [plant] F160 env: 27.512 kg · 5 ms implicitfast/elliptic/impratio10 · armature .01 · frictionloss .5/.15 · cyl+mesh wheel | 地形=老 FSM(沙泥水/圆锥/障碍/石阶/全部楼梯/斜坡)
-[models] 2/□/W = v454 合一模型 (v454r2 SHA 259d841f…; 平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60) | v/△ = F160 直连合一模型 (v453; 342/16; wheel kd2; 满W→vx0.45; settle=30) | 老 v449 仅 --model v449 (满W 1.2 + 旧石阶)
+[models] 2/□/W = v454 合一模型 (K1012 m120 diagnostic v454r2 SHA f4e580e7…; 平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.60) | v/△ = F160 直连 v453 (342/16; wheel kd2; 满W→vx0.45; settle=30) | --model v454_old 旧 v454r2(v453 up) | --model v449 legacy
 [f160] F160 direct: heading_hold=on (gain=1.0 clip=0.6, body yaw only) · v454/v449 heading_assist=off
-[v454] manifest: changed_actions_per_256 flat=0 down=0 up=256 (flat/down=v449 不变, up=F160 direct); SIM_ONLY; hardware_enabled=false; motion_gate=CLOSED
+[v454] K1012 m120 diagnostic: manifest changed_actions_per_256 flat=0 down=0 up=256; parent=v449 1bda23a2…; up=K1012 native b8258567…; wheel_kd_sim=1 DIAGNOSTIC (training kd2 -> NOT training-equivalent); SIM_ONLY; hardware_enabled=false; motion_gate=CLOSED
+[k1012] native/train contract: leg kp55/kd2, wheel kp0/kd2.0, leg_action_alpha=0.6, max_wheel_surface_speed=0.65, jam_brake=0, native_wheel_servo=true | m120 (not real-robot cleared; left-front stance-band in-rate 9.5% needs review)
 [keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | 2/□=v454 v/△=F160 8/O/○=站定 0/Select=被动 | W/S/A/D/Q/E stick (v454 满W→vx0.60; F160只取vx≥0) space/×=松杆(v454保持/F160不停) | c=切换视角
 [pad] 手柄(自动识别,无R3): □=v454 △=F160 ○=站定 ×=松杆 Select=被动 Start=重置 L1/R1/D-pad←→=上/下一lane PS=切换视角 | --no-gamepad 关闭; --gamepad-dev 指定
 [lane] spawn start=(0.00,0.00) yaw=+0 state=READY | READY=冻结reset姿态; 无场景自动逻辑: 无人为键则不切换/不对正/不停顶
@@ -17,5 +22,5 @@
 [pad] connected: Sony Interactive Entertainment DualSense Wireless Controller @ /dev/input/event19 | square=v454 triangle=F160 circle=stand cross=zero Select=passive L1/R1=lane (R3 unused)
 [view] mode=chase | c/C 或手柄 PS 切换 跟随狗头(chase: 狗头底部中央, 方位角=狗头yaw, lookat=狗头+前向0.75, dist=3.2, elev=-27) / 自由视角(free: 鼠标拖拽+滚轮)
 [keys] scene env/world_f160.xml (legacy terrain + F160 robot)  state READY
-[log] 每拍手柄+仿真 CSV（全量 37 列, 50 Hz）-> /home/robot/unified_fsm/logs/gui_20261221_221053.csv
+[log] 每拍手柄+仿真 CSV（全量 37 列, 50 Hz）-> /home/robot/unified_fsm/logs/gui_20261222_124422.csv
 [log] 关闭 MuJoCo 窗口后终端会显示仿真 log 的完整保存地址（--console-log path；path=地址+摘要[默认], full=地址+全部行×37列, summary=仅摘要, none=关闭）

@@ -69,7 +69,9 @@ ENV_DIR = ROOT / "env"
 MODEL_DIR = ROOT / "models"
 F160_POLICY = MODEL_DIR / "f160_v453" / "policy.onnx"
 V449_POLICY = MODEL_DIR / "v449" / "v449.onnx"
-V454_POLICY = MODEL_DIR / "v454_r2" / "v454r2.onnx"
+V454_POLICY = MODEL_DIR / "k1012_m120" / "v454r2.onnx"          # K1012 m120 diagnostic wrapper (up = K1012 native)
+V454_OLD_POLICY = MODEL_DIR / "v454_r2" / "v454r2.onnx"          # previous v454 r2 (up = v453 F160) -- fallback / A-B
+K1012_NATIVE_POLICY = MODEL_DIR / "k1012_m120" / "policy.onnx"   # K1012 m120 native stair policy (b8258567...)
 sys.path.insert(0, str(ENV_DIR))
 
 import mujoco  # noqa: E402
@@ -177,7 +179,9 @@ TILT_PASSIVE = 0.53
 CONTRACT = "stair_r1_cmd1"
 F160_SHA = "c7bb0577191692e352d6ef3a21c9a69ccd291ca2acc1cf1577c804dd83ce22fb"
 V449_SHA = "1bda23a21beb179b3a28e1770e628b147499a34728cf5be2cecead9548f9f8de"
-V454_SHA = "259d841fa0066bfa4d33ea91a97419793c35b6deb094bdbedc27c43cc201c9ee"
+V454_SHA = "f4e580e7f91d2120b90413b4ac7c8f99e819cfb02bb372f9482e44a72c8571c2"          # K1012 m120 diagnostic v454r2
+V454_OLD_SHA = "259d841fa0066bfa4d33ea91a97419793c35b6deb094bdbedc27c43cc201c9ee"      # previous v454r2 (v453 up)
+K1012_NATIVE_SHA = "b82585670cb6a33ea575550f4268789aaa0675b3fd0f87fcdbf6f5f404c4e017"  # K1012 m120 native policy.onnx
 LEG_EFFORT = {"hip": 60.0, "thigh": 60.0, "calf": 90.0, "foot": 15.0}
 FLAT_DEFAULT = H.DEFAULT_POS.copy()
 V449_LIMITS = np.array([1.20, 0.40, 0.80])
@@ -336,10 +340,12 @@ class UnifiedFSM:
 
     def __init__(self, lane=DEFAULT_LANE, model=DEFAULT_MODEL, fwd_max=FWD_MAX, f160_fwd_max=F160_FWD_MAX,
                  heading_gain=HEADING_GAIN, heading_clip=HEADING_CLIP, stand_kp=STAND_KP, stand_kd=STAND_KD,
-                 v449_heading_assist=False, f160_policy=None, v449_policy=None, v454_policy=None, world_path=None, verify_sha=True):
+                 v449_heading_assist=False, f160_policy=None, v449_policy=None, v454_policy=None, v454_old_policy=None,
+                 world_path=None, verify_sha=True):
         if verify_sha:
             for path, want in (((f160_policy or F160_POLICY), F160_SHA), (v449_policy or V449_POLICY, V449_SHA),
-                               (v454_policy or V454_POLICY, V454_SHA)):
+                               (v454_policy or V454_POLICY, V454_SHA), (v454_old_policy or V454_OLD_POLICY, V454_OLD_SHA),
+                               (K1012_NATIVE_POLICY, K1012_NATIVE_SHA)):
                 got = sha256_file(str(path))
                 if got != want:
                     raise RuntimeError("policy SHA mismatch %s: %s != %s" % (path, got, want))
@@ -348,9 +354,12 @@ class UnifiedFSM:
         self.sim.contact_scan = contact_scan_all_terrain(self.sim)   # terrain is in static child bodies
         self.f160 = H.ExpertPilot(self.sim, str(f160_policy or F160_POLICY), self.sim.contract)
         self.v449 = V449Pilot(self.sim, load_mem_policy(str(v449_policy or V449_POLICY)), heading_assist=v449_heading_assist)
-        # v454 (Unified r2): same v449 interface/graph/wrapper; flat/down branch = v449 unchanged,
-        # up-stairs branch = direct F160 (no 0.48 clip/mirror/steer/diff).  Uses v449 pilot (342+mem4, wheel kd1).
+        # v454 (K1012 m120 diagnostic wrapper): same v449 interface/graph/wrapper; flat/down branch = v449 unchanged,
+        # up-stairs branch = K1012 m120 native policy (b8258567...), replacing the old v453 F160 up branch.
+        # diagnostic_only: wrapper evaluated with v454 FSM wheel kd1 (K1012 training is wheel kd2 -> NOT training-equivalent).
         self.v454 = V449Pilot(self.sim, load_mem_policy(str(v454_policy or V454_POLICY)), heading_assist=False)
+        # previous v454 r2 (up = v453 F160) kept for fallback / A-B comparison via --model v454_old
+        self.v454_old = V449Pilot(self.sim, load_mem_policy(str(v454_old_policy or V454_OLD_POLICY)), heading_assist=False)
         self.fwd_max = float(fwd_max)
         self.f160_fwd_max = float(f160_fwd_max)
         self.heading_gain = float(heading_gain)
@@ -358,7 +367,9 @@ class UnifiedFSM:
         self.stand_kp = float(stand_kp)
         self.stand_kd = float(stand_kd)
         m = str(model).lower()
-        self.model = "f160" if m in ("f160", "v", "f160walk") else ("v449" if m in ("v449", "v449walk") else "v454")
+        self.model = ("f160" if m in ("f160", "v", "f160walk") else
+                      ("v449" if m in ("v449", "v449walk") else
+                       ("v454_old" if m in ("v454_old", "v454old", "v454r2_old") else "v454")))
         self.stick = np.zeros(3)
         self.last_cmd = (0.0, 0.0, 0.0)   # last command sent to the policy (logging only)
         self.state = "READY"
@@ -431,6 +442,7 @@ class UnifiedFSM:
         self.f160.reset()
         self.v449.reset()
         self.v454.reset()
+        self.v454_old.reset()
         self.lane = name
         self.state = "READY"
         self.settle_left = 0
@@ -442,7 +454,9 @@ class UnifiedFSM:
 
     def _enter_walk(self, model, why="key"):
         mm = str(model).lower()
-        model = "f160" if mm in ("f160", "v", "f160walk") else ("v449" if mm in ("v449", "v449walk") else "v454")
+        model = ("f160" if mm in ("f160", "v", "f160walk") else
+                 ("v449" if mm in ("v449", "v449walk") else
+                  ("v454_old" if mm in ("v454_old", "v454old", "v454r2_old") else "v454")))
         if self.state in ("FLATWALK", "F160WALK"):
             if model == self.model:
                 return True
@@ -458,7 +472,13 @@ class UnifiedFSM:
             self._set_gains("v454")
             self.v454.reset()
             self.state = "FLATWALK"
-            print("[model] -> v454 合一模型 FLATWALK (%s)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx%.2f]" % (
+            print("[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (%s)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx%.2f]" % (
+                why, self.fwd_max), flush=True)
+        elif model == "v454_old":
+            self._set_gains("v454")
+            self.v454_old.reset()
+            self.state = "FLATWALK"
+            print("[model] -> 旧 v454r2 (up=v453 F160) FLATWALK (%s)  [fallback/A-B; flat/down=v449; 342+mem4; wheel kd1; 满W→vx%.2f]" % (
                 why, self.fwd_max), flush=True)
         elif model == "v449":
             self._set_gains("v449")
@@ -511,10 +531,12 @@ class UnifiedFSM:
         elif u in ("F160", "F160WALK", "V"):
             self._enter_walk("f160", "request")
         elif u in ("FLATWALK",):
-            # FLATWALK = the v449-interface unified model; use the current one (v454 default, or v449 legacy via --model v449)
-            self._enter_walk(self.model if self.model in ("v454", "v449") else "v454", "request")
+            # FLATWALK = the v449-interface unified model; use the current one (v454 K1012 default, v454_old, or v449 legacy)
+            self._enter_walk(self.model if self.model in ("v454", "v454_old", "v449") else "v454", "request")
         elif u in ("V454", "V454WALK", "2"):
             self._enter_walk("v454", "request")
+        elif u in ("V454OLD", "V454_OLD", "V454R2_OLD"):
+            self._enter_walk("v454_old", "request")
         elif u in ("V449", "V449WALK"):
             self._enter_walk("v449", "request")
         elif u in ("FACTORY_STAND", "STAND", "FS", "8"):
@@ -617,12 +639,12 @@ class UnifiedFSM:
             if self.state == "READY":
                 return self.telemetry()
         if self.state == "FLATWALK":
-            if self.model == "v454":
-                # full W (1.2) -> v454 vx = self.fwd_max (0.60); reverse/strafe/turn keep full range.
+            if self.model in ("v454", "v454_old"):
+                # full W (1.2) -> vx = self.fwd_max; reverse/strafe/turn keep full range.
                 vx = float(self.stick[0]) * (self.fwd_max / 1.2) if self.stick[0] > 0.0 else float(self.stick[0])
                 cmd = np.clip(np.array([vx, self.stick[1], self.stick[2]]), V449_LIMITS_LO, V449_LIMITS)
                 self.last_cmd = (float(cmd[0]), float(cmd[1]), float(cmd[2]))
-                self.v454.step(cmd)
+                (self.v454 if self.model == "v454" else self.v454_old).step(cmd)
             else:
                 cmd = np.clip(self.stick, V449_LIMITS_LO, V449_LIMITS)
                 self.last_cmd = (float(cmd[0]), float(cmd[1]), float(cmd[2]))
@@ -694,8 +716,8 @@ def run_script(fsm, script, cmd, lane=None, verbose=True):
 def main():
     ap = argparse.ArgumentParser(description="AS2-W 合一模型 FSM — F160-native 环境 + 老 FSM 地形（独立版, SIM_ONLY）")
     ap.add_argument("--lane", default=DEFAULT_LANE, choices=list(LANES))
-    ap.add_argument("--model", default=DEFAULT_MODEL, choices=["v454", "f160", "v449"],
-                    help="initial/current model started by W from READY: v454 (default unified; flat/down=v449, up=F160 direct) | f160 (F160 direct) | v449 (legacy, full-speed flat + old stones)")
+    ap.add_argument("--model", default=DEFAULT_MODEL, choices=["v454", "v454_old", "f160", "v449"],
+                    help="initial/current model started by W from READY: v454 (default; K1012 m120 diagnostic wrapper: flat/down=v449, up=K1012 native) | v454_old (prev v454r2, up=v453 F160) | f160 (F160 direct v453) | v449 (legacy, full-speed flat + old stones)")
     ap.add_argument("--yaw", type=float, default=None, help="initial yaw offset override (deg); default = lane preset yaw")
     ap.add_argument("--headless", action="store_true")
     ap.add_argument("--view", default="chase", choices=list(VIEW_MODES),
@@ -719,6 +741,7 @@ def main():
     ap.add_argument("--policy-f160", default=str(F160_POLICY))
     ap.add_argument("--policy-v449", default=str(V449_POLICY))
     ap.add_argument("--policy-v454", default=str(V454_POLICY))
+    ap.add_argument("--policy-v454-old", default=str(V454_OLD_POLICY))
     ap.add_argument("--world", default=str(WORLD_XML))
     ap.add_argument("--list-lanes", action="store_true")
     args = ap.parse_args()
@@ -737,15 +760,16 @@ def main():
     fsm = UnifiedFSM(lane=args.lane, model=args.model, fwd_max=args.fwd_max, f160_fwd_max=args.f160_fwd_max,
                      heading_gain=0.0 if args.no_heading else HEADING_GAIN, stand_kp=args.stand_kp, stand_kd=args.stand_kd,
                      v449_heading_assist=args.v449_heading_assist, f160_policy=args.policy_f160, v449_policy=args.policy_v449,
-                     v454_policy=args.policy_v454, world_path=args.world)
+                     v454_policy=args.policy_v454, v454_old_policy=args.policy_v454_old, world_path=args.world)
     if args.yaw is not None:
         fsm.reset_lane(args.lane, yaw_deg=args.yaw)
     print("[unified] 合一模型 FSM · F160-native 环境 + 老 FSM 地形 · 独立版 (SIM_ONLY) | world=%s" % os.path.relpath(str(args.world or WORLD_XML), str(ROOT)), flush=True)
     print("[plant] F160 env: 27.512 kg · 5 ms implicitfast/elliptic/impratio10 · armature .01 · frictionloss .5/.15 · cyl+mesh wheel | 地形=老 FSM(沙泥水/圆锥/障碍/石阶/全部楼梯/斜坡)", flush=True)
-    print("[models] 2/□/W = v454 合一模型 (v454r2 SHA 259d841f…; 平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx%.2f) | v/△ = F160 直连合一模型 (v453; 342/16; wheel kd2; 满W→vx%.2f; settle=%d) | 老 v449 仅 --model v449 (满W 1.2 + 旧石阶)" % (args.fwd_max, args.f160_fwd_max, SETTLE_TICKS), flush=True)
+    print("[models] 2/□/W = v454 合一模型 (K1012 m120 diagnostic v454r2 SHA f4e580e7…; 平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx%.2f) | v/△ = F160 直连 v453 (342/16; wheel kd2; 满W→vx%.2f; settle=%d) | --model v454_old 旧 v454r2(v453 up) | --model v449 legacy" % (args.fwd_max, args.f160_fwd_max, SETTLE_TICKS), flush=True)
     print("[f160] F160 direct: heading_hold=%s (gain=%.1f clip=%.1f, body yaw only) · v454/v449 heading_assist=%s" % (
         "off" if args.no_heading else "on", 0.0 if args.no_heading else HEADING_GAIN, HEADING_CLIP, "on" if args.v449_heading_assist else "off"), flush=True)
-    print("[v454] manifest: changed_actions_per_256 flat=0 down=0 up=256 (flat/down=v449 不变, up=F160 direct); SIM_ONLY; hardware_enabled=false; motion_gate=CLOSED", flush=True)
+    print("[v454] K1012 m120 diagnostic: manifest changed_actions_per_256 flat=0 down=0 up=256; parent=v449 1bda23a2…; up=K1012 native b8258567…; wheel_kd_sim=1 DIAGNOSTIC (training kd2 -> NOT training-equivalent); SIM_ONLY; hardware_enabled=false; motion_gate=CLOSED", flush=True)
+    print("[k1012] native/train contract: leg kp55/kd2, wheel kp0/kd2.0, leg_action_alpha=0.6, max_wheel_surface_speed=0.65, jam_brake=0, native_wheel_servo=true | m120 (not real-robot cleared; left-front stance-band in-rate 9.5% needs review)", flush=True)
     print("[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | 2/□=v454 v/△=F160 8/O/○=站定 0/Select=被动 | W/S/A/D/Q/E stick (v454 满W→vx%.2f; F160只取vx≥0) space/×=松杆(v454保持/F160不停) | c=切换视角" % args.fwd_max, flush=True)
     print("[pad] 手柄(自动识别,无R3): □=v454 △=F160 ○=站定 ×=松杆 Select=被动 Start=重置 L1/R1/D-pad←→=上/下一lane PS=切换视角 | --no-gamepad 关闭; --gamepad-dev 指定", flush=True)
     print("[lane] %s start=(%.2f,%.2f) yaw=%+.0f state=%s | READY=冻结reset姿态; 无场景自动逻辑: 无人为键则不切换/不对正/不停顶" % (

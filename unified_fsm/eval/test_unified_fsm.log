@@ -7,20 +7,31 @@ legacy terrain present (bodies: lab/flights/wide/long/cones/gravel/bounds) OK   
 legacy terrain friction/solref unchanged (ground .62 sand 1.1 mud .42 step 1.0/.007) OK   mu ground=0.62 sand=1.10 mud=0.42 step=1.00 solref=0.0070
 robot base/legs mu .35 solref .02; foot mu 1.0 solref .007     OK   
 terrain stairs in static child bodies (contact_scan override needed) OK   
-[0;93m2026-12-21 22:10:01.569358469 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-21 22:10:01.569399548 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-21 22:10:01.569403043 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-21 22:10:01.569404381 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+=== A2. K1012 m120 assets / diagnostic contract ===
+K1012 m120 SHAs: v454r2 f4e580e7 / native b8258567 / old v454 259d841f OK   v454=f4e580e7 native=b8258567 old=259d841f
+K1012 diagnostic manifest + native export contract (alpha .6, wheel cap .7558, max wheel .65, jam_brake 0, SIM_ONLY) OK   manifest changed flat/down/up={'flat': 0, 'down': 0, 'up': 256} parent=1bda23a2 up=b8258567 | exp alpha=0.6 cap=0.7558 maxwheel=0.65 jam=0.0 servo=True
+[0;93m2026-12-22 12:43:59.929450001 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:43:59.929487590 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:43:59.929491224 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:43:59.929492558 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:43:59.968084309 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:43:59.968132113 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:43:59.968135431 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:43:59.968136680 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
 [lane] flat start=(4.80,-8.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
-[model] -> v454 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.60]
 v454/v449 gains: legs kp55/kd2 ±60/60/90/15; wheel kd1 ±15 ctrl ±12 OK   hip gain=55.0 bias2=-2.0 | wheel gain=1.0 ±15 ctrl±12
 [model] -> F160 直连合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
 F160 gains: legs kp55/kd2; wheel kd2; wheel loads sane during walk OK   wheel gain=2.0 bias2=-2.0 | loads=[97.0, 38.0, 72.0, 77.0] sum=285 N
 harness WHEEL_BODY/BASE_BODY ids match legacy-terrain world    OK   ids={'FL_foot': 5, 'FR_foot': 9, 'RL_foot': 13, 'RR_foot': 17}
-[0;93m2026-12-21 22:10:01.874136468 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-21 22:10:01.874165750 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-21 22:10:01.874169086 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-21 22:10:01.874170389 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:00.266159910 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:00.266202027 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:00.266216298 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:00.266217782 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:00.304983206 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:00.305012329 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:00.305015638 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:00.305016919 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
 === B. F160 contract parity ===
 F160 contract parity: ExpertPilot vs reference (80 ticks, flat) OK   max|diff| a=0.00e+00 q_target=0.00e+00 wheel=0.00e+00
 === C. READY / STAND / F160 on legacy stairs & flat ===
@@ -81,76 +92,91 @@ F160 strafe stick: ignored (no lateral), stable                OK   dy=+0.00 up_
 space = zero stick, NOT stop (F160 keeps creeping)             OK   dx=+0.49 in 1 s
 === D. v454 UNIFIED model (default): flat/steer/reverse/zero-hold + legacy terrain up-stairs ===
 [lane] flat start=(4.80,-8.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
-[model] -> v454 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.60]
 v454 flat full W (->vx .60) 3 s                                OK   dx=+1.73 vx_med=+0.61 up_min=1.00
 [lane] flat start=(4.80,-8.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
-[model] -> v454 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.60]
 v454 flat half W (->vx .30, 3 s)                               OK   dx=+0.92 up_min=1.00
 [lane] flat start=(4.80,-8.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
-[model] -> v454 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.60]
 v454 zero stick after walking: holds/brakes (like v449)        OK   moved +0.042 m in 2.5 s after release; up_min=1.00
 [lane] flat start=(4.80,-8.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
-[model] -> v454 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.60]
 v454 reverse -0.4 (3 s)                                        OK   dx=-1.01 up_min=1.00
 [lane] flat start=(4.80,-8.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
-[model] -> v454 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.60]
 v454 strafe +0.3 (3 s)                                         OK   dy=+0.82 up_min=1.00
 [lane] flat start=(4.80,-8.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
-[model] -> v454 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.60]
 v454 turn wz=+0.5 (3 s)                                        OK   dyaw=+1.39 rad up_min=1.00
 [lane] flat start=(4.80,-8.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
 [lane] flat start=(4.80,-8.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
 v454 flat branch parity vs old v449 (80 ticks: actions & qpos identical) OK   max|d_action|=0.00e+00 max|d_qpos|=0.00e+00
 [lane] spawn start=(0.00,0.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
-[model] -> v454 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
-v454 spawn forward over sand (full W -> 0.6, 6 s)              OK   end=(+3.23,-0.12,0.49) up_min=0.99
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.60]
+v454 spawn forward over sand (full W -> 0.6, 6 s)              OK   end=(+3.43,-0.06,0.50) up_min=0.99
 [lane] spawn start=(0.00,0.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
-[model] -> v454 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.60]
 v454 spawn reverse onto mud (-0.6, 4 s)                        OK   end=(-1.73,-0.06,0.48) up_min=1.00
 [lane] lab start=(-0.30,-3.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
-[model] -> v454 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.60]
 [model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
-v454 unified up lab: full W -> release -> 8 on platform        OK   end=(+2.18,-3.15,1.06) FS up_min=0.92 up_end=1.00 top=0.60
+v454 K1012 up lab (drive 4.30 s): full W -> release -> 8 on platform OK   end=(+2.46,-3.17,1.05) FS up_min=0.93 up_end=1.00 top=0.60
 [lane] wide start=(1.50,-10.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
-[model] -> v454 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.60]
 [model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
-v454 unified up wide: full W -> release -> 8 on platform       OK   end=(+5.69,-10.54,1.26) FS up_min=0.94 up_end=1.00 top=0.80
+v454 K1012 up wide (drive 7.60 s): full W -> release -> 8 on platform OK   end=(+5.77,-10.40,1.25) FS up_min=0.94 up_end=1.00 top=0.80
 [lane] long start=(-5.20,-5.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
-[model] -> v454 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.60]
 [model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
-v454 unified up long: full W -> release -> 8 on platform       OK   end=(-1.39,-4.99,1.80) FS up_min=0.91 up_end=1.00 top=1.35
+v454 K1012 up long (drive 5.40 s): full W -> release -> 8 on platform OK   end=(-1.33,-5.15,1.81) FS up_min=0.93 up_end=1.00 top=1.35
 [lane] flightB start=(-10.20,-2.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
-[model] -> v454 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.60]
 [model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
-v454 unified up flightB: full W -> release -> 8 on platform    OK   end=(-8.92,-1.98,0.60) FS up_min=0.97 up_end=0.99 top=0.24
+v454 K1012 up flightB (drive 2.65 s): full W -> release -> 8 on platform OK   end=(-8.68,-2.05,0.60) FS up_min=0.98 up_end=0.99 top=0.24
 [lane] flightC start=(-10.35,-6.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
-[model] -> v454 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.60]
 [model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
-v454 unified up flightC: full W -> release -> 8 on platform    OK   end=(-8.65,-6.24,0.64) FS up_min=0.95 up_end=1.00 top=0.32
-[0;93m2026-12-21 22:10:05.425815520 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-21 22:10:05.425857915 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-21 22:10:05.425861464 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-21 22:10:05.425862840 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
-=== D2. legacy --model v449 (CLI only) ===
+v454 K1012 up flightC (drive 3.30 s): full W -> release -> 8 on platform OK   end=(-8.65,-6.32,0.63) FS up_min=0.98 up_end=1.00 top=0.32
+[0;93m2026-12-22 12:44:03.752580595 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:03.752622284 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:03.752625871 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:03.752627326 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:03.787258783 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:03.787307937 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:03.787311302 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:03.787312677 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+=== D2. fallback / legacy models ===
+[model] -> 旧 v454r2 (up=v453 F160) FLATWALK (request)  [fallback/A-B; flat/down=v449; 342+mem4; wheel kd1; 满W→vx0.60]
+[model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
+--model v454_old (prev v454r2, up=v453 F160) lab full W->release->8 OK   state=FACTORY_STAND end=(+2.52,-3.13,1.04) up_min=0.92
+[0;93m2026-12-22 12:44:04.208706866 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:04.208737480 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:04.208740773 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:04.208742136 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:04.242686372 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:04.242716639 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:04.242730384 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 12:44:04.242731971 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
 [model] -> v449 旧合一模型 FLATWALK (request)  [legacy 对照: 342+mem4; wheel kd1; 满W→vx1.2; 含旧石阶]
 [lane] stones start=(-4.20,0.00) yaw=+90.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
 [model] -> v449 旧合一模型 FLATWALK (request)  [legacy 对照: 342+mem4; wheel kd1; 满W→vx1.2; 含旧石阶]
 legacy --model v449: full W 1.2 flat (+2.4 m) & old stone steps OK   flat dx=+2.82 up=1.00 | stones end=(-4.13,+5.03,0.48) up_min=0.98
 === E. key switching / keys / tilt guard ===
 [lane] flat start=(4.80,-8.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
-[model] -> v454 合一模型 FLATWALK (key 2)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (key 2)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.60]
 [model] -> F160 直连合一模型 F160WALK (key v)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
 v454->F160 key switch mid-walk on flat (stays upright)         OK   v454=True -> v: F160WALK=True end=(+5.72,-7.98) up=1.00
 [lane] lab start=(-0.30,-3.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
 [model] -> F160 直连合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
-[model] -> v454 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.60]
 F160 at top -> key 2 (v454 unified, zero stick) holds on platform OK   end=(+2.53,-2.94,1.05) up_min=0.89 up_end=1.00 moved=0.17
 [lane] spawn start=(0.00,0.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
 [lane] lab start=(-0.30,-3.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
 lane key 4 -> READY at lab start (explicit preset, no auto align) OK   lane=lab pos=(-0.30,-3.00) state=READY
-[model] -> v454 合一模型 FLATWALK (stick W)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (stick W)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.60]
 [model] -> F160 直连合一模型 F160WALK (key v)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
-[model] -> v454 合一模型 FLATWALK (key 2)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (key 2)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.60]
 [model] -> FACTORY_STAND (key 8/O)  [hold DEFAULT_POS kp200/kd4]
 [model] -> PASSIVE (key 0)  [zero-torque damping; R/lane=reset, 8=stand]
 [lane] lab start=(-0.30,-3.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
@@ -158,7 +184,7 @@ lane key 4 -> READY at lab start (explicit preset, no auto align) OK   lane=lab 
 [lane] spawn start=(0.00,0.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
 keys: W->v449; v->F160; 2->v449; 8->STAND; 0->PASSIVE; R->READY; g/1 lanes OK   W=True v=True 2=True 8=True 0=True R=True g=True 1=True
 [lane] flat start=(4.80,-8.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
-[model] -> v454 合一模型 FLATWALK (key 2)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (key 2)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.60]
 [model] -> FACTORY_STAND (key 8/O)  [hold DEFAULT_POS kp200/kd4]
 [model] start needs READY: press R or a lane key first (state=FACTORY_STAND)
 [lane] flat start=(4.80,-8.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
@@ -173,14 +199,14 @@ tilt guard: upright<0.53 -> PASSIVE; R resets to READY         OK   tilted=0.26 
 gamepad mapping: NO R3/L3; triangle=Y=F160, square=X=v454, circle=stand, cross=zero, L1/R1=lane, PS=camera OK   BTN=['circle', 'cross', 'l1', 'ps', 'r1', 'select', 'square', 'start', 'triangle'] ACTION={'cross': 'stop', 'circle': 'stand', 'triangle': 'f160', 'square': 'v454', 'l1': 'lane_prev', 'r1': 'lane_next', 'select': 'passive', 'start': 'reset', 'ps': 'camera'}
 gamepad axes: LX/LY -> vx +1.2, RX -> wz -0.8; L2 fine x0.4    OK   cmd=(1.2, -0.0, -0.8) fine=(0.48, -0.0, -0.0)
 [lane] flat start=(4.80,-8.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
-[model] -> v454 合一模型 FLATWALK (pad square)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (pad square)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.60]
 [model] -> F160 直连合一模型 F160WALK (pad triangle)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
 [model] -> FACTORY_STAND (pad triangle)  [hold DEFAULT_POS kp200/kd4]
 [lane] flat start=(4.80,-8.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
 [model] -> F160 直连合一模型 F160WALK (pad triangle)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
 [model] -> PASSIVE (pad Select)  [zero-torque damping; R/lane=reset, 8=stand]
 [lane] flat start=(4.80,-8.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
-[model] -> v454 合一模型 FLATWALK (pad square)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (pad square)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.60]
 [lane] lab start=(-0.30,-3.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
 [lane] flat start=(4.80,-8.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
 [lane] spawn start=(0.00,0.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
@@ -189,11 +215,11 @@ pad actions: square v454 / triangle F160(toggle stand) / reset / Select passive 
 camera chase: az=robot yaw (camera behind, looks along heading), robot bottom-center lookat, smooth follow, ±pi wrap OK   yaw0 az=0.0 lookat=(1.75,2.00,0.88) | yaw90 az=90.0 | 1tick yaw_s=0.222 | conv=0.500 | wrap yaw_s=3.125
 === E4. per-tick log (telemetry cmd + TickLogger CSV) ===
 [lane] flat start=(4.80,-8.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
-[model] -> v454 合一模型 FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=F160直连; 342+mem4; wheel kd1; 满W→vx0.60]
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx0.60]
 [lane] flat start=(4.80,-8.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
 [model] -> F160 直连合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
 telemetry cmd: v454 full W -> 0.60; F160 settle=0 then 0.45    OK   v454 cmd=[0.6, 0.0, 0.0] | F160 settle cmd=[0.0, 0.0, 0.0], post-settle cmd=[0.45, 0.0, 0.0]
-[log] wrote 2 rows -> /tmp/tmp54gauyqj.csv
+[log] wrote 2 rows -> /tmp/tmpthitjgu7.csv
 TickLogger CSV: gamepad axes/cmd/actions + sim telemetry columns, 2 rows OK   cols=37 rows=2
 TickLogger.summary (for terminal after close): rows/states/pad ticks/actions/end OK   rows=2  wall 10:00:00.000..10:00:00.020  sim_t=  state_counts={FLATWALK:1 F160WALK:1}  pad_ticks=1  pad_actions=[v454 f160]  end=(2.0,,) up=0.99 model= lane=
 === F. static audit ===
@@ -201,5 +227,5 @@ static audit: no scene/auto logic; control tick reads no world pos/lane table OK
 static: gamepad has no R3 button binding; F160 switch = triangle (0x133) OK   0x13e in gamepad.py=False
 new runtime does not import old as2w_fsm / f160_stair          OK   loaded=[]
 === G. CLI smoke ===
-CLI smoke: v454 flat; v454 lab up->FS; F160 lab up->FS         OK   flat/v454 rc=0 rows=2 end=(+6.55,-7.96,0.46) state=FACTORY_STAND up_min=0.9998 | lab/v454 rc=0 rows=2 end=(+2.20,-3.16,1.05) state=FACTORY_STAND up_min=0.9993 | lab/f160 rc=0 rows=2 end=(+2.51,-2.94,1.04) state=FACTORY_STAND up_min=0.9986
-=== UNIFIED-FSM SUMMARY: 60 OK / 0 FAIL ===
+CLI smoke: v454 flat; v454 lab up->FS; F160 lab up->FS         OK   flat/v454 rc=0 rows=2 end=(+6.55,-7.96,0.46) state=FACTORY_STAND up_min=0.9998 | lab/v454 rc=0 rows=2 end=(+2.36,-3.17,1.05) state=FACTORY_STAND up_min=0.9996 | lab/f160 rc=0 rows=2 end=(+2.51,-2.94,1.04) state=FACTORY_STAND up_min=0.9986
+=== UNIFIED-FSM SUMMARY: 63 OK / 0 FAIL ===
