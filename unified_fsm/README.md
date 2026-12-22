@@ -74,6 +74,7 @@
   ① 平地满 W 前进（cmd 1.20→vx≈1.00 m/s）→ ② W+右转 → ③ 松杆零杆停车 → ④ 上 lab 楼梯（z 慢速→cmd 0.60）→ 到顶松杆 → 8 站定。
   画面叠加：**各关节圆点 + 腿骨连线按 |τ|/limit 着色（绿低→黄→红高；limit：hip/thigh 60、calf 90、wheel 15 N·m）**；左下 16 关节实时力矩表（N·m，数值+色块）；右上色标；顶部 state/cmd/slow/t 与分段说明。力矩取 data.actuator_force。max|τ|=76.1 N·m；535 帧/50 fps。
   ideos/new_unified_v454_k1012_torque_poster.png（爬梯帧海报）、..._contact.png（4 帧联系表）。P3 同文件在 /home/robot/unified_fsm/videos/。
+- GIF 版：ideos/new_unified_v454_k1012_torque.gif（全片 800×450，20 fps，214 帧，12.6 MB）；ideos/new_unified_v454_k1012_torque_stairs.gif（lab 上梯段 t=3.6–10.7 s，960×540，25 fps，178 帧，14.0 MB）。均由同一 MP4 经 ffmpeg 两遍调色板生成（imageio_ffmpeg 自带 ffmpeg）；P3 同文件在 /home/robot/unified_fsm/videos/。
 - 旧的 Y23 老 FSM 后空翻/侧空翻视频仍在 ../as2w_fsm/videos/backflip.mp4、sideflip.mp4（老 FSM 技能；新 unified_fsm 不含空翻/侧空翻）。
 
 ## 4d. 日志（GUI，每拍「手柄数据 + 仿真数据」CSV）
