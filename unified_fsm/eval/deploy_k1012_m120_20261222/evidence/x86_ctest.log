@@ -1,0 +1,12 @@
+
+$ ctest --test-dir /home/robot/as2w-k1012-m120-20261222/pkg-out/_work/k1012_m120/build-k1012_m120 --output-on-failure -R k1012_m120
+Internal ctest changing into directory: /home/robot/as2w-k1012-m120-20261222/pkg-out/_work/k1012_m120/build-k1012_m120
+Test project /home/robot/as2w-k1012-m120-20261222/pkg-out/_work/k1012_m120/build-k1012_m120
+    Start 8: k1012_m120-startup-audit
+1/2 Test #8: k1012_m120-startup-audit .........   Passed    0.16 sec
+    Start 9: k1012_m120-replay-parity
+2/2 Test #9: k1012_m120-replay-parity .........   Passed    0.29 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.45 sec

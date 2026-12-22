@@ -1,0 +1,95 @@
+
+$ /home/robot/as2w-k1012-m120-20261222/pkg-out/_work/k1012_m120/build-k1012_m120/deploy/robots/as2w/k1012_m120/as2w_k1012_m120_publish /home/robot/as2w-k1012-m120-20261222/tree/models/k1012_m120/deploy.yaml /home/robot/as2w-k1012-m120-20261222/tree/config/unitree58_measured.map --stand t2 --zero-b-trial --stand-trajectory models/factorystand/stand_trajectory_official.csv --stand-gain-transition-seconds 0 --stand-gain-transition-delay 0 --offline-audit
+[0;93m2026-12-22 15:30:12.064851622 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 15:30:12.064912269 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 15:30:12.064916206 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 15:30:12.064917566 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 15:30:12.118955568 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 15:30:12.120083005 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 15:30:12.120085989 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 15:30:12.120087213 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+HIP FRAME: map hip sign=1 stored_pose_constants=negated
+STAND TRAJECTORY loaded: 131 samples at 50 Hz, end pose = factory stand target
+FACTORY-STAND contract: rise 200/4 on the factory pose, end gains kp/kd 200/4, rise tape on
+FACTORY-STAND AUDIT PASS: rise 200/4, factory pose, wheel stand kd=.5, end kp/kd 200/4 (held, no 55/2 blend); B policy takeover is K1012 m120 wheels 0/1 DIAGNOSTIC, DDS target frame-invariant
+FACTORY-STAND DIRECT AUDIT PASS: A 200/4 held (no 55/2 blend), B direct PolicyWalk takeover policy kp/kd/qtarget legs 55/2 wheels 0/1 DIAGNOSTIC (no handoff blend)
+FSM CONTRACT A=FixedStand B=direct PolicyWalk Y=FixSquat X=EmergencyDamping (K1012 m120 draft)
+AS2W_K1012_M120 AUDIT PASS: v454r2 unified auto-router draft, obs 342 = 6x57 newest-first (cmd x1.0, wheel q zero, wheel dq KEPT 37..40), memory 4 zero-init + next verbatim, raw action feedback BEFORE ratio, wrapper ratio hip/wheel .5 + clip100, leg default+.25 scaled (effective hip .125) / wheel 10 scaled (effective 5), legs 55/2 wheels 0/1 DIAGNOSTIC (up training kd2 NOT aligned), envelope vx[-.8,1.2] vy+-.4 wz+-.8, shaper accel 4/3/6 decel 5/3/6, tilt z>-0.53 stop, no auto slowdown, model_version as2w-k1012-m120-unified-sim-only-r1
+GUARD INJECTION PASS: safe-envelope-200f warn@5->Brake hard@3->Emergency motorstate=hard flicker-reset remote-timeout@200ms no-auto-rewalk slew-0.5s-in/0.25s-out applied==policy-command
+FRAME neutral_zero_torque sizeof=1004 mode_pr=0 mode_machine=2 crc=0x1f8081cd
+slot=0 mode=1 q=0.56 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=1 mode=1 q=1 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=2 mode=1 q=1 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=3 mode=1 q=0.56 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=4 mode=1 q=0.56 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=5 mode=1 q=0.56 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=6 mode=1 q=-2.75 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=7 mode=1 q=-2.75 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=8 mode=1 q=-2.75 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=9 mode=1 q=1 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=10 mode=1 q=1 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=11 mode=1 q=-2.75 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=12 mode=1 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=13 mode=1 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=14 mode=1 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=15 mode=1 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=16 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=17 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=18 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=19 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=20 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=21 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=22 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=23 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=24 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=25 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=26 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=27 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=28 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=29 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=30 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=31 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=32 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=33 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=34 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+reserve=0,0,0,0,
+raw_hex=0002000001000000295c0f3f0000000000000000000000000000000000000000010000000000803f0000000000000000000000000000000000000000010000000000803f000000000000000000000000000000000000000001000000295c0f3f000000000000000000000000000000000000000001000000295c0f3f000000000000000000000000000000000000000001000000295c0f3f000000000000000000000000000000000000000001000000000030c0000000000000000000000000000000000000000001000000000030c0000000000000000000000000000000000000000001000000000030c00000000000000000000000000000000000000000010000000000803f0000000000000000000000000000000000000000010000000000803f000000000000000000000000000000000000000001000000000030c00000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000cd81801f
+FRAME passive_kd3 sizeof=1004 mode_pr=0 mode_machine=2 crc=0x063a2773
+slot=0 mode=1 q=0.56 dq=0 kp=0 kd=3 tau=0 reserve=0
+slot=1 mode=1 q=1 dq=0 kp=0 kd=3 tau=0 reserve=0
+slot=2 mode=1 q=1 dq=0 kp=0 kd=3 tau=0 reserve=0
+slot=3 mode=1 q=0.56 dq=0 kp=0 kd=3 tau=0 reserve=0
+slot=4 mode=1 q=0.56 dq=0 kp=0 kd=3 tau=0 reserve=0
+slot=5 mode=1 q=0.56 dq=0 kp=0 kd=3 tau=0 reserve=0
+slot=6 mode=1 q=-2.75 dq=0 kp=0 kd=3 tau=0 reserve=0
+slot=7 mode=1 q=-2.75 dq=0 kp=0 kd=3 tau=0 reserve=0
+slot=8 mode=1 q=-2.75 dq=0 kp=0 kd=3 tau=0 reserve=0
+slot=9 mode=1 q=1 dq=0 kp=0 kd=3 tau=0 reserve=0
+slot=10 mode=1 q=1 dq=0 kp=0 kd=3 tau=0 reserve=0
+slot=11 mode=1 q=-2.75 dq=0 kp=0 kd=3 tau=0 reserve=0
+slot=12 mode=1 q=0 dq=0 kp=0 kd=3 tau=0 reserve=0
+slot=13 mode=1 q=0 dq=0 kp=0 kd=3 tau=0 reserve=0
+slot=14 mode=1 q=0 dq=0 kp=0 kd=3 tau=0 reserve=0
+slot=15 mode=1 q=0 dq=0 kp=0 kd=3 tau=0 reserve=0
+slot=16 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=17 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=18 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=19 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=20 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=21 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=22 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=23 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=24 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=25 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=26 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=27 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=28 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=29 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=30 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=31 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=32 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=33 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+slot=34 mode=0 q=0 dq=0 kp=0 kd=0 tau=0 reserve=0
+reserve=0,0,0,0,
+raw_hex=0002000001000000295c0f3f0000000000000000000000000000404000000000010000000000803f0000000000000000000000000000404000000000010000000000803f000000000000000000000000000040400000000001000000295c0f3f000000000000000000000000000040400000000001000000295c0f3f000000000000000000000000000040400000000001000000295c0f3f000000000000000000000000000040400000000001000000000030c0000000000000000000000000000040400000000001000000000030c0000000000000000000000000000040400000000001000000000030c00000000000000000000000000000404000000000010000000000803f0000000000000000000000000000404000000000010000000000803f000000000000000000000000000040400000000001000000000030c0000000000000000000000000000040400000000001000000000000000000000000000000000000000000404000000000010000000000000000000000000000000000000000004040000000000100000000000000000000000000000000000000000040400000000001000000000000000000000000000000000000000000404000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000073273a06
+AUDIT PASS: synthetic HG frames and wake timing; command slew and field safety guards; offline fault injection (warn/hard/motorstate/remote-timeout/slew); firmware acceptance unknown

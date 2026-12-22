@@ -1,0 +1,38 @@
+
+$ cmake -S /home/robot/as2w-k1012-m120-20261222/tree -B /home/robot/as2w-k1012-m120-20261222/pkg-out/_work/k1012_m120/build-k1012_m120 -DAS2W_K1012_M120=ON -DBUILD_TESTING=ON -DONNXRUNTIME_ROOT=/tmp/ort -DCMAKE_PREFIX_PATH=/tmp/sdk2_install -DCMAKE_BUILD_TYPE=Release
+-- The CXX compiler identification is GNU 13.3.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- Configuring done (0.3s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/robot/as2w-k1012-m120-20261222/pkg-out/_work/k1012_m120/build-k1012_m120
+
+$ cmake --build /home/robot/as2w-k1012-m120-20261222/pkg-out/_work/k1012_m120/build-k1012_m120 --parallel 24
+[ 13%] Building CXX object deploy/robots/as2w/k1012_m120/CMakeFiles/as2w_k1012_m120_replay.dir/k1012_m120_replay.cpp.o
+[ 13%] Building CXX object deploy/robots/as2w/k1012_m120/CMakeFiles/as2w_k1012_m120_replay.dir/k1012_m120_controller.cpp.o
+[ 26%] Building CXX object CMakeFiles/as2w_policy.dir/src/policy.cpp.o
+[ 26%] Building CXX object deploy/robots/as2w/k1012_m120/CMakeFiles/as2w_k1012_m120_controller.dir/k1012_m120_controller.cpp.o
+[ 33%] Linking CXX static library libas2w_policy.a
+[ 33%] Built target as2w_policy
+[ 40%] Building CXX object CMakeFiles/as2w_bench.dir/src/benchmark.cpp.o
+[ 46%] Building CXX object CMakeFiles/as2w_controller_test.dir/src/controller_test.cpp.o
+[ 53%] Building CXX object CMakeFiles/as2w_deploy.dir/src/main.cpp.o
+[ 60%] Linking CXX executable as2w_controller_test
+[ 66%] Linking CXX executable as2w_deploy
+[ 66%] Built target as2w_controller_test
+[ 73%] Linking CXX executable as2w_bench
+[ 73%] Built target as2w_deploy
+[ 73%] Built target as2w_bench
+[ 80%] Linking CXX executable as2w_k1012_m120_replay
+[ 86%] Linking CXX static library libas2w_k1012_m120_controller.a
+[ 86%] Built target as2w_k1012_m120_controller
+[ 93%] Building CXX object deploy/robots/as2w/k1012_m120/CMakeFiles/as2w_k1012_m120_publish.dir/__/common/as2w_publish.cpp.o
+[ 93%] Built target as2w_k1012_m120_replay
+[100%] Linking CXX executable as2w_k1012_m120_publish
+[100%] Built target as2w_k1012_m120_publish

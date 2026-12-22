@@ -1,0 +1,93 @@
+{
+  "model_sha256": "f4e580e7f91d2120b90413b4ac7c8f99e819cfb02bb372f9482e44a72c8571c2",
+  "format": "441 columns (header documents blocks)",
+  "oracle": "standalone V449Pilot wrapper: ratio .5/1/.5 -> clip100; leg .25 + stand; wheel10",
+  "rows": 378,
+  "scenarios": {
+    "flat_zero": {
+      "frames": 40,
+      "memory_seed": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "memory_last": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "raw_abs_max": 3.3464863300323486,
+      "rows_with_wrapper_saturation": 0
+    },
+    "flat_envelope": {
+      "frames": 120,
+      "memory_seed": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "memory_last": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "raw_abs_max": 4.2240376472473145,
+      "rows_with_wrapper_saturation": 0
+    },
+    "down_timer_seed": {
+      "frames": 42,
+      "memory_seed": [
+        -25.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "memory_last": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "raw_abs_max": 2.467189311981201,
+      "rows_with_wrapper_saturation": 0
+    },
+    "up_route_seed": {
+      "frames": 96,
+      "memory_seed": [
+        40.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "memory_last": [
+        0.0,
+        0.0,
+        0.0005567711777985096,
+        1.9744074961636215e-05
+      ],
+      "raw_abs_max": 5.323348522186279,
+      "rows_with_wrapper_saturation": 0
+    },
+    "up_route_varied": {
+      "frames": 80,
+      "memory_seed": [
+        59.0,
+        16.0,
+        0.0,
+        0.0
+      ],
+      "memory_last": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "raw_abs_max": 5.108700752258301,
+      "rows_with_wrapper_saturation": 0
+    }
+  }
+}

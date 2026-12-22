@@ -1,0 +1,73 @@
+# AS2-W K1012 m120 合一模型 —— 部署方草稿，仅 x86 离线验证
+# 源交付包：AS2W-K1012-m120-Unified-SIM_ONLY-r1
+#   package_status=SIM_ONLY / motion_gate=CLOSED / hardware_enabled=false
+#   hardware_runtime_certified=false / diagnostic_wheel_kd=1 / up_training_wheel_kd=2
+# 此 YAML 与 C++ K1012_M120_CANDIDATE 分支是逐项对齐的部署层合同；
+# 不是交付方签署的 actual_runtime_flags，不授权运动。
+
+model_version: as2w-k1012-m120-unified-sim-only-r1
+policy_id: k1012_m120
+policy_file: policy.onnx
+step_dt: 0.02
+observation_size: 342
+action_size: 16
+memory_size: 4
+initial_memory: [0.0, 0.0, 0.0, 0.0]
+initial_memory_flag: 0.0
+
+joint_names: [FL_hip, FL_thigh, FL_calf, FR_hip, FR_thigh, FR_calf,
+              RL_hip, RL_thigh, RL_calf, RR_hip, RR_thigh, RR_calf,
+              FL_foot, FR_foot, RL_foot, RR_foot]
+default_joint_pos: [-0.15, 0.60, -1.20,
+                     0.15, 0.60, -1.20,
+                    -0.15, 0.60, -1.20,
+                     0.15, 0.60, -1.20,
+                     0.0, 0.0, 0.0, 0.0]
+# Leg gains 55/2; wheel gains 0/1 = the source v449-FSM wrapper DIAGNOSTIC.
+# K1012 native up training used wheel kd2.0. The mismatch is NOT hidden here;
+# no actual_runtime_flags for this unified hardware build is certified.
+stiffness: [55.0, 55.0, 55.0, 55.0, 55.0, 55.0, 55.0, 55.0,
+            55.0, 55.0, 55.0, 55.0, 0.0, 0.0, 0.0, 0.0]
+damping: [2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0,
+          2.0, 2.0, 2.0, 2.0, 1.0, 1.0, 1.0, 1.0]
+
+# Source README wrapper (V449Pilot): raw ONNX action -> ratio -> clip -> target.
+# hip and all wheels *0.5, thigh/calf *1.0; then clip each scaled action +-100;
+# leg q = reference + leg_scale(.25)*scaled; wheel dq = wheel_scale(10)*scaled.
+# Effective raw-action scales: hip .125, thigh/calf .25, wheel 5.
+# Never apply the native reference/policy.onnx unit conversion on this graph.
+raw_hip_ratio: 0.5
+raw_leg_ratio: 1.0
+raw_wheel_ratio: 0.5
+leg_scale: 0.25
+wheel_scale: 10.0
+action_clip: 100.0
+# The wrapper's own clip already bounds wheel dq to +-500 rad/s. This is not a
+# new tighter field cap; no additional auto slowdown is added to m120.
+wheel_target_clip: 500.0
+# Effective raw-action scales, recorded only for contract readers; the C++ computes
+# them from the ratio and target scales above and ignores this field.
+action_scale: [0.125, 0.25, 0.25, 0.125, 0.25, 0.25,
+               0.125, 0.25, 0.25, 0.125, 0.25, 0.25,
+               5.0, 5.0, 5.0, 5.0]
+
+# Source unified_fsm.py V449_LIMITS and accel/decel; asymmetric vx is intentional.
+# Full m120 wrapper ability is retained: no router/memory-based automatic derating.
+vx_min_limit: -0.8
+vx_limit: 1.2
+vy_limit: 0.4
+wz_limit: 0.8
+command_accel: [4.0, 3.0, 6.0]
+command_decel: [5.0, 3.0, 6.0]
+fall_gravity_z: -0.53
+remote_timeout_ms: 200
+
+# Provenance / gate metadata (controller ignores non-contract annotations).
+source_package_status: SIM_ONLY
+deployment_package_status: DRY_RUN_ONLY
+motion_gate: CLOSED
+hardware_enabled: false
+hardware_runtime_certified: false
+diagnostic_wheel_kd: 1.0
+up_training_wheel_kd: 2.0
+control_rate_hz: 50

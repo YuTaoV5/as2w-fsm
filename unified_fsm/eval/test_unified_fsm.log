@@ -10,28 +10,31 @@ terrain stairs in static child bodies (contact_scan override needed) OK
 === A2. K1012 m120 assets / diagnostic contract ===
 K1012 m120 SHAs: v454r2 f4e580e7 / native b8258567 / old v454 259d841f OK   v454=f4e580e7 native=b8258567 old=259d841f
 K1012 diagnostic manifest + native export contract (alpha .6, wheel cap .7558, max wheel .65, jam_brake 0, SIM_ONLY) OK   manifest changed flat/down/up={'flat': 0, 'down': 0, 'up': 256} parent=1bda23a2 up=b8258567 | exp alpha=0.6 cap=0.7558 maxwheel=0.65 jam=0.0 servo=True
-[0;93m2026-12-22 12:56:53.647445887 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:53.647497334 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:53.647500856 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:53.647502205 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:53.687993681 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:53.688022247 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:53.688025755 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:53.688027011 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+=== A3. deploy_k1012_m120_20261222_DRY_RUN_ONLY adoption / contract vs runtime ===
+deploy.yaml k1012_m120 contract vs runtime: legs 55/2 wheels 0/1(kd1 diag), default pos, 342/16/mem4, raw ratios .5/1/.5, leg .25, wheel 10, clip100, env vx[-.8,1.2] vy.4 wz.8, accel (4,3,6)/decel (5,3,6), fall -0.53, no auto derate OK   gain=True default_pos=True io=True wrapper=True limits=True noauto=True runtime=True
+deploy pkg gate/evidence: DRY_RUN_ONLY / motion dry_run_only / hardware false / NOT_CLEARED / sim2sim missing; x86 CTest 2/2; HIP sign=1 audit PASS; C++ parity 378 frames x 5 scenarios; tape 378 rows OK   package_status=DRY_RUN_ONLY motion=dry_run_only hardware=False sim2sim=missing | ctest_2of2=True audit=True parity=378/5 rows tape=378
+[0;93m2026-12-22 16:34:55.953258612 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:34:55.953298745 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:34:55.953302026 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:34:55.953303429 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:34:55.992396611 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:34:55.992451314 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:34:55.992454555 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:34:55.992455934 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
 [lane] flat start=(4.80,-8.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
 [model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx1.20（平地不限速；上梯 z 慢速×0.5 或 --fwd-max 0.8）]
 v454/v449 gains: legs kp55/kd2 ±60/60/90/15; wheel kd1 ±15 ctrl ±12 OK   hip gain=55.0 bias2=-2.0 | wheel gain=1.0 ±15 ctrl±12
 [model] -> F160 直连合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
 F160 gains: legs kp55/kd2; wheel kd2; wheel loads sane during walk OK   wheel gain=2.0 bias2=-2.0 | loads=[90.0, 36.0, 70.0, 82.0] sum=277 N
 harness WHEEL_BODY/BASE_BODY ids match legacy-terrain world    OK   ids={'FL_foot': 5, 'FR_foot': 9, 'RL_foot': 13, 'RR_foot': 17}
-[0;93m2026-12-22 12:56:54.004355511 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:54.004427074 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:54.004448876 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:54.004450421 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:54.045615269 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:54.045654290 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:54.045657621 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:54.045659049 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:34:56.299414144 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:34:56.299465072 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:34:56.299468425 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:34:56.299469920 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:34:56.339181829 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:34:56.339223873 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:34:56.339227505 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:34:56.339228792 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
 === B. F160 contract parity ===
 F160 contract parity: ExpertPilot vs reference (80 ticks, flat) OK   max|diff| a=0.00e+00 q_target=0.00e+00 wheel=0.00e+00
 === C. READY / STAND / F160 on legacy stairs & flat ===
@@ -146,27 +149,27 @@ v454 K1012 up flightB (slow z, drive 2.65 s): full W -> release -> 8 on platform
 [model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx1.20（平地不限速；上梯 z 慢速×0.5 或 --fwd-max 0.8）]
 [model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
 v454 K1012 up flightC (slow z, drive 3.30 s): full W -> release -> 8 on platform OK   end=(-8.65,-6.32,0.63) FS up_min=0.98 up_end=1.00 top=0.32
-[0;93m2026-12-22 12:56:57.649321418 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:57.649354394 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:57.649357639 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:57.649359057 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:57.686774043 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:57.686812618 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:57.686816092 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:57.686817510 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:34:59.883842515 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:34:59.883884993 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:34:59.883888446 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:34:59.883889903 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:34:59.919232166 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:34:59.919265963 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:34:59.919269869 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:34:59.919271261 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
 === D2. fallback / legacy models ===
 [slow] ON  [v454/v454_old/v449 stick ×0.5 -> full W vx 0.60；上梯用；F160 直连不受影响；键盘 z 切换 / 手柄按住 L2 ×0.4]
 [model] -> 旧 v454r2 (up=v453 F160) FLATWALK (request)  [fallback/A-B; flat/down=v449; 342+mem4; wheel kd1; 满W→vx1.20（平地不限速；上梯 z 慢速×0.5 或 --fwd-max 0.8）]
 [model] -> FACTORY_STAND (request)  [hold DEFAULT_POS kp200/kd4]
 --model v454_old (prev v454r2, up=v453 F160) lab full W->release->8 OK   state=FACTORY_STAND end=(+2.52,-3.13,1.04) up_min=0.92
-[0;93m2026-12-22 12:56:58.133515035 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:58.133571628 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:58.133574858 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:58.133576197 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:58.168693949 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:58.168740542 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:58.168744690 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
-[0;93m2026-12-22 12:56:58.168746160 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:35:00.357569877 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:35:00.357615263 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:35:00.357618792 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:35:00.357620252 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:35:00.393071711 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:35:00.393109108 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:35:00.393112542 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 16:35:00.393113870 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
 [model] -> v449 旧合一模型 FLATWALK (request)  [legacy 对照: 342+mem4; wheel kd1; 满W→vx1.2; 含旧石阶]
 [lane] stones start=(-4.20,0.00) yaw=+90.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
 [model] -> v449 旧合一模型 FLATWALK (request)  [legacy 对照: 342+mem4; wheel kd1; 满W→vx1.2; 含旧石阶]
@@ -229,7 +232,7 @@ camera chase: az=robot yaw (camera behind, looks along heading), robot bottom-ce
 [lane] flat start=(4.80,-8.00) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
 [model] -> F160 直连合一模型 F160WALK (request)  [上楼/直行; 342/16; settle=30; 满W vx=0.45; 机身yaw航向保持]
 telemetry cmd: v454 flat full W -> 1.20 (unlimited); F160 settle=0 then 0.45 OK   v454 cmd=[1.2, 0.0, 0.0] | F160 settle cmd=[0.0, 0.0, 0.0], post-settle cmd=[0.45, 0.0, 0.0]
-[log] wrote 2 rows -> /tmp/tmpgpmkv8xw.csv
+[log] wrote 2 rows -> /tmp/tmpjr4dou76.csv
 TickLogger CSV: gamepad axes/cmd/actions + sim telemetry columns, 2 rows OK   cols=37 rows=2
 TickLogger.summary (for terminal after close): rows/states/pad ticks/actions/end OK   rows=2  wall 10:00:00.000..10:00:00.020  sim_t=  state_counts={FLATWALK:1 F160WALK:1}  pad_ticks=1  pad_actions=[v454 f160]  end=(2.0,,) up=0.99 model= lane=
 === F. static audit ===
@@ -238,4 +241,4 @@ static: gamepad has no R3 button binding; F160 switch = triangle (0x133) OK   0x
 new runtime does not import old as2w_fsm / f160_stair          OK   loaded=[]
 === G. CLI smoke ===
 CLI smoke: v454 flat; v454 lab up->FS; F160 lab up->FS         OK   flat/v454 rc=0 rows=2 end=(+7.65,-8.03,0.45) state=FACTORY_STAND up_min=0.9877 | lab/v454 rc=0 rows=2 end=(+2.36,-3.17,1.05) state=FACTORY_STAND up_min=0.9996 | lab/f160 rc=0 rows=2 end=(+2.51,-2.94,1.04) state=FACTORY_STAND up_min=0.9986
-=== UNIFIED-FSM SUMMARY: 64 OK / 0 FAIL ===
+=== UNIFIED-FSM SUMMARY: 66 OK / 0 FAIL ===

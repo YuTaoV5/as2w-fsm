@@ -1,0 +1,20 @@
+build_utc=2026-12-22T07:30:36Z
+host=robot-ThinkStation-P3-Tower-Gen-2
+Linux robot-ThinkStation-P3-Tower-Gen-2 6.17.0-1032-oem #32-Ubuntu SMP PREEMPT_DYNAMIC Fri Jul 24 05:46:26 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+cmake version 3.28.3
+g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+Python 3.12.3
+1.23.2
+-rwxrwxr-x 1 robot robot 3023032 Dec 22 15:30 pkg-out/_work/k1012_m120/build-k1012_m120/deploy/robots/as2w/k1012_m120/as2w_k1012_m120_publish
+-rwxrwxr-x 1 robot robot  172112 Dec 22 15:30 pkg-out/_work/k1012_m120/build-k1012_m120/deploy/robots/as2w/k1012_m120/as2w_k1012_m120_replay
+20eb803db81d1fe4aecc7439f0f5c6210a9c7a8ef663db0612dafc9c56932fef  pkg-out/_work/k1012_m120/build-k1012_m120/deploy/robots/as2w/k1012_m120/as2w_k1012_m120_publish
+c6b932e7165d95ab8a2bd2962a87858731a1dadd2b84b5f39f132944301aea8f  pkg-out/_work/k1012_m120/build-k1012_m120/deploy/robots/as2w/k1012_m120/as2w_k1012_m120_replay
+f4e580e7f91d2120b90413b4ac7c8f99e819cfb02bb372f9482e44a72c8571c2  tree/models/k1012_m120/policy.onnx
+a6510924c16ecf41f6e0503a86486fcb7acba5ef95b54187832adad1f65fad79  tree/models/k1012_m120/deploy.yaml
+902a83c5faaf822c1997175a7f75474c5634959dc1a675c4226a397d8733b385  tree/models/k1012_m120/parity_tape.csv
+f33fcae4d72e353efdb3d9b727b131fa72965890b9c5f97be14b1d58c3de598c  tree/config/unitree58_measured.map
+e36cc42ee4d7a5dd70cd5ffcb9ac6ce9299e702a227e575c01d8102feda2b17e  tree/deploy/robots/as2w/k1012_m120/k1012_m120_controller.cpp
+538af905c04d89fb4b529e8c56c4acd39e0403c8855563b16f5f5d0d773bda15  tree/deploy/robots/as2w/k1012_m120/k1012_m120_controller.hpp
+17602c68486c532536d7c9c45a99952644ac1ccc8960a3df07a2041e3b1f3b4c  tree/deploy/robots/as2w/k1012_m120/k1012_m120_replay.cpp
+6aa9b0afdc677b4c3ccc66e0518368ba1a54d11bc57a61cc49a3de077ba0c3d8  tree/deploy/robots/as2w/common/as2w_publish.cpp
+78f1d72d5e022bbd8c791101ce298dd02e3e9f4e40a54868f4ec40946e33cef1  tree/CMakeLists.txt

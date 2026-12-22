@@ -179,6 +179,67 @@ def test_k1012_contract():
                exp["max_wheel_surface_speed_mps"], cfg.get("stair_jam_brake"), cfg.get("native_wheel_servo")))
 
 
+# ---------------------------------------------------------------- A3. deploy_k1012_m120_20261222_DRY_RUN_ONLY adoption
+def test_deploy_k1012_contract():
+    import re
+    d = U.V454_POLICY.parent
+    dy = (d / "deploy.yaml").read_text(encoding="utf-8")
+
+    def ylist(key):
+        m = re.search(r"^\s*" + re.escape(key) + r":\s*\[([^\]]*)\]", dy, re.M | re.S)
+        return [float(x) for x in re.findall(r"[-+]?\d*\.?\d+(?:[eE][-+]?\d+)?", m.group(1))] if m else None
+
+    def ynum(key):
+        m = re.search(r"^\s*" + re.escape(key) + r":\s*([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)", dy, re.M)
+        return float(m.group(1)) if m else None
+
+    stiff, damp, dpos = ylist("stiffness"), ylist("damping"), ylist("default_joint_pos")
+    ok_gain = (stiff is not None and stiff[:12] == [55.0] * 12 and stiff[12:] == [0.0] * 4
+               and damp is not None and damp[:12] == [2.0] * 12 and damp[12:] == [1.0] * 4)
+    ok_dpos = dpos == [-0.15, 0.60, -1.20, 0.15, 0.60, -1.20, -0.15, 0.60, -1.20, 0.15, 0.60, -1.20, 0.0, 0.0, 0.0, 0.0]
+    ok_io = (ynum("observation_size") == 342 and ynum("action_size") == 16 and ynum("memory_size") == 4
+             and ylist("initial_memory") == [0.0, 0.0, 0.0, 0.0] and ynum("step_dt") == 0.02
+             and "policy_id: k1012_m120" in dy and "deployment_package_status: DRY_RUN_ONLY" in dy
+             and "motion_gate: CLOSED" in dy and "hardware_enabled: false" in dy)
+    ok_wrapper = (ynum("raw_hip_ratio") == 0.5 and ynum("raw_leg_ratio") == 1.0 and ynum("raw_wheel_ratio") == 0.5
+                  and ynum("leg_scale") == 0.25 and ynum("wheel_scale") == 10.0 and ynum("action_clip") == 100.0
+                  and ynum("wheel_target_clip") == 500.0)
+    ok_limits = (ynum("vx_min_limit") == -0.8 and ynum("vx_limit") == 1.2 and ynum("vy_limit") == 0.4 and ynum("wz_limit") == 0.8
+                 and ylist("command_accel") == [4.0, 3.0, 6.0] and ylist("command_decel") == [5.0, 3.0, 6.0]
+                 and ynum("fall_gravity_z") == -0.53)
+    ok_noauto = ("no router/memory-based automatic derating" in dy or "no additional auto slowdown" in dy or "no router/memory" in dy.lower())
+    ok_runtime = (np.allclose(U.V449_RATIO, [0.5, 1.0, 1.0] * 4 + [0.5] * 4) and abs(U.V449_SCALE - 0.25) < 1e-12
+                  and abs(U.V449_WHEEL_SCALE - 10.0) < 1e-12 and abs(U.V449_CLIP - 100.0) < 1e-12
+                  and np.allclose(U.V449_LIMITS, [1.2, 0.4, 0.8]) and np.allclose(U.V449_LIMITS_LO, [-0.8, -0.4, -0.8])
+                  and tuple(U.V449_ACCEL) == (4.0, 3.0, 6.0) and tuple(U.V449_DECEL) == (5.0, 3.0, 6.0)
+                  and abs(U.V449_FALL_GZ + 0.53) < 1e-12)
+    report("deploy.yaml k1012_m120 contract vs runtime: legs 55/2 wheels 0/1(kd1 diag), default pos, 342/16/mem4, raw ratios .5/1/.5, leg .25, wheel 10, clip100, env vx[-.8,1.2] vy.4 wz.8, accel (4,3,6)/decel (5,3,6), fall -0.53, no auto derate",
+           all([ok_gain, ok_dpos, ok_io, ok_wrapper, ok_limits, ok_noauto, ok_runtime]),
+           "gain=%s default_pos=%s io=%s wrapper=%s limits=%s noauto=%s runtime=%s" % (ok_gain, ok_dpos, ok_io, ok_wrapper, ok_limits, ok_noauto, ok_runtime))
+    ed = U.ROOT / "eval" / "deploy_k1012_m120_20261222"
+    man = json.loads((ed / "MANIFEST.json").read_text(encoding="utf-8"))
+    ok_gate = (man.get("package_status") == "DRY_RUN_ONLY" and man.get("hardware_enabled") is False
+               and man.get("hardware_runtime_certified") is False and man.get("motion_gate") == "dry_run_only"
+               and man.get("hardware_motion_clearance") == "NOT_CLEARED"
+               and isinstance(man.get("sim2sim"), dict) and man["sim2sim"].get("status") == "missing"
+               and man.get("model", {}).get("sha256") == U.V454_SHA)
+    audit = (ed / "evidence" / "x86_audit.log").read_text(encoding="utf-8", errors="ignore")
+    ctest = (ed / "evidence" / "x86_ctest.log").read_text(encoding="utf-8", errors="ignore")
+    par = json.loads((ed / "evidence" / "parity.json").read_text(encoding="utf-8"))
+    meta = json.loads((d / "tape_meta.json").read_text(encoding="utf-8"))
+    tape_rows = len((d / "parity_tape.csv").read_text(encoding="utf-8").splitlines()) - 1
+    ok_ev = ("AS2W_K1012_M120 AUDIT PASS" in audit and "HIP FRAME: map hip sign=1" in audit and "2/2" in ctest
+             and "100% tests passed" in ctest and par.get("pass") is True and par.get("frames") == 378 and par.get("scenarios") == 5
+             and tape_rows == 378 and meta.get("rows") == 378 and len(meta.get("scenarios", {})) == 5
+             and par.get("model_sha256") == U.V454_SHA)
+    report("deploy pkg gate/evidence: DRY_RUN_ONLY / motion dry_run_only / hardware false / NOT_CLEARED / sim2sim missing; x86 CTest 2/2; HIP sign=1 audit PASS; C++ parity 378 frames x 5 scenarios; tape 378 rows",
+           ok_gate and ok_ev,
+           "package_status=%s motion=%s hardware=%s sim2sim=%s | ctest_2of2=%s audit=%s parity=%s/%s rows tape=%d" % (
+               man.get("package_status"), man.get("motion_gate"), man.get("hardware_enabled"),
+               (man.get("sim2sim") or {}).get("status"), "2/2" in ctest, "AS2W_K1012_M120 AUDIT PASS" in audit,
+               par.get("frames"), par.get("scenarios"), tape_rows))
+
+
 # ---------------------------------------------------------------- B. F160 contract parity
 def test_contract_parity():
     if F160StairPolicy is None:
@@ -714,6 +775,8 @@ if __name__ == "__main__":
     test_env_audit()
     print("=== A2. K1012 m120 assets / diagnostic contract ===")
     test_k1012_contract()
+    print("=== A3. deploy_k1012_m120_20261222_DRY_RUN_ONLY adoption / contract vs runtime ===")
+    test_deploy_k1012_contract()
     fsm = U.UnifiedFSM(lane="flat", model="v454")
     test_runtime_contract(fsm)
     print("=== B. F160 contract parity ===")

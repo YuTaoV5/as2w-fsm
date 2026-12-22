@@ -1,0 +1,20 @@
+[build] 策略：k1012_m120  模型：policy.onnx  model_version=as2w-k1012-m120-unified-sim-only-r1
+[build] 源码树：/home/robot/as2w-k1012-m120-20261222/tree
+[build] 源码树指纹：965652edcc7f3ee7…
+[build] $ cmake -S /home/robot/as2w-k1012-m120-20261222/tree -B /home/robot/as2w-k1012-m120-20261222/pkg-out/_work/k1012_m120/build-k1012_m120 -DAS2W_K1012_M120=ON -DBUILD_TESTING=ON -DONNXRUNTIME_ROOT=/tmp/ort -DCMAKE_PREFIX_PATH=/tmp/sdk2_install -DCMAKE_BUILD_TYPE=Release
+[build] $ cmake --build /home/robot/as2w-k1012-m120-20261222/pkg-out/_work/k1012_m120/build-k1012_m120 --parallel 24
+[build] $ ctest --test-dir /home/robot/as2w-k1012-m120-20261222/pkg-out/_work/k1012_m120/build-k1012_m120 --output-on-failure -R k1012_m120
+[build] audit args: --stand t2 --zero-b-trial --stand-trajectory models/factorystand/stand_trajectory_official.csv --stand-gain-transition-seconds 0 --stand-gain-transition-delay 0
+[build] $ /home/robot/as2w-k1012-m120-20261222/pkg-out/_work/k1012_m120/build-k1012_m120/deploy/robots/as2w/k1012_m120/as2w_k1012_m120_publish /home/robot/as2w-k1012-m120-20261222/tree/models/k1012_m120/deploy.yaml /home/robot/as2w-k1012-m120-20261222/tree/config/unitree58_measured.map --stand t2 --zero-b-trial --stand-trajectory models/factorystand/stand_trajectory_official.csv --stand-gain-transition-seconds 0 --stand-gain-transition-delay 0 --offline-audit
+[build] x86 构建/CTest/audit 通过：2/2，二进制 20eb803db81d1fe4…
+[build] 使用已编辑启动工程：/home/robot/as2w-k1012-m120-20261222/kit
+[build] 复制源码树进包…
+[build] 打 tar：deploy_k1012_m120_20261222_DRY_RUN_ONLY.tar.gz（424 文件）
+[build] ============================================================
+[build] 完成：/home/robot/as2w-k1012-m120-20261222/pkg-out/deploy_k1012_m120_20261222_DRY_RUN_ONLY.tar.gz
+[build] SHA256：b40f04c3f2f50586773c944867573d47712bc8dbb23889eaa3ec80cf066bdefa
+[build] 状态：DRY_RUN_ONLY（motion_gate=dry_run_only）
+[build] 大小：54.1 MB
+[build] 注意：parity/sim2sim 证据不全，只能 dry-run，不能申请运动。
+
+[evidence annotation] builder_exit_code=6 is expected for DRY_RUN_ONLY: package artifacts were still produced; rc=6 means evidence incomplete (sim2sim missing), not a build failure.

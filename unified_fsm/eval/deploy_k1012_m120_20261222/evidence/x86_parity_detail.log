@@ -1,0 +1,21 @@
+[0;93m2026-12-22 15:30:35.785210434 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 15:30:35.785280851 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 15:30:35.785284616 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 15:30:35.785286018 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 15:30:35.840357594 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 15:30:35.840398362 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 15:30:35.840400953 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-22 15:30:35.840402042 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+K1012_M120_TAPE_PARITY scenarios=5 frames=378 skipped=0 saturation_rows=0
+  obs      max|d| = 1.788e-07  (threshold 1e-5)
+  raw act  max|d| = 4.709e-06  (threshold 1e-5)
+  scaled   max|d| = 2.354e-06  (threshold 1e-5)
+  mem_in   max|d| = 0.000e+00  (threshold 1e-5)
+  mem_out  max|d| = 7.451e-09  (threshold 1e-5)
+  leg q    max|d| = 3.576e-07  (threshold 1e-5)
+  wheel dq max|d| = 2.360e-05  (end-to-end threshold 5e-5 = 10x raw budget)
+  wrapper/postprocess formula max|d| = 4.768e-07 (threshold 1e-6)
+  wrapper scaled formula max|d| = 0.000e+00 (threshold 1e-6)
+  gains errors = 0 ; action echo errors = 0
+  raw_abs_max=5.32335 scaled_abs_max=5.32335 wheel_dq_abs_max=11.9194
+K1012_M120_TAPE_PARITY PASS

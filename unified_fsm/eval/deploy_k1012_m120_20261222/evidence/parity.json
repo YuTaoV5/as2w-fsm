@@ -1,0 +1,40 @@
+{
+  "schema": "as2w-cpp-parity/1",
+  "pass": true,
+  "status": "passed",
+  "kind": "C++ controller vs independent Python oracle tape, x86_64",
+  "policy_id": "k1012_m120",
+  "model_version": "as2w-k1012-m120-unified-sim-only-r1",
+  "model_sha256": "f4e580e7f91d2120b90413b4ac7c8f99e819cfb02bb372f9482e44a72c8571c2",
+  "tape_rel": "tree/models/k1012_m120/parity_tape.csv",
+  "tape_sha256": "902a83c5faaf822c1997175a7f75474c5634959dc1a675c4226a397d8733b385",
+  "frames": 378,
+  "scenarios": 5,
+  "skipped": 0,
+  "wrapper_saturation_rows": 0,
+  "oracle": "standalone Python V449Pilot wrapper using numpy 2.4.2 + onnxruntime 1.32.0; no C++ calls",
+  "runtime": "P3 x86_64 C++ /tmp/ort libonnxruntime 1.23.2",
+  "max_abs": {
+    "obs": 1.788e-7,
+    "raw_action": 4.709e-6,
+    "wrapper_scaled_action": 2.354e-6,
+    "memory_input": 0.0,
+    "memory_output": 7.451e-9,
+    "leg_q_target": 3.576e-7,
+    "wheel_dq_target_end_to_end": 2.36e-5,
+    "wrapper_scaled_formula": 0.0,
+    "wrapper_target_formula": 4.768e-7
+  },
+  "thresholds": {
+    "obs": 1e-5,
+    "raw_action": 1e-5,
+    "wrapper_scaled_action": 1e-5,
+    "memory": 1e-5,
+    "leg_q_target": 1e-5,
+    "wheel_dq_target_end_to_end": 5e-5,
+    "wrapper_formula": 1e-6
+  },
+  "gain_errors": 0,
+  "action_echo_errors": 0,
+  "note": "Wheel dq is 10x wrapper-scaled action (5x raw). The 1e-5 raw-action budget therefore corresponds to a 5e-5 wheel target end-to-end budget; wrapper arithmetic itself is separately checked at <=1e-6. Positive-memory rows are seeded oracle states exercising the native route, not a new closed-loop terrain or hardware acceptance."
+}

@@ -1,0 +1,297 @@
+{
+  "schema": "as2w-deploy-package/1",
+  "created_at": "2026-12-22T15:30:12",
+  "created_by": "robot",
+  "policy_id": "k1012_m120",
+  "display_name": "AS2-W K1012 m120 Unified SIM_ONLY r1 (deployer DRY_RUN_ONLY draft)",
+  "deploy_name": "k1012_m120",
+  "package_status": "DRY_RUN_ONLY",
+  "base_tree": {
+    "name": "tree",
+    "sha256_manifest": "965652edcc7f3ee732e7ee23b4ded323a4c94a73af25aedd8a12efc126c0998a"
+  },
+  "model": {
+    "onnx": "tree/models/k1012_m120/policy.onnx",
+    "sha256": "f4e580e7f91d2120b90413b4ac7c8f99e819cfb02bb372f9482e44a72c8571c2",
+    "bytes": 3819108,
+    "deploy_yaml": "tree/models/k1012_m120/deploy.yaml",
+    "model_version": "as2w-k1012-m120-unified-sim-only-r1",
+    "provider_file_name": "v454r2.onnx",
+    "source_verification_copy": "tree/models/k1012_m120/provider_reference/v454r2.onnx",
+    "inputs": {
+      "obs": [
+        1,
+        342
+      ],
+      "memory": [
+        1,
+        4
+      ]
+    },
+    "outputs": {
+      "action": [
+        1,
+        16
+      ],
+      "next_memory": [
+        1,
+        4
+      ]
+    },
+    "dtype": "float32",
+    "rate_hz": 50,
+    "control_rate_hz": 50,
+    "provider_reference_only_native": "tree/models/k1012_m120/provider_reference/reference/policy.onnx",
+    "provider_reference_only_native_sha256": "b82585670cb6a33ea575550f4268789aaa0675b3fd0f87fcdbf6f5f404c4e017",
+    "deploy_yaml_sha256": "a6510924c16ecf41f6e0503a86486fcb7acba5ef95b54187832adad1f65fad79",
+    "parity_tape": "tree/models/k1012_m120/parity_tape.csv",
+    "parity_tape_sha256": "902a83c5faaf822c1997175a7f75474c5634959dc1a675c4226a397d8733b385",
+    "parity_tape_rows": 378
+  },
+  "build": {
+    "status": "passed",
+    "cmake_option": "AS2W_K1012_M120=ON",
+    "build_dir_name": "build-k1012_m120",
+    "binary_rel": "deploy/robots/as2w/k1012_m120/as2w_k1012_m120_publish",
+    "binary_sha256": "20eb803db81d1fe4aecc7439f0f5c6210a9c7a8ef663db0612dafc9c56932fef",
+    "binary_bytes": 3023032,
+    "ctest_filter": "k1012_m120",
+    "ctest": "2/2",
+    "audit": "passed",
+    "audit_args": [
+      "--stand",
+      "t2",
+      "--zero-b-trial",
+      "--stand-trajectory",
+      "models/factorystand/stand_trajectory_official.csv",
+      "--stand-gain-transition-seconds",
+      "0",
+      "--stand-gain-transition-delay",
+      "0"
+    ],
+    "policy_audit": "present",
+    "model_yaml_rel": "models/k1012_m120/deploy.yaml",
+    "map_rel": "config/unitree58_measured.map",
+    "logs": [
+      "evidence/x86_build.log",
+      "evidence/x86_ctest.log",
+      "evidence/x86_audit.log"
+    ],
+    "scope": "P3 x86_64 only; no CPRO/ARM64 build",
+    "host": "robot-ThinkStation-P3-Tower-Gen-2",
+    "onnxruntime_version": "1.23.2",
+    "compiler": "g++ 13.3.0",
+    "cmake_version": "3.28.3",
+    "replay_binary_rel": "deploy/robots/as2w/k1012_m120/as2w_k1012_m120_replay",
+    "replay_binary_sha256": "c6b932e7165d95ab8a2bd2962a87858731a1dadd2b84b5f39f132944301aea8f",
+    "replay_binary_bytes": 172112,
+    "target": "as2w_k1012_m120_publish",
+    "replay_target": "as2w_k1012_m120_replay",
+    "ctest_names": [
+      "k1012_m120-startup-audit",
+      "k1012_m120-replay-parity"
+    ],
+    "map_sha256": "f33fcae4d72e353efdb3d9b727b131fa72965890b9c5f97be14b1d58c3de598c",
+    "audit_markers": [
+      "HIP FRAME: map hip sign=1",
+      "FACTORY-STAND DIRECT AUDIT PASS",
+      "AS2W_K1012_M120 AUDIT PASS",
+      "AUDIT PASS"
+    ],
+    "binary_shipped": false,
+    "reference_builder": "provided 构建部署包.py copied and patched only audit map path r152 -> canonical unitree58; log evidence/reference_builder.log"
+  },
+  "parity": {
+    "status": "passed",
+    "pass": true,
+    "file": "evidence/parity.json",
+    "detail_log": "evidence/x86_parity_detail.log",
+    "oracle": "standalone Python V449Pilot wrapper using numpy 2.4.2 + onnxruntime 1.32.0; no C++ calls",
+    "runtime": "P3 x86_64 C++ /tmp/ort libonnxruntime 1.23.2",
+    "frames": 378,
+    "scenarios": 5,
+    "skipped": 0,
+    "max_abs": {
+      "obs": 1.788e-07,
+      "raw_action": 4.709e-06,
+      "wrapper_scaled_action": 2.354e-06,
+      "memory_input": 0.0,
+      "memory_output": 7.451e-09,
+      "leg_q_target": 3.576e-07,
+      "wheel_dq_target_end_to_end": 2.36e-05,
+      "wrapper_scaled_formula": 0.0,
+      "wrapper_target_formula": 4.768e-07
+    },
+    "thresholds": {
+      "obs": 1e-05,
+      "raw_action": 1e-05,
+      "wrapper_scaled_action": 1e-05,
+      "memory": 1e-05,
+      "leg_q_target": 1e-05,
+      "wheel_dq_target_end_to_end": 5e-05,
+      "wrapper_formula": 1e-06
+    },
+    "gain_errors": 0,
+    "action_echo_errors": 0,
+    "tape_sha256": "902a83c5faaf822c1997175a7f75474c5634959dc1a675c4226a397d8733b385",
+    "note": "Wheel dq is 10x wrapper-scaled action (5x raw). The 1e-5 raw-action budget therefore corresponds to a 5e-5 wheel target end-to-end budget; wrapper arithmetic itself is separately checked at <=1e-6. Positive-memory rows are seeded oracle states exercising the native route, not a new closed-loop terrain or hardware acceptance."
+  },
+  "sim2sim": {
+    "status": "missing",
+    "required_scenarios": [
+      "N",
+      "P",
+      "W"
+    ],
+    "file": "",
+    "reason": "No new template-format closed-loop N/P/W raw traces were produced. Provider legacy full-FSM audit is not re-labelled as passed.",
+    "provider_legacy_evidence_dir": "tree/models/k1012_m120/provider_reference/evidence/",
+    "provider_legacy_summary": {
+      "groups": 18,
+      "trials_per_group": 6,
+      "raw_v1.2_assist_false": {
+        "long_top": "0/6",
+        "lab_top": "4/6",
+        "wide_top": "5/6",
+        "total": "9/18"
+      },
+      "assisted_v1.2_downshift_to_.32": {
+        "long_top": "5/6",
+        "lab_top": "5/6",
+        "wide_top": "6/6",
+        "total": "16/18"
+      },
+      "note": "provider historical summary only; external downshift is not default ability and is not implemented as automatic slowdown in this package"
+    }
+  },
+  "kit": {
+    "dir": "kit",
+    "deploy_name": "k1012_m120",
+    "generator": "provided V3 启动工程模板 via 构建部署包.py --kit-only, then strategy edit",
+    "mode": "FAIL_CLOSED_DRY_RUN_STUB",
+    "confirm_motion_refused_exit": 3,
+    "two_entries": [
+      "启动_USB.cmd",
+      "启动_WiFi.cmd"
+    ],
+    "encoding": {
+      "ps1": "UTF-8 BOM + CRLF",
+      "cmd": "ASCII + CRLF",
+      "sh": "N/A"
+    },
+    "cpro_session_runner_provided": false,
+    "cpro_dry_run_tested": false,
+    "note": "Usable as template-shaped review artifact, not as a validated CPRO launcher. Any -go/ConfirmMotion is refused before HDC/network. No CPRO installation was made."
+  },
+  "evidence": [
+    "package_review.json",
+    "parity.json",
+    "reference_builder.log",
+    "source_r1_hashes.txt",
+    "source_r1_verify.log",
+    "x86_audit.log",
+    "x86_build.log",
+    "x86_ctest.log",
+    "x86_environment.txt",
+    "x86_parity_detail.log"
+  ],
+  "motion_gate": "dry_run_only",
+  "notes": [
+    "package_status=DRY_RUN_ONLY; not READY; not authorized for hardware motion.",
+    "Hardware motion needs a new reviewed revision/actual_runtime_flags, complete evidence, CPRO build/dry-run, and explicit on-site approval at that time.",
+    "Only new independent AS2W_K1012_M120 option was built. Original provider r1 package, Y22 draft, CPRO canonical and robot were not modified or contacted.",
+    "Ctrl+C is not a motion emergency stop; only original remote X / physical E-stop qualifies.",
+    "No ARM64 binary is shipped. x86 binaries are evidence identities only."
+  ],
+  "hardware_enabled": false,
+  "hardware_runtime_certified": false,
+  "hardware_motion_clearance": "NOT_CLEARED",
+  "source_package": {
+    "file": "tree/models/k1012_m120/provider_reference/AS2W-K1012-m120-Unified-SIM_ONLY-r1.zip",
+    "sha256": "2d15eddf78f01fbd5ccfed4ea8bb22698b00962fb92e334f04d3c65e994cdbd5",
+    "provided_manifest_policy_id": "wrap_F120_k500",
+    "provided_model_file_name": "v454r2.onnx",
+    "package_status": "SIM_ONLY",
+    "motion_gate": "CLOSED",
+    "hardware_enabled": false,
+    "hardware_runtime_certified": false,
+    "diagnostic_wheel_kd": 1,
+    "up_training_wheel_kd": 2,
+    "source_integrity": "PASS (original verify.py re-run; see evidence/source_r1_verify.log)"
+  },
+  "deployment_contract": {
+    "scope": "x86 offline deployment-side restatement of provider v454r2 V449Pilot wrapper; not trainer-certified actual_runtime_flags",
+    "control_rate_hz": 50,
+    "observation": "342 = 6 newest-first frames x 57 (gyro*.25, projected gravity, shaped cmd, q-default wheel-q zero, signed dq*.05 wheel kept, previous raw ONNX action)",
+    "memory": "4, initial [0,0,0,0], next_memory passed verbatim, history retained at branch changes",
+    "wrapper_raw_action_ratios": {
+      "hip": 0.5,
+      "thigh": 1.0,
+      "calf": 1.0,
+      "wheel": 0.5,
+      "then_clip_abs": 100.0
+    },
+    "target_scaling": {
+      "leg": "defaults + 0.25*scaled",
+      "wheel": "10.0*scaled"
+    },
+    "effective_from_raw": {
+      "hip": 0.125,
+      "thigh_calf": 0.25,
+      "wheel": 5.0
+    },
+    "gains": {
+      "legs_kp_kd": [
+        55.0,
+        2.0
+      ],
+      "wheels_kp_kd": [
+        0.0,
+        1.0
+      ]
+    },
+    "gain_status": "wheel kd1 is the v449-FSM diagnostic wrapper; native up training wheel kd2.0 is NOT aligned/certified",
+    "envelope": {
+      "vx": [
+        -0.8,
+        1.2
+      ],
+      "vy": [
+        -0.4,
+        0.4
+      ],
+      "wz": [
+        -0.8,
+        0.8
+      ]
+    },
+    "command_accel": [
+      4.0,
+      3.0,
+      6.0
+    ],
+    "command_decel": [
+      5.0,
+      3.0,
+      6.0
+    ],
+    "fall_gravity_z": -0.53,
+    "remote_timeout_ms": 200,
+    "max_sensor_age_seconds": 0.05,
+    "wheel_target_clip": "+-500 wrapper-domain saturation only; no additional tighter derating",
+    "auto_slowdown_added": false,
+    "provider_note_preserved": "current m120 raw ability retained; no extra automatic slowdown logic"
+  },
+  "blockers": [
+    "source package is SIM_ONLY; motion_gate CLOSED; no certified actual_runtime_flags; hardware_enabled=false",
+    "wrapper diagnostic wheel kd1 vs native K1012 up training wheel kd2 mismatch unresolved; cannot reuse old flags",
+    "no new N/P/W template-format closed-loop sim2sim raw traces; status missing; source legacy rollout evidence not re-run/accepted here",
+    "no CPRO ARM64 build/CTest/audit/parity/dry-run; no field session; kit is fail-closed stub not a validated CPRO installer",
+    "source evidence limited: raw v1.2 9/18 top overall, long lane 0/6; assisted downshift to .32 16/18 not default; high-speed climb/symmetry/stop-recovery not accepted"
+  ],
+  "review_status": {
+    "package_integrity": "PASS_FOR_DRY_RUN_ONLY_OFFLINE_ARTIFACT (22/22 local checks; evidence/package_review.json)",
+    "completed_scope": "x86 offline build/CTest/audit/parity + template packaging",
+    "not_completed": "CPRO/dry-run/sim2sim/hardware"
+  }
+}

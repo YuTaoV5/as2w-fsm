@@ -1,0 +1,15 @@
+{
+  "k500": {
+    "onnx": "b82585670cb6a33ea575550f4268789aaa0675b3fd0f87fcdbf6f5f404c4e017",
+    "scores": [
+      126,
+      27,
+      198,
+      198,
+      185,
+      36
+    ],
+    "short_screen_pass": true,
+    "promotable": false
+  }
+}

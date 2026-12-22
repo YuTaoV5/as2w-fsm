@@ -1,0 +1,100 @@
+{
+  "schema": "as2w-package-review/1",
+  "reviewed_at": "2026-12-22",
+  "scope": "read-only conformance/hash review of assembled template-format artifact; not hardware validation",
+  "result": "PASS_FOR_DRY_RUN_ONLY_OFFLINE_ARTIFACT",
+  "checks_total": 22,
+  "checks_passed": 22,
+  "tree_sha256_recomputed": "965652edcc7f3ee732e7ee23b4ded323a4c94a73af25aedd8a12efc126c0998a",
+  "checks": {
+    "schema_and_status": {
+      "ok": true,
+      "detail": "schema=as2w-deploy-package/1, DRY_RUN_ONLY, motion_gate=dry_run_only, hardware flags false"
+    },
+    "required_manifest_fields": {
+      "ok": true,
+      "detail": "template required top-level keys present"
+    },
+    "model_identity": {
+      "ok": true,
+      "detail": "f4e580e7f91d2120b90413b4ac7c8f99e819cfb02bb372f9482e44a72c8571c2"
+    },
+    "original_provider_zip_untouched": {
+      "ok": true,
+      "detail": "2d15eddf78f01fbd5ccfed4ea8bb22698b00962fb92e334f04d3c65e994cdbd5"
+    },
+    "provider_snapshot_embedded": {
+      "ok": true,
+      "detail": "provider r1 ZIP + v454r2 snapshot SHA match"
+    },
+    "tree_manifest_fingerprint": {
+      "ok": true,
+      "detail": "965652edcc7f3ee732e7ee23b4ded323a4c94a73af25aedd8a12efc126c0998a"
+    },
+    "build_status": {
+      "ok": true,
+      "detail": "x86 build passed, CTest 2/2, audit passed"
+    },
+    "ctest_log": {
+      "ok": true,
+      "detail": "2/2 named tests passed in captured log"
+    },
+    "audit_markers": {
+      "ok": true,
+      "detail": "all expected markers present; no READY claim"
+    },
+    "parity_log": {
+      "ok": true,
+      "detail": "378 frames/5 scenarios, PASS, skipped=0, gains/action echo errors=0"
+    },
+    "parity_json": {
+      "ok": true,
+      "detail": "parity values inside explicit per-metric budgets"
+    },
+    "sim2sim_not_overclaimed": {
+      "ok": true,
+      "detail": "template-format sim2sim missing; legacy provider evidence not relabelled passed"
+    },
+    "kit_deploy_name": {
+      "ok": true,
+      "detail": "deploy.txt first line k1012_m120"
+    },
+    "ps1_encoding": {
+      "ok": true,
+      "detail": "UTF-8 BOM present on 6 ps1 files"
+    },
+    "cmd_encoding": {
+      "ok": true,
+      "detail": "ASCII + CRLF on 3 cmd files"
+    },
+    "kit_motion_fail_closed": {
+      "ok": true,
+      "detail": "PS motion/no-DryRun guard exits 3 before HDC; USB/WiFi -go refuse locally"
+    },
+    "kit_stub_disclosed": {
+      "ok": true,
+      "detail": "fail-closed stub explicitly documented"
+    },
+    "hip_map_canonical": {
+      "ok": true,
+      "detail": "canonical unitree58 map SHA f33fcae4…, 16 axes sign +1"
+    },
+    "no_negative_map_copy": {
+      "ok": true,
+      "detail": "no hip=-1 map copy in packaged tree/config"
+    },
+    "no_compiled_arm_or_x86_binary_in_tree": {
+      "ok": true,
+      "detail": "no ELF executable shipped in tree/; x86 binaries only hashes in evidence"
+    },
+    "reference_builder_recorded": {
+      "ok": true,
+      "detail": "reference builder packaged with DRY_RUN_ONLY and returned rc=6 by design"
+    },
+    "provider_branch_verifier": {
+      "ok": true,
+      "detail": "provider r1 verify.py PASS flat/down unchanged, up changed 256/256; offline only"
+    }
+  },
+  "external_archive_check": "SHA256SUMS.txt generated after this file; outer tar sidecar verified separately outside archive"
+}
