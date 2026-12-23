@@ -494,6 +494,84 @@ def test_v449_legacy_cli_model(fsm):
 
 
 # ---------------------------------------------------------------- E. key switching / keys / guard
+def test_soup75_model():
+    """W2.1 soup75 unified student in FSM (SIM_ONLY, not a candidate): W2 contract + flat all-dir + lab/long."""
+    import json as _json
+    md = U.W2_SOUP75_POLICY.parent
+    exp = _json.loads((md / "export.json").read_text(encoding="utf-8"))
+    tc = _json.loads((md / "train_config.json").read_text(encoding="utf-8"))
+    cj = _json.loads((U.ROOT / "eval" / "w2_soup75" / "unified_contract_v1.json").read_text(encoding="utf-8"))
+    act = cj["action"]
+    obs_cmd_scale = None
+    for p in cj["observation"].get("frame_parts", []):
+        if p.get("name") == "command":
+            obs_cmd_scale = p.get("scale")
+    ok_meta = (U.W2_SOUP75_SHA == exp.get("onnx_sha256") == "9040254257b6d64e3108e05c19c22f9cec41141f4eb1f34ba760b315c7a0d31c"
+               and exp.get("leg_action_alpha") == 1.0 and exp.get("max_wheel_surface_speed_mps") == 0.0
+               and exp.get("wheel_velocity_observation") == "signed measured joint velocity"
+               and exp.get("obs_frame") == 57 and exp.get("history") == 6 and exp.get("actions") == 16
+               and tc.get("leg_action_alpha") == 1.0 and tc.get("obs_dim") == 342 and tc.get("action_dim") == 16
+               and act.get("leg_action_scale") == 0.25 and act.get("wheel_action_scale") == 10.0
+               and act.get("leg_action_alpha") == 1.0 and act.get("soft_limits") is None and act.get("near_zero_wheel_gate") is False
+               and obs_cmd_scale == [2.0, 2.0, 0.25])
+    report("W2 soup75 contract: ONNX SHA 90402542…; 342/16 (6x57, no memory); cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; no cap/soft; wheel dq signed; kd2",
+           ok_meta, "sha=%s alpha=%s cmd_scale=%s" % (exp.get("onnx_sha256", "")[:12], exp.get("leg_action_alpha"), obs_cmd_scale))
+
+    def flat(stick, T):
+        f = U.UnifiedFSM(lane="flat", model="soup75")
+        f.request("soup75")
+        p0 = f.sim.root_xyz().copy(); y0 = f._yaw(); ups = []; vs = []
+        for _ in range(int(T / 0.02)):
+            tel = f.step(stick); ups.append(tel["upright"]); vs.append(tel["vx"])
+        p = f.sim.root_xyz(); dyaw = math.atan2(math.sin(f._yaw() - y0), math.cos(f._yaw() - y0))
+        return p[0] - p0[0], p[1] - p0[1], dyaw, float(np.median(vs)), min(ups), f.last_cmd
+
+    a = flat((0.3, 0, 0), 3.0); b = flat((1.2, 0, 0), 3.0); c = flat((-0.3, 0, 0), 3.0)
+    d = flat((0, 0.3, 0), 3.0); e = flat((0, 0, 0.4), 2.0); g = flat((0, 0, 0), 2.0)
+    ok_flat = (a[0] > 0.7 and abs(a[3] - 0.31) < 0.08 and b[0] > 1.5 and b[3] > 0.5
+               and c[0] < -0.5 and d[1] > 0.5 and e[2] > 0.45 and abs(g[0]) < 0.03 and abs(g[1]) < 0.03
+               and min(a[4], b[4], c[4], d[4], e[4], g[4]) > 0.95)
+    report("soup75 flat all-dir in FSM: straight .3 → vx .31; full W 1.2 → vx .61 (flat gait saturates ~.6); reverse -.3; strafe .3; turn wz .4; zero hold",
+           ok_flat, "dx .3=%+.2f(vx %.2f) | 1.2 dx=%+.2f(vx %.2f) | rev=%+.2f | strafe dy=%+.2f | turn dyaw=%+.2f | zero dx=%+.2f dy=%+.2f" % (
+               a[0], a[3], b[0], b[3], c[0], d[1], e[2], g[0], g[1]))
+
+    def stair(lane, vx, drive):
+        f = U.UnifiedFSM(lane=lane, model="soup75"); f.request("soup75")
+        ups = []
+        for _ in range(int(drive / 0.02)):
+            ups.append(f.step((vx, 0, 0))["upright"])
+        f.request("FACTORY_STAND")
+        for _ in range(int(2.6 / 0.02)):
+            ups.append(f.step((0, 0, 0))["upright"])
+        ee = f.telemetry(); top = TOPS[lane]
+        xok = (top.get("x_min") is None) or (ee["x"] > top["x_min"]); yok = abs(ee["y"] - top["yc"]) < top["half"]
+        zok = ee["z"] > (top["top_h"] + 0.25)
+        return f.state, xok and yok and zok, ee, min(ups)
+
+    lab = stair("lab", 1.2, 4.7); lng = stair("long", 0.6, 6.1)
+    ok_st = (lab[0] == "FACTORY_STAND" and lab[1] and lab[3] > 0.7 and lng[0] == "FACTORY_STAND" and lng[1] and lng[3] > 0.7)
+    report("soup75 stairs in FSM (heading hold, settle=0, to-top → 8 FACTORY_STAND): lab full W 1.2 drive 4.7 s; long .6 drive 6.1 s",
+           ok_st, "lab state=%s onplat=%s end=(%+.2f,%+.2f,%.2f) up_min=%.2f | long state=%s onplat=%s end=(%+.2f,%+.2f,%.2f) up_min=%.2f" % (
+               lab[0], lab[1], lab[2]["x"], lab[2]["y"], lab[2]["z"], lab[3], lng[0], lng[1], lng[2]["x"], lng[2]["y"], lng[2]["z"], lng[3]))
+
+    # CLI smoke: --model soup75 / SOUP75WALK script (flat .3 & lab full W 1.2 4.7 s)
+    ok_cli = True; det = []
+    for lane, script, cmd, x_need in (("flat", "SOUP75WALK:3.0,FACTORY_STAND:1.5", "0.3,0,0", True),
+                                      ("lab", "SOUP75WALK:4.7,FACTORY_STAND:2.6", "1.2,0,0", False)):
+        p = subprocess.run([sys.executable, str(ROOT / "unified_fsm.py"), "--headless", "--lane", lane, "--model", "soup75",
+                            "--script", script, "--cmd", cmd], cwd=str(ROOT), capture_output=True, text=True, timeout=180)
+        rows = [json.loads(l[len("[smoke] "):]) for l in p.stdout.splitlines() if l.startswith("[smoke] ")]
+        good = (p.returncode == 0 and len(rows) == 2 and rows[-1]["state"] == "FACTORY_STAND" and rows[-1]["model"] == "soup75" and rows[-1]["up_min"] > 0.85)
+        if x_need:
+            good = good and rows[-1]["x"] > 5.4      # soup75 flat .3: x ~4.8 -> 5.7 after 3 s (vx .31)
+        else:
+            top = TOPS["lab"]; er = rows[-1]
+            good = good and (er["x"] > top["x_min"]) and abs(er["y"] - top["yc"]) < top["half"] and er["z"] > top["top_h"] + 0.25
+        ok_cli = ok_cli and good
+        det.append("%s rc=%d n=%d end=(%+.2f,%.2f,%.2f) %s" % (lane, p.returncode, len(rows), rows[-1]["x"], rows[-1]["y"], rows[-1]["z"], rows[-1]["state"]) if rows else "%s EMPTY" % lane)
+    report("CLI smoke soup75: --model soup75 + SOUP75WALK (flat .3 3 s → FS; lab full W 1.2 4.7 s → 8 FS on platform)", ok_cli, " | ".join(det))
+
+
 def test_key_switching(fsm):
     fsm.reset_lane("flat")
     fsm.handle_key("2"); fsm.step(np.zeros(3))
@@ -793,6 +871,8 @@ if __name__ == "__main__":
     print("=== D2. fallback / legacy models ===")
     test_v454_old_fallback(fsm)
     test_v449_legacy_cli_model(fsm)
+    print("=== A4. W2.1 soup75 in FSM (SIM_ONLY; not a candidate) ===")
+    test_soup75_model()
     print("=== E. key switching / keys / tilt guard ===")
     test_key_switching(fsm)
     test_keys_and_reset(fsm)

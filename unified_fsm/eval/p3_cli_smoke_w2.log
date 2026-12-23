@@ -1,0 +1,10 @@
+--- CLI: soup75 flat .3 3s + FS ---
+[w2] soup75 (b / --model soup75): W2.1 unified student; W2 contract cmd×[2,2,.25], leg .25, wheel 10, alpha 1.0, no cap/soft limits, clip100; legs 55/2 wheels kd2; settle=0; heading hold (explicit wz优先); flat straight/reverse/strafe/turn/zero + lab/long .45–1.2 (W2.1 eval 6/6); SIM_ONLY, 非�
+[smoke] {"state": "F160WALK", "model": "soup75", "lane": "flat", "t": 3.0, "x": 5.7092, "y": -7.9946, "z": 0.4556, "yaw": 0.0064, "upright": 1.0, "tilt": 0.4, "vx": 0.311, "vy": -0.0, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_fwd_max": 1.2, "slow": false, "cmd": [0.3, 0.0, -0.006],
+[smoke] {"state": "FACTORY_STAND", "model": "soup75", "lane": "flat", "t": 4.5, "x": 5.7066, "y": -7.9949, "z": 0.4535, "yaw": 0.002, "upright": 1.0, "tilt": 0.22, "vx": -0.0, "vy": 0.0, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_fwd_max": 1.2, "slow": false, "cmd": [0.0, 0.0, 0.0],
+--- CLI: soup75 lab full W 1.2 4.7s + FS ---
+[smoke] {"state": "F160WALK", "model": "soup75", "lane": "lab", "t": 4.7, "x": 2.6768, "y": -2.9647, "z": 0.991, "yaw": 0.1153, "upright": 0.9907, "tilt": 7.84, "vx": 0.68, "vy": -0.014, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_fwd_max": 1.2
+[smoke] {"state": "FACTORY_STAND", "model": "soup75", "lane": "lab", "t": 7.3, "x": 2.9191, "y": -2.9467, "z": 1.002, "yaw": 0.0747, "upright": 0.9783, "tilt": 11.97, "vx": 0.041, "vy": -0.002, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_fwd_ma
+--- CLI: soup75 long full W 1.2 6.1s + FS ---
+[smoke] {"state": "F160WALK", "model": "soup75", "lane": "long", "t": 6.1, "x": -0.9057, "y": -4.9844, "z": 1.7651, "yaw": 0.0882, "upright": 0.9998, "tilt": 1.14, "vx": 0.632, "vy": -0.003, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_fwd_max":
+[smoke] {"state": "FACTORY_STAND", "model": "soup75", "lane": "long", "t": 8.7, "x": -0.58, "y": -4.9653, "z": 1.7569, "yaw": 0.0417, "upright": 0.9804, "tilt": 11.38, "vx": 0.066, "vy": -0.0, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_fwd_max

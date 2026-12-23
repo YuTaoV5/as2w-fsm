@@ -73,6 +73,7 @@ V449_POLICY = MODEL_DIR / "v449" / "v449.onnx"
 # deploy tree/models/k1012_m120/policy.onnx == provider v454r2.onnx (same f4e580e7... bytes; unified wrapper model).
 V454_POLICY = MODEL_DIR / "k1012_m120" / "policy.onnx"           # deploy package 主模型 k1012_m120 (f4e580e7…; == v454r2)
 V454_OLD_POLICY = MODEL_DIR / "v454_r2" / "v454r2.onnx"          # previous v454 r2 (up = v453 F160) -- fallback / A-B
+W2_SOUP75_POLICY = MODEL_DIR / "w2_soup75" / "policy.onnx"       # W2.1 soup75 unified student (W2 contract; for FSM test)
 K1012_NATIVE_POLICY = MODEL_DIR / "k1012_m120" / "native_policy.onnx"   # provider reference native stair policy (b8258567...)
 sys.path.insert(0, str(ENV_DIR))
 
@@ -185,6 +186,8 @@ V449_SHA = "1bda23a21beb179b3a28e1770e628b147499a34728cf5be2cecead9548f9f8de"
 V454_SHA = "f4e580e7f91d2120b90413b4ac7c8f99e819cfb02bb372f9482e44a72c8571c2"          # K1012 m120 diagnostic v454r2
 V454_OLD_SHA = "259d841fa0066bfa4d33ea91a97419793c35b6deb094bdbedc27c43cc201c9ee"      # previous v454r2 (v453 up)
 K1012_NATIVE_SHA = "b82585670cb6a33ea575550f4268789aaa0675b3fd0f87fcdbf6f5f404c4e017"  # K1012 m120 native policy.onnx
+W2_SOUP75_SHA = "9040254257b6d64e3108e05c19c22f9cec41141f4eb1f34ba760b315c7a0d31c"     # W2.1 soup75 ONNX
+W2_FWD_MAX = 1.20         # soup75 direct: full W -> vx 1.20 (W2.1 eval lab/long 6/6 at 1.0/1.2; flat straight .3 gate)
 LEG_EFFORT = {"hip": 60.0, "thigh": 60.0, "calf": 90.0, "foot": 15.0}
 FLAT_DEFAULT = H.DEFAULT_POS.copy()
 V449_LIMITS = np.array([1.20, 0.40, 0.80])
@@ -338,17 +341,59 @@ class V449Pilot:
         return leg_t, wheel_t
 
 
+class W2Pilot:
+    """W2.1 soup75 student pilot (W2 contract v1, SIM_ONLY): 342 obs (6x57 newest first) -> 16 act (no memory).
+
+    W2 contract: command obs scaled [2.0, 2.0, 0.25]; leg target = default + 0.25*action; wheel dq = 10*action;
+    leg_action_alpha = 1.0 (no EMA); no wheel cap; no soft limits; action clip +-100; last_action = previous clipped
+    raw student action; history reset duplicates first frame, last_action zeros.  Gains: legs kp55/kd2, wheels kp0/kd2.
+    """
+    def __init__(self, sim, onnx_path):
+        import onnxruntime as ort
+        self.sim = sim
+        self.c = H.Contract(name="w2_soup75_w1", obs_mode="342", cmd_scale=(2.0, 2.0, 0.25), vel_scale=10.0,
+                            kd_wheel=2.0, leg_scale=H.LEG_SCALE_STAIR.copy(), leg_action_alpha=1.0,
+                            wheel_action_cap=None, soft_limits=None, wheel_feedback=True, legacy_loads=False,
+                            wheel_ctrlrange=12.0)
+        self.obs = H.OwnObserver(self.c)
+        so = ort.SessionOptions(); so.intra_op_num_threads = 1
+        self.sess = ort.InferenceSession(str(onnx_path), so, providers=["CPUExecutionProvider"])
+        self.inp = self.sess.get_inputs()[0].name
+        self.reset()
+
+    def reset(self):
+        self.obs.reset()
+        self.last_a = np.zeros(16)
+
+    def act(self, cmd):
+        obs = self.obs.build(self.sim.parts(), np.asarray(cmd, float))
+        raw = self.sess.run(None, {self.inp: obs.astype(np.float32)})[0][0].astype(np.float64)   # OwnObserver.build -> (1,342)
+        a = np.clip(raw, -H.CLIP_ACTIONS, H.CLIP_ACTIONS)
+        leg_t = self.sim.default.copy()
+        leg_t[:12] = self.sim.default[:12] + self.c.leg_scale * a[:12]
+        wheel_t = np.zeros(16); wheel_t[12:] = self.c.vel_scale * a[12:]
+        self.obs.set_last_action(a)      # W1 contract: previous applied raw student action
+        self.last_a = a
+        return dict(a=a, leg_target=leg_t, wheel_vel=wheel_t)
+
+    def step(self, cmd):
+        out = self.act(cmd)
+        self.sim.apply_targets(out["leg_target"], out["wheel_vel"])
+        self.sim.step(4)
+        return out
+
+
 class UnifiedFSM:
     """合一模型 FSM（v449 + F160；F160-native 环境 + 老 FSM 地形；无场景自动逻辑）。"""
 
     def __init__(self, lane=DEFAULT_LANE, model=DEFAULT_MODEL, fwd_max=FWD_MAX, f160_fwd_max=F160_FWD_MAX,
                  heading_gain=HEADING_GAIN, heading_clip=HEADING_CLIP, stand_kp=STAND_KP, stand_kd=STAND_KD,
                  v449_heading_assist=False, f160_policy=None, v449_policy=None, v454_policy=None, v454_old_policy=None,
-                 world_path=None, verify_sha=True):
+                 w2_policy=None, w2_fwd_max=W2_FWD_MAX, world_path=None, verify_sha=True):
         if verify_sha:
             for path, want in (((f160_policy or F160_POLICY), F160_SHA), (v449_policy or V449_POLICY, V449_SHA),
                                (v454_policy or V454_POLICY, V454_SHA), (v454_old_policy or V454_OLD_POLICY, V454_OLD_SHA),
-                               (K1012_NATIVE_POLICY, K1012_NATIVE_SHA)):
+                               (K1012_NATIVE_POLICY, K1012_NATIVE_SHA), (w2_policy or W2_SOUP75_POLICY, W2_SOUP75_SHA)):
                 got = sha256_file(str(path))
                 if got != want:
                     raise RuntimeError("policy SHA mismatch %s: %s != %s" % (path, got, want))
@@ -363,6 +408,9 @@ class UnifiedFSM:
         self.v454 = V449Pilot(self.sim, load_mem_policy(str(v454_policy or V454_POLICY)), heading_assist=False)
         # previous v454 r2 (up = v453 F160) kept for fallback / A-B comparison via --model v454_old
         self.v454_old = V449Pilot(self.sim, load_mem_policy(str(v454_old_policy or V454_OLD_POLICY)), heading_assist=False)
+        # W2.1 soup75 unified student (direct 342->16, W2 contract, no memory) -- for FSM test; SIM_ONLY, not a candidate
+        self.w2 = W2Pilot(self.sim, str(w2_policy or W2_SOUP75_POLICY))
+        self.w2_fwd_max = float(w2_fwd_max)
         self.fwd_max = float(fwd_max)
         self.f160_fwd_max = float(f160_fwd_max)
         self.heading_gain = float(heading_gain)
@@ -372,7 +420,8 @@ class UnifiedFSM:
         m = str(model).lower()
         self.model = ("f160" if m in ("f160", "v", "f160walk") else
                       ("v449" if m in ("v449", "v449walk") else
-                       ("v454_old" if m in ("v454_old", "v454old", "v454r2_old") else "v454")))
+                       ("v454_old" if m in ("v454_old", "v454old", "v454r2_old") else
+                        ("soup75" if m in ("soup75", "w2", "w2soup75", "w2_soup75", "w2soup75walk") else "v454"))))
         self.stick = np.zeros(3)
         self.slow = False                 # keyboard z / --slow: x0.5 for v454/v454_old/v449 (stairs). F160 direct ignores it.
         self.last_cmd = (0.0, 0.0, 0.0)   # last command sent to the policy (logging only)
@@ -447,6 +496,7 @@ class UnifiedFSM:
         self.v449.reset()
         self.v454.reset()
         self.v454_old.reset()
+        self.w2.reset()
         self.lane = name
         self.state = "READY"
         self.settle_left = 0
@@ -460,7 +510,8 @@ class UnifiedFSM:
         mm = str(model).lower()
         model = ("f160" if mm in ("f160", "v", "f160walk") else
                  ("v449" if mm in ("v449", "v449walk") else
-                  ("v454_old" if mm in ("v454_old", "v454old", "v454r2_old") else "v454")))
+                  ("v454_old" if mm in ("v454_old", "v454old", "v454r2_old") else
+                   ("soup75" if mm in ("soup75", "w2", "w2soup75", "w2_soup75") else "v454"))))
         if self.state in ("FLATWALK", "F160WALK"):
             if model == self.model:
                 return True
@@ -489,6 +540,14 @@ class UnifiedFSM:
             self.v449.reset()
             self.state = "FLATWALK"
             print("[model] -> v449 旧合一模型 FLATWALK (%s)  [legacy 对照: 342+mem4; wheel kd1; 满W→vx1.2; 含旧石阶]" % why, flush=True)
+        elif model == "soup75":
+            self._set_gains("f160")      # W2 plant: legs kp55/kd2, wheels kp0/kd2
+            self.w2.reset()
+            self.heading_ref = self._yaw()
+            self.settle_left = 0         # W2.1 eval stairs: settle=0
+            self.state = "F160WALK"      # direct-walk state (model=soup75 in telemetry)
+            print("[model] -> W2.1 soup75 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; 无 cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx%.2f; z 慢速×0.5→%.2f; heading hold, wz 输入优先) [%s]" % (
+                self.w2_fwd_max, self.w2_fwd_max * SLOW_SCALE, why), flush=True)
         else:
             self._set_gains("f160")
             self.f160.reset()
@@ -541,6 +600,8 @@ class UnifiedFSM:
             self._enter_walk("v454", "request")
         elif u in ("V454OLD", "V454_OLD", "V454R2_OLD"):
             self._enter_walk("v454_old", "request")
+        elif u in ("SOUP75", "SOUP75WALK", "W2", "W2WALK", "W2SOUP75", "B"):
+            self._enter_walk("soup75", "request")
         elif u in ("V449", "V449WALK"):
             self._enter_walk("v449", "request")
         elif u in ("FACTORY_STAND", "STAND", "FS", "8"):
@@ -611,6 +672,9 @@ class UnifiedFSM:
                 self._enter_stand("key v")
             else:
                 self._enter_walk("f160", "key v")
+        elif ch in ("b", "B"):
+            if not (self.state == "F160WALK" and self.model == "soup75"):
+                self._enter_walk("soup75", "key b")
         elif ch == "z":
             self.slow = not self.slow
             print("[slow] %s  [v454/v454_old/v449 stick ×%.1f -> full W vx %.2f；上梯用；F160 直连不受影响；键盘 z 切换 / 手柄按住 L2 ×0.4]" % (
@@ -659,7 +723,16 @@ class UnifiedFSM:
                 self.last_cmd = (float(cmd[0]), float(cmd[1]), float(cmd[2]))
                 self.v449.step(cmd)
         elif self.state == "F160WALK":
-            if self.settle_left > 0:
+            if self.model == "soup75":
+                eff = self.stick * (SLOW_SCALE if self.slow else 1.0)
+                vx = float(np.clip(eff[0], -0.8, 1.2)) * (self.w2_fwd_max / 1.2)   # soup75 supports reverse too (W2.1 flat reverse 6/6)
+                vy = float(np.clip(eff[1], -0.4, 0.4))
+                if abs(float(eff[2])) > 0.05 or self.heading_gain <= 0.0 or self.heading_ref is None:
+                    wz = float(np.clip(eff[2], -0.8, 0.8))       # explicit steering (flat turn) -> raw wz
+                else:
+                    wz = float(np.clip(self.heading_gain * (self.heading_ref - self._yaw()), -self.heading_clip, self.heading_clip))
+                cmd = (vx, vy, wz)
+            elif self.settle_left > 0:
                 cmd = (0.0, 0.0, 0.0)
                 self.settle_left -= 1
             else:
@@ -669,7 +742,10 @@ class UnifiedFSM:
                     wz = float(np.clip(self.heading_gain * (self.heading_ref - self._yaw()), -self.heading_clip, self.heading_clip))
                 cmd = (vx, 0.0, wz)
             self.last_cmd = (float(cmd[0]), float(cmd[1]), float(cmd[2]))
-            self.f160.step(cmd)
+            if self.model == "soup75":
+                self.w2.step(cmd)
+            else:
+                self.f160.step(cmd)
         elif self.state == "PASSIVE":
             self._apply_passive()
         else:
@@ -684,7 +760,7 @@ class UnifiedFSM:
                     x=round(float(p[0]), 4), y=round(float(p[1]), 4), z=round(float(p[2]), 4),
                     yaw=round(self._yaw(), 4), upright=round(self._upright(), 4), tilt=round(float(self.sim.tilt_deg()), 2),
                     vx=round(float(vb[0]), 3), vy=round(float(vb[1]), 3), settle_left=int(self.settle_left),
-                    fwd_max=self.fwd_max, f160_fwd_max=self.f160_fwd_max, slow=bool(self.slow),
+                    fwd_max=self.fwd_max, f160_fwd_max=self.f160_fwd_max, w2_fwd_max=self.w2_fwd_max, slow=bool(self.slow),
                     cmd=[round(float(c), 3) for c in self.last_cmd])
 
 
@@ -725,8 +801,8 @@ def run_script(fsm, script, cmd, lane=None, verbose=True):
 def main():
     ap = argparse.ArgumentParser(description="AS2-W 合一模型 FSM — F160-native 环境 + 老 FSM 地形（独立版, SIM_ONLY）")
     ap.add_argument("--lane", default=DEFAULT_LANE, choices=list(LANES))
-    ap.add_argument("--model", default=DEFAULT_MODEL, choices=["v454", "v454_old", "f160", "v449"],
-                    help="initial/current model started by W from READY: v454 (default; K1012 m120 diagnostic wrapper: flat/down=v449, up=K1012 native) | v454_old (prev v454r2, up=v453 F160) | f160 (F160 direct v453) | v449 (legacy, full-speed flat + old stones)")
+    ap.add_argument("--model", default=DEFAULT_MODEL, choices=["v454", "v454_old", "f160", "v449", "soup75"],
+                    help="initial/current model started by W from READY: v454 (default; K1012 m120 diagnostic wrapper: flat/down=v449, up=K1012 native) | soup75 (W2.1 unified student, W2 contract, direct 342->16; SIM_ONLY test) | v454_old (prev v454r2, up=v453 F160) | f160 (F160 direct v453) | v449 (legacy, full-speed flat + old stones)")
     ap.add_argument("--yaw", type=float, default=None, help="initial yaw offset override (deg); default = lane preset yaw")
     ap.add_argument("--headless", action="store_true")
     ap.add_argument("--view", default="chase", choices=list(VIEW_MODES),
@@ -744,6 +820,7 @@ def main():
     ap.add_argument("--fwd-max", type=float, default=FWD_MAX, help="v454 full-W vx. DEFAULT 1.20 = flat NOT speed-limited (v449 range, vx~1.00 m/s). K1012 full W 1.2 on stairs tilt-stops -> for stairs use keyboard z (slow x0.5 -> vx 0.60), gamepad L2 (x0.4 -> 0.48), or --fwd-max 0.80 (verified stop->8 timings) ")
     ap.add_argument("--slow", action="store_true", help="start in slow mode (same as keyboard z: stick x0.5 -> full W vx 0.60; recommended for stairs / headless stair scripts)")
     ap.add_argument("--f160-fwd-max", type=float, default=F160_FWD_MAX, help="F160-direct full-W vx (default 0.45 = contract stair range max)")
+    ap.add_argument("--w2-fwd-max", type=float, default=W2_FWD_MAX, help="soup75 full-W vx (default 1.20; W2.1 eval lab/long 6/6 at 1.0/1.2; z slow x0.5 -> 0.60)")
     ap.add_argument("--no-heading", action="store_true", help="disable F160 body-yaw heading hold")
     ap.add_argument("--v449-heading-assist", action="store_true", help="enable graph-external heading assist for v449 (old FSM default: off)")
     ap.add_argument("--stand-kp", type=float, default=STAND_KP)
@@ -752,6 +829,7 @@ def main():
     ap.add_argument("--policy-v449", default=str(V449_POLICY))
     ap.add_argument("--policy-v454", default=str(V454_POLICY))
     ap.add_argument("--policy-v454-old", default=str(V454_OLD_POLICY))
+    ap.add_argument("--policy-w2", default=str(W2_SOUP75_POLICY))
     ap.add_argument("--world", default=str(WORLD_XML))
     ap.add_argument("--list-lanes", action="store_true")
     args = ap.parse_args()
@@ -770,7 +848,8 @@ def main():
     fsm = UnifiedFSM(lane=args.lane, model=args.model, fwd_max=args.fwd_max, f160_fwd_max=args.f160_fwd_max,
                      heading_gain=0.0 if args.no_heading else HEADING_GAIN, stand_kp=args.stand_kp, stand_kd=args.stand_kd,
                      v449_heading_assist=args.v449_heading_assist, f160_policy=args.policy_f160, v449_policy=args.policy_v449,
-                     v454_policy=args.policy_v454, v454_old_policy=args.policy_v454_old, world_path=args.world)
+                     v454_policy=args.policy_v454, v454_old_policy=args.policy_v454_old, w2_policy=args.policy_w2,
+                     w2_fwd_max=args.w2_fwd_max, world_path=args.world)
     if args.yaw is not None:
         fsm.reset_lane(args.lane, yaw_deg=args.yaw)
     if args.slow:
@@ -783,7 +862,8 @@ def main():
     print("[v454] k1012_m120 deploy 包: manifest changed_actions_per_256 flat=0 down=0 up=256; parent=v449 1bda23a2…; up=K1012 native b8258567…; wheel kd1 DIAGNOSTIC (training kd2 -> NOT training-equivalent); 不按 router/memory 自动降速（保留 m120 原始包线 vx[-0.8,+1.2]）", flush=True)
     print("[deploy] 包 deploy_k1012_m120_20261222_DRY_RUN_ONLY: package_status=DRY_RUN_ONLY; source SIM_ONLY; motion_gate=CLOSED; hardware_enabled=false; hardware_runtime_certified=false; hardware_motion_clearance=NOT_CLEARED; sim2sim.status=missing; x86 offline only (CTest 2/2, audit PASS, C++/oracle parity 378 rows/5 scenarios); 未做 CPRO 构建/dry-run/真机，禁止申请运动", flush=True)
     print("[k1012] provider native/train contract: leg kp55/kd2, wheel kp0/kd2.0, leg_action_alpha=0.6, max_wheel_surface_speed=0.65, jam_brake=0, native_wheel_servo=true | m120 (not real-robot cleared; left-front stance-band in-rate 9.5% needs review)", flush=True)
-    print("[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | 2/□=v454 v/△=F160 8/O/○=站定 0/Select=被动 | W/S/A/D/Q/E stick (v454 满W→vx%.2f 平地不限速; F160只取vx≥0→%.2f) space/×=松杆(v454保持/F160不停) | z=慢速×0.5(上梯: vx→%.2f) | c=切换视角" % (args.fwd_max, args.f160_fwd_max, args.fwd_max * SLOW_SCALE), flush=True)
+    print("[w2] soup75 (b / --model soup75): W2.1 unified student; W2 contract cmd×[2,2,.25], leg .25, wheel 10, alpha 1.0, no cap/soft limits, clip100; legs 55/2 wheels kd2; settle=0; heading hold (explicit wz优先); flat straight/reverse/strafe/turn/zero + lab/long .45–1.2 (W2.1 eval 6/6); SIM_ONLY, 非候选/未授权真机/部署; 权重 SHA 90402542…", flush=True)
+    print("[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | 2/□=v454 v/△=F160 b=soup75 8/O/○=站定 0/Select=被动 | W/S/A/D/Q/E stick (v454 满W→vx%.2f 平地不限速; F160只取vx≥0→%.2f; soup75 满W→vx%.2f) space/×=松杆(v454保持/F160不停) | z=慢速×0.5(上梯: vx→%.2f) | c=切换视角" % (args.fwd_max, args.f160_fwd_max, args.w2_fwd_max, args.fwd_max * SLOW_SCALE), flush=True)
     print("[pad] 手柄(自动识别,无R3): □=v454 △=F160 ○=站定 ×=松杆 Select=被动 Start=重置 L1/R1/D-pad←→=上/下一lane PS=切换视角 | L2=精细×0.4(上梯请按住 L2: vx→%.2f) | --no-gamepad 关闭; --gamepad-dev 指定" % (args.fwd_max * 0.4), flush=True)
     print("[lane] %s start=(%.2f,%.2f) yaw=%+.0f state=%s | READY=冻结reset姿态; 无场景自动逻辑: 无人为键则不切换/不对正/不停顶" % (
         args.lane, LANES[args.lane]["x0"], LANES[args.lane]["y0"], LANES[args.lane].get("yaw", 0.0), fsm.state), flush=True)
