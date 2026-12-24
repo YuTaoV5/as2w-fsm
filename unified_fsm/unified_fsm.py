@@ -81,6 +81,7 @@ import mujoco  # noqa: E402
 import onnxruntime as ort  # noqa: E402
 import harness_mj as H  # noqa: E402
 from world import LANES, LANE_KEYS, WORLD_XML, build_world, lane_top  # noqa: E402
+from s8_getup import S8Getup, stand_pose, JOINT_LOW as S8_LOW, JOINT_HIGH as S8_HIGH, PHASES as S8_PHASES, STOP as S8_STOP, HOLD as S8_HOLD  # noqa: E402
 
 CTRL_DT = 0.02
 DEFAULT_LANE = "spawn"
@@ -418,6 +419,17 @@ class UnifiedFSM:
         self.c2 = W2Pilot(self.sim, str(c2_policy or W2_C2_50_POLICY))   # W2.4 C2_50 (same W2 contract)
         self.ctrl200 = W2Pilot(self.sim, str(ctrl200_policy or W2_CTRL_200_POLICY))   # W2.5 S1 control arm stage-200
         self.w2_fwd_max = float(w2_fwd_max)
+        # S8 unified getup (P3 SIM_ONLY candidate; feedback controller, no old weights/ONNX).
+        # VALIDATED ON THE NEW FSM's F160 PLANT: F160 options unchanged (implicitfast/elliptic/impratio10,
+        # armature .01, frictionloss .5/.15, 27.512 kg); only timestep is switched 5 ms -> 1.25 ms for the 800 Hz
+        # inner torque loop, and F160 actuators are temporarily bypassed (qfrc_applied = S8 torque). Restored on leave.
+        self.s8 = S8Getup(hip=0.15)
+        self.s8_stand = stand_pose(0.15)
+        self._getup_saved_dt = None
+        self.getup_hold_ok = 0.0
+        self.getup_hold_t = 0.0
+        self.getup_stop_printed = False
+        self.last_getup = {}
         self.fwd_max = float(fwd_max)
         self.f160_fwd_max = float(f160_fwd_max)
         self.heading_gain = float(heading_gain)
@@ -482,6 +494,8 @@ class UnifiedFSM:
         """Explicit user reset to a lane start (NOT automatic alignment/detection). READY = frozen reset pose."""
         if name not in LANES:
             raise KeyError("unknown lane %r (lanes: %s)" % (name, ",".join(LANES)))
+        if self.state == "GETUP":
+            self._leave_getup()
         g = LANES[name]
         yaw = float(g.get("yaw", 0.0)) if yaw_deg is None else float(yaw_deg)
         self.sim.reset(x=float(g["x0"]), y=float(g["y0"]), z=H.RESET_Z, yaw=math.radians(yaw))
@@ -508,6 +522,7 @@ class UnifiedFSM:
         self.w2.reset()
         self.c2.reset()
         self.ctrl200.reset()
+        self.s8.reset()
         self.lane = name
         self.state = "READY"
         self.settle_left = 0
@@ -516,6 +531,82 @@ class UnifiedFSM:
         if not quiet:
             print("[lane] %s start=(%.2f,%.2f) yaw=%+.1f state=READY (frozen F160 reset pose; 2/v/W to walk)" % (
                 name, g["x0"], g["y0"], yaw), flush=True)
+
+    # ------------------------------------------------------------ S8 unified getup (SIM_ONLY; F160 plant validated)
+    def _enter_getup(self, why="key u"):
+        """S8 unified getup on the new FSM's F160 plant (validated 2026-12-24: READY 4.56 s, PASSIVE 8.04 s -> HOLD 2 s).
+
+        F160 solver options/mass/armature/frictionloss stay exactly as F160; only dt=1.25 ms (800 Hz inner loop)
+        and the actuators are temporarily bypassed so qfrc_applied = S8.torque(j,q,dq). Restored on leave.
+        """
+        if self.state == "GETUP":
+            self.s8.reset(); self.getup_hold_ok = 0.0; self.getup_hold_t = 0.0; self.getup_stop_printed = False
+            print("[getup] S8 restart (%s)" % why, flush=True)
+            return
+        sim = self.sim; m = sim.model
+        self._getup_saved_dt = float(m.opt.timestep)
+        m.opt.timestep = 1.0 / 800.0
+        m.actuator_gainprm[:, 0] = 0.0
+        m.actuator_biasprm[:, 1] = 0.0
+        m.actuator_biasprm[:, 2] = 0.0
+        sim.data.ctrl[:] = 0.0
+        sim.data.qfrc_applied[:] = 0.0
+        sim.data.qacc_warmstart[:] = 0.0
+        self.s8.reset()
+        self.getup_hold_ok = 0.0; self.getup_hold_t = 0.0; self.getup_stop_printed = False; self.last_getup = {}
+        self.state = "GETUP"; self.stick[:] = 0.0; self.settle_left = 0
+        print("[model] -> S8 统一起身 GETUP (%s)  [getup.hpp SHA 2c1b443e…; 50Hz 外环 + 800Hz 内环力矩限幅; F160 plant 验证: ready 4.56s / passive 8.04s -> HOLD 2s -> FACTORY_STAND; 最多重试2次; 41s STOP; SIM_ONLY 未放行真机]" % why, flush=True)
+
+    def _leave_getup(self):
+        """Restore F160 timestep (5 ms) and PD actuators; S8 GETUP only."""
+        if self._getup_saved_dt is not None:
+            self.sim.model.opt.timestep = float(self._getup_saved_dt)
+            self._getup_saved_dt = None
+        self.sim.data.ctrl[:] = 0.0
+        self.sim.data.qfrc_applied[:] = 0.0
+        self.sim.data.qacc_warmstart[:] = 0.0
+        self._set_gains("f160")
+        self.getup_hold_ok = 0.0; self.getup_hold_t = 0.0
+        self.s8.reset()
+
+    def _step_getup(self):
+        sim = self.sim
+        gyro, grav, _, _ = sim.parts()
+        q = sim.get_q(); dq = sim.get_dq()
+        q_s = q.copy(); q_s[:12] = np.clip(q_s[:12], S8_LOW, S8_HIGH)
+        info = self.s8.tick(q_s, dq, grav, gyro)
+        ph = info["phase"]
+        dadr = [sim.joint_dadr[n] for n in H.ACTION_ORDER]
+        nsub = max(1, int(round(CTRL_DT / float(sim.model.opt.timestep))))
+        for _ in range(nsub):                     # 16 x 1.25 ms = 20 ms; inner torque limiter at 800 Hz
+            q = sim.get_q(); dq = sim.get_dq()
+            q_s = q.copy(); q_s[:12] = np.clip(q_s[:12], S8_LOW, S8_HIGH)
+            tau = self.s8.torques(q_s, dq)
+            sim.data.qfrc_applied[:] = 0.0
+            sim.data.qfrc_applied[dadr] = tau
+            mujoco.mj_step(sim.model, sim.data)
+            for n in H.WHEELS:
+                qa = sim.joint_qadr[n]; qv = float(sim.data.qpos[qa])
+                if abs(qv) > 2.0 * math.pi:
+                    sim.data.qpos[qa] = qv - 2.0 * math.pi * np.sign(qv)
+        self.last_getup = dict(phase=ph, phase_name=info["phase_name"], kp=info["kp"], kd=info["kd"], retry=info["retry"])
+        up = self._upright(); z = float(sim.data.qpos[2]); q = sim.get_q()   # qpos[2] = root z (avoid root_xyz in control tick; static audit)
+        dev = float(np.max(np.abs(q[:12] - self.s8_stand[:12])))
+        if ph == S8_HOLD:
+            self.getup_hold_t += CTRL_DT
+            if up > 0.96 and dev < 0.30 and z > 0.365:
+                self.getup_hold_ok += CTRL_DT
+            else:
+                self.getup_hold_ok = 0.0
+            if self.getup_hold_ok >= 2.0:
+                print("[getup] S8 HOLD stable 2.0 s (up=%.3f dev=%.3f z=%.3f) -> FACTORY_STAND" % (up, dev, z), flush=True)
+                self._enter_stand("S8 HOLD stable")
+        else:
+            self.getup_hold_t = 0.0; self.getup_hold_ok = 0.0
+        if ph == S8_STOP and not self.getup_stop_printed:
+            self.getup_stop_printed = True
+            print("[getup] S8 STOP (retries=%d) -> PASSIVE damping; press R/lane reset, u retry" % info["retry"], flush=True)
+            self._enter_passive("S8 STOP")
 
     def _enter_walk(self, model, why="key"):
         mm = str(model).lower()
@@ -528,11 +619,13 @@ class UnifiedFSM:
         if self.state in ("FLATWALK", "F160WALK"):
             if model == self.model:
                 return True
-        elif self.state != "READY":
+        elif self.state not in ("READY", "GETUP"):
             if self.t - self._last_hint > 1.0:
                 self._last_hint = self.t
                 print("[model] start needs READY: press R or a lane key first (state=%s)" % self.state, flush=True)
             return False
+        if self.state == "GETUP":
+            self._leave_getup()
         self.model = model
         self.heading_ref = None
         self.settle_left = 0
@@ -590,8 +683,10 @@ class UnifiedFSM:
     def _enter_stand(self, why="key"):
         if self.state in ("FACTORY_STAND", "READY"):
             return
+        if self.state == "GETUP":
+            self._leave_getup()
         if self.state == "PASSIVE":
-            print("[model] passive: press R or a lane key to reset to READY (no GETUP policy)", flush=True)
+            print("[model] passive: press u (or 8/O) for S8 GETUP, or R/lane to reset to READY", flush=True)
             return
         self.state = "FACTORY_STAND"
         self.settle_left = 0
@@ -602,6 +697,8 @@ class UnifiedFSM:
     def _enter_passive(self, why="key"):
         if self.state == "PASSIVE":
             return
+        if self.state == "GETUP":
+            self._leave_getup()
         if self.state in ("F160WALK", "FLATWALK"):
             self.falls += 1
         self.state = "PASSIVE"
@@ -631,6 +728,8 @@ class UnifiedFSM:
             self._enter_walk("v454_old", "request")
         elif u in ("SOUP75", "SOUP75WALK", "W2SOUP75"):
             self._enter_walk("soup75", "request")
+        elif u in ("GETUP", "S8GETUP", "S8", "U"):
+            self._enter_getup("request")
         elif u in ("C2_50", "C2_50WALK", "C2", "W2C2", "W2C2_50", "W2C2_50WALK", "M"):
             self._enter_walk("c2_50", "request")
         elif u in ("CTRL_200", "CTRL_200WALK", "CTRL200", "S1CTRL", "S1CTRL_200", "W2", "W2WALK", "W2CTRL", "W2CTRL_200", "B"):
@@ -721,8 +820,13 @@ class UnifiedFSM:
         elif ch == "2":
             if not (self.state == "FLATWALK" and self.model == "v454"):
                 self._enter_walk("v454", "key 2")
+        elif ch in ("u", "U"):
+            self._enter_getup("key u")
         elif ch in ("8", "o", "O"):
-            self._enter_stand("key 8/O")
+            if self.state == "PASSIVE":
+                self._enter_getup("key 8/O from PASSIVE")
+            else:
+                self._enter_stand("key 8/O")
         elif ch == "0":
             self._enter_passive("key 0")
         elif ch in ("r", "R"):
@@ -741,7 +845,7 @@ class UnifiedFSM:
         if stick is not None:
             self.stick = np.asarray(stick, dtype=float)
         up = self._upright()
-        if self.state not in ("PASSIVE", "READY") and up < TILT_PASSIVE:
+        if self.state not in ("PASSIVE", "READY", "GETUP") and up < TILT_PASSIVE:
             self.n_passive_guard += 1
             self._enter_passive("upright<%.2f guard" % TILT_PASSIVE)
         if self.state == "READY":
@@ -749,6 +853,9 @@ class UnifiedFSM:
                 self._enter_walk(self.model, "stick W")
             if self.state == "READY":
                 return self.telemetry()
+        if self.state == "GETUP":
+            self._step_getup()
+            return self.telemetry()
         if self.state == "FLATWALK":
             eff = self.stick * (SLOW_SCALE if self.slow else 1.0)   # z / --slow (stairs); default flat = unlimited
             if self.model in ("v454", "v454_old"):
@@ -800,7 +907,9 @@ class UnifiedFSM:
                     yaw=round(self._yaw(), 4), upright=round(self._upright(), 4), tilt=round(float(self.sim.tilt_deg()), 2),
                     vx=round(float(vb[0]), 3), vy=round(float(vb[1]), 3), settle_left=int(self.settle_left),
                     fwd_max=self.fwd_max, f160_fwd_max=self.f160_fwd_max, w2_fwd_max=self.w2_fwd_max, slow=bool(self.slow),
-                    cmd=[round(float(c), 3) for c in self.last_cmd])
+                    cmd=[round(float(c), 3) for c in self.last_cmd],
+                    getup_phase=(self.last_getup.get("phase_name", "") if self.state == "GETUP" else ""),
+                    getup_retry=(int(self.last_getup.get("retry", 0)) if self.state == "GETUP" else 0))
 
 
 def _parse_script(s):
@@ -907,7 +1016,8 @@ def main():
     print("[w2] ctrl_200 (b / --model ctrl_200; 当前 W2 试测权重): W2.5 S1 对照臂 stage-200; W2 contract cmd×[2,2,.25], leg .25, wheel 10, alpha 1.0, no cap/soft limits, clip100; legs 55/2 wheels kd2; settle=0; heading hold (explicit wz优先); SHA 6526562a…; W2.5 eval: flat 6/6 all dirs, lab 6/6 .45–1.2, long 5/6 .45 & 6/6 .6–1.2, wide 6/6, stones 6/6, flightB 1–2/6, flightC 1/6 (check full), stairs10/20 6/6; strict 8/9 (knee_x 未过), gait 11/15, second-sim flat/vy/wz/rough/obst 2/2, stairs/down 0/2; S1 判负: 未达抬幅差/无阶段过研究门, promotable=false/continue_training=false; SIM_ONLY 研究权重, 不可上真机/部署", flush=True)
     print("[w2] c2_50 (m / --model c2_50; A/B): W2.4 C2_50; SHA bac33a72…; flat 6/6 all dirs, lab 6/6, long 5/6 .45 & 6/6 .6+, wide/stones 6/6; strict 8/9 knee_x, gait 11/15; 非候选/SIM_ONLY", flush=True)
     print("[w2] soup75 (n / --model soup75; A/B 保留): W2.1 unified student; 同 W2 合同; SHA 90402542…; W2.1 eval flat 6/6 all dirs + lab/long 6/6 .45–1.2; SIM_ONLY 非候选", flush=True)
-    print("[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | 2/□=v454 v/△=F160 b=ctrl_200 m=c2_50 n=soup75 8/O/○=站定 0/Select=被动 | W/S/A/D/Q/E stick (v454 满W→vx%.2f 平地不限速; F160只取vx≥0→%.2f; ctrl_200/c2_50/soup75 满W→vx%.2f) space/×=松杆(v454保持/F160不停) | z=慢速×0.5(上梯: vx→%.2f) | c=切换视角" % (args.fwd_max, args.f160_fwd_max, args.w2_fwd_max, args.fwd_max * SLOW_SCALE), flush=True)
+    print("[getup] u (或 PASSIVE 时按 8/O) = S8 统一起身 (P3 S8 仿真候选; getup.hpp SHA 2c1b443e…; 反馈控制器, 不加载旧起身权重/ONNX; F160 plant 验证: ready 4.56 s / PASSIVE 8.04 s -> HOLD 2 s -> FACTORY_STAND; 800Hz 内环; 最多重试 2 次; 41 s STOP→PASSIVE; SIM_ONLY 未放行真机)", flush=True)
+    print("[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | 2/□=v454 v/△=F160 b=ctrl_200 m=c2_50 n=soup75 u=起身(S8) 8/O/○=站定(被动时=起身S8) 0/Select=被动 | W/S/A/D/Q/E stick (v454 满W→vx%.2f 平地不限速; F160只取vx≥0→%.2f; ctrl_200/c2_50/soup75 满W→vx%.2f) space/×=松杆(v454保持/F160不停) | z=慢速×0.5(上梯: vx→%.2f) | c=切换视角" % (args.fwd_max, args.f160_fwd_max, args.w2_fwd_max, args.fwd_max * SLOW_SCALE), flush=True)
     print("[pad] 手柄(自动识别,无R3): □=v454 △=F160 ○=站定 ×=松杆 Select=被动 Start=重置 L1/R1/D-pad←→=上/下一lane PS=切换视角 | L2=精细×0.4(上梯请按住 L2: vx→%.2f) | --no-gamepad 关闭; --gamepad-dev 指定" % (args.fwd_max * 0.4), flush=True)
     print("[lane] %s start=(%.2f,%.2f) yaw=%+.0f state=%s | READY=冻结reset姿态; 无场景自动逻辑: 无人为键则不切换/不对正/不停顶" % (
         args.lane, LANES[args.lane]["x0"], LANES[args.lane]["y0"], LANES[args.lane].get("yaw", 0.0), fsm.state), flush=True)

@@ -1,0 +1,6 @@
+--- CLI: PASSIVE 2.2s -> GETUP 10s -> FACTORY_STAND ---
+[getup] u (或 PASSIVE 时按 8/O) = S8 统一起身 (P3 S8 仿真候选; getup.hpp SHA 2c1b443e…; 反馈控制器, 不加载旧起身权重/ONNX; F160 plant 验证: ready 4.56 s / PASSIVE 8.04 s -> HOLD 2 s -> FACTORY_STAND; 800Hz 内环; 最多重试 2 次
+[smoke] {"state": "PASSIVE", "model": "v454", "lane": "flat", "t": 2.2, "x": 4.6408, "y": -7.9991, "z": 0.209, "yaw": 0.0026, "upright": 0.9999, "tilt": 0.62, "vx": 0.0, "vy": 0.0, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_fwd_max": 1.2, "slo
+[getup] S8 HOLD stable 2.0 s (up=1.000 dev=0.193 z=0.412) -> FACTORY_STAND
+[smoke] {"state": "FACTORY_STAND", "model": "v454", "lane": "flat", "t": 12.2, "x": 4.7531, "y": -7.9932, "z": 0.4427, "yaw": 0.0014, "upright": 0.9993, "tilt": 2.2, "vx": 0.001, "vy": 0.0, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_fwd_max": 
+[smoke] {"state": "FACTORY_STAND", "model": "v454", "lane": "flat", "t": 13.2, "x": 4.7538, "y": -7.9932, "z": 0.4429, "yaw": 0.0014, "upright": 0.9993, "tilt": 2.12, "vx": 0.001, "vy": -0.0, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_fwd_max"

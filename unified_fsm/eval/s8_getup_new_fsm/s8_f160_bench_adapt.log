@@ -1,0 +1,18 @@
+[0;93m2026-12-24 18:42:06.102582442 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 18:42:06.102641635 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 18:42:06.102647754 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 18:42:06.102649796 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 18:42:06.143566162 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 18:42:06.143609027 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 18:42:06.143612488 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 18:42:06.143613787 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[model] -> PASSIVE (key 0)  [zero-torque damping; R/lane=reset, 8=stand]
+READY z 0.456 PASSIVE z 0.209 q [-0.44, 0.73, -2.78, 0.43, 0.74, -2.78, -0.4, 0.75, -2.77, 0.38, 0.75, -2.77, 0.2, 0.2, 0.19, 0.19]
+RESULT f160_800 v0_base                ready    ok=True end=HOLD2s t=4.56 retry=0 up_min=1.0 z=0.436 zmin=0.435 phases=CAPTURE>CAPTURE>CONFIRM>SOFTEN>HOLD
+RESULT f160_800 v0_base                passive  ok=True end=HOLD2s t=8.04 retry=0 up_min=1.0 z=0.412 zmin=0.214 phases=CAPTURE>CAPTURE>FOLD>RISE>CONFIRM>SOFTEN>HOLD
+RESULT f160_800 v1_stiffhold           ready    ok=True end=HOLD2s t=4.56 retry=0 up_min=1.0 z=0.454 zmin=0.454 phases=CAPTURE>CAPTURE>CONFIRM>SOFTEN>HOLD
+RESULT f160_800 v1_stiffhold           passive  ok=True end=HOLD2s t=8.04 retry=0 up_min=1.0 z=0.435 zmin=0.214 phases=CAPTURE>CAPTURE>FOLD>RISE>CONFIRM>SOFTEN>HOLD
+RESULT f160_800 v2_stiffhold_frac08    ready    ok=True end=HOLD2s t=4.56 retry=0 up_min=1.0 z=0.454 zmin=0.454 phases=CAPTURE>CAPTURE>CONFIRM>SOFTEN>HOLD
+RESULT f160_800 v2_stiffhold_frac08    passive  ok=True end=HOLD2s t=8.04 retry=0 up_min=1.0 z=0.435 zmin=0.214 phases=CAPTURE>CAPTURE>FOLD>RISE>CONFIRM>SOFTEN>HOLD
+RESULT f160_800 v3_stiffhold_frac10    ready    ok=True end=HOLD2s t=4.56 retry=0 up_min=1.0 z=0.454 zmin=0.454 phases=CAPTURE>CAPTURE>CONFIRM>SOFTEN>HOLD
+RESULT f160_800 v3_stiffhold_frac10    passive  ok=True end=HOLD2s t=8.04 retry=0 up_min=1.0 z=0.435 zmin=0.214 phases=CAPTURE>CAPTURE>FOLD>RISE>CONFIRM>SOFTEN>HOLD

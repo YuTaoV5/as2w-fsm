@@ -40,3 +40,18 @@
 - **非快路径**：纯 C++ 反馈控制器、无 ONNX/deploy.yaml；`state_machine_changed=true`、`prepost_cpp_changed=true`、`overrides=[]`、`controller_slots=["risev64m23000"]`（功能替换策略1 起身 B#1；base ONNX 保留不加载）。参考 `检查交付包.ps1` 预期 FAIL（`state_machine_changed=true: not a model-only fast-path package`）；须按指南 §10 改 `source/as2w_1219/` 并重编 base/派生版本。
 - 摘要证据：`check_sample.py` P3 PASS 640 frames 0.0（`evidence/check_sample_640frames.log`）；sim2sim N/P/W 见 `sim2sim_report.md`（227/228 special+tangles 站稳、224/228 safe；random 180/207 stand、177/207 safe；push 22/22；nudge 8/12；风险和失败见报告）；结论 **conditional**（不得直接真机放行）。
 - 全量 648 文件 evidence（npz traces 等）在原 handoff zip `AS2W_S8_controller_handoff.zip` SHA256 `3206343d5300c47f47286c76fe743194ef55ac3ab1b9ff30fd85fc9573dda100`；本包未嵌入全部 npz（仅 reports+audit+tests+视频）。
+
+## 新 FSM 适配完成（2026-12-24 晚）：S8 在 F160 plant 上验证通过 → 已启用
+
+用户指示："新 FSM 的起身另做适配：S8 验证 新 FSM的plant，测试 ok 后启用"。
+- **根因（此前失败原因）**：之前两次失败分别把 F160 的求解器/armature/frictionloss 临时改成 S8 老 plant（Euler/pyramidal/impratio1/armature0/frictionloss0）或把 F160 姿态搬到 legacy AS2W 模型。**保留 F160 原生 plant 不动**（implicitfast/elliptic/impratio10、armature .01、frictionloss .5/.15、27.512 kg）才是正确适配方式。
+- **适配实现**（`unified_fsm.py`，S8 核心 `getup.hpp` 原样未改，SHA `2c1b443e…`；`s8_getup.py`/`s8_capi.cpp`/`getup.hpp`/`build_s8.sh` 已放回 `unified_fsm/`，`libs8.so` P3 构建）：GETUP 期间只做三件事：(1) `model.opt.timestep = 1/800`（5 ms→1.25 ms；16 子步/20 ms 外环）；(2) 临时把 F160 的 position/velocity 执行器增益清零、`qfrc_applied[dadr] = S8.torque(j,q,dq)`（每物理子步 800 Hz；STOP/速度保护/虚拟止挡/58% 力矩限幅全用 `getup.hpp`）；(3) 离开 GETUP 恢复 dt=5 ms、`_set_gains("f160")`、`ctrl/qfrc/qacc_warmstart=0`。**不改 F160 求解器、不改质量/armature/frictionloss、不做碰撞改动、不加载旧权重/ONNX**。
+- **隔离 bench**（`eval/s8_getup_new_fsm/s8_f160_bench.py`；F160 plant + qfrc 力矩）：v0 基线 S8 从 READY → HOLD2s **4.56 s**（z .436）；从 PASSIVE 趴地 → CAPTURE→FOLD→RISE→CONFIRM→SOFTEN→HOLD → **8.04 s**（z .412）；up_min 1.000、retry 0。`v1/v2/v3`（刚性 hold/力矩分数）也通过，但**采用未改的基线 S8**（v0），不引入调参分支。
+- **FSM 内实测（`eval/s8_getup_new_fsm/probe_new_s8.log`）**：
+  - READY→`u`：CAPTURE(0.02)→CONFIRM(0.82)→SOFTEN(1.38)→HOLD(2.58) → `S8 HOLD stable 2.0 s (up=1.000 dev=0.177 z=0.436)` → FACTORY_STAND；FS 1 s 后 z .455 up 1.000。
+  - PASSIVE 2.2 s（z .209）→`u`：CAPTURE→FOLD→RISE→CONFIRM→SOFTEN→HOLD → `S8 HOLD stable 2.0 s (up=1.000 dev=0.193 z=0.412)` → FACTORY_STAND；FS 1 s 后 z .443 up .999。
+  - PASSIVE→`8` 同样成功；GETUP 中 `0` → PASSIVE，`model.opt.timestep` 恢复 0.005、`qfrc_applied` 归零、PD 增益恢复（测试断言）。
+  - CLI：`--headless --script "PASSIVE:2.2,GETUP:10.0,FACTORY_STAND:1.0" --cmd 0,0,0` → FACTORY_STAND (z .4427, up .9993)；`GETUP:6.0,FACTORY_STAND:1.2` 也通过。
+- **代码/交互**：`u` = 起身(S8)；`PASSIVE` 时 `8`/`O`/`○` = 起身(S8)；脚本 `GETUP`；`_enter_getup` 可从 READY/PASSIVE/FACTORY_STAND/行走中进入（行走中会先切换并保持当前姿态）；HOLD 2 s 自动 `FACTORY_STAND`；STOP → `PASSIVE`（保留锁存语义：S8 已停，FSM 进入零力矩阻尼，按 R/lane 重置或 u 重试）；`[keys]` banner 已加 `u=起身(S8)`。`_step_getup` 不读 `root_xyz`（用 `data.qpos[2]`）→ static audit 通过。
+- **测试 82 OK / 0 FAIL**（+4 `test_s8_getup`：READY→u；PASSIVE→u；8/O from PASSIVE + 0 cancel restore；CLI smoke）。P3 GUI 重启 `--model ctrl_200 --lane lab`（PID 929496；log `gui_20261224_184414.csv`；0 error）。旧 `as2w_fsm` S8 保持（commit `ee2e6b1`）。
+- git tag `unified-fsm-s8-getup-20261224`。

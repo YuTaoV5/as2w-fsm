@@ -730,6 +730,72 @@ def test_ctrl_200_model():
     report("CLI smoke ctrl_200: --model ctrl_200 + CTRL_200WALK (flat .3 3 s → FS; lab full W 1.2 4.7 s → 8 FS on platform)", ok_cli, " | ".join(det))
 
 
+def test_s8_getup():
+    """S8 unified getup on the NEW FSM F160 plant (u / 8 from PASSIVE; getup.hpp 2c1b443e…, 800 Hz inner loop)."""
+    import json as _json
+
+    def run_getup(f, max_s=22.0):
+        phases = []; ups = []; zs = []; t0 = f.t; last = None
+        for _ in range(int(max_s / 0.02)):
+            tel = f.step((0, 0, 0))
+            ph = tel.get("getup_phase", "")
+            if f.state == "GETUP" and ph and ph != last:
+                phases.append((round(tel["t"] - t0, 2), ph)); last = ph
+            ups.append(tel["upright"]); zs.append(tel["z"])
+            if f.state != "GETUP":
+                break
+        return phases, (min(ups) if ups else -9.0), (min(zs) if zs else -9.0), f.state, f.telemetry(), f
+
+    # A) READY standing -> u
+    a = U.UnifiedFSM(lane="flat", model="v454"); a.handle_key("u")
+    pa, ua, za, sa, ta, a = run_getup(a, 12.0)
+    for _ in range(50): ta = a.step((0, 0, 0))
+    ok_a = (sa == "FACTORY_STAND" and any(p[1] == "HOLD" for p in pa) and ua > 0.95 and za > 0.40
+            and ta["upright"] > 0.95 and ta["z"] > 0.40 and abs(a.sim.model.opt.timestep - 0.005) < 1e-9)
+    report("S8 GETUP new FSM (F160 plant) from READY standing: u -> CAPTURE/CONFIRM/SOFTEN/HOLD -> 2 s -> FACTORY_STAND",
+           ok_a, "phases=%s min_up=%.2f min_z=%.3f end=%s up=%.3f z=%.3f dt=%s" % (
+               ">".join(p[1] for p in pa)[:120], ua, za, sa, ta["upright"], ta["z"], a.sim.model.opt.timestep))
+
+    # B) PASSIVE collapse -> u
+    b = U.UnifiedFSM(lane="flat", model="v454"); b.handle_key("0")
+    for _ in range(int(2.2 / 0.02)): b.step((0, 0, 0))
+    fall_up = b._upright(); fall_z = float(b.sim.root_xyz()[2])
+    b.handle_key("u")
+    pb, ub, zb, sb, tb, b = run_getup(b, 22.0)
+    for _ in range(50): tb = b.step((0, 0, 0))
+    ok_b = (sb == "FACTORY_STAND" and any(p[1] == "FOLD" for p in pb) and any(p[1] == "RISE" for p in pb)
+            and any(p[1] == "HOLD" for p in pb) and ub > 0.95 and tb["upright"] > 0.95 and tb["z"] > 0.40
+            and abs(b.sim.model.opt.timestep - 0.005) < 1e-9)
+    report("S8 GETUP new FSM (F160 plant) from PASSIVE collapse (z %.3f): u -> CAPTURE/FOLD/RISE/CONFIRM/SOFTEN/HOLD -> FACTORY_STAND" % fall_z,
+           ok_b, "phases=%s min_up=%.2f min_z=%.3f end=%s up=%.3f z=%.3f" % (
+               ">".join(p[1] for p in pb)[:140], ub, zb, sb, tb["upright"], tb["z"]))
+
+    # C) 8/O from PASSIVE also starts S8; cancel to PASSIVE restores F160 timestep/actuators
+    c = U.UnifiedFSM(lane="flat", model="v454"); c.handle_key("0")
+    for _ in range(int(2.2 / 0.02)): c.step((0, 0, 0))
+    c.handle_key("8")
+    seen = set()
+    for _ in range(int(1.0 / 0.02)):
+        tel = c.step((0, 0, 0)); seen.add(tel.get("getup_phase", ""))
+    c.handle_key("0")
+    telc = c.step((0, 0, 0))
+    ok_c = (c.state == "PASSIVE" and "CAPTURE" in seen and abs(c.sim.model.opt.timestep - 0.005) < 1e-9
+            and float(np.max(np.abs(c.sim.data.qfrc_applied))) < 1e-9 and telc["state"] == "PASSIVE")
+    report("S8 GETUP key 8/O from PASSIVE starts S8; key 0 cancels to PASSIVE & restores F160 dt=5 ms / PD actuators / qfrc=0",
+           ok_c, "seen=%s state=%s dt=%s qfrc_max=%.1e" % (sorted(x for x in seen if x), c.state, c.sim.model.opt.timestep, float(np.max(np.abs(c.sim.data.qfrc_applied)))))
+
+    # D) CLI smoke: GETUP from READY via --script; and PASSIVE -> GETUP
+    ok_cli = True; det = []
+    for script, name in (("GETUP:6.0,FACTORY_STAND:1.2", "GETUP-from-READY"), ("PASSIVE:2.2,GETUP:10.0,FACTORY_STAND:1.0", "PASSIVE-then-GETUP")):
+        p = subprocess.run([sys.executable, str(ROOT / "unified_fsm.py"), "--headless", "--lane", "flat", "--model", "v454",
+                            "--script", script, "--cmd", "0,0,0"], cwd=str(ROOT), capture_output=True, text=True, timeout=180)
+        rows = [json.loads(l[len("[smoke] "):]) for l in p.stdout.splitlines() if l.startswith("[smoke] ")]
+        good = (p.returncode == 0 and len(rows) >= 1 and rows[-1]["state"] == "FACTORY_STAND" and rows[-1]["up_min"] > 0.9)
+        ok_cli = ok_cli and good
+        det.append("%s rc=%d n=%d end_state=%s z=%s up_min=%s" % (name, p.returncode, len(rows), rows[-1]["state"] if rows else "?", rows[-1].get("z") if rows else "?", rows[-1].get("up_min") if rows else "?"))
+    report("CLI smoke S8: --script GETUP (from READY) and PASSIVE -> GETUP -> FACTORY_STAND on new FSM", ok_cli, " | ".join(det))
+
+
 def test_key_switching(fsm):
     fsm.reset_lane("flat")
     fsm.handle_key("2"); fsm.step(np.zeros(3))
@@ -1035,6 +1101,8 @@ if __name__ == "__main__":
     test_c2_50_model()
     print("=== A6. W2.5 S1 ctrl_200 in FSM (SIM_ONLY research; current W2 test weight) ===")
     test_ctrl_200_model()
+    print("=== A7. S8 unified getup on new FSM F160 plant (SIM_ONLY) ===")
+    test_s8_getup()
     print("=== E. key switching / keys / tilt guard ===")
     test_key_switching(fsm)
     test_keys_and_reset(fsm)
