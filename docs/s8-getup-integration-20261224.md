@@ -55,3 +55,25 @@
 - **代码/交互**：`u` = 起身(S8)；`PASSIVE` 时 `8`/`O`/`○` = 起身(S8)；脚本 `GETUP`；`_enter_getup` 可从 READY/PASSIVE/FACTORY_STAND/行走中进入（行走中会先切换并保持当前姿态）；HOLD 2 s 自动 `FACTORY_STAND`；STOP → `PASSIVE`（保留锁存语义：S8 已停，FSM 进入零力矩阻尼，按 R/lane 重置或 u 重试）；`[keys]` banner 已加 `u=起身(S8)`。`_step_getup` 不读 `root_xyz`（用 `data.qpos[2]`）→ static audit 通过。
 - **测试 82 OK / 0 FAIL**（+4 `test_s8_getup`：READY→u；PASSIVE→u；8/O from PASSIVE + 0 cancel restore；CLI smoke）。P3 GUI 重启 `--model ctrl_200 --lane lab`（PID 929496；log `gui_20261224_184414.csv`；0 error）。旧 `as2w_fsm` S8 保持（commit `ee2e6b1`）。
 - git tag `unified-fsm-s8-getup-20261224`。
+
+## 摔倒自动起身验证（2026-12-24 晚）：**当前不 OK，未开启自动；保持手动 u/8**
+
+用户问"摔倒自动起身 ok吗"。实测结论：**新 FSM 目前不会自动起身（没有自动触发）；若直接把新 FSM 的摔倒/侧面姿态交给 S8，F160 plant 上恢复不可靠 → 不建议现在开启自动**。
+
+- **新 FSM 机制现状**：`guard`（upright<0.53）→ PASSIVE（零力矩阻尼，保持不动）；不会自动进 GETUP；需按 `u` 或 `8`/`O`（或 CLI `GETUP`）。当前已启用的是 **READY→u** 与 **PASSIVE 趴地→u** 两类已验证路径；**未启用任何自动 fall→getup**。
+- **自然行走摔倒测试**（`eval/s8_getup_new_fsm/probe_fall_recovery_walk.log`）：
+  - `ctrl_200` flat 满 W+右转 0.8 → t=1.32 s 摔倒（up 0.47, z 0.277）→ 手动 u：CAPTURE→FOLD→BRACE→CENTER→FOLD→BRACE→CENTER… **min_up −0.99，最终 up −0.922、z 0.118（滚到背面），未起身**。
+  - `v454` lab 满 W（冲上楼梯）→ t=2.96 s 摔倒（up 0.45, z 0.556）→ 手动 u：CAPTURE→FOLD→BRACE→CENTER→…，22 s 内**未完成**（结束仍 GETUP，up 0.999, z 0.198，滚到腹趴但未 HOLD）。
+  - `v454` flat 满 W±转、F160 lab 满 W 6 s：未摔（up 1.0）。
+- **合成 roll 摔倒**（`probe_s8_falls_roll_60_180.log`；READY→roll 60/90/120/150/180°→PASSIVE 1.5 s→手动 u）：
+  - 给 60/120/150/180°：1.5 s 被动后在背面（up −0.93…−0.99）→ S8 入口 `up < −0.70` **直接 STOP**（→PASSIVE），无主动恢复；
+  - 90°：落在侧面（up 0.09, z 0.185）→ S8 CAPTURE→FOLD→BRACE→CENTER→… 循环，最终滚到背面（up −0.98），失败。
+- **原因/边界**：
+  - S8 设计入口 `up < −0.70` 不启动（"部分姿态会滚到背面"）；F160 的平背/侧背姿态 S8 的 BRACE 未能在 F160 上翻回（其 BRACE 姿态/增益按老 AS2W 30.15 kg 800Hz Euler plant 调过）；F160 27.512 kg、5 ms implicitfast/elliptic + 轮网格/脚架差异 → 侧翻后倾向滚背。
+  - 旧 `as2w_fsm`：`PASSIVE` 1.2 s 后**自动** GETUP（S8），已验证从 READY 站定 & PASSIVE 趴地→S8→FACTORY_STAND；但旧 FSM 的"任意摔倒"（侧/背/楼梯）同样未验证（S8 包 special/tangles 227/228 是老 plant + 增强腿间碰撞场景的独立证据，不是旧 FSM 的 guard 摔倒）。
+- **要开启自动起身需先做（建议）**：
+  1. F160 背面/侧面 fall 的**翻滚预处理**（up≤−0.70 时先滚到侧/腹，再交给 S8；或给 S8 增加 F160 适配的 back-roll/BRACE 姿态与增益）；
+  2. 对 F160 常见摔倒姿态（前扑、后仰、侧倒、楼梯绊倒、急转侧翻）批量验证 S8→HOLD→FACTORY_STAND，并测 50 次以上；
+  3. 自动触发策略：fall guard→PASSIVE 后等 1.2 s（静止/up 条件）；up≤−0.70 时不自动启动（提示按 R/u）；每回合最多自动 1 次，S8 STOP 后不再自动重试（避免循环）；用户 `0`/Select 手动被动不自动；
+  4. 自动恢复通过率/失败日志入 eval，再决定 `auto_getup` 默认开启。
+- **当前可用结论**：手动 `u`/`8` 仅 READY 站定 & PASSIVE 趴地两类已验证；**"摔倒自动起身"目前不 OK，未启用**。S8 仍 SIM_ONLY，不可放行真机。
