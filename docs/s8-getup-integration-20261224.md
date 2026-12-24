@@ -77,3 +77,13 @@
   3. 自动触发策略：fall guard→PASSIVE 后等 1.2 s（静止/up 条件）；up≤−0.70 时不自动启动（提示按 R/u）；每回合最多自动 1 次，S8 STOP 后不再自动重试（避免循环）；用户 `0`/Select 手动被动不自动；
   4. 自动恢复通过率/失败日志入 eval，再决定 `auto_getup` 默认开启。
 - **当前可用结论**：手动 `u`/`8` 仅 READY 站定 & PASSIVE 趴地两类已验证；**"摔倒自动起身"目前不 OK，未启用**。S8 仍 SIM_ONLY，不可放行真机。
+
+## F160 摔倒自动起身适配第一版：合入并启用（2026-12-24 晚2）
+
+交接：`F160_S8_SIM_ADAPT.zip`（SHA `006e970f…`，63,466 B；`F160_HANDOFF.md`；P3 验证目录 `/home/robot/f160_s8_adapt`，原 `/home/robot/unified_fsm` 未覆盖）。本仓库已合入并覆盖 `/home/robot/unified_fsm/`；原文件备份 `/home/robot/unified_fsm_pre_s8f160_adapt_20261224.tar.gz`。
+- 新文件：`f160_roll.py`（背面/侧面翻正预处理：BRAKE→GATHER→BRACE_F0/F1/F2→CENTER_F；固定方向，必要时镜像重试；复用 `Output::torque` 保护；最多 22.4 s；背面不直接进 S8）；`s8_capi.cpp` 增 `f160_ref`（给 Roll 设置 Output target/kp/kd）；`s8_getup.py` 关节限幅对齐后大腿 −1.30；`unified_fsm.py` 增 Roll 接入、自动 guard 恢复、`pending_fall`/`auto_used`、GETUP 内 hip ±0.10、`[F160_METRICS]`。F160 plant 仍原样（仅 GETUP dt 1.25 ms + qfrc 旁路）。
+- 自动策略：仅 guard→PASSIVE 触发 `pending_fall`；等 ≥60 帧（1.2 s）且 4 s 内腿速<1.7、轮速<4、角速率<1 时自动 `GETUP`；每次 reset 至多 1 次（`auto_used`）；`u`/`8` 等待中只记 `manual_pending` 不跳过等待；`0`/Select 取消（`pending_fall=None`，保持 PASSIVE）；S8 STOP 回 PASSIVE、手动 `u`/`8` 重试；手动 `u`/`8` 也经 Roll。
+- 独立复验（`eval/s8_getup_new_fsm/f160_adapt/verify_adapt_ours.log`）：`CANCEL OK`；27 组 roll ∈ {±60,±90,±120,±150,180} × pitch ∈ {0,±25} 全部 `RESULT` ok（自动进入 FS 并保持 1 s；enter=1；首次 GETUP ≥1.2 s）；峰值力矩比例 57.17%，最大腿速 3.73 rad/s，15 组原始关节角越界（最大 0.00210 rad），clip 0。`adapt_probe_falls.log`：手动 roll 5/5（60–180° → FS z .408）；`adapt_probe_fallw.log`/`adapt_probe_auto.log`：自然两摔（ctrl_200 flat hard turn t=1.32 s；v454 lab 冲楼梯 t=2.96 s）自动恢复 FS（z .407/.408, up 1.000）；`adapt_probe_new.log`：READY/腹趴对照通过。
+- 测试 **85 OK / 0 FAIL**（+3 `test_s8_auto_fall`：roll150+pitch25 自动恢复（entry=1, first=58 帧+guard, FS 保持 50 拍）；自然两摔自动恢复；`0` 取消自动后手动 `u` 经 Roll 恢复 roll180）。static audit 仍通过。
+- **安全边界（未放行真机）**：27 组中 15 组轻微原始关节角越界（最大 0.00210 rad）；自动楼梯例 0.00464 rad、腹趴对照 0.00814 rad；峰值 57.17% 额定、最大腿速 3.73 rad/s；未重测旧 S8 全量随机关节/强推库；未验证真机。仅 SIM_ONLY。
+- P3 GUI 重启：`--model ctrl_200 --lane lab` → PID **951915**，log `logs/gui_20261224_190104.csv`，0 error；banner `u=起身(S8)`。git tag `unified-fsm-s8-f160-auto-20261224`。
