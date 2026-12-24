@@ -1,0 +1,2 @@
+28eed9762c9588340acbfc21fc6d2be1e9ea599027b309d80c016e1ffbc89cd9  /home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w2_5/ckpt/s1ctrl_200/model.pt
+6526562a5915bd00f02f58b1d963a04acf22d6ed9e75608b251bcb13eb432fa3  /home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w2_5/ckpt/s1ctrl_200/export/policy.onnx

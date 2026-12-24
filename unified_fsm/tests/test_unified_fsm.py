@@ -648,6 +648,88 @@ def test_c2_50_model():
     report("CLI smoke C2_50: --model c2_50 + C2_50WALK (flat .3 3 s → FS; lab full W 1.2 4.7 s → 8 FS on platform)", ok_cli, " | ".join(det))
 
 
+def test_ctrl_200_model():
+    """W2.5 S1 control-arm stage-200 (SIM_ONLY research; current W2 test weight in FSM; replaces c2_50 on key b)."""
+    import json as _json
+    md = U.W2_CTRL_200_POLICY.parent
+    exp = _json.loads((md / "export.json").read_text(encoding="utf-8"))
+    tc = _json.loads((md / "train_config.json").read_text(encoding="utf-8"))
+    ev = U.ROOT / "eval" / "w2_ctrl_200"
+    sf = _json.loads((ev / "strict_flat.json").read_text(encoding="utf-8"))
+    sm = _json.loads((ev / "summary.json").read_text(encoding="utf-8"))
+    ls = _json.loads((ev / "lane_summary.json").read_text(encoding="utf-8"))
+    ss = sm["strict_summary"]; f9 = ss["flat9"]
+    ok_meta = (U.W2_CTRL_200_SHA == exp.get("onnx_sha256") == sm.get("sha")
+               == "6526562a5915bd00f02f58b1d963a04acf22d6ed9e75608b251bcb13eb432fa3"
+               and exp.get("leg_action_alpha") == 1.0 and exp.get("max_wheel_surface_speed_mps") == 0.0
+               and exp.get("wheel_velocity_observation") == "signed measured joint velocity"
+               and exp.get("obs_frame") == 57 and exp.get("history") == 6 and exp.get("actions") == 16
+               and exp.get("masked_channels") == 18 and exp.get("encoder_cmd_blind") is True
+               and tc.get("leg_action_alpha") == 1.0 and tc.get("obs_dim") == 342 and tc.get("action_dim") == 16
+               and sf.get("flat_only_pass") == 8 and sf.get("flat_only_total") == 8
+               and f9["pass"] == 8 and f9["total"] == 9 and f9["gates"].get("knee_x") is False
+               and ss["gait"]["competent"] == 15 and ss["gait"]["pass"] == 11
+               and set(ss["gait"]["failed"]) == {"vx_pos", "wz_neg_02", "wz_pos", "wz_neg"}
+               and ls.get("('w25s1ctrl_200_terrain', 'flightB', 0.6)") == [6, 1]
+               and ls.get("('w25s1ctrl_200_terrain', 'flightC', 0.6)") == [6, 2]
+               and sm.get("second_sim", {}).get("stairs_fwd") == [0, 2] and sm.get("second_sim", {}).get("down_fwd") == [0, 2]
+               and sm.get("second_sim", {}).get("flat_fwd") == [2, 2])
+    report("W2.5 S1 ctrl_200 contract: ONNX SHA 6526562a…; 342/16 (6x57, no memory); cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; no cap/soft; 18 masked; kd2; strict flat 8/9 (knee_x); gait 11/15 (vx_pos/wz_neg_02/wz_pos/wz_neg); flightB 1/6, flightC 2/6 @.6; second-sim stairs/down 0/2",
+           ok_meta, "sha=%s flat9=%s/%s knee_x=%s gait=%s/%s" % (exp.get("onnx_sha256", "")[:12], f9["pass"], f9["total"], f9["gates"].get("knee_x"), ss["gait"]["pass"], ss["gait"]["competent"]))
+
+    def flat(stick, T):
+        f = U.UnifiedFSM(lane="flat", model="ctrl_200"); f.request("ctrl_200")
+        p0 = f.sim.root_xyz().copy(); y0 = f._yaw(); ups = []; vs = []
+        for _ in range(int(T / 0.02)):
+            tel = f.step(stick); ups.append(tel["upright"]); vs.append(tel["vx"])
+        p = f.sim.root_xyz(); dyaw = math.atan2(math.sin(f._yaw() - y0), math.cos(f._yaw() - y0))
+        return p[0] - p0[0], p[1] - p0[1], dyaw, float(np.median(vs)), min(ups), f.state, f.model
+
+    a = flat((0.3, 0, 0), 3.0); b = flat((1.2, 0, 0), 3.0); c = flat((-0.3, 0, 0), 3.0)
+    d = flat((0, 0.3, 0), 3.0); e = flat((0, 0, 0.4), 2.0); g = flat((0, 0, 0), 2.0)
+    ok_flat = (a[0] > 0.75 and abs(a[3] - 0.32) < 0.08 and b[0] > 1.5 and b[3] > 0.5
+               and c[0] < -0.5 and d[1] > 0.5 and e[2] > 0.45 and abs(g[0]) < 0.03 and abs(g[1]) < 0.03
+               and min(a[4], b[4], c[4], d[4], e[4], g[4]) > 0.95 and a[5] == "F160WALK" and a[6] == "ctrl_200")
+    report("ctrl_200 flat all-dir in FSM: straight .3 → vx .32; full W 1.2 → vx .61 (flat gait saturates ~.6); reverse -.3; strafe .3; turn wz .4; zero hold",
+           ok_flat, "dx .3=%+.2f(vx %.2f) | 1.2 dx=%+.2f(vx %.2f) | rev=%+.2f | strafe dy=%+.2f | turn dyaw=%+.2f | zero dx=%+.2f dy=%+.2f" % (
+               a[0], a[3], b[0], b[3], c[0], d[1], e[2], g[0], g[1]))
+
+    def stair(lane, vx, drive):
+        f = U.UnifiedFSM(lane=lane, model="ctrl_200"); f.request("ctrl_200")
+        ups = []
+        for _ in range(int(drive / 0.02)):
+            ups.append(f.step((vx, 0, 0))["upright"])
+        f.request("FACTORY_STAND")
+        for _ in range(int(2.6 / 0.02)):
+            ups.append(f.step((0, 0, 0))["upright"])
+        ee = f.telemetry(); top = TOPS[lane]
+        xok = (top.get("x_min") is None) or (ee["x"] > top["x_min"]); yok = abs(ee["y"] - top["yc"]) < top["half"]
+        zok = ee["z"] > (top["top_h"] + 0.25)
+        return f.state, xok and yok and zok, ee, min(ups)
+
+    lab = stair("lab", 1.2, 4.7); lng = stair("long", 1.2, 6.1); wide = stair("wide", 0.6, 9.0); st = stair("stones", 0.6, 6.5)
+    ok_st = all(x[0] == "FACTORY_STAND" and x[1] and x[3] > 0.7 for x in (lab, lng, wide, st))
+    report("ctrl_200 stairs in FSM (heading hold, settle=0, to-top → 8 FS): lab 1.2 4.7 s; long 1.2 6.1 s; wide .6 9.0 s; stones .6 6.5 s",
+           ok_st, "lab=%s/%s z%.2f | long=%s/%s z%.2f | wide=%s/%s z%.2f | stones=%s/%s z%.2f" % (
+               lab[0], lab[1], lab[2]["z"], lng[0], lng[1], lng[2]["z"], wide[0], wide[1], wide[2]["z"], st[0], st[1], st[2]["z"]))
+
+    ok_cli = True; det = []
+    for lane, script, cmd in (("flat", "CTRL_200WALK:3.0,FACTORY_STAND:1.5", "0.3,0,0"),
+                              ("lab", "CTRL_200WALK:4.7,FACTORY_STAND:2.6", "1.2,0,0")):
+        p = subprocess.run([sys.executable, str(ROOT / "unified_fsm.py"), "--headless", "--lane", lane, "--model", "ctrl_200",
+                            "--script", script, "--cmd", cmd], cwd=str(ROOT), capture_output=True, text=True, timeout=180)
+        rows = [json.loads(l[len("[smoke] "):]) for l in p.stdout.splitlines() if l.startswith("[smoke] ")]
+        good = (p.returncode == 0 and len(rows) == 2 and rows[-1]["state"] == "FACTORY_STAND" and rows[-1]["model"] == "ctrl_200" and rows[-1]["up_min"] > 0.85)
+        if lane == "flat":
+            good = good and rows[-1]["x"] > 5.4
+        else:
+            top = TOPS["lab"]; er = rows[-1]
+            good = good and (er["x"] > top["x_min"]) and abs(er["y"] - top["yc"]) < top["half"] and er["z"] > top["top_h"] + 0.25
+        ok_cli = ok_cli and good
+        det.append("%s rc=%d n=%d end=(%+.2f,%.2f,%.2f) %s" % (lane, p.returncode, len(rows), rows[-1]["x"], rows[-1]["y"], rows[-1]["z"], rows[-1]["state"]) if rows else "%s EMPTY" % lane)
+    report("CLI smoke ctrl_200: --model ctrl_200 + CTRL_200WALK (flat .3 3 s → FS; lab full W 1.2 4.7 s → 8 FS on platform)", ok_cli, " | ".join(det))
+
+
 def test_key_switching(fsm):
     fsm.reset_lane("flat")
     fsm.handle_key("2"); fsm.step(np.zeros(3))
@@ -951,6 +1033,8 @@ if __name__ == "__main__":
     test_soup75_model()
     print("=== A5. W2.4 C2_50 in FSM (SIM_ONLY research; current W2 test weight) ===")
     test_c2_50_model()
+    print("=== A6. W2.5 S1 ctrl_200 in FSM (SIM_ONLY research; current W2 test weight) ===")
+    test_ctrl_200_model()
     print("=== E. key switching / keys / tilt guard ===")
     test_key_switching(fsm)
     test_keys_and_reset(fsm)

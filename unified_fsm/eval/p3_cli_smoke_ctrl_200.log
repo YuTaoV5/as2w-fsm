@@ -1,0 +1,9 @@
+--- CLI: ctrl_200 flat .3 3s + FS ---
+[smoke] {"state": "F160WALK", "model": "ctrl_200", "lane": "flat", "t": 3.0, "x": 5.7369, "y": -7.9934, "z": 0.4554, "yaw": 0.0076, "upright": 1.0, "tilt": 0.36, "vx": 0.318, "vy": -0.0, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_fwd
+[smoke] {"state": "FACTORY_STAND", "model": "ctrl_200", "lane": "flat", "t": 4.5, "x": 5.7331, "y": -7.9938, "z": 0.4534, "yaw": 0.0032, "upright": 1.0, "tilt": 0.26, "vx": -0.0, "vy": 0.0, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_
+--- CLI: ctrl_200 lab full W 1.2 4.7s + FS ---
+[smoke] {"state": "F160WALK", "model": "ctrl_200", "lane": "lab", "t": 4.7, "x": 2.7018, "y": -2.9866, "z": 0.9903, "yaw": 0.1474, "upright": 0.9894, "tilt": 8.36, "vx": 0.681, "vy": -0.01, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_
+[smoke] {"state": "FACTORY_STAND", "model": "ctrl_200", "lane": "lab", "t": 7.3, "x": 2.9538, "y": -2.9556, "z": 0.9953, "yaw": 0.0839, "upright": 0.9782, "tilt": 11.98, "vx": 0.041, "vy": -0.0, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45,
+--- CLI: ctrl_200 long full W 1.2 6.1s + FS ---
+[smoke] {"state": "F160WALK", "model": "ctrl_200", "lane": "long", "t": 6.1, "x": -0.9341, "y": -5.0088, "z": 1.7661, "yaw": 0.1494, "upright": 0.9999, "tilt": 0.63, "vx": 0.605, "vy": 0.003, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w
+[smoke] {"state": "FACTORY_STAND", "model": "ctrl_200", "lane": "long", "t": 8.7, "x": -0.6916, "y": -4.976, "z": 1.7761, "yaw": 0.1199, "upright": 0.9919, "tilt": 7.31, "vx": 0.059, "vy": -0.0, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45,

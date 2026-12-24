@@ -1,0 +1,187 @@
+{
+  "ref": "/home/robot/as2w-op-runs-20261217/him_flat_distill_fsall16_s601_r01/data/reference_direct_gait_v1_seeds0to5.json",
+  "cand": "/home/robot/as2w-op-runs-20261217/him_flat_distill_fsall16_s601_r01/checks/w25s1ctrl_200/gait_common_seeds_g6.json",
+  "results": [
+    {
+      "trial": "vx_pos",
+      "competent": true,
+      "pass": false,
+      "fails": [
+        "G2 thigh[0] worst=0.013>2xRefMax0.009",
+        "G2 thigh[1] worst=0.012>2xRefMax0.008",
+        "G2 thigh[2] worst=0.009>2xRefMax0.007",
+        "G2 thigh[3] worst=0.008>2xRefMax0.006",
+        "G2 calf[2] worst=0.010>2xRefMax0.008",
+        "G2 calf[3] worst=0.010>2xRefMax0.007",
+        "G6 slip asymmetry cand=0.0009>2xRefMax0.0007"
+      ]
+    },
+    {
+      "trial": "vx_neg",
+      "competent": true,
+      "pass": true,
+      "fails": []
+    },
+    {
+      "trial": "vx_pos_05",
+      "competent": false,
+      "reasons": [
+        "G5tilt@0",
+        "G5tilt@1",
+        "G5tilt@2",
+        "G5tilt@3",
+        "G5tilt@4",
+        "G5tilt@5"
+      ],
+      "pass": null
+    },
+    {
+      "trial": "vx_neg_05",
+      "competent": false,
+      "reasons": [
+        "G5tilt@0",
+        "G7track@0",
+        "G5tilt@1",
+        "G7track@1",
+        "G5tilt@2",
+        "G7track@2",
+        "G5tilt@3",
+        "G7track@3",
+        "G5tilt@4",
+        "G7track@4",
+        "G5tilt@5",
+        "G7track@5"
+      ],
+      "pass": null
+    },
+    {
+      "trial": "vy_pos_02",
+      "competent": true,
+      "pass": true,
+      "fails": []
+    },
+    {
+      "trial": "vy_neg_02",
+      "competent": true,
+      "pass": true,
+      "fails": []
+    },
+    {
+      "trial": "vy_pos",
+      "competent": true,
+      "pass": true,
+      "fails": []
+    },
+    {
+      "trial": "vy_neg",
+      "competent": true,
+      "pass": true,
+      "fails": []
+    },
+    {
+      "trial": "wz_pos_02",
+      "competent": false,
+      "reasons": [
+        "G7track@0",
+        "G7track@1",
+        "G7track@2",
+        "G7track@3",
+        "G7track@4",
+        "G7track@5"
+      ],
+      "pass": null
+    },
+    {
+      "trial": "wz_neg_02",
+      "competent": true,
+      "pass": false,
+      "fails": [
+        "G3 swing[0] cand[5, 7, 4, 2, 7, 5] outside[2.8,10.8]",
+        "G3 swing[1] cand[2, 1, 2, 2, 2, 2] outside[1.4,5.2]"
+      ]
+    },
+    {
+      "trial": "wz_pos_03",
+      "competent": false,
+      "reasons": [
+        "G7track@0",
+        "G7track@1",
+        "G7track@2",
+        "G7track@3",
+        "G7track@4"
+      ],
+      "pass": null
+    },
+    {
+      "trial": "wz_neg_03",
+      "competent": true,
+      "pass": true,
+      "fails": []
+    },
+    {
+      "trial": "wz_pos",
+      "competent": true,
+      "pass": false,
+      "fails": [
+        "G1 joint_max_abs_dev worst=0.1986>0.18",
+        "G3 swing[0] cand[3, 1, 2, 3, 2, 3] outside[1.4,8.0]",
+        "G3 swing[2] cand[7, 5, 6, 3, 6, 5] outside[4.2,10.8]"
+      ]
+    },
+    {
+      "trial": "wz_neg",
+      "competent": true,
+      "pass": false,
+      "fails": [
+        "G3 swing[1] cand[7, 4, 4, 3, 4, 4] outside[1.4,6.6]"
+      ]
+    },
+    {
+      "trial": "mixed",
+      "competent": true,
+      "pass": true,
+      "fails": []
+    },
+    {
+      "trial": "mixed_pnp",
+      "competent": true,
+      "pass": true,
+      "fails": []
+    },
+    {
+      "trial": "mixed_npp",
+      "competent": true,
+      "pass": true,
+      "fails": []
+    },
+    {
+      "trial": "mixed_nnn",
+      "competent": true,
+      "pass": true,
+      "fails": []
+    },
+    {
+      "trial": "mixed_xf",
+      "competent": false,
+      "reasons": [
+        "G5tilt@0",
+        "G1max@1",
+        "G5tilt@1",
+        "G7track@1",
+        "G5tilt@2",
+        "G5tilt@3",
+        "G1max@4",
+        "G5tilt@4",
+        "G1max@5",
+        "G5tilt@5"
+      ],
+      "pass": null
+    },
+    {
+      "trial": "mixed_xb",
+      "competent": true,
+      "pass": true,
+      "fails": []
+    }
+  ]
+}

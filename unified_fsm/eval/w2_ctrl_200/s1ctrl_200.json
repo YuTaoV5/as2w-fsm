@@ -1,0 +1,32 @@
+[
+ {
+  "name": "w25s1ctrl_200",
+  "sha": "6526562a5915bd00f02f58b1d963a04acf22d6ed9e75608b251bcb13eb432fa3",
+  "scores": {
+   "strict": 8,
+   "gait": 11,
+   "lab": 24,
+   "long": 23,
+   "wide": 12,
+   "stones": 12,
+   "zero": 11,
+   "cone": 143,
+   "stairs": 11,
+   "rc4": 4,
+   "rc_climb": 6,
+   "stairs_fwd": 0,
+   "down_fwd": 0
+  },
+  "failed": [
+   "strict",
+   "gait",
+   "long",
+   "zero",
+   "cone",
+   "stairs"
+  ],
+  "g750_report_only": 0.36926388888888884,
+  "promotable": false,
+  "continue_training": false
+ }
+]

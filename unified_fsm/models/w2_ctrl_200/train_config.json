@@ -1,0 +1,10 @@
+{
+  "leg_action_alpha": 1.0,
+  "max_wheel_surface_speed_mps": 0.0,
+  "wheel_velocity_observation": "signed measured joint velocity",
+  "source": "distill_fsall16_supervised",
+  "obs_dim": 342,
+  "frame": 57,
+  "history": 6,
+  "action_dim": 16
+}

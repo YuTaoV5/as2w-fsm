@@ -1,0 +1,350 @@
+{
+ "sha": "6526562a5915bd00f02f58b1d963a04acf22d6ed9e75608b251bcb13eb432fa3",
+ "onnx": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w2_5/ckpt/s1ctrl_200/export/policy.onnx",
+ "name": "w25s1ctrl_200",
+ "rows": 342,
+ "lanes": {
+  "('w25s1ctrl_200', 'flat_straight', '')": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200', 'flat_reverse', '')": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200', 'flat_strafe', '')": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200', 'flat_turn', '')": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200', 'flat_zero', '')": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200', 'lab', 0.45)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200', 'lab', 0.6)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200', 'lab', 1.0)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200', 'lab', 1.2)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200', 'long', 0.45)": [
+   6,
+   5
+  ],
+  "('w25s1ctrl_200', 'long', 0.6)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200', 'long', 1.0)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200', 'long', 1.2)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200_ownzero', 'lab', 0.45)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200_ownzero', 'long', 0.45)": [
+   6,
+   5
+  ],
+  "('w25s1ctrl_200_terrain', 'wide', 0.45)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200_terrain', 'wide', 0.6)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200_terrain', 'stones', 0.45)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200_terrain', 'stones', 0.6)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200_terrain', 'flightB', 0.45)": [
+   6,
+   2
+  ],
+  "('w25s1ctrl_200_terrain', 'flightB', 0.6)": [
+   6,
+   1
+  ],
+  "('w25s1ctrl_200_terrain', 'flightC', 0.45)": [
+   6,
+   1
+  ],
+  "('w25s1ctrl_200_terrain', 'flightC', 0.6)": [
+   6,
+   2
+  ],
+  "('w25s1ctrl_200_cone', 'cone1_hd0', 0.45)": [
+   6,
+   5
+  ],
+  "('w25s1ctrl_200_cone', 'cone1_hd1', 0.45)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200_cone', 'cone1_hd2', 0.45)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200_cone', 'cone1_hd3', 0.45)": [
+   6,
+   5
+  ],
+  "('w25s1ctrl_200_cone', 'cone1_hd4', 0.45)": [
+   6,
+   4
+  ],
+  "('w25s1ctrl_200_cone', 'cone1_hd5', 0.45)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200_cone', 'cone1_hd6', 0.45)": [
+   6,
+   0
+  ],
+  "('w25s1ctrl_200_cone', 'cone1_hd7', 0.45)": [
+   6,
+   4
+  ],
+  "('w25s1ctrl_200_cone', 'cone2_hd0', 0.45)": [
+   6,
+   5
+  ],
+  "('w25s1ctrl_200_cone', 'cone2_hd1', 0.45)": [
+   6,
+   3
+  ],
+  "('w25s1ctrl_200_cone', 'cone2_hd2', 0.45)": [
+   6,
+   0
+  ],
+  "('w25s1ctrl_200_cone', 'cone2_hd3', 0.45)": [
+   6,
+   2
+  ],
+  "('w25s1ctrl_200_cone', 'cone2_hd4', 0.45)": [
+   6,
+   4
+  ],
+  "('w25s1ctrl_200_cone', 'cone2_hd5', 0.45)": [
+   6,
+   4
+  ],
+  "('w25s1ctrl_200_cone', 'cone2_hd6', 0.45)": [
+   6,
+   5
+  ],
+  "('w25s1ctrl_200_cone', 'cone2_hd7', 0.45)": [
+   6,
+   2
+  ],
+  "('w25s1ctrl_200_cone', 'cone3_hd0', 0.45)": [
+   6,
+   3
+  ],
+  "('w25s1ctrl_200_cone', 'cone3_hd1', 0.45)": [
+   6,
+   5
+  ],
+  "('w25s1ctrl_200_cone', 'cone3_hd2', 0.45)": [
+   6,
+   3
+  ],
+  "('w25s1ctrl_200_cone', 'cone3_hd3', 0.45)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200_cone', 'cone3_hd4', 0.45)": [
+   6,
+   4
+  ],
+  "('w25s1ctrl_200_cone', 'cone3_hd5', 0.45)": [
+   6,
+   4
+  ],
+  "('w25s1ctrl_200_cone', 'cone3_hd6', 0.45)": [
+   6,
+   5
+  ],
+  "('w25s1ctrl_200_cone', 'cone3_hd7', 0.45)": [
+   6,
+   4
+  ],
+  "('w25s1ctrl_200_cone', 'cone4_hd0', 0.45)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200_cone', 'cone4_hd1', 0.45)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200_cone', 'cone4_hd2', 0.45)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200_cone', 'cone4_hd3', 0.45)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200_cone', 'cone4_hd4', 0.45)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200_cone', 'cone4_hd5', 0.45)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200_cone', 'cone4_hd6', 0.45)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200_cone', 'cone4_hd7', 0.45)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200', 'stairs10', 0.32)": [
+   6,
+   6
+  ],
+  "('w25s1ctrl_200', 'stairs20', 0.32)": [
+   6,
+   5
+  ]
+ },
+ "pose_band": {
+  "lab": [
+   0.9539,
+   0.1113,
+   0.0,
+   0.0,
+   0.5348,
+   0.7631,
+   0.3035,
+   0.9248,
+   0.6475,
+   0.1312,
+   0.1213,
+   0.0404
+  ],
+  "long": [
+   0.912,
+   0.1705,
+   0.0,
+   0.0,
+   0.3918,
+   0.7027,
+   0.2809,
+   0.8508,
+   0.5667,
+   0.2923,
+   0.1896,
+   0.0497
+  ],
+  "wide": [
+   1.0,
+   0.1187,
+   0.0,
+   0.0,
+   0.5287,
+   0.664,
+   0.3193,
+   0.9827,
+   0.6167,
+   0.0453,
+   0.0513,
+   0.028
+  ]
+ },
+ "evaluate_candidate_rc": 0,
+ "strict_summary": {
+  "name": "w25s1ctrl_200",
+  "onnx": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w2_5/ckpt/s1ctrl_200/export/policy.onnx",
+  "flat9": {
+   "pass": 8,
+   "total": 9,
+   "gates": {
+    "axes_tracking": true,
+    "axes_stop": true,
+    "knee_axes": true,
+    "zero": true,
+    "straight": true,
+    "rolling": true,
+    "local_roll": true,
+    "stop": true,
+    "knee_x": false
+   }
+  },
+  "gait": {
+   "competent": 15,
+   "pass": 11,
+   "failed": [
+    "vx_pos",
+    "wz_neg_02",
+    "wz_pos",
+    "wz_neg"
+   ]
+  },
+  "strict_max_track_err": {
+   "vx": 0.04651181957957298,
+   "vy": 0.049864172421003994,
+   "wz": 0.11516644505880241
+  }
+ },
+ "second_sim_rc": 0,
+ "second_sim": {
+  "flat_fwd": [
+   2,
+   2
+  ],
+  "flat_vy_p04": [
+   2,
+   2
+  ],
+  "flat_wz_p05": [
+   2,
+   2
+  ],
+  "rough_fwd": [
+   2,
+   2
+  ],
+  "obst_fwd": [
+   2,
+   2
+  ],
+  "stairs_fwd": [
+   0,
+   2
+  ],
+  "down_fwd": [
+   0,
+   2
+  ],
+  "rc_climb": [
+   4,
+   4
+  ]
+ }
+}
