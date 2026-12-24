@@ -65,7 +65,7 @@ struct Controller {
     explicit Controller(double hip=.15) {
         for(int i=0;i<4;i++){
             stand[3*i]=(i%2?hip:-hip);stand[3*i+1]=.60;stand[3*i+2]=-1.20;
-            fold[3*i]=0;fold[3*i+1]=1.35;fold[3*i+2]=-2.50;
+            fold[3*i]=(i%2?.18:-.18);fold[3*i+1]=1.35;fold[3*i+2]=-2.50;
         }
     }
     // Coarse inter-leg clearance estimated from encoders, not MuJoCo contacts.
@@ -114,7 +114,7 @@ struct Controller {
     }
     void go(Phase p,const V& dest,double seconds) {
         phase=p;t=quiet=bad=0;origin=ref;goal=dest;
-        travel=std::max(seconds,1.5*diff(origin,goal)/1.60);
+        travel=std::max(seconds,1.5*diff(origin,goal)/1.75);
     }
     int segment=0;
     bool mirror=false;
@@ -133,7 +133,7 @@ struct Controller {
         go(BRACE,a,.8);
     }
     void beginFold(){
-        if(!retry){go(FOLD,fold,1.6);return;}
+        if(!retry){go(FOLD,fold,.88);return;}
         V mid=ref;
         bool crossed=false;
         for(int i=0;i<2;i++){
@@ -146,7 +146,7 @@ struct Controller {
             crossed=true;
         }
         if(crossed)go(UNTANGLE,mid,1.1);
-        else go(FOLD,fold,1.6);
+        else go(FOLD,fold,.88);
     }
     void resetAttempt() {
         if(retry>=2){phase=STOP;return;}
@@ -192,7 +192,7 @@ struct Controller {
         const bool stable=(up>.972 && omega<.32 && v<.55 && wv<1. && diff(s.q,stand)<.14);
         switch(phase){
           case CAPTURE:
-            if(t>=.82 && omega<1.3 && v<2.5){
+            if(t>=.42 && omega<1.3 && v<2.5){
                 if(up>.97 && diff(s.q,stand)<.24) go(CONFIRM,stand,.55);
                 else beginFold();
             }else if(t>4.) phase=STOP;
@@ -202,7 +202,7 @@ struct Controller {
             break;
           case FOLD: case CENTER:
             quiet=(up>.82 && omega<.70 && v<1.2 && diff(s.q,fold)<.24)?quiet+dt:0;
-            if(t>=travel && quiet>=.18)go(RISE,stand,2.0);
+            if(t>=travel && quiet>=.18)go(RISE,stand,1.16);
             else if(t>travel+.5){
                 if(phase==CENTER)resetAttempt();
                 else if(up<.82){mirror=(s.gravity[1]>0)^(retry%2==1);brace(0);}
@@ -220,10 +220,11 @@ struct Controller {
             break;
           case CONFIRM:
             quiet=stable?quiet+dt:0.;
-            if(quiet>=.44 && t>travel && diff(ref,stand)<1e-6) go(SOFTEN,stand,1.2);
+            if(quiet>=.44 && t>travel && diff(ref,stand)<1e-6) go(SOFTEN,stand,.56);
             else if(t>2 || up<.68)resetAttempt();
             break;
           case SOFTEN:case HOLD:
+            if(omega>.42 || wv>1.3 || v>.85 || up<.975){go(CONFIRM,stand,.18); break;}
             bad=(up<.88 || diff(s.q,stand)>.36)?bad+dt:0;
             if(bad>.16)resetAttempt();
             else if(phase==SOFTEN && t>=travel && bad==0) go(HOLD,stand,.02);
@@ -231,7 +232,7 @@ struct Controller {
           case ABSORB:
             quiet=omega<.75 && v<1.1 ? quiet+dt:0.;
             if(quiet>=.18){
-                go(FOLD,fold,1.6);
+                go(FOLD,fold,.88);
             }else if(t>4.5)phase=STOP;
             break;
           case STOP:break;
@@ -243,18 +244,18 @@ struct Controller {
         const double a=smooth(t/travel);
         for(int j=0;j<12;j++){
             const double desired=origin[j]+(goal[j]-origin[j])*a;
-            const bool yielding=retry==0 && (phase==CAPTURE || phase==FOLD);
+            const bool yielding=retry==0 && (phase==CAPTURE || (phase==FOLD && t<.72));
             const double current_kp=phase==HOLD?50.:(phase==SOFTEN?200.-150.*a:200.);
             const double bound=(yielding?.38:.49)*effort(j)/current_kp;
             const double next=std::clamp(desired,s.q[j]-bound,s.q[j]+bound);
             // Retreat faster only to unload an externally displaced joint.
-            double rate=1.60;
+            double rate=1.75;
             if(yielding && (s.q[j]-ref[j])*(next-ref[j])>0 && std::abs(s.q[j]-ref[j])>bound)
                 rate=3.0;
             ref[j]=std::clamp(ref[j]+sat(next-ref[j],rate*dt),low[j],high[j]);
         }
         if(phase==CAPTURE){
-            double b=smooth((t-.42)/.38);
+            double b=smooth((t-.12)/.29);
             double initial=overlap?145.:(near_contact?100.:50.);
             c.kp=initial+(200-initial)*b;c.kd=overlap?4.+b:(near_contact?3.5+1.5*b:2+3*b);
         }

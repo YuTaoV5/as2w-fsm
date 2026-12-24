@@ -1,0 +1,75 @@
+[0;93m2026-12-24 20:52:26.010771611 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:26.010831982 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:26.010835668 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:26.010837080 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:26.051301069 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:26.051336370 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:26.051339739 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:26.051341025 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx1.20（平地不限速；上梯 z 慢速×0.5 或 --fwd-max 0.8）]
+[model] -> PASSIVE (key 0)  [zero-torque damping; R/lane=reset, 8=stand]
+[model] -> S8 fast 统一起身 GETUP (key u)  [S8_live_audit/fast candidate: fast.hpp SHA 6bb0684d… + s8_fast_drive.py (drive.py local-protection port: cap 30/30/40/4 Nm, slew 1.5/0.35, speed/power/oscillation/limit latches) + 卸载窗口200ms + 静载补偿; f160_roll 背面/侧面预处理; 50Hz 外环 + 800Hz 内环; F160 plant 不变; 重试2次; 41s STOP; SIM_ONLY 未放行真机]
+[getup] S8 fast HOLD stable 2.0 s (up=1.000 dev=0.189 z=0.417) -> FACTORY_STAND
+[F160_METRICS] {'peak': 0.5659083363765544, 'speed': 3.5148818887811863, 'wheel_speed': 3.1797844722551964, 'over': 0.0011985412303174847, 'clip': 0, 'steps': 13632, 'fault': '', 'unload': False}
+[model] -> FACTORY_STAND (S8 HOLD stable)  [hold DEFAULT_POS kp200/kd4]
+FALL roll= 60 -> passive 1.5s: up=-0.96 z=0.104 | S8: phases=BRAKE>GATHER>BRACE_F0>BRACE_F1>BRACE_F2>CENTER_F>CAPTURE>FOLD>RISE>CONFIRM>SOFTEN>HOLD min_up=-0.99 end=FACTORY_STAND end_up=1.000 z=0.417
+[0;93m2026-12-24 20:52:27.359723045 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:27.359763272 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:27.359766930 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:27.359768443 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:27.400822342 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:27.400864863 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:27.400883384 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:27.400884993 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx1.20（平地不限速；上梯 z 慢速×0.5 或 --fwd-max 0.8）]
+[model] -> PASSIVE (key 0)  [zero-torque damping; R/lane=reset, 8=stand]
+[model] -> S8 fast 统一起身 GETUP (key u)  [S8_live_audit/fast candidate: fast.hpp SHA 6bb0684d… + s8_fast_drive.py (drive.py local-protection port: cap 30/30/40/4 Nm, slew 1.5/0.35, speed/power/oscillation/limit latches) + 卸载窗口200ms + 静载补偿; f160_roll 背面/侧面预处理; 50Hz 外环 + 800Hz 内环; F160 plant 不变; 重试2次; 41s STOP; SIM_ONLY 未放行真机]
+[getup] S8 fast HOLD stable 2.0 s (up=1.000 dev=0.189 z=0.417) -> FACTORY_STAND
+[F160_METRICS] {'peak': 0.5637408735522798, 'speed': 3.401029516604568, 'wheel_speed': 3.179406171031668, 'over': 0.0, 'clip': 0, 'steps': 13888, 'fault': '', 'unload': False}
+[model] -> FACTORY_STAND (S8 HOLD stable)  [hold DEFAULT_POS kp200/kd4]
+FALL roll= 90 -> passive 1.5s: up=0.09 z=0.185 | S8: phases=BRAKE>GATHER>BRACE_F0>BRACE_F1>BRACE_F2>CENTER_F>CAPTURE>FOLD>RISE>CONFIRM>SOFTEN>HOLD min_up=-0.99 end=FACTORY_STAND end_up=1.000 z=0.417
+[0;93m2026-12-24 20:52:28.750915842 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:28.750950032 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:28.750953279 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:28.750954629 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:28.786711409 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:28.786759073 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:28.786762578 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:28.786763922 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx1.20（平地不限速；上梯 z 慢速×0.5 或 --fwd-max 0.8）]
+[model] -> PASSIVE (key 0)  [zero-torque damping; R/lane=reset, 8=stand]
+[model] -> S8 fast 统一起身 GETUP (key u)  [S8_live_audit/fast candidate: fast.hpp SHA 6bb0684d… + s8_fast_drive.py (drive.py local-protection port: cap 30/30/40/4 Nm, slew 1.5/0.35, speed/power/oscillation/limit latches) + 卸载窗口200ms + 静载补偿; f160_roll 背面/侧面预处理; 50Hz 外环 + 800Hz 内环; F160 plant 不变; 重试2次; 41s STOP; SIM_ONLY 未放行真机]
+[getup] S8 fast HOLD stable 2.0 s (up=1.000 dev=0.189 z=0.417) -> FACTORY_STAND
+[F160_METRICS] {'peak': 0.5520141473815957, 'speed': 3.609198373612746, 'wheel_speed': 3.1771964934650114, 'over': 0.0012053431442944351, 'clip': 0, 'steps': 13824, 'fault': '', 'unload': False}
+[model] -> FACTORY_STAND (S8 HOLD stable)  [hold DEFAULT_POS kp200/kd4]
+FALL roll=120 -> passive 1.5s: up=-0.93 z=0.106 | S8: phases=BRAKE>GATHER>BRACE_F0>BRACE_F1>BRACE_F2>CENTER_F>CAPTURE>FOLD>RISE>CONFIRM>SOFTEN>HOLD min_up=-0.99 end=FACTORY_STAND end_up=1.000 z=0.417
+[0;93m2026-12-24 20:52:30.096283555 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:30.096315992 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:30.096319276 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:30.096320835 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:30.131943156 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:30.131988949 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:30.131992704 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:30.131994137 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx1.20（平地不限速；上梯 z 慢速×0.5 或 --fwd-max 0.8）]
+[model] -> PASSIVE (key 0)  [zero-torque damping; R/lane=reset, 8=stand]
+[model] -> S8 fast 统一起身 GETUP (key u)  [S8_live_audit/fast candidate: fast.hpp SHA 6bb0684d… + s8_fast_drive.py (drive.py local-protection port: cap 30/30/40/4 Nm, slew 1.5/0.35, speed/power/oscillation/limit latches) + 卸载窗口200ms + 静载补偿; f160_roll 背面/侧面预处理; 50Hz 外环 + 800Hz 内环; F160 plant 不变; 重试2次; 41s STOP; SIM_ONLY 未放行真机]
+[getup] S8 fast HOLD stable 2.0 s (up=1.000 dev=0.189 z=0.417) -> FACTORY_STAND
+[F160_METRICS] {'peak': 0.5511264004200324, 'speed': 3.633872372600257, 'wheel_speed': 3.177808948430814, 'over': 0.003818859598927693, 'clip': 0, 'steps': 13712, 'fault': '', 'unload': False}
+[model] -> FACTORY_STAND (S8 HOLD stable)  [hold DEFAULT_POS kp200/kd4]
+FALL roll=150 -> passive 1.5s: up=-0.95 z=0.104 | S8: phases=BRAKE>GATHER>BRACE_F0>BRACE_F1>BRACE_F2>CENTER_F>CAPTURE>FOLD>RISE>CONFIRM>SOFTEN>HOLD min_up=-0.99 end=FACTORY_STAND end_up=1.000 z=0.417
+[0;93m2026-12-24 20:52:31.453041128 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:31.453073696 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:31.453077109 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:31.453078612 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:31.489250178 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:31.489291308 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:31.489295129 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 20:52:31.489296442 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx1.20（平地不限速；上梯 z 慢速×0.5 或 --fwd-max 0.8）]
+[model] -> PASSIVE (key 0)  [zero-torque damping; R/lane=reset, 8=stand]
+[model] -> S8 fast 统一起身 GETUP (key u)  [S8_live_audit/fast candidate: fast.hpp SHA 6bb0684d… + s8_fast_drive.py (drive.py local-protection port: cap 30/30/40/4 Nm, slew 1.5/0.35, speed/power/oscillation/limit latches) + 卸载窗口200ms + 静载补偿; f160_roll 背面/侧面预处理; 50Hz 外环 + 800Hz 内环; F160 plant 不变; 重试2次; 41s STOP; SIM_ONLY 未放行真机]
+[getup] S8 fast HOLD stable 2.0 s (up=1.000 dev=0.189 z=0.417) -> FACTORY_STAND
+[F160_METRICS] {'peak': 0.5526612065716594, 'speed': 3.401422223572936, 'wheel_speed': 3.177705762849797, 'over': 0.0011715160521409418, 'clip': 0, 'steps': 13584, 'fault': '', 'unload': False}
+[model] -> FACTORY_STAND (S8 HOLD stable)  [hold DEFAULT_POS kp200/kd4]
+FALL roll=180 -> passive 1.5s: up=-0.99 z=0.103 | S8: phases=BRAKE>GATHER>BRACE_F0>BRACE_F1>BRACE_F2>CENTER_F>CAPTURE>FOLD>RISE>CONFIRM>SOFTEN>HOLD min_up=-0.99 end=FACTORY_STAND end_up=1.000 z=0.417

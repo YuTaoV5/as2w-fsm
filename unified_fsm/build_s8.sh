@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the S8 unified-getup C core (getup.hpp, SHA256 2c1b443e479a7722db7ed8ffec05085e5bdbef1a685c3dfa4684e6f476c4eae1)
+# Build the S8 unified-getup C core (getup.hpp = S8_live_audit/fast fast.hpp, SHA256 6bb0684d2d578b176c520adab541571b29095e42dc1be66c102ccbcb9a84c247 (base getup_s8_2c1b443e.hpp kept))
 # into libs8.so for Python ctypes use. Run from the directory containing getup.hpp/s8_capi.cpp.
 set -euo pipefail
 cd "$(dirname "$0")"

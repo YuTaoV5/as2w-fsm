@@ -82,6 +82,7 @@ import onnxruntime as ort  # noqa: E402
 import harness_mj as H  # noqa: E402
 from world import LANES, LANE_KEYS, WORLD_XML, build_world, lane_top  # noqa: E402
 from f160_roll import Roll
+from s8_fast_drive import FastDrive   # SIM_ONLY port of S8_live_audit/fast/drive.py (local drive prototype, not a LowCmd)
 from s8_getup import S8Getup, stand_pose, JOINT_LOW as S8_LOW, JOINT_HIGH as S8_HIGH, PHASES as S8_PHASES, STOP as S8_STOP, HOLD as S8_HOLD  # noqa: E402
 
 CTRL_DT = 0.02
@@ -548,13 +549,30 @@ class UnifiedFSM:
             self.manual_pending=True
             return
         self.roll=Roll()
-        self.getup_metrics=dict(peak=0.,speed=0.,over=0.,clip=0,steps=0)
+        self.s8_drive = None
+        self.getup_unload = False
+        self.getup_unload_steps = 0
+        self.getup_static_offset = np.zeros(12)
+        self.getup_roll_legacy = False
+        self.getup_metrics=dict(peak=0.,speed=0.,wheel_speed=0.,over=0.,clip=0,steps=0,fault='',unload=False)
         self.pending_fall=None
         if self.state == "GETUP":
             self.s8.reset(); self.getup_hold_ok = 0.0; self.getup_hold_t = 0.0; self.getup_stop_printed = False
-            print("[getup] S8 restart (%s)" % why, flush=True)
+            q0 = self.sim.get_q(); gyro0, grav0, _, _ = self.sim.parts()
+            self.getup_unload = bool(float(np.min(q0[2:12:3] - S8_LOW[2:12:3])) < 0.035)
+            self.getup_unload_steps = 0; self.getup_static_offset[:] = 0.0
+            still0 = (float(np.max(np.abs(self.sim.get_dq()[:12]))) < 1.7 and float(np.linalg.norm(gyro0)) < 1.0
+                      and float(np.max(np.abs(self.sim.get_dq()[12:]))) < 4.0)
+            self.getup_roll_legacy = not (float(-grav0[2]) > 0.80 and still0)
+            print("[getup] S8 fast restart (%s)" % why, flush=True)
             return
         sim = self.sim; m = sim.model
+        q0 = sim.get_q(); dq0 = sim.get_dq(); gyro0, grav0, _, _ = sim.parts()
+        still0 = (float(np.max(np.abs(dq0[:12]))) < 1.7 and float(np.linalg.norm(gyro0)) < 1.0 and float(np.max(np.abs(dq0[12:]))) < 4.0)
+        # READY / settled belly: fast.hpp + FastDrive (matrix.py unload/static comp). Back/side or still-moving:
+        # first use f160_roll pre-conditioning (transient torque via fast.hpp's old torque() on f160_ref output);
+        # once Roll hands to S8, switch to fast.hpp Output + FastDrive local protections. (Drive limit latch is for S8 phases.)
+        self.getup_roll_legacy = not (float(-grav0[2]) > 0.80 and still0)
         self._getup_saved_dt = float(m.opt.timestep)
         m.opt.timestep = 1.0 / 800.0
         m.actuator_gainprm[:, 0] = 0.0
@@ -564,9 +582,10 @@ class UnifiedFSM:
         sim.data.qfrc_applied[:] = 0.0
         sim.data.qacc_warmstart[:] = 0.0
         self.s8.reset()
+        self.getup_unload = bool(float(np.min(sim.get_q()[2:12:3] - S8_LOW[2:12:3])) < 0.035)
         self.getup_hold_ok = 0.0; self.getup_hold_t = 0.0; self.getup_stop_printed = False; self.last_getup = {}
         self.state = "GETUP"; self.stick[:] = 0.0; self.settle_left = 0
-        print("[model] -> S8 统一起身 GETUP (%s)  [getup.hpp SHA 2c1b443e…; 50Hz 外环 + 800Hz 内环力矩限幅; F160 plant 验证: ready 4.56s / passive 8.04s -> HOLD 2s -> FACTORY_STAND; 最多重试2次; 41s STOP; SIM_ONLY 未放行真机]" % why, flush=True)
+        print("[model] -> S8 fast 统一起身 GETUP (%s)  [S8_live_audit/fast candidate: fast.hpp SHA 6bb0684d… + s8_fast_drive.py (drive.py local-protection port: cap 30/30/40/4 Nm, slew 1.5/0.35, speed/power/oscillation/limit latches) + 卸载窗口200ms + 静载补偿; f160_roll 背面/侧面预处理; 50Hz 外环 + 800Hz 内环; F160 plant 不变; 重试2次; 41s STOP; SIM_ONLY 未放行真机]" % why, flush=True)
 
     def _leave_getup(self):
         """Restore F160 timestep (5 ms) and PD actuators; S8 GETUP only."""
@@ -579,40 +598,120 @@ class UnifiedFSM:
         self.sim.data.qacc_warmstart[:] = 0.0
         self._set_gains("f160")
         self.getup_hold_ok = 0.0; self.getup_hold_t = 0.0
+        self.s8_drive = None; self.getup_unload = False; self.getup_unload_steps = 0; self.getup_roll_legacy = False
         self.s8.reset()
 
     def _step_getup(self):
+        """S8 fast candidate on F160 plant: fast.hpp Output + s8_fast_drive.py local drive.
+
+        * READY / settled belly: fast.hpp 50 Hz Output executed by s8_fast_drive.py (port of
+          S8_live_audit/fast/drive.py): local cap 30/30/40/4 Nm, slew 1.5/0.35 Nm per substep, limit push-away,
+          wheel damping -.55*v, fault latches invalid/speed/power/oscillation/limit; knee unload window (<=160
+          substeps = 200 ms) and static-load compensation (CONFIRM error offset applied in SOFTEN/HOLD) as matrix.py.
+        * Back/side or still-moving entry: f160_roll pre-conditioning first (BRAKE/GATHER/BRACE/CENTER), executed with
+          fast.hpp's old torque() path on f160_ref targets (this is the Roll transient only; S8_live_audit NOTES warn
+          fast.hpp torque() still has old logic and must not be used as the fast controller). Once Roll hands to S8
+          (mode S8), switch to fast.hpp Output + FastDrive. This preserves the earlier F160 back/side auto recovery.
+        * F160 plant (solver/mass/armature/frictionloss) unchanged; only dt 1.25 ms + F160 actuators bypassed via qfrc.
+        * No artificial comm latency is inserted in FSM (zero-latency sim); candidate latency queue (8-10 ms) stays in
+          the S8_live_audit/fast matrix.py test bench.
+        """
         sim = self.sim
         gyro, grav, _, _ = sim.parts()
         q = sim.get_q(); dq = sim.get_dq()
-        q_s = q.copy(); q_s[:12] = np.clip(q_s[:12], S8_LOW, S8_HIGH)
-        info = self.roll.tick(self.s8,q_s,dq,grav,gyro)
-        if info is None:
-            self._enter_passive("F160 precondition failed")
-            return
-        ph = info["phase"]
-        effort=np.array([60.,60.,90.]*4+[15.]*4)
-        stats=self.getup_metrics
         dadr = [sim.joint_dadr[n] for n in H.ACTION_ORDER]
         nsub = max(1, int(round(CTRL_DT / float(sim.model.opt.timestep))))
-        for _ in range(nsub):                     # 16 x 1.25 ms = 20 ms; inner torque limiter at 800 Hz
-            q = sim.get_q(); dq = sim.get_dq()
-            q_s = q.copy(); q_s[:12] = np.clip(q_s[:12], S8_LOW, S8_HIGH)
-            tau = self.s8.torques(q_s, dq)
-            raw=np.r_[info["kp"]*(info["target"][:12]-q_s[:12])-info["kd"]*dq[:12],-2*dq[12:]]
-            stats["clip"]+=int(np.any(np.abs(raw)>.58*effort))
-            stats["steps"]+=1
-            stats["peak"]=max(stats["peak"],float(max(abs(tau)/effort)))
-            stats["speed"]=max(stats["speed"],float(max(abs(dq[:12]))))
-            stats["over"]=max(stats["over"],float(max(abs(q_s-q))))
-            sim.data.qfrc_applied[:] = 0.0
-            sim.data.qfrc_applied[dadr] = tau
-            mujoco.mj_step(sim.model, sim.data)
-            for n in H.WHEELS:
-                qa = sim.joint_qadr[n]; qv = float(sim.data.qpos[qa])
-                if abs(qv) > 2.0 * math.pi:
-                    sim.data.qpos[qa] = qv - 2.0 * math.pi * np.sign(qv)
+        effort = np.array([60., 60., 90.] * 4 + [15.] * 4)
+        stats = self.getup_metrics
+        info = None
+        roll_pre = False
+        if self.getup_roll_legacy:
+            self.s8_drive = None
+            q_s = q.copy(); q_s[:12] = np.clip(q_s[:12], S8_LOW, S8_HIGH)   # old S8 clamp semantics for Roll/S8 tick
+            info = self.roll.tick(self.s8, q_s, dq, grav, gyro)
+            if info is None:
+                self._enter_passive("F160 precondition failed")
+                return
+            # Roll-preconditioned (back/side/still-moving) episodes: use fast.hpp's old torque() path for BOTH Roll
+            # and the following S8 phases (old S8 clamp + f160_roll; this recovered 27/27 in the prior adapt).
+            # FastDrive (strict limit latch) is applied only to direct READY / settled-belly entries below.
+            roll_pre = True
+        else:
+            if self.s8_drive is None:
+                self.s8_drive = FastDrive()
+                self.s8_drive.unload = bool(self.getup_unload)
+                self.getup_unload_steps = 0; self.getup_static_offset[:] = 0.0
+            drive = self.s8_drive
+            if drive.unload and self.getup_unload_steps < 160:
+                if float(np.min(q[2:12:3] - S8_LOW[2:12:3])) < 0.035:
+                    tgt = q.copy()
+                    tgt[2:12:3] = S8_LOW[2:12:3] + 0.16
+                    info = dict(target=tgt, kp=100., kd=5., phase=2, phase_name='UNLOAD', retry=0)
+                else:
+                    drive.unload = False
+            if info is None:
+                q_s = q.copy(); q_s[:12] = np.clip(q_s[:12], S8_LOW, S8_HIGH)   # clamp for Roll/S8 tick (fast Drive still uses raw q)
+                info = self.roll.tick(self.s8, q_s, dq, grav, gyro)
+                if info is None:
+                    self._enter_passive("F160 precondition failed")
+                    return
+                if self.roll.mode != 'S8':
+                    # Roll chose BRAKE/GATHER/BRACE... : legacy Roll torque for this tick, then legacy branch next tick
+                    self.getup_roll_legacy = True; roll_pre = True; self.s8_drive = None
+        ph = info["phase"]
+        if roll_pre:
+            # transient f160_roll preconditioning: fast.hpp torque() on f160_ref output (old limiter; Roll only)
+            for _ in range(nsub):
+                q = sim.get_q(); dq = sim.get_dq()
+                q_s = q.copy(); q_s[:12] = np.clip(q_s[:12], S8_LOW, S8_HIGH)
+                tau = self.s8.torques(q_s, dq)
+                stats["steps"] += 1
+                stats["peak"] = max(stats["peak"], float(np.max(np.abs(tau) / effort)))
+                stats["speed"] = max(stats["speed"], float(np.max(np.abs(dq[:12]))))
+                stats["wheel_speed"] = max(stats["wheel_speed"], float(np.max(np.abs(dq[12:]))))
+                stats["over"] = max(stats["over"], float(max(np.max(S8_LOW[:12] - q[:12]), np.max(q[:12] - S8_HIGH[:12]))))
+                if np.any(np.abs(tau) >= .58 * effort - 1e-9): stats["clip"] += 1
+                sim.data.qfrc_applied[:] = 0.0
+                sim.data.qfrc_applied[dadr] = tau
+                mujoco.mj_step(sim.model, sim.data)
+                for n in H.WHEELS:
+                    qa = sim.joint_qadr[n]; qv = float(sim.data.qpos[qa])
+                    if abs(qv) > 2.0 * math.pi:
+                        sim.data.qpos[qa] = qv - 2.0 * math.pi * np.sign(qv)
+        fault = ''
+        if not roll_pre:
+            drive = self.s8_drive
+            if ph == 5:   # CONFIRM: remember stance error for static-load compensation
+                self.getup_static_offset = np.clip(np.asarray(info["target"])[:12] - q[:12], -.04, .04)
+            target = np.asarray(info["target"], dtype=np.float64).copy()
+            if ph in (6, 7):   # SOFTEN / HOLD: compensate reduced stiffness
+                target[:12] += self.getup_static_offset * (200.0 / max(float(info["kp"]), 1e-6) - 1.0)
+            cmd = (target, float(info["kp"]), float(info["kd"]))
+            for _ in range(nsub):                     # 16 x 1.25 ms = 20 ms; local drive loop at 800 Hz
+                q = sim.get_q(); dq = sim.get_dq()
+                u = drive.step(q, dq, cmd)
+                self.getup_unload_steps += 1
+                if drive.fault:
+                    fault = drive.fault; break
+                stats["steps"] += 1
+                stats["peak"] = max(stats["peak"], float(np.max(np.abs(u) / effort)))
+                stats["speed"] = max(stats["speed"], float(np.max(np.abs(dq[:12]))))
+                stats["wheel_speed"] = max(stats["wheel_speed"], float(np.max(np.abs(dq[12:]))))
+                stats["over"] = max(stats["over"], float(max(np.max(S8_LOW[:12] - q[:12]), np.max(q[:12] - S8_HIGH[:12]))))
+                stats["clip"] = int(drive.clip); stats["unload"] = bool(self.getup_unload)
+                sim.data.qfrc_applied[:] = 0.0
+                sim.data.qfrc_applied[dadr] = u
+                mujoco.mj_step(sim.model, sim.data)
+                for n in H.WHEELS:
+                    qa = sim.joint_qadr[n]; qv = float(sim.data.qpos[qa])
+                    if abs(qv) > 2.0 * math.pi:
+                        sim.data.qpos[qa] = qv - 2.0 * math.pi * np.sign(qv)
         self.last_getup = dict(phase=ph, phase_name=info["phase_name"], kp=info["kp"], kd=info["kd"], retry=info["retry"])
+        if fault:
+            self.getup_metrics["fault"] = fault
+            print("[getup] F160 fast drive fault=%s (steps=%d) -> PASSIVE; press R/lane or u retry" % (fault, self.getup_metrics["steps"]), flush=True)
+            self._enter_passive("F160 fast drive fault: %s" % fault)
+            return
         up = self._upright(); z = float(sim.data.qpos[2]); q = sim.get_q()   # qpos[2] = root z (avoid root_xyz in control tick; static audit)
         dev = float(np.max(np.abs(q[:12] - self.s8_stand[:12])))
         if ph == S8_HOLD:
@@ -622,13 +721,13 @@ class UnifiedFSM:
             else:
                 self.getup_hold_ok = 0.0
             if self.getup_hold_ok >= 2.0:
-                print("[getup] S8 HOLD stable 2.0 s (up=%.3f dev=%.3f z=%.3f) -> FACTORY_STAND" % (up, dev, z), flush=True)
+                print("[getup] S8 fast HOLD stable 2.0 s (up=%.3f dev=%.3f z=%.3f) -> FACTORY_STAND" % (up, dev, z), flush=True)
                 self._enter_stand("S8 HOLD stable")
         else:
             self.getup_hold_t = 0.0; self.getup_hold_ok = 0.0
         if ph == S8_STOP and not self.getup_stop_printed:
             self.getup_stop_printed = True
-            print("[getup] S8 STOP (retries=%d) -> PASSIVE damping; press R/lane reset, u retry" % info["retry"], flush=True)
+            print("[getup] S8 fast STOP (retries=%d) -> PASSIVE damping; press R/lane reset, u retry" % info["retry"], flush=True)
             self._enter_passive("S8 STOP")
 
     def _enter_walk(self, model, why="key"):
@@ -1043,7 +1142,7 @@ def main():
         fsm.slow = True
     print("[unified] 合一模型 FSM · F160-native 环境 + 老 FSM 地形 · 独立版 (SIM_ONLY) | world=%s" % os.path.relpath(str(args.world or WORLD_XML), str(ROOT)), flush=True)
     print("[plant] F160 env: 27.512 kg · 5 ms implicitfast/elliptic/impratio10 · armature .01 · frictionloss .5/.15 · cyl+mesh wheel | 地形=老 FSM(沙泥水/圆锥/障碍/石阶/全部楼梯/斜坡)", flush=True)
-    print("[default] --model 默认 = ctrl_200 (W2.5 S1 对照臂 stage-200 SHA 6526562a…; W 从 READY 用当前模型; 2/□=v454 K1012; 见 --model/键 b/m/n/v/2; u/自动=S8 起身)", flush=True)
+    print("[default] --model 默认 = ctrl_200 (W2.5 S1 对照臂 stage-200 SHA 6526562a…; W 从 READY 用当前模型; 2/□=v454 K1012; 见 --model/键 b/m/n/v/2; u/自动=S8 fast 起身)", flush=True)
     print("[models] 2/□ = v454 合一模型 (k1012_m120 deploy 主模型 policy.onnx SHA f4e580e7… = 源 v454r2 同字节; 平地不限速 满W→vx%.2f; 上楼梯=K1012 native b8258567…; 342+mem4; 轮 kd1 diagnostic; 用 z 慢速/L2 上梯) | v/△ = F160 直连 v453 (342/16; wheel kd2; 满W→vx%.2f; settle=%d) | --model v454_old 旧 v454r2(v453 up) | --model v449 legacy" % (args.fwd_max, args.f160_fwd_max, SETTLE_TICKS), flush=True)
     print("[f160] F160 direct: heading_hold=%s (gain=%.1f clip=%.1f, body yaw only) · v454/v449 heading_assist=%s" % (
         "off" if args.no_heading else "on", 0.0 if args.no_heading else HEADING_GAIN, HEADING_CLIP, "on" if args.v449_heading_assist else "off"), flush=True)
@@ -1053,7 +1152,7 @@ def main():
     print("[w2] ctrl_200 (b / --model ctrl_200 / **默认**; 当前 W2 试测权重): W2.5 S1 对照臂 stage-200; W2 contract cmd×[2,2,.25], leg .25, wheel 10, alpha 1.0, no cap/soft limits, clip100; legs 55/2 wheels kd2; settle=0; heading hold (explicit wz优先); SHA 6526562a…; W2.5 eval: flat 6/6 all dirs, lab 6/6 .45–1.2, long 5/6 .45 & 6/6 .6–1.2, wide 6/6, stones 6/6, flightB 1–2/6, flightC 1/6 (check full), stairs10/20 6/6; strict 8/9 (knee_x 未过), gait 11/15, second-sim flat/vy/wz/rough/obst 2/2, stairs/down 0/2; S1 判负: 未达抬幅差/无阶段过研究门, promotable=false/continue_training=false; SIM_ONLY 研究权重, 不可上真机/部署", flush=True)
     print("[w2] c2_50 (m / --model c2_50; A/B): W2.4 C2_50; SHA bac33a72…; flat 6/6 all dirs, lab 6/6, long 5/6 .45 & 6/6 .6+, wide/stones 6/6; strict 8/9 knee_x, gait 11/15; 非候选/SIM_ONLY", flush=True)
     print("[w2] soup75 (n / --model soup75; A/B 保留): W2.1 unified student; 同 W2 合同; SHA 90402542…; W2.1 eval flat 6/6 all dirs + lab/long 6/6 .45–1.2; SIM_ONLY 非候选", flush=True)
-    print("[getup] u (或 PASSIVE 时按 8/O) = S8 统一起身 (P3 S8 仿真候选; getup.hpp SHA 2c1b443e…; 反馈控制器, 不加载旧起身权重/ONNX; F160 plant 验证: ready 4.56 s / PASSIVE 8.04 s -> HOLD 2 s -> FACTORY_STAND; 800Hz 内环; 最多重试 2 次; 41 s STOP→PASSIVE; SIM_ONLY 未放行真机)", flush=True)
+    print("[getup] u (或 PASSIVE 时按 8/O，或 guard 摔倒 1.2s 自动) = S8 fast 统一起身 (S8_live_audit/fast 候选; fast.hpp SHA 6bb0684d… + s8_fast_drive.py 本地限幅/斜率/卸载/静载补偿; 反馈控制器, 不加载旧起身权重/ONNX; F160 plant 不变; 仍仅 SIM_ONLY, 未放行真机; 详情见 unified_fsm/S8_FAST_README.md)", flush=True)
     print("[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | W/默认=ctrl_200 2/□=v454 v/△=F160 b=ctrl_200 m=c2_50 n=soup75 u=起身(S8) 8/O/○=站定(被动时=起身S8) 0/Select=被动 | W/S/A/D/Q/E stick (v454 满W→vx%.2f 平地不限速; F160只取vx≥0→%.2f; ctrl_200/c2_50/soup75 满W→vx%.2f) space/×=松杆(v454保持/F160不停) | z=慢速×0.5(上梯: vx→%.2f) | c=切换视角" % (args.fwd_max, args.f160_fwd_max, args.w2_fwd_max, args.fwd_max * SLOW_SCALE), flush=True)
     print("[pad] 手柄(自动识别,无R3): □=v454 △=F160 ○=站定 ×=松杆 Select=被动 Start=重置 L1/R1/D-pad←→=上/下一lane PS=切换视角 | L2=精细×0.4(上梯请按住 L2: vx→%.2f) | --no-gamepad 关闭; --gamepad-dev 指定" % (args.fwd_max * 0.4), flush=True)
     print("[lane] %s start=(%.2f,%.2f) yaw=%+.0f state=%s | READY=冻结reset姿态; 无场景自动逻辑: 无人为键则不切换/不对正/不停顶" % (

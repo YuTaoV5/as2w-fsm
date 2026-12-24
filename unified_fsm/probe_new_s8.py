@@ -1,5 +1,5 @@
 ﻿import sys, math, numpy as np
-sys.path.insert(0, '/home/robot/f160_s8_adapt'); sys.path.insert(0, '/home/robot/f160_s8_adapt/env')
+import os as _os; _ROOT=_os.path.dirname(_os.path.abspath(__file__)); sys.path.insert(0,_ROOT); sys.path.insert(0,_os.path.join(_ROOT,'env'))
 import unified_fsm as U
 
 def run(f, max_s=25.0):

@@ -1,0 +1,10 @@
+[model] -> PASSIVE (key 0)  [zero-torque damping; R/lane=reset, 8=stand]
+[model] -> PASSIVE (key 0)  [zero-torque damping; R/lane=reset, 8=stand]
+[model] -> PASSIVE (key 0)  [zero-torque damping; R/lane=reset, 8=stand]
+[model] -> PASSIVE (key 0)  [zero-torque damping; R/lane=reset, 8=stand]
+push450,0.4,10.0,fast,STOP,24.36,4.217,5.419,36.759,2.98,0,45.0,0.4,-1,0-1-4-5-6-5-9-1-2-3-1-2-3-8
+push550,0.4,10.0,fast,STOP,25.16,5.245,5.017,40.0,2.76,0,55.0,0.4,-1,0-1-4-5-6-5-9-1-2-3-1-2-3-8
+push450,0.75,10.0,fast,STOP,24.46,5.125,4.912,37.723,2.701,0,45.0,0.75,-1,0-1-4-5-6-5-9-1-2-3-1-2-3-8
+push550,0.75,10.0,fast,speed,3.797,6.035,4.574,40.0,2.516,0,55.0,0.75,-1,0-1-4-5-6-5-9
+push450,1.05,10.0,fast,HOLD2s,7.299,2.929,6.73,40.0,3.702,0,45.0,1.05,5.3,0-1-4-5-6-7
+push550,1.05,10.0,fast,STOP,15.5,4.414,7.146,40.0,3.93,0,55.0,1.05,-1,0-1-4-9-1-2-3-8
