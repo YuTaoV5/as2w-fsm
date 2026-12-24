@@ -796,6 +796,81 @@ def test_s8_getup():
     report("CLI smoke S8: --script GETUP (from READY) and PASSIVE -> GETUP -> FACTORY_STAND on new FSM", ok_cli, " | ".join(det))
 
 
+def test_s8_auto_fall(fsm):
+    """F160 roll/back pre-conditioning + auto getup after guard fall (adapted S8; SIM_ONLY)."""
+    def roll_fall(f, roll, pitch):
+        f.request("v454")
+        a, b = np.deg2rad(roll) / 2, np.deg2rad(pitch) / 2
+        c, s = np.cos(a), np.sin(a); u, v = np.cos(b), np.sin(b)
+        d = f.sim.data
+        d.qpos[2] = 0.4
+        d.qpos[3:7] = [c * u, s * u, c * v, -s * v]
+        d.qvel[:] = 0
+        mujoco.mj_forward(f.sim.model, d)
+        f.step((0, 0, 0))
+        assert f.state == "PASSIVE" and f.pending_fall is not None
+
+    def wait_auto(f, max_s=45.0):
+        entry = 1 if f.state == "GETUP" else 0; first = None; hold = 0; before = f.state; phases = []; last = None
+        for k in range(int(max_s / 0.02)):
+            tel = f.step((0, 0, 0))
+            if before != "GETUP" and f.state == "GETUP":
+                entry += 1; first = k if first is None else first
+            before = f.state
+            ph = tel.get("getup_phase", "")
+            if f.state == "GETUP" and ph and ph != last:
+                phases.append(ph); last = ph
+            hold = hold + 1 if f.state == "FACTORY_STAND" else 0
+            if hold >= 50:
+                break
+        return entry, first, hold, phases, tel
+
+    # A) synthetic roll+pitch fall -> guard -> auto (no manual key)
+    a = U.UnifiedFSM(lane="flat", model="v454")
+    roll_fall(a, 150, 25)
+    entry, first, hold, phases, ta = wait_auto(a, 50.0)
+    ma = a.getup_metrics
+    ok_a = (entry == 1 and first is not None and first >= 55 and hold >= 50 and ta["upright"] > 0.96 and ta["z"] > 0.40   # guard + >=60 PASSIVE frames -> measured first entry at loop k=58 (+ guard step = 1.2 s)
+            and abs(a.sim.model.opt.timestep - 0.005) < 1e-9 and float(np.max(np.abs(a.sim.data.qfrc_applied))) < 1e-9
+            and ma.get("steps", 0) > 0 and ma.get("peak", 9) < 0.60)
+    report("S8 auto fall recovery (F160): roll 150 deg + pitch 25 deg -> guard -> PASSIVE 60-frame settle -> auto BRAKE/GATHER/BRACE/CENTER -> S8 FOLD/RISE/HOLD -> FACTORY_STAND; 0 key",
+           ok_a, "entry=%d first_getup_frame=%s FS_hold=%d up=%.3f z=%.3f phases=%s metrics=%s" % (
+               entry, first, hold, ta["upright"], ta["z"], ">".join(phases)[:150], ma))
+
+    # B) natural falls: ctrl_200 flat hard right turn; v454 lab full W into stairs
+    det = []; ok_b = True
+    for model, lane, stick, T in (("ctrl_200", "flat", (1.2, 0, 0.8), 4.0), ("v454", "lab", (1.2, 0, 0), 6.0)):
+        f = U.UnifiedFSM(lane=lane, model=model); f.request(model)
+        fell = False
+        for _ in range(int(T / 0.02)):
+            tel = f.step(stick)
+            if f.state in ("PASSIVE", "GETUP"):
+                fell = True; break
+        if not fell:
+            ok_b = False; det.append("%s %s NO_FALL" % (model, lane)); continue
+        tfall = tel["t"]; upf = tel["upright"]; zf = tel["z"]
+        entry, first, hold, phases, te = wait_auto(f, 50.0)
+        good = entry == 1 and hold >= 50 and te["upright"] > 0.96 and te["z"] > 0.40 and abs(f.sim.model.opt.timestep - 0.005) < 1e-9
+        ok_b = ok_b and good
+        det.append("%s %s fell t=%.2f(up %.2f,z %.2f) -> auto entry=%d hold=%d end=%s up=%.2f z=%.2f" % (
+            model, lane, tfall, upf, zf, entry, hold, "FS" if hold >= 50 else te["state"], te["upright"], te["z"]))
+    report("S8 auto fall recovery (F160): natural falls — ctrl_200 flat full W+turn 0.8; v454 lab full W into stairs -> guard auto -> FACTORY_STAND",
+           ok_b, " | ".join(det))
+
+    # C) manual 0 cancels the pending auto; manual u afterwards still recovers through Roll pre-conditioning
+    c = U.UnifiedFSM(lane="flat", model="v454")
+    roll_fall(c, 180, 0)
+    c.handle_key("0")
+    for _ in range(120):
+        tc = c.step((0, 0, 0))
+    stayed = (c.state == "PASSIVE" and c.pending_fall is None)
+    c.handle_key("u")
+    entry, first, hold, phases, td = wait_auto(c, 50.0)
+    ok_c = stayed and entry == 1 and hold >= 50 and td["upright"] > 0.96 and td["z"] > 0.40
+    report("S8 auto fall: manual 0 during guard delay cancels auto (stays PASSIVE 2 s); manual u still recovers roll 180 via Roll pre-conditioning -> FACTORY_STAND",
+           ok_c, "stayed_passive=%s entry=%d hold=%d up=%.3f z=%.3f phases=%s" % (stayed, entry, hold, td["upright"], td["z"], ">".join(phases)[:140]))
+
+
 def test_key_switching(fsm):
     fsm.reset_lane("flat")
     fsm.handle_key("2"); fsm.step(np.zeros(3))
@@ -1103,6 +1178,8 @@ if __name__ == "__main__":
     test_ctrl_200_model()
     print("=== A7. S8 unified getup on new FSM F160 plant (SIM_ONLY) ===")
     test_s8_getup()
+    print("=== A8. S8 auto fall recovery (F160 roll/back pre-conditioning; guard -> PASSIVE -> auto GETUP) ===")
+    test_s8_auto_fall(fsm)
     print("=== E. key switching / keys / tilt guard ===")
     test_key_switching(fsm)
     test_keys_and_reset(fsm)

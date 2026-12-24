@@ -1,0 +1,27 @@
+=== A. F160-native env + legacy terrain audit ===
+plant: 5 ms / implicitfast / elliptic / impratio 10            OK   dt=0.00500 integ=3 cone=1 impr=10.0
+F160 robot mass = 27.512 kg                                    OK   mass=27.512 bodies=17
+armature .01 / frictionloss .5 leg, .15 foot                   OK   
+F160 wheel collision: cylinder + STL mesh (+mesh_col)          OK   types=[5, 7, 7]
+legacy terrain present (bodies: lab/flights/wide/long/cones/gravel/bounds) OK   bodies=['lab_stairs', 'stair_flights', 'wide_stair', 'long_stair', 'cones', 'gravel', 'bounds']
+legacy terrain friction/solref unchanged (ground .62 sand 1.1 mud .42 step 1.0/.007) OK   mu ground=0.62 sand=1.10 mud=0.42 step=1.00 solref=0.0070
+robot base/legs mu .35 solref .02; foot mu 1.0 solref .007     OK   
+terrain stairs in static child bodies (contact_scan override needed) OK   
+=== A2. K1012 m120 assets / diagnostic contract ===
+K1012 m120 SHAs: v454r2 f4e580e7 / native b8258567 / old v454 259d841f OK   v454=f4e580e7 native=b8258567 old=259d841f
+K1012 diagnostic manifest + native export contract (alpha .6, wheel cap .7558, max wheel .65, jam_brake 0, SIM_ONLY) OK   manifest changed flat/down/up={'flat': 0, 'down': 0, 'up': 256} parent=1bda23a2 up=b8258567 | exp alpha=0.6 cap=0.7558 maxwheel=0.65 jam=0.0 servo=True
+=== A3. deploy_k1012_m120_20261222_DRY_RUN_ONLY adoption / contract vs runtime ===
+deploy.yaml k1012_m120 contract vs runtime: legs 55/2 wheels 0/1(kd1 diag), default pos, 342/16/mem4, raw ratios .5/1/.5, leg .25, wheel 10, clip100, env vx[-.8,1.2] vy.4 wz.8, accel (4,3,6)/decel (5,3,6), fall -0.53, no auto derate OK   gain=True default_pos=True io=True wrapper=True limits=True noauto=True runtime=True
+Traceback (most recent call last):
+  File "/home/robot/f160_s8_adapt/tests/test_unified_fsm.py", line 1081, in <module>
+    test_deploy_k1012_contract()
+  File "/home/robot/f160_s8_adapt/tests/test_unified_fsm.py", line 220, in test_deploy_k1012_contract
+    man = json.loads((ed / "MANIFEST.json").read_text(encoding="utf-8"))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1029, in read_text
+    with self.open(mode='r', encoding=encoding, errors=errors) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/robot/f160_s8_adapt/eval/deploy_k1012_m120_20261222/MANIFEST.json'

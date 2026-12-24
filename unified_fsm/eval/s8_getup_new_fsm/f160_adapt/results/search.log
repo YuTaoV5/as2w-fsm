@@ -1,0 +1,19 @@
+[0;93m2026-12-24 18:52:55.969947497 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 18:52:55.969987327 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 18:52:55.969990291 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 18:52:55.969991499 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 18:52:56.010536765 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 18:52:56.010561474 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 18:52:56.010563765 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-24 18:52:56.010564869 [W:onnxruntime:, graph.cc:4885 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[model] -> v454 合一模型 (K1012 m120 diagnostic) FLATWALK (request)  [平地/转向/倒车/横移/零杆保持=v449不变; 上楼梯=K1012 native b8258567…; 342+mem4; wheel kd1 diagnostic; 满W→vx1.20（平地不限速；上梯 z 慢速×0.5 或 --fwd-max 0.8）]
+[model] -> S8 统一起身 GETUP (key u)  [getup.hpp SHA 2c1b443e…; 50Hz 外环 + 800Hz 内环力矩限幅; F160 plant 验证: ready 4.56s / passive 8.04s -> HOLD 2s -> FACTORY_STAND; 最多重试2次; 41s STOP; SIM_ONLY 未放行真机]
+0 [np.float64(0.9999606136575844), np.float64(0.9999976729779706), np.float64(4.585155372512303), np.float64(0.04528508771929825)] [-0.5153918   1.82963579 -1.86888945 -0.05079332  1.72358376 -1.35082714
+  0.69928787  3.28018961 -1.06578456  0.44195127 -0.62851076 -1.96811442
+  0.5723658   3.39       -1.11662558 -0.29221668  3.39       -2.09157697] 31
+1 [np.float64(0.9999606136575844), np.float64(0.9999976729779706), np.float64(4.585155372512303), np.float64(0.04528508771929825)] [-0.5153918   1.82963579 -1.86888945 -0.05079332  1.72358376 -1.35082714
+  0.69928787  3.28018961 -1.06578456  0.44195127 -0.62851076 -1.96811442
+  0.5723658   3.39       -1.11662558 -0.29221668  3.39       -2.09157697] 51
+2 [np.float64(0.9999643749314697), np.float64(0.9999990587056823), np.float64(4.6354792156027695), np.float64(0.04260849909584087)] [-0.67079979  1.89146975 -1.72109153 -0.00391987  2.44202825 -2.01205987
+  0.59244314  3.06512759 -0.94355077 -0.26397554 -0.16961383 -2.29471042
+  0.69739288  3.34735215 -1.14114257 -0.15817888  3.3193728  -1.88888341] 57

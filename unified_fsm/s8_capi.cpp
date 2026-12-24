@@ -20,3 +20,8 @@ double s8_torque(void* p, int j, double q, double dq) {
     return static_cast<S8Wrap*>(p)->out.torque(j, q, dq);
 }
 }
+extern "C" void f160_ref(void* p,const double* ref,double kp,double kd){
+    Output &o=static_cast<S8Wrap*>(p)->out;
+    o=Output{};o.phase=BRACE;o.kp=kp;o.kd=kd;
+    std::copy_n(ref,12,o.target.begin());
+}

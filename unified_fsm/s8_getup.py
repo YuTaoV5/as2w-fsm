@@ -20,7 +20,7 @@ _LIB_PATH = os.path.join(_HERE, "libs8.so")
 _SRC = os.path.join(_HERE, "s8_capi.cpp")
 
 # S8 joint limits (from getup.hpp; first 12 = legs CANON FL FR RL RR x hip, thigh, calf)
-JOINT_LOW = np.array([-0.785, -2.0, -2.7677] * 4)
+JOINT_LOW = np.array([-0.785, -2.0, -2.7677] * 2 + [-0.785, -1.3, -2.7677] * 2)
 JOINT_HIGH = np.array([0.785, 3.492, -0.8133] * 2 + [0.785, 4.19, -0.8133] * 2)
 
 PHASES = ["CAPTURE", "FOLD", "BRACE", "CENTER", "RISE", "CONFIRM", "SOFTEN", "HOLD", "STOP", "ABSORB", "UNTANGLE"]

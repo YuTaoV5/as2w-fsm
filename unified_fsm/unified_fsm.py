@@ -81,6 +81,7 @@ import mujoco  # noqa: E402
 import onnxruntime as ort  # noqa: E402
 import harness_mj as H  # noqa: E402
 from world import LANES, LANE_KEYS, WORLD_XML, build_world, lane_top  # noqa: E402
+from f160_roll import Roll
 from s8_getup import S8Getup, stand_pose, JOINT_LOW as S8_LOW, JOINT_HIGH as S8_HIGH, PHASES as S8_PHASES, STOP as S8_STOP, HOLD as S8_HOLD  # noqa: E402
 
 CTRL_DT = 0.02
@@ -423,8 +424,8 @@ class UnifiedFSM:
         # VALIDATED ON THE NEW FSM's F160 PLANT: F160 options unchanged (implicitfast/elliptic/impratio10,
         # armature .01, frictionloss .5/.15, 27.512 kg); only timestep is switched 5 ms -> 1.25 ms for the 800 Hz
         # inner torque loop, and F160 actuators are temporarily bypassed (qfrc_applied = S8 torque). Restored on leave.
-        self.s8 = S8Getup(hip=0.15)
-        self.s8_stand = stand_pose(0.15)
+        self.s8 = S8Getup(hip=0.10)
+        self.s8_stand = stand_pose(0.10)
         self._getup_saved_dt = None
         self.getup_hold_ok = 0.0
         self.getup_hold_t = 0.0
@@ -492,6 +493,9 @@ class UnifiedFSM:
     # ------------------------------------------------------------ explicit user reset / state transitions
     def reset_lane(self, name, yaw_deg=None, quiet=False):
         """Explicit user reset to a lane start (NOT automatic alignment/detection). READY = frozen reset pose."""
+        self.pending_fall=None
+        self.manual_pending=False
+        self.auto_used=False
         if name not in LANES:
             raise KeyError("unknown lane %r (lanes: %s)" % (name, ",".join(LANES)))
         if self.state == "GETUP":
@@ -539,6 +543,13 @@ class UnifiedFSM:
         F160 solver options/mass/armature/frictionloss stay exactly as F160; only dt=1.25 ms (800 Hz inner loop)
         and the actuators are temporarily bypassed so qfrc_applied = S8.torque(j,q,dq). Restored on leave.
         """
+        if self.state=="PASSIVE" and self.pending_fall is not None and why!="guard settled":
+            # Manual confirmation during the guard delay must not skip braking.
+            self.manual_pending=True
+            return
+        self.roll=Roll()
+        self.getup_metrics=dict(peak=0.,speed=0.,over=0.,clip=0,steps=0)
+        self.pending_fall=None
         if self.state == "GETUP":
             self.s8.reset(); self.getup_hold_ok = 0.0; self.getup_hold_t = 0.0; self.getup_stop_printed = False
             print("[getup] S8 restart (%s)" % why, flush=True)
@@ -559,6 +570,7 @@ class UnifiedFSM:
 
     def _leave_getup(self):
         """Restore F160 timestep (5 ms) and PD actuators; S8 GETUP only."""
+        print("[F160_METRICS]",self.getup_metrics,flush=True)
         if self._getup_saved_dt is not None:
             self.sim.model.opt.timestep = float(self._getup_saved_dt)
             self._getup_saved_dt = None
@@ -574,14 +586,25 @@ class UnifiedFSM:
         gyro, grav, _, _ = sim.parts()
         q = sim.get_q(); dq = sim.get_dq()
         q_s = q.copy(); q_s[:12] = np.clip(q_s[:12], S8_LOW, S8_HIGH)
-        info = self.s8.tick(q_s, dq, grav, gyro)
+        info = self.roll.tick(self.s8,q_s,dq,grav,gyro)
+        if info is None:
+            self._enter_passive("F160 precondition failed")
+            return
         ph = info["phase"]
+        effort=np.array([60.,60.,90.]*4+[15.]*4)
+        stats=self.getup_metrics
         dadr = [sim.joint_dadr[n] for n in H.ACTION_ORDER]
         nsub = max(1, int(round(CTRL_DT / float(sim.model.opt.timestep))))
         for _ in range(nsub):                     # 16 x 1.25 ms = 20 ms; inner torque limiter at 800 Hz
             q = sim.get_q(); dq = sim.get_dq()
             q_s = q.copy(); q_s[:12] = np.clip(q_s[:12], S8_LOW, S8_HIGH)
             tau = self.s8.torques(q_s, dq)
+            raw=np.r_[info["kp"]*(info["target"][:12]-q_s[:12])-info["kd"]*dq[:12],-2*dq[12:]]
+            stats["clip"]+=int(np.any(np.abs(raw)>.58*effort))
+            stats["steps"]+=1
+            stats["peak"]=max(stats["peak"],float(max(abs(tau)/effort)))
+            stats["speed"]=max(stats["speed"],float(max(abs(dq[:12]))))
+            stats["over"]=max(stats["over"],float(max(abs(q_s-q))))
             sim.data.qfrc_applied[:] = 0.0
             sim.data.qfrc_applied[dadr] = tau
             mujoco.mj_step(sim.model, sim.data)
@@ -695,6 +718,8 @@ class UnifiedFSM:
         print("[model] -> FACTORY_STAND (%s)  [hold DEFAULT_POS kp%.0f/kd%.0f]" % (why, self.stand_kp, self.stand_kd), flush=True)
 
     def _enter_passive(self, why="key"):
+        self.pending_fall=None
+        self.manual_pending=False
         if self.state == "PASSIVE":
             return
         if self.state == "GETUP":
@@ -848,6 +873,7 @@ class UnifiedFSM:
         if self.state not in ("PASSIVE", "READY", "GETUP") and up < TILT_PASSIVE:
             self.n_passive_guard += 1
             self._enter_passive("upright<%.2f guard" % TILT_PASSIVE)
+            if not self.auto_used:self.pending_fall=0
         if self.state == "READY":
             if self.stick[0] > 0.02:
                 self._enter_walk(self.model, "stick W")
@@ -894,6 +920,16 @@ class UnifiedFSM:
                 self.f160.step(cmd)
         elif self.state == "PASSIVE":
             self._apply_passive()
+            if self.pending_fall is not None:
+                self.pending_fall+=1
+                if self.pending_fall>200:
+                    self.pending_fall=None
+                    print("[getup] settle timeout; staying PASSIVE")
+                elif self.pending_fall>=60:
+                    dq=self.sim.get_dq()
+                    if max(abs(dq[:12]))<1.7 and max(abs(dq[12:]))<4 and np.linalg.norm(self.sim.parts()[0])<1:
+                        self.auto_used=True
+                        self._enter_getup("guard settled")
         else:
             self._apply_stand()
         return self.telemetry()
