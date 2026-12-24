@@ -13,6 +13,11 @@ The old `as2w_fsm` still uses the original `getup.hpp` (`2c1b443e…`); this int
 - **matrix.py logistics**: initial knee-unload window (≤200 ms; bypass S8 outer tick, target = current q with knees `lo+.16`, kp=100/kd=5; unload enabled when knee margin <0.035 rad), static-load compensation (CONFIRM offset `clip(target-q,±.04)` applied in SOFTEN/HOLD scaled by `200/kp-1`), and a latency queue (validated at **8–10 ms nominal** delay + feedback 2 steps + ±1 step jitter; see handoff).
 - **S8_live_audit results (handoff)**: main **165/165**, unseen **42/42** functional HOLD2s; extra 350N short push 6/6, continuous push 0/6; boundary 450/550N short push 7/12; extended only 1/6; max knee overrun main 0.00987 rad; **验收未通过 (README)**; no real robot. `verify.py` on P3 handoff: main 165, unseen 42, base 4/6, extra 6/12, boundary 7/12, extended 1/6.
 
+## Hip parameter (important)
+
+- Handoff `matrix.py` / `s8_f160_bench.py` validated the candidate with **`Ctrl(hip=0.15)`**. `fast.hpp` `Controller(double hip=.15)` default; fold hip targets are hardcoded ±0.18.
+- New FSM integration keeps the previous F160 adapt value: **`S8Getup(hip=0.10)` / `stand_pose(0.10)`** (see `unified_fsm.py`). All FSM numbers below (READY/PASSIVE/27 roll combos/natural falls) are at hip=0.10; they are not equivalent to the handoff hip=0.15 numbers. Deployment side must confirm the target value and revalidate.
+
 ## What was ported into new `unified_fsm`
 
 `S8_fast_drive.py` + `_step_getup`:
