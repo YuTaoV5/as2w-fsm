@@ -1,0 +1,14 @@
+=== S8 old FSM: GETUP from stand ===
+[getup] S8 统一起身 GETUP  [getup.hpp SHA 2c1b443e…; 50Hz 外环 + 800Hz 内环力矩限幅; 反馈控制, 不加载旧起身权重/ONNX; 收腿→侧撑/翻正→起身→确认→50/2 保持→2s 后 FACTORY_STAND; 最多重试2次; 41s STOP→阻尼; SIM_ONLY 未放行真机]
+[smoke] {"state": "GETUP", "req": "GETUP", "z": 0.432, "upright": 0.9999, "status": "S8 HOLD"}
+[smoke] {"state": "FACTORY_STAND", "req": "FACTORY_STAND", "z": 0.4363, "upright": 0.9999, "status": "official stand kp200/kd4"}
+=== S8 old FSM: PASSIVE fall -> GETUP -> FACTORY_STAND ===
+[getup] S8 统一起身 GETUP  [getup.hpp SHA 2c1b443e…; 50Hz 外环 + 800Hz 内环力矩限幅; 反馈控制, 不加载旧起身权重/ONNX; 收腿→侧撑/翻正→起身→确认→50/2 保持→2s 后 FACTORY_STAND; 最多重试2次; 41s STOP→阻尼; SIM_ONLY 未放行真机]
+[smoke] {"state": "GETUP", "req": "PASSIVE", "z": 0.2402, "upright": 1.0, "status": "S8 FOLD"}
+[getup] S8 HOLD stable 2.0 s (up=1.000 dev=0.178) -> FACTORY_STAND
+[smoke] {"state": "FACTORY_STAND", "req": "GETUP", "z": 0.4479, "upright": 1.0, "status": "official stand kp200/kd4"}
+[smoke] {"state": "FACTORY_STAND", "req": "FACTORY_STAND", "z": 0.4484, "upright": 1.0, "status": "official stand kp200/kd4"}
+=== S8 old FSM: 2nd run repeated GETUP from stand ===
+[getup] S8 统一起身 GETUP  [getup.hpp SHA 2c1b443e…; 50Hz 外环 + 800Hz 内环力矩限幅; 反馈控制, 不加载旧起身权重/ONNX; 收腿→侧撑/翻正→起身→确认→50/2 保持→2s 后 FACTORY_STAND; 最多重试2次; 41s STOP→阻尼; SIM_ONLY 未放行真机]
+[smoke] {"state": "GETUP", "req": "GETUP", "z": 0.432, "upright": 0.9999, "status": "S8 HOLD"}
+[smoke] {"state": "FACTORY_STAND", "req": "FACTORY_STAND", "z": 0.4363, "upright": 0.9999, "status": "official stand kp200/kd4"}

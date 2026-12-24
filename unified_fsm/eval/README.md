@@ -42,3 +42,5 @@
 视角：默认 chase；`c`/`C` 或手柄 `PS` 切换 chase↔free；`--view free` 直接自由视角。
 
 CLI：`./run.sh --headless --lane flat --model v454 --script "FLATWALK:3.0,FACTORY_STAND:1.5" --cmd 1.2,0,0`（v454 flat）；`./run.sh --headless --lane lab --model v454 --script "FLATWALK:4.3,FACTORY_STAND:1.8" --cmd 1.2,0,0`（v454 上 lab → FS）；`./run.sh --headless --lane lab --model f160 --script "F160WALK:4.7,FACTORY_STAND:2.6" --cmd 1.2,0,0`（F160 直连）；`./run.sh --headless --lane stones --model v449 --script "FLATWALK:8.0,FACTORY_STAND:1.5" --cmd 1.2,0,0`（legacy v449 旧石阶）。
+
+| `../eval/s8_getup_old_fsm_smoke.log` | **老 as2w_fsm S8 起身 smoke**：GETUP from stand 4.0 s → S8 HOLD (z .432, up .9999) → FACTORY_STAND (z .4363); PASSIVE fall 2.0 s (S8 FOLD z .2402) → S8 HOLD stable 2.0 s (up 1.0 dev .178) → FACTORY_STAND (z .4479); 重复一致 |

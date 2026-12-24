@@ -57,6 +57,7 @@ import sys
 import threading
 import time
 from pathlib import Path
+from s8_getup import S8Getup, stand_pose as s8_stand_pose, JOINT_LOW as S8_LOW, JOINT_HIGH as S8_HIGH, STOP as S8_ACT_STOP, HOLD as S8_ACT_HOLD
 
 import mujoco
 import numpy as np
@@ -603,6 +604,97 @@ class GetUp(Skill):
 
     def status(self):
         return f"{self.phase} kicks={self.kick_count}"
+
+
+class GetUpS8(Skill):
+    """S8 unified getup (P3 S8 feedback controller; getup.hpp SHA 2c1b443e…). Replaces the old v1.6 righting policy.
+
+    Runs on the old as2w_fsm 800 Hz Euler motor plant (the plant S8 was validated on): 20 ms outer target +
+    1.25 ms inner torque limiter (torque written directly to motor ctrl).  It does NOT load old getup weights/ONNX.
+    Flow: CAPTURE -> (FOLD/BRACE/UNTANGLE) -> RISE -> CONFIRM -> SOFTEN -> HOLD (50/2) -> after 2.0 s stable
+    FACTORY_STAND.  Up to 2 retries; 41 s STOP -> zero-torque damping.  SIM_ONLY, not real-robot cleared.
+    """
+    name = "GETUP"
+    kp = np.array([200.0] * 12 + [0.0] * 4)
+    kd = np.array([4.0] * 12 + [2.0] * 4)
+
+    def __init__(self, sim, cfg):
+        super().__init__(sim, cfg)
+        self.s8 = S8Getup(hip=0.15)
+        self.stand12 = s8_stand_pose(0.15)[:12]
+        self.hold_ok = 0.0
+        self.hold_t = 0.0
+        self.done = False
+        self.stop_printed = False
+        self.phase = 0
+        self.retry = 0
+        self.status_phase = "CAPTURE"
+
+    def enter(self):
+        self.t = 0.0
+        self.last_action[:] = 0.0
+        self.s8.reset()
+        self.hold_ok = 0.0
+        self.hold_t = 0.0
+        self.done = False
+        self.stop_printed = False
+        self.phase = 0
+        self.retry = 0
+        self.status_phase = "CAPTURE"
+        print("[getup] S8 统一起身 GETUP  [getup.hpp SHA 2c1b443e…; 50Hz 外环 + 800Hz 内环力矩限幅; 反馈控制, 不加载旧起身权重/ONNX; "
+              "收腿→侧撑/翻正→起身→确认→50/2 保持→2s 后 FACTORY_STAND; 最多重试2次; 41s STOP→阻尼; SIM_ONLY 未放行真机]", flush=True)
+
+    def leave(self):
+        # let the following skill's out be applied by the main loop on this same tick
+        try:
+            self.sim.self_stepped = False
+        except Exception:
+            pass
+
+    def step(self, cmd):
+        self.t += CTRL_DT
+        sim = self.sim
+        q = sim.q16(); dq = sim.dq16(); g = sim.gravity_b(); w = sim.angvel_b()
+        q_s = q.copy(); q_s[:12] = np.clip(q_s[:12], S8_LOW, S8_HIGH)
+        info = self.s8.tick(q_s, dq, g, w)
+        self.phase = info["phase"]; self.retry = info["retry"]; self.status_phase = info["phase_name"]
+        dt = float(sim.model.opt.timestep)
+        nsub = max(1, int(round(CTRL_DT / dt)))
+        for _ in range(nsub):
+            q = sim.q16(); dq = sim.dq16()
+            q_s = q.copy(); q_s[:12] = np.clip(q_s[:12], S8_LOW, S8_HIGH)
+            tau = self.s8.torques(q_s, dq)
+            sim.data.ctrl[sim.act] = tau
+            mujoco.mj_step(sim.model, sim.data)
+            qw = sim.data.qpos[sim.qadr[12:]]
+            over = np.abs(qw) > 2.0 * np.pi
+            if over.any():
+                sim.data.qpos[sim.qadr[12:]] = np.where(over, qw - 2.0 * np.pi * np.sign(qw), qw)
+        sim.self_stepped = True
+        up = float(sim.upright())
+        dev = float(np.max(np.abs(sim.q16()[:12] - self.stand12)))
+        if self.phase == S8_ACT_HOLD:
+            self.hold_t += CTRL_DT
+            if up > 0.96 and dev < 0.30:
+                self.hold_ok += CTRL_DT
+            else:
+                self.hold_ok = 0.0
+            if self.hold_ok >= 2.0:
+                self.done = True
+                print("[getup] S8 HOLD stable 2.0 s (up=%.3f dev=%.3f) -> FACTORY_STAND" % (up, dev), flush=True)
+        else:
+            self.hold_t = 0.0
+            self.hold_ok = 0.0
+        if self.phase == S8_ACT_STOP and not self.stop_printed:
+            self.stop_printed = True
+            print("[getup] S8 STOP (retries=%d) -> zero-torque damping; press R/8/2" % info["retry"], flush=True)
+        return sim.q16()      # ignored by main loop (sim.self_stepped=True)
+
+    def auto_next(self):
+        return "FACTORY_STAND" if self.done else None
+
+    def status(self):
+        return "S8 %s%s" % (self.status_phase, (" done" if self.done else ""))
 
 
 class FlatWalk(Skill):
@@ -1964,6 +2056,8 @@ class FSM:
         # shaper to 0 and makes the motion stutter)
         if name == self.name:
             return
+        if self.name == "GETUP" and hasattr(self.skills.get("GETUP"), "leave"):
+            self.skills["GETUP"].leave()
         # pressing 2 enters the flat-walk policy directly (no FIXED_STAND state);
         # the pose reset that this needs is done inside FlatWalk.enter
         self.pending = None
@@ -2294,7 +2388,7 @@ def build(args):
     skills = {
         "PASSIVE": Passive(sim, cfg),
         "FACTORY_STAND": FactoryStand(sim, cfg),
-        "GETUP": mk(GetUp, "getup"),
+        "GETUP": GetUpS8(sim, cfg),
         "FLATWALK": _flat,
         "F160WALK": F160Walk(sim, dict(
             cfg, f160_policy_path=str(root / "policies" / "f160_v453" / "policy.onnx"),
