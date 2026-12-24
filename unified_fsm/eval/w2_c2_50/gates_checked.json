@@ -1,0 +1,143 @@
+[
+ {
+  "name": "w24base01",
+  "sha": "9040254257b6d64e3108e05c19c22f9cec41141f4eb1f34ba760b315c7a0d31c",
+  "scores": {
+   "strict": 9,
+   "gait": 12,
+   "lab": 24,
+   "long": 24,
+   "wide": 12,
+   "stones": 11,
+   "zero": 12,
+   "cone": 156,
+   "stairs": 0,
+   "rc4": 4,
+   "rc_climb": 6,
+   "stairs_fwd": 0,
+   "down_fwd": 0
+  },
+  "failed": [
+   "stairs"
+  ],
+  "g750_report_only": 0.36292500000000005,
+  "promotable": false,
+  "continue_training": false
+ },
+ {
+  "name": "w24c1_150",
+  "sha": "f57e1ff977aa217060da1201070fa58bd46bf1ba5f94812f4b583cf5625b902e",
+  "scores": {
+   "strict": 6,
+   "gait": 10,
+   "lab": 24,
+   "long": 20,
+   "wide": 12,
+   "stones": 9,
+   "zero": 10,
+   "cone": 151,
+   "stairs": 12,
+   "rc4": 4,
+   "rc_climb": 6,
+   "stairs_fwd": 0,
+   "down_fwd": 0
+  },
+  "failed": [
+   "strict",
+   "gait",
+   "long",
+   "stones",
+   "zero",
+   "cone"
+  ],
+  "g750_report_only": 0.36552500000000004,
+  "promotable": false,
+  "continue_training": false
+ },
+ {
+  "name": "w24c1_500",
+  "sha": "2c6ae211297507411068816a5adadd0d306ab9dd5c1fcb4ea42c069b7b7d836f",
+  "scores": {
+   "strict": 6,
+   "gait": 10,
+   "lab": 24,
+   "long": 23,
+   "wide": 12,
+   "stones": 9,
+   "zero": 12,
+   "cone": 127,
+   "stairs": 10,
+   "rc4": 4,
+   "rc_climb": 6,
+   "stairs_fwd": 0,
+   "down_fwd": 0
+  },
+  "failed": [
+   "strict",
+   "gait",
+   "long",
+   "stones",
+   "cone",
+   "stairs"
+  ],
+  "g750_report_only": 0.36955,
+  "promotable": false,
+  "continue_training": false
+ },
+ {
+  "name": "w24c2_500",
+  "sha": "8e86689bcf1e822e34de1590acf37646c1addf99d30bc8d5751fa179b0949845",
+  "scores": {
+   "strict": 7,
+   "gait": 10,
+   "lab": 24,
+   "long": 23,
+   "wide": 12,
+   "stones": 12,
+   "zero": 12,
+   "cone": 155,
+   "stairs": 12,
+   "rc4": 4,
+   "rc_climb": 6,
+   "stairs_fwd": 0,
+   "down_fwd": 0
+  },
+  "failed": [
+   "strict",
+   "gait",
+   "long"
+  ],
+  "g750_report_only": 0.3679722222222222,
+  "promotable": false,
+  "continue_training": false
+ },
+ {
+  "name": "w24c2_50",
+  "sha": "bac33a7282e2188cc81c1e013a1db9451d7fa29af2be353f9bd45818538b3ae1",
+  "scores": {
+   "strict": 8,
+   "gait": 11,
+   "lab": 24,
+   "long": 23,
+   "wide": 12,
+   "stones": 12,
+   "zero": 11,
+   "cone": 152,
+   "stairs": 12,
+   "rc4": 4,
+   "rc_climb": 6,
+   "stairs_fwd": 0,
+   "down_fwd": 0
+  },
+  "failed": [
+   "strict",
+   "gait",
+   "long",
+   "zero",
+   "cone"
+  ],
+  "g750_report_only": 0.36576388888888883,
+  "promotable": false,
+  "continue_training": false
+ }
+]

@@ -1,0 +1,556 @@
+{
+  "onnx": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w2_4/ckpt/c2_50/export/policy.onnx",
+  "mu": 0.55,
+  "results": {
+    "flat_fwd": {
+      "scenario": "flat",
+      "cmd": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "duration_s": 20.0,
+      "trials": [
+        {
+          "cmd": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "duration_s": 20.0,
+          "fall": false,
+          "dx": 10.852,
+          "dy": 0.097,
+          "mean_vx": 0.546,
+          "mean_vy": 0.002,
+          "yaw_rate": -0.0003,
+          "tilt_p95": 3.3,
+          "tilt_max": 4.6,
+          "top_hold_s": 0.0,
+          "bottom_hold_s": 0.0,
+          "platform_hold_s": 0.0,
+          "ground_hold_s": 0.0,
+          "max_root_z": 0.454,
+          "x_end": 10.852,
+          "z_end": 0.419,
+          "pass": true,
+          "trial": 0
+        },
+        {
+          "cmd": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "duration_s": 20.0,
+          "fall": false,
+          "dx": 10.501,
+          "dy": 0.424,
+          "mean_vx": 0.525,
+          "mean_vy": 0.017,
+          "yaw_rate": -0.0028,
+          "tilt_p95": 3.44,
+          "tilt_max": 3.62,
+          "top_hold_s": 0.0,
+          "bottom_hold_s": 0.0,
+          "platform_hold_s": 0.0,
+          "ground_hold_s": 0.0,
+          "max_root_z": 0.454,
+          "x_end": 10.501,
+          "z_end": 0.408,
+          "pass": true,
+          "trial": 1
+        }
+      ],
+      "pass_count": 2
+    },
+    "flat_vy_p04": {
+      "scenario": "flat",
+      "cmd": [
+        0.0,
+        0.4,
+        0.0
+      ],
+      "duration_s": 10.0,
+      "trials": [
+        {
+          "cmd": [
+            0.0,
+            0.4,
+            0.0
+          ],
+          "duration_s": 10.0,
+          "fall": false,
+          "dx": -0.278,
+          "dy": 3.641,
+          "mean_vx": -0.03,
+          "mean_vy": 0.372,
+          "yaw_rate": -0.0012,
+          "tilt_p95": 1.25,
+          "tilt_max": 1.48,
+          "top_hold_s": 0.0,
+          "bottom_hold_s": 0.0,
+          "platform_hold_s": 0.0,
+          "ground_hold_s": 0.0,
+          "max_root_z": 0.457,
+          "x_end": -0.278,
+          "z_end": 0.454,
+          "pass": true,
+          "trial": 0
+        },
+        {
+          "cmd": [
+            0.0,
+            0.4,
+            0.0
+          ],
+          "duration_s": 10.0,
+          "fall": false,
+          "dx": -0.292,
+          "dy": 3.609,
+          "mean_vx": -0.031,
+          "mean_vy": 0.369,
+          "yaw_rate": -0.0012,
+          "tilt_p95": 1.23,
+          "tilt_max": 1.46,
+          "top_hold_s": 0.0,
+          "bottom_hold_s": 0.0,
+          "platform_hold_s": 0.0,
+          "ground_hold_s": 0.0,
+          "max_root_z": 0.457,
+          "x_end": -0.292,
+          "z_end": 0.452,
+          "pass": true,
+          "trial": 1
+        }
+      ],
+      "pass_count": 2
+    },
+    "flat_wz_p05": {
+      "scenario": "flat",
+      "cmd": [
+        0.0,
+        0.0,
+        0.5
+      ],
+      "duration_s": 10.0,
+      "trials": [
+        {
+          "cmd": [
+            0.0,
+            0.0,
+            0.5
+          ],
+          "duration_s": 10.0,
+          "fall": false,
+          "dx": 0.0,
+          "dy": 0.16,
+          "mean_vx": -0.006,
+          "mean_vy": 0.021,
+          "yaw_rate": 0.4371,
+          "tilt_p95": 0.56,
+          "tilt_max": 0.71,
+          "top_hold_s": 0.0,
+          "bottom_hold_s": 0.0,
+          "platform_hold_s": 0.0,
+          "ground_hold_s": 0.0,
+          "max_root_z": 0.457,
+          "x_end": 0.0,
+          "z_end": 0.451,
+          "pass": true,
+          "trial": 0
+        },
+        {
+          "cmd": [
+            0.0,
+            0.0,
+            0.5
+          ],
+          "duration_s": 10.0,
+          "fall": false,
+          "dx": -0.008,
+          "dy": 0.16,
+          "mean_vx": -0.007,
+          "mean_vy": 0.021,
+          "yaw_rate": 0.4371,
+          "tilt_p95": 0.56,
+          "tilt_max": 0.71,
+          "top_hold_s": 0.0,
+          "bottom_hold_s": 0.0,
+          "platform_hold_s": 0.0,
+          "ground_hold_s": 0.0,
+          "max_root_z": 0.457,
+          "x_end": -0.008,
+          "z_end": 0.451,
+          "pass": true,
+          "trial": 1
+        }
+      ],
+      "pass_count": 2
+    },
+    "rough_fwd": {
+      "scenario": "rough",
+      "cmd": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "duration_s": 20.0,
+      "trials": [
+        {
+          "cmd": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "duration_s": 20.0,
+          "fall": false,
+          "dx": 10.872,
+          "dy": -0.471,
+          "mean_vx": 0.547,
+          "mean_vy": -0.029,
+          "yaw_rate": -0.0061,
+          "tilt_p95": 4.55,
+          "tilt_max": 5.39,
+          "top_hold_s": 0.0,
+          "bottom_hold_s": 0.0,
+          "platform_hold_s": 0.0,
+          "ground_hold_s": 0.0,
+          "max_root_z": 0.454,
+          "x_end": 10.872,
+          "z_end": 0.415,
+          "pass": true,
+          "trial": 0
+        },
+        {
+          "cmd": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "duration_s": 20.0,
+          "fall": false,
+          "dx": 10.514,
+          "dy": 0.436,
+          "mean_vx": 0.526,
+          "mean_vy": 0.018,
+          "yaw_rate": -0.0035,
+          "tilt_p95": 4.97,
+          "tilt_max": 5.66,
+          "top_hold_s": 0.0,
+          "bottom_hold_s": 0.0,
+          "platform_hold_s": 0.0,
+          "ground_hold_s": 0.0,
+          "max_root_z": 0.454,
+          "x_end": 10.514,
+          "z_end": 0.41,
+          "pass": true,
+          "trial": 1
+        }
+      ],
+      "pass_count": 2
+    },
+    "obst_fwd": {
+      "scenario": "obstacles",
+      "cmd": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "duration_s": 60.0,
+      "trials": [
+        {
+          "cmd": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "duration_s": 60.0,
+          "fall": false,
+          "dx": 31.673,
+          "dy": -3.36,
+          "mean_vx": 0.53,
+          "mean_vy": -0.058,
+          "yaw_rate": -0.0021,
+          "tilt_p95": 4.53,
+          "tilt_max": 7.33,
+          "top_hold_s": 0.0,
+          "bottom_hold_s": 0.0,
+          "platform_hold_s": 0.0,
+          "ground_hold_s": 0.0,
+          "max_root_z": 0.454,
+          "x_end": 31.673,
+          "z_end": 0.415,
+          "pass": true,
+          "trial": 0
+        },
+        {
+          "cmd": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "duration_s": 60.0,
+          "fall": false,
+          "dx": 31.247,
+          "dy": -3.539,
+          "mean_vx": 0.522,
+          "mean_vy": -0.062,
+          "yaw_rate": -0.0033,
+          "tilt_p95": 4.65,
+          "tilt_max": 8.43,
+          "top_hold_s": 0.0,
+          "bottom_hold_s": 0.0,
+          "platform_hold_s": 0.0,
+          "ground_hold_s": 0.0,
+          "max_root_z": 0.454,
+          "x_end": 31.247,
+          "z_end": 0.414,
+          "pass": true,
+          "trial": 1
+        }
+      ],
+      "pass_count": 2
+    },
+    "stairs_fwd": {
+      "scenario": "stairs_up",
+      "cmd": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "duration_s": 24.0,
+      "trials": [
+        {
+          "cmd": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "duration_s": 24.0,
+          "fall": true,
+          "dx": 1.825,
+          "dy": 2.52,
+          "mean_vx": 0.038,
+          "mean_vy": 0.113,
+          "yaw_rate": 0.0331,
+          "tilt_p95": 163.13,
+          "tilt_max": 171.18,
+          "top_hold_s": 0.0,
+          "bottom_hold_s": 0.0,
+          "platform_hold_s": 0.0,
+          "ground_hold_s": 0.0,
+          "max_root_z": 1.711,
+          "x_end": 1.825,
+          "z_end": 0.112,
+          "pass": false,
+          "trial": 0
+        },
+        {
+          "cmd": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "duration_s": 24.0,
+          "fall": true,
+          "dx": 2.44,
+          "dy": 1.116,
+          "mean_vx": 0.066,
+          "mean_vy": 0.046,
+          "yaw_rate": 0.0394,
+          "tilt_p95": 81.77,
+          "tilt_max": 122.33,
+          "top_hold_s": 0.0,
+          "bottom_hold_s": 0.0,
+          "platform_hold_s": 0.0,
+          "ground_hold_s": 0.0,
+          "max_root_z": 2.099,
+          "x_end": 2.44,
+          "z_end": 1.129,
+          "pass": false,
+          "trial": 1
+        }
+      ],
+      "pass_count": 0
+    },
+    "down_fwd": {
+      "scenario": "stairs_down",
+      "cmd": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "duration_s": 24.0,
+      "trials": [
+        {
+          "cmd": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "duration_s": 24.0,
+          "fall": true,
+          "dx": 4.03,
+          "dy": 1.167,
+          "mean_vx": 0.132,
+          "mean_vy": 0.051,
+          "yaw_rate": 0.0393,
+          "tilt_p95": 163.73,
+          "tilt_max": 171.87,
+          "top_hold_s": 0.0,
+          "bottom_hold_s": 0.0,
+          "platform_hold_s": 0.0,
+          "ground_hold_s": 0.0,
+          "max_root_z": 2.254,
+          "x_end": 4.23,
+          "z_end": 0.112,
+          "pass": false,
+          "trial": 0
+        },
+        {
+          "cmd": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "duration_s": 24.0,
+          "fall": true,
+          "dx": 4.294,
+          "dy": 0.236,
+          "mean_vx": 0.145,
+          "mean_vy": 0.007,
+          "yaw_rate": 0.016,
+          "tilt_p95": 162.67,
+          "tilt_max": 168.24,
+          "top_hold_s": 0.0,
+          "bottom_hold_s": 0.14,
+          "platform_hold_s": 0.0,
+          "ground_hold_s": 0.0,
+          "max_root_z": 2.254,
+          "x_end": 4.494,
+          "z_end": 0.104,
+          "pass": false,
+          "trial": 1
+        }
+      ],
+      "pass_count": 0
+    },
+    "rc_climb": {
+      "scenario": "real_course",
+      "cmd": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "duration_s": 35.0,
+      "trials": [
+        {
+          "cmd": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "duration_s": 35.0,
+          "fall": false,
+          "dx": 19.47,
+          "dy": -0.375,
+          "mean_vx": 0.562,
+          "mean_vy": -0.012,
+          "yaw_rate": -0.0004,
+          "tilt_p95": 11.97,
+          "tilt_max": 25.4,
+          "top_hold_s": 0.0,
+          "bottom_hold_s": 0.0,
+          "platform_hold_s": 4.12,
+          "ground_hold_s": 25.72,
+          "max_root_z": 1.036,
+          "x_end": 19.47,
+          "z_end": 0.414,
+          "pass": true,
+          "climb_reached": true,
+          "trial": 0
+        },
+        {
+          "cmd": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "duration_s": 35.0,
+          "fall": false,
+          "dx": 19.331,
+          "dy": -0.255,
+          "mean_vx": 0.558,
+          "mean_vy": -0.009,
+          "yaw_rate": -0.0009,
+          "tilt_p95": 11.97,
+          "tilt_max": 26.15,
+          "top_hold_s": 0.0,
+          "bottom_hold_s": 0.0,
+          "platform_hold_s": 4.3,
+          "ground_hold_s": 25.4,
+          "max_root_z": 1.014,
+          "x_end": 19.331,
+          "z_end": 0.415,
+          "pass": true,
+          "climb_reached": true,
+          "trial": 1
+        },
+        {
+          "cmd": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "duration_s": 35.0,
+          "fall": false,
+          "dx": 19.416,
+          "dy": -0.193,
+          "mean_vx": 0.561,
+          "mean_vy": -0.006,
+          "yaw_rate": -0.0001,
+          "tilt_p95": 12.15,
+          "tilt_max": 26.18,
+          "top_hold_s": 0.0,
+          "bottom_hold_s": 0.0,
+          "platform_hold_s": 4.16,
+          "ground_hold_s": 25.66,
+          "max_root_z": 1.035,
+          "x_end": 19.416,
+          "z_end": 0.414,
+          "pass": true,
+          "climb_reached": true,
+          "trial": 2
+        },
+        {
+          "cmd": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "duration_s": 35.0,
+          "fall": false,
+          "dx": 19.47,
+          "dy": -0.375,
+          "mean_vx": 0.562,
+          "mean_vy": -0.012,
+          "yaw_rate": -0.0004,
+          "tilt_p95": 11.97,
+          "tilt_max": 25.4,
+          "top_hold_s": 0.0,
+          "bottom_hold_s": 0.0,
+          "platform_hold_s": 4.12,
+          "ground_hold_s": 25.72,
+          "max_root_z": 1.036,
+          "x_end": 19.47,
+          "z_end": 0.414,
+          "pass": true,
+          "climb_reached": true,
+          "trial": 3
+        }
+      ],
+      "pass_count": 4
+    }
+  }
+}

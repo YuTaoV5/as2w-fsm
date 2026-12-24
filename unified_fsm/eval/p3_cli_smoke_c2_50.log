@@ -1,0 +1,11 @@
+--- CLI: c2_50 flat .3 3s + FS ---
+[w2] c2_50 (b / --model c2_50; 当前 W2 试测权重): W2.4 C2_50; W2 contract cmd×[2,2,.25], leg .25, wheel 10, alpha 1.0, no cap/soft limits, clip100; legs 55/2 wheels kd2; settle=0; heading hold (explicit wz优先); SHA bac33a72…; W2.4 eval: flat 6/6 all dirs, lab 6/6 .45–1.2, lon
+[w2] soup75 (n / --model soup75; A/B 保留): W2.1 unified student; 同 W2 合同; SHA 90402542…; W2.1 eval flat 6/6 all dirs + lab/long 6/6 .45–1.2; SIM_ONLY 非候选
+[smoke] {"state": "F160WALK", "model": "c2_50", "lane": "flat", "t": 3.0, "x": 5.7531, "y": -7.9941, "z": 0.4553, "yaw": 0.0069, "upright": 1.0, "tilt": 0.37, "vx": 0.324, "vy": -0.0, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_fwd_max": 1.2, "slow": false, "cmd": [0.3, 0.0
+[smoke] {"state": "FACTORY_STAND", "model": "c2_50", "lane": "flat", "t": 4.5, "x": 5.7498, "y": -7.9942, "z": 0.4534, "yaw": 0.0028, "upright": 1.0, "tilt": 0.26, "vx": -0.0, "vy": 0.0, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_fwd_max": 1.2, "slow": false, "cmd": [0.0, 
+--- CLI: c2_50 lab full W 1.2 4.7s + FS ---
+[smoke] {"state": "F160WALK", "model": "c2_50", "lane": "lab", "t": 4.7, "x": 2.676, "y": -3.0344, "z": 0.9913, "yaw": 0.1532, "upright": 0.9901, "tilt": 8.08, "vx": 0.685, "vy": -0.011, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_fwd_max"
+[smoke] {"state": "FACTORY_STAND", "model": "c2_50", "lane": "lab", "t": 7.3, "x": 2.9238, "y": -3.0042, "z": 1.001, "yaw": 0.0751, "upright": 0.978, "tilt": 12.03, "vx": 0.042, "vy": -0.0, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_fwd_m
+--- CLI: c2_50 long full W 1.2 6.1s + FS ---
+[smoke] {"state": "F160WALK", "model": "c2_50", "lane": "long", "t": 6.1, "x": -0.9363, "y": -5.0439, "z": 1.7661, "yaw": 0.0953, "upright": 0.9998, "tilt": 1.08, "vx": 0.609, "vy": 0.007, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_fwd_ma
+[smoke] {"state": "FACTORY_STAND", "model": "c2_50", "lane": "long", "t": 8.7, "x": -0.6568, "y": -5.0284, "z": 1.771, "yaw": 0.0631, "upright": 0.989, "tilt": 8.52, "vx": 0.061, "vy": 0.0, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_fwd_m
