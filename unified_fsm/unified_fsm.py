@@ -170,7 +170,7 @@ class TickLogger:
         print("[log] wrote %d rows -> %s" % (self.rows, self.path), flush=True)
 
 
-DEFAULT_MODEL = "v454"
+DEFAULT_MODEL = "ctrl_200"          # 2026-12-24: 默认改为 W2.5 S1 ctrl_200（W2 合同）；v454 仍可 2/□ / --model v454
 FWD_MAX = 1.20            # DEFAULT: flat branch is NOT speed-limited (full W 1.2 = v449 range -> vx ~1.00 m/s). Stairs: use slow mode z (x0.5 -> vx 0.60) / gamepad L2 (x0.4 -> 0.48) / --fwd-max 0.80. (K1012 full W 1.2 on stairs tilt-stops; probe: .80/.85 straight OK, .90 long / 1.0 lab+wide+long / 1.2 all fail)
 SLOW_SCALE = 0.5          # keyboard z / --slow: scales stick x0.5 (v454/v454_old/v449 FLATWALK only; vx 1.2->0.60 = validated stair timing)
 F160_FWD_MAX = 0.45       # F160 direct: full W -> vx 0.45 (contract stair range 0.30-0.45)
@@ -745,8 +745,8 @@ class UnifiedFSM:
         elif u in ("F160", "F160WALK", "V"):
             self._enter_walk("f160", "request")
         elif u in ("FLATWALK",):
-            # FLATWALK = the v449-interface unified model; use the current one (v454 K1012 default, v454_old, or v449 legacy)
-            self._enter_walk(self.model if self.model in ("v454", "v454_old", "v449") else "v454", "request")
+            # FLATWALK = current flat-walk model (default ctrl_200; also v454 / v454_old / v449 / c2_50 / soup75)
+            self._enter_walk(self.model if self.model in ("v454", "v454_old", "v449", "ctrl_200", "c2_50", "soup75") else "ctrl_200", "request")
         elif u in ("V454", "V454WALK", "2"):
             self._enter_walk("v454", "request")
         elif u in ("V454OLD", "V454_OLD", "V454R2_OLD"):
@@ -986,7 +986,7 @@ def main():
     ap = argparse.ArgumentParser(description="AS2-W 合一模型 FSM — F160-native 环境 + 老 FSM 地形（独立版, SIM_ONLY）")
     ap.add_argument("--lane", default=DEFAULT_LANE, choices=list(LANES))
     ap.add_argument("--model", default=DEFAULT_MODEL, choices=["v454", "v454_old", "f160", "v449", "ctrl_200", "c2_50", "soup75"],
-                    help="initial/current model started by W from READY: v454 (default; K1012 m120 diagnostic wrapper: flat/down=v449, up=K1012 native) | ctrl_200 (W2.5 S1 control arm stage-200 unified student, W2 contract, direct 342->16; SIM_ONLY research, current W2 test weight) | c2_50 (W2.4, A/B) | soup75 (W2.1, A/B) | v454_old (prev v454r2, up=v453 F160) | f160 (F160 direct v453) | v449 (legacy, full-speed flat + old stones)")
+                    help="initial/current model started by W from READY: ctrl_200 (DEFAULT since 2026-12-24; W2.5 S1 control arm stage-200 unified student, W2 contract, direct 342->16; SIM_ONLY research) | v454 (K1012 m120 diagnostic wrapper: flat/down=v449, up=K1012 native; previous default) | c2_50 (W2.4, A/B) | soup75 (W2.1, A/B) | v454_old (prev v454r2, up=v453 F160) | f160 (F160 direct v453) | v449 (legacy, full-speed flat + old stones)")
     ap.add_argument("--yaw", type=float, default=None, help="initial yaw offset override (deg); default = lane preset yaw")
     ap.add_argument("--headless", action="store_true")
     ap.add_argument("--view", default="chase", choices=list(VIEW_MODES),
@@ -1043,17 +1043,18 @@ def main():
         fsm.slow = True
     print("[unified] 合一模型 FSM · F160-native 环境 + 老 FSM 地形 · 独立版 (SIM_ONLY) | world=%s" % os.path.relpath(str(args.world or WORLD_XML), str(ROOT)), flush=True)
     print("[plant] F160 env: 27.512 kg · 5 ms implicitfast/elliptic/impratio10 · armature .01 · frictionloss .5/.15 · cyl+mesh wheel | 地形=老 FSM(沙泥水/圆锥/障碍/石阶/全部楼梯/斜坡)", flush=True)
-    print("[models] 2/□/W = v454 合一模型 (k1012_m120 deploy 主模型 policy.onnx SHA f4e580e7… = 源 v454r2 同字节; 平地不限速 满W→vx%.2f; 上楼梯=K1012 native b8258567…; 342+mem4; 轮 kd1 diagnostic; 用 z 慢速/L2 上梯) | v/△ = F160 直连 v453 (342/16; wheel kd2; 满W→vx%.2f; settle=%d) | --model v454_old 旧 v454r2(v453 up) | --model v449 legacy" % (args.fwd_max, args.f160_fwd_max, SETTLE_TICKS), flush=True)
+    print("[default] --model 默认 = ctrl_200 (W2.5 S1 对照臂 stage-200 SHA 6526562a…; W 从 READY 用当前模型; 2/□=v454 K1012; 见 --model/键 b/m/n/v/2; u/自动=S8 起身)", flush=True)
+    print("[models] 2/□ = v454 合一模型 (k1012_m120 deploy 主模型 policy.onnx SHA f4e580e7… = 源 v454r2 同字节; 平地不限速 满W→vx%.2f; 上楼梯=K1012 native b8258567…; 342+mem4; 轮 kd1 diagnostic; 用 z 慢速/L2 上梯) | v/△ = F160 直连 v453 (342/16; wheel kd2; 满W→vx%.2f; settle=%d) | --model v454_old 旧 v454r2(v453 up) | --model v449 legacy" % (args.fwd_max, args.f160_fwd_max, SETTLE_TICKS), flush=True)
     print("[f160] F160 direct: heading_hold=%s (gain=%.1f clip=%.1f, body yaw only) · v454/v449 heading_assist=%s" % (
         "off" if args.no_heading else "on", 0.0 if args.no_heading else HEADING_GAIN, HEADING_CLIP, "on" if args.v449_heading_assist else "off"), flush=True)
     print("[v454] k1012_m120 deploy 包: manifest changed_actions_per_256 flat=0 down=0 up=256; parent=v449 1bda23a2…; up=K1012 native b8258567…; wheel kd1 DIAGNOSTIC (training kd2 -> NOT training-equivalent); 不按 router/memory 自动降速（保留 m120 原始包线 vx[-0.8,+1.2]）", flush=True)
     print("[deploy] 包 deploy_k1012_m120_20261222_DRY_RUN_ONLY: package_status=DRY_RUN_ONLY; source SIM_ONLY; motion_gate=CLOSED; hardware_enabled=false; hardware_runtime_certified=false; hardware_motion_clearance=NOT_CLEARED; sim2sim.status=missing; x86 offline only (CTest 2/2, audit PASS, C++/oracle parity 378 rows/5 scenarios); 未做 CPRO 构建/dry-run/真机，禁止申请运动", flush=True)
     print("[k1012] provider native/train contract: leg kp55/kd2, wheel kp0/kd2.0, leg_action_alpha=0.6, max_wheel_surface_speed=0.65, jam_brake=0, native_wheel_servo=true | m120 (not real-robot cleared; left-front stance-band in-rate 9.5% needs review)", flush=True)
-    print("[w2] ctrl_200 (b / --model ctrl_200; 当前 W2 试测权重): W2.5 S1 对照臂 stage-200; W2 contract cmd×[2,2,.25], leg .25, wheel 10, alpha 1.0, no cap/soft limits, clip100; legs 55/2 wheels kd2; settle=0; heading hold (explicit wz优先); SHA 6526562a…; W2.5 eval: flat 6/6 all dirs, lab 6/6 .45–1.2, long 5/6 .45 & 6/6 .6–1.2, wide 6/6, stones 6/6, flightB 1–2/6, flightC 1/6 (check full), stairs10/20 6/6; strict 8/9 (knee_x 未过), gait 11/15, second-sim flat/vy/wz/rough/obst 2/2, stairs/down 0/2; S1 判负: 未达抬幅差/无阶段过研究门, promotable=false/continue_training=false; SIM_ONLY 研究权重, 不可上真机/部署", flush=True)
+    print("[w2] ctrl_200 (b / --model ctrl_200 / **默认**; 当前 W2 试测权重): W2.5 S1 对照臂 stage-200; W2 contract cmd×[2,2,.25], leg .25, wheel 10, alpha 1.0, no cap/soft limits, clip100; legs 55/2 wheels kd2; settle=0; heading hold (explicit wz优先); SHA 6526562a…; W2.5 eval: flat 6/6 all dirs, lab 6/6 .45–1.2, long 5/6 .45 & 6/6 .6–1.2, wide 6/6, stones 6/6, flightB 1–2/6, flightC 1/6 (check full), stairs10/20 6/6; strict 8/9 (knee_x 未过), gait 11/15, second-sim flat/vy/wz/rough/obst 2/2, stairs/down 0/2; S1 判负: 未达抬幅差/无阶段过研究门, promotable=false/continue_training=false; SIM_ONLY 研究权重, 不可上真机/部署", flush=True)
     print("[w2] c2_50 (m / --model c2_50; A/B): W2.4 C2_50; SHA bac33a72…; flat 6/6 all dirs, lab 6/6, long 5/6 .45 & 6/6 .6+, wide/stones 6/6; strict 8/9 knee_x, gait 11/15; 非候选/SIM_ONLY", flush=True)
     print("[w2] soup75 (n / --model soup75; A/B 保留): W2.1 unified student; 同 W2 合同; SHA 90402542…; W2.1 eval flat 6/6 all dirs + lab/long 6/6 .45–1.2; SIM_ONLY 非候选", flush=True)
     print("[getup] u (或 PASSIVE 时按 8/O) = S8 统一起身 (P3 S8 仿真候选; getup.hpp SHA 2c1b443e…; 反馈控制器, 不加载旧起身权重/ONNX; F160 plant 验证: ready 4.56 s / PASSIVE 8.04 s -> HOLD 2 s -> FACTORY_STAND; 800Hz 内环; 最多重试 2 次; 41 s STOP→PASSIVE; SIM_ONLY 未放行真机)", flush=True)
-    print("[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | 2/□=v454 v/△=F160 b=ctrl_200 m=c2_50 n=soup75 u=起身(S8) 8/O/○=站定(被动时=起身S8) 0/Select=被动 | W/S/A/D/Q/E stick (v454 满W→vx%.2f 平地不限速; F160只取vx≥0→%.2f; ctrl_200/c2_50/soup75 满W→vx%.2f) space/×=松杆(v454保持/F160不停) | z=慢速×0.5(上梯: vx→%.2f) | c=切换视角" % (args.fwd_max, args.f160_fwd_max, args.w2_fwd_max, args.fwd_max * SLOW_SCALE), flush=True)
+    print("[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | W/默认=ctrl_200 2/□=v454 v/△=F160 b=ctrl_200 m=c2_50 n=soup75 u=起身(S8) 8/O/○=站定(被动时=起身S8) 0/Select=被动 | W/S/A/D/Q/E stick (v454 满W→vx%.2f 平地不限速; F160只取vx≥0→%.2f; ctrl_200/c2_50/soup75 满W→vx%.2f) space/×=松杆(v454保持/F160不停) | z=慢速×0.5(上梯: vx→%.2f) | c=切换视角" % (args.fwd_max, args.f160_fwd_max, args.w2_fwd_max, args.fwd_max * SLOW_SCALE), flush=True)
     print("[pad] 手柄(自动识别,无R3): □=v454 △=F160 ○=站定 ×=松杆 Select=被动 Start=重置 L1/R1/D-pad←→=上/下一lane PS=切换视角 | L2=精细×0.4(上梯请按住 L2: vx→%.2f) | --no-gamepad 关闭; --gamepad-dev 指定" % (args.fwd_max * 0.4), flush=True)
     print("[lane] %s start=(%.2f,%.2f) yaw=%+.0f state=%s | READY=冻结reset姿态; 无场景自动逻辑: 无人为键则不切换/不对正/不停顶" % (
         args.lane, LANES[args.lane]["x0"], LANES[args.lane]["y0"], LANES[args.lane].get("yaw", 0.0), fsm.state), flush=True)

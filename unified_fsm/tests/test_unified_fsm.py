@@ -730,6 +730,15 @@ def test_ctrl_200_model():
     report("CLI smoke ctrl_200: --model ctrl_200 + CTRL_200WALK (flat .3 3 s → FS; lab full W 1.2 4.7 s → 8 FS on platform)", ok_cli, " | ".join(det))
 
 
+    # default model = ctrl_200 (2026-12-24)
+    f0 = U.UnifiedFSM(lane="flat")
+    p0 = subprocess.run([sys.executable, str(ROOT / "unified_fsm.py"), "--headless", "--lane", "flat", "--script", "FLATWALK:3.0,FACTORY_STAND:1.5", "--cmd", "0.3,0,0"], cwd=str(ROOT), capture_output=True, text=True, timeout=180)
+    rows0 = [json.loads(l[len("[smoke] "):]) for l in p0.stdout.splitlines() if l.startswith("[smoke] ")]
+    ok_def = (U.DEFAULT_MODEL == "ctrl_200" and f0.model == "ctrl_200" and p0.returncode == 0 and len(rows0) == 2 and rows0[0]["model"] == "ctrl_200" and rows0[-1]["state"] == "FACTORY_STAND" and rows0[-1]["x"] > 5.4)
+    report("default model = ctrl_200: DEFAULT_MODEL / fresh UnifiedFSM / CLI without --model (FLATWALK .3 3 s → FS, model ctrl_200)", ok_def,
+           "DEFAULT_MODEL=%s f0.model=%s cli_model=%s rc=%d end=(%+.2f,%.2f) %s" % (U.DEFAULT_MODEL, f0.model, rows0[0]["model"] if rows0 else "?", p0.returncode, rows0[-1]["x"] if rows0 else -9, rows0[-1]["y"] if rows0 else -9, rows0[-1]["state"] if rows0 else "?"))
+
+
 def test_s8_getup():
     """S8 unified getup on the NEW FSM F160 plant (u / 8 from PASSIVE; getup.hpp 2c1b443e…, 800 Hz inner loop)."""
     import json as _json
