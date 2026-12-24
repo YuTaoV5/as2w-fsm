@@ -32,3 +32,11 @@
 - **老版本 `as2w_fsm`：GETUP 已换成 S8，站定 & PASSIVE 摔落恢复两条 smoke 通过。**
 - **新 `unified_fsm`：仍无 GETUP（保持 ctrl_200 版本，未改默认/键位/测试）；S8 尝试已回退，留有阻塞记录。**
 - S8 是 SIM_ONLY 仿真候选：**仍不能放行真机**（报告：部分交叠瞬时腿间接触 1.8 kN、强推腿速 14.30 rad/s、部分姿态会滚背）；本次未做 CPRO/真机/DDS/LowCmd/部署。
+
+## 交付部署包（2026-12-24，按 Harmony 交付合同整理）
+
+- 位置：`X:\Items\as2w-ultra\04-部署\交付包\20261224_s8_getup_cpp\`；zip `20261224_s8_getup_cpp.zip`（36,448,804 B，SHA256 `3eb1fff581f52aef013c6d3547199ed2a0299e2d5c7aa477d2e25f42dd6a1db6`）；sidecar `.sha256`。
+- 参考 `X:\SoftWare\xwechat_files\...\2026-12\交付方模型准备_Harmony - 副本` 的 `README_交付方准备指南`/`MODEL_CONTRACT_模板`/`SIM2SIM_REPORT_模板`/`SHA256SUMS` 格式；含 `task_manifest.json`、`model_contract.md`、`sim2sim_report.md`、`README_交付说明.md`、`原始构建模型包路径_十策略.txt`、`HANDOFF.md`、`check_sample.py`、`source/`（getup.hpp/sim.cpp/replay.cpp/map/scripts/json/audit/tests）、`models/risev64m23000/README.md`（无 ONNX；功能替换策略1 起身）、`evidence/`（reports、audit、tests、check_sample 640 帧 log、视频、海报）、`SHA256SUMS.txt`（46 files verified）。
+- **非快路径**：纯 C++ 反馈控制器、无 ONNX/deploy.yaml；`state_machine_changed=true`、`prepost_cpp_changed=true`、`overrides=[]`、`controller_slots=["risev64m23000"]`（功能替换策略1 起身 B#1；base ONNX 保留不加载）。参考 `检查交付包.ps1` 预期 FAIL（`state_machine_changed=true: not a model-only fast-path package`）；须按指南 §10 改 `source/as2w_1219/` 并重编 base/派生版本。
+- 摘要证据：`check_sample.py` P3 PASS 640 frames 0.0（`evidence/check_sample_640frames.log`）；sim2sim N/P/W 见 `sim2sim_report.md`（227/228 special+tangles 站稳、224/228 safe；random 180/207 stand、177/207 safe；push 22/22；nudge 8/12；风险和失败见报告）；结论 **conditional**（不得直接真机放行）。
+- 全量 648 文件 evidence（npz traces 等）在原 handoff zip `AS2W_S8_controller_handoff.zip` SHA256 `3206343d5300c47f47286c76fe743194ef55ac3ab1b9ff30fd85fc9573dda100`；本包未嵌入全部 npz（仅 reports+audit+tests+视频）。
