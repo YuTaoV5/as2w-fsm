@@ -1,0 +1,28 @@
+option timestep 0.005 0.005
+option cone 1 1
+option iterations 100 100
+option integrator 3 3
+option impratio 10.0 10.0
+option tolerance 1e-08 1e-08
+option solver 2 2
+option gravity [ 0.    0.   -9.81] [ 0.    0.   -9.81]
+body_pos 0.0
+body_mass 0.0
+body_inertia 0.0
+body_iquat 0.0
+body_ipos 0.0
+jnt_axis 0.0
+jnt_range 0.0
+dof_armature 0.0
+dof_frictionloss 0.0
+dof_damping 0.0
+actuator_ctrlrange 0.0
+actuator_gainprm 0.0
+actuator_biasprm 0.0
+actuator_forcerange 0.0
+ground [6.2e-01 5.0e-03 1.0e-04] [0.02 1.  ] [9.0e-01 9.5e-01 1.0e-03 5.0e-01 2.0e+00] [0] [1.]
+FL_foot_wheel_cyl [1.e+00 5.e-03 1.e-04] [0.007 1.   ] [9.0e-01 9.5e-01 1.0e-03 5.0e-01 2.0e+00] [0] [1.]
+FL_foot_mesh_col [1.e+00 5.e-03 1.e-04] [0.007 1.   ] [9.0e-01 9.5e-01 1.0e-03 5.0e-01 2.0e+00] [0] [1.]
+floor [6.2e-01 5.0e-03 1.0e-04] [0.007 1.   ] [9.0e-01 9.5e-01 1.0e-03 5.0e-01 2.0e+00] [0] [1.]
+FL_foot_wheel_cyl [1.e+00 5.e-03 1.e-04] [0.007 1.   ] [9.0e-01 9.5e-01 1.0e-03 5.0e-01 2.0e+00] [0] [1.]
+FL_foot_mesh_col [1.e+00 5.e-03 1.e-04] [0.007 1.   ] [9.0e-01 9.5e-01 1.0e-03 5.0e-01 2.0e+00] [0] [1.]

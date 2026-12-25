@@ -1,0 +1,7 @@
+PROPRIO_PASS 3.12.0 9 6480 1890 1440
+PROPRIO_PASS 3.2.3 9 6480 1890 1440
+TAPE (1820, 6) 325 325 0 0.9963 1820.0 1.1102230246251565e-16 F160WALK
+VIEWER_OK 15
+F160 v+W(0.45) -> 8 on lab yaw+10 (legacy terrain)             FAIL end=(+1.92,-1.82,0.10) FS up_min=-0.99 up_end=-0.99 top=0.60
+F160 v+W(0.45) -> 8 on flightB yaw+0 (legacy terrain)          FAIL end=(-8.52,-0.74,0.10) FS up_min=-0.97 up_end=-0.96 top=0.24
+=== UNIFIED-FSM SUMMARY: 86 OK / 2 FAIL ===

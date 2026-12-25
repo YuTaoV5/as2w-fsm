@@ -6,7 +6,7 @@
 #   DISPLAY=:1 ./run.sh                                  手动指定显示器
 set -e
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PY=/home/robot/venvs/mujoco/bin/python
+PY=/home/robot/IsaacLab/.venv/bin/python
 
 if [ -z "${DISPLAY:-}" ]; then
   for d in :1 :0; do

@@ -1,0 +1,36 @@
+before /home/robot/venvs/mujoco/bin/python
+F160 v+W(0.45) -> 8 on lab yaw+0 (legacy terrain)              OK   end=(+2.51,-2.94,1.05) FS up_min=0.89 up_end=1.00 top=0.60
+F160 v+W(0.45) -> 8 on lab yaw+10 (legacy terrain)             OK   end=(+2.31,-2.72,1.06) FS up_min=0.86 up_end=1.00 top=0.60
+F160 v+W(0.45) -> 8 on lab yaw-10 (legacy terrain)             OK   end=(+2.54,-3.23,1.04) FS up_min=0.90 up_end=1.00 top=0.60
+F160 v+W(0.45) -> 8 on wide yaw+0 (legacy terrain)             OK   end=(+5.72,-9.93,1.26) FS up_min=0.90 up_end=1.00 top=0.80
+F160 v+W(0.45) -> 8 on wide yaw+10 (legacy terrain)            OK   end=(+5.92,-9.69,1.26) FS up_min=0.91 up_end=1.00 top=0.80
+F160 v+W(0.45) -> 8 on long yaw+0 (legacy terrain)             OK   end=(-1.26,-4.97,1.81) FS up_min=0.90 up_end=1.00 top=1.35
+F160 v+W(0.45) -> 8 on flightB yaw+0 (legacy terrain)          OK   end=(-8.64,-1.87,0.59) FS up_min=0.92 up_end=1.00 top=0.24
+F160 v+W(0.45) -> 8 on flightC yaw+0 (legacy terrain)          OK   end=(-7.93,-5.64,0.78) FS up_min=0.90 up_end=1.00 top=0.32
+before /home/robot/IsaacLab/.venv/bin/python
+F160 v+W(0.45) -> 8 on lab yaw+0 (legacy terrain)              OK   end=(+2.35,-2.90,1.06) FS up_min=0.89 up_end=1.00 top=0.60
+F160 v+W(0.45) -> 8 on lab yaw+10 (legacy terrain)             FAIL end=(+2.38,-1.93,0.18) FS up_min=-0.35 up_end=-0.35 top=0.60
+F160 v+W(0.45) -> 8 on lab yaw-10 (legacy terrain)             OK   end=(+2.40,-3.19,1.05) FS up_min=0.90 up_end=1.00 top=0.60
+F160 v+W(0.45) -> 8 on wide yaw+0 (legacy terrain)             OK   end=(+5.86,-10.06,1.26) FS up_min=0.92 up_end=1.00 top=0.80
+F160 v+W(0.45) -> 8 on wide yaw+10 (legacy terrain)            OK   end=(+5.86,-9.71,1.26) FS up_min=0.90 up_end=1.00 top=0.80
+F160 v+W(0.45) -> 8 on long yaw+0 (legacy terrain)             OK   end=(-1.40,-4.99,1.81) FS up_min=0.90 up_end=1.00 top=1.35
+F160 v+W(0.45) -> 8 on flightB yaw+0 (legacy terrain)          OK   end=(-7.72,-1.73,0.70) FS up_min=0.96 up_end=1.00 top=0.24
+F160 v+W(0.45) -> 8 on flightC yaw+0 (legacy terrain)          OK   end=(-8.31,-5.88,0.70) FS up_min=0.90 up_end=0.96 top=0.32
+candidate /home/robot/venvs/mujoco/bin/python
+F160 v+W(0.45) -> 8 on lab yaw+0 (legacy terrain)              OK   end=(+2.42,-2.86,1.05) FS up_min=0.89 up_end=1.00 top=0.60
+F160 v+W(0.45) -> 8 on lab yaw+10 (legacy terrain)             FAIL end=(+2.46,-2.03,0.29) FS up_min=0.01 up_end=0.27 top=0.60
+F160 v+W(0.45) -> 8 on lab yaw-10 (legacy terrain)             OK   end=(+2.46,-3.27,1.05) FS up_min=0.90 up_end=1.00 top=0.60
+F160 v+W(0.45) -> 8 on wide yaw+0 (legacy terrain)             OK   end=(+5.67,-9.90,1.26) FS up_min=0.90 up_end=1.00 top=0.80
+F160 v+W(0.45) -> 8 on wide yaw+10 (legacy terrain)            OK   end=(+5.81,-9.45,1.26) FS up_min=0.90 up_end=1.00 top=0.80
+F160 v+W(0.45) -> 8 on long yaw+0 (legacy terrain)             FAIL end=(-3.78,-5.23,0.57) FS up_min=-0.99 up_end=0.96 top=1.35
+F160 v+W(0.45) -> 8 on flightB yaw+0 (legacy terrain)          OK   end=(-8.29,-1.88,0.64) FS up_min=0.91 up_end=0.97 top=0.24
+F160 v+W(0.45) -> 8 on flightC yaw+0 (legacy terrain)          OK   end=(-7.41,-5.78,0.75) FS up_min=0.92 up_end=0.99 top=0.32
+candidate /home/robot/IsaacLab/.venv/bin/python
+F160 v+W(0.45) -> 8 on lab yaw+0 (legacy terrain)              OK   end=(+2.43,-2.85,1.05) FS up_min=0.89 up_end=1.00 top=0.60
+F160 v+W(0.45) -> 8 on lab yaw+10 (legacy terrain)             FAIL end=(+1.92,-1.82,0.10) FS up_min=-0.99 up_end=-0.99 top=0.60
+F160 v+W(0.45) -> 8 on lab yaw-10 (legacy terrain)             OK   end=(+2.49,-3.18,1.05) FS up_min=0.90 up_end=1.00 top=0.60
+F160 v+W(0.45) -> 8 on wide yaw+0 (legacy terrain)             OK   end=(+5.86,-9.92,1.26) FS up_min=0.91 up_end=1.00 top=0.80
+F160 v+W(0.45) -> 8 on wide yaw+10 (legacy terrain)            OK   end=(+5.70,-9.72,1.26) FS up_min=0.89 up_end=1.00 top=0.80
+F160 v+W(0.45) -> 8 on long yaw+0 (legacy terrain)             OK   end=(-1.30,-4.84,1.81) FS up_min=0.91 up_end=1.00 top=1.35
+F160 v+W(0.45) -> 8 on flightB yaw+0 (legacy terrain)          FAIL end=(-8.52,-0.74,0.10) FS up_min=-0.97 up_end=-0.96 top=0.24
+F160 v+W(0.45) -> 8 on flightC yaw+0 (legacy terrain)          OK   end=(-7.25,-5.86,0.74) FS up_min=0.89 up_end=0.99 top=0.32

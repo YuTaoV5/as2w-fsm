@@ -5,21 +5,22 @@ def check(pair):
  a,b=np.deg2rad(pair)/2;c,s=np.cos(a),np.sin(a);u,v=np.cos(b),np.sin(b)
  d=f.sim.data;d.qpos[2]=.4;d.qpos[3:7]=[c*u,s*u,c*v,-s*v];d.qvel[:]=0
  mujoco.mj_forward(f.sim.model,d)
- f.step((0,0,0));assert f.state=='PASSIVE'
- enter=0;hold=0;before=f.state
+ f.step((0,0,0));assert f.state=='PASSIVE' and f.resume_model=='v454'
+ enter=0;fs=0;resumed=False;before=f.state
  for k in range(1800):
   t=f.step((0,0,0))
   if before!='GETUP' and f.state=='GETUP':
-   enter+=1;start=k
+   enter+=1
    assert k+2>=60  # first guard step and zero-indexed loop
+  if f.state=='FACTORY_STAND': fs+=1
+  if fs>0 and before=='FACTORY_STAND' and f.state=='FLATWALK':
+   resumed=True; break
   before=f.state
-  if f.state=='FACTORY_STAND':hold+=1
-  else:hold=0
-  if hold==50:break
  assert enter<=1
- if f.state!='GETUP':
-  assert f.sim.model.opt.timestep==.005 and not np.any(d.qfrc_applied)
- return pair,enter,hold==50,t['upright'],t['z'],getattr(f,'getup_metrics',{})
+ assert fs>0 and resumed and f.state=='FLATWALK' and f.model=='v454' and f.resume_after_getup is False
+ assert t['upright']>.95
+ assert f.sim.model.opt.timestep==.005 and not np.any(f.sim.data.qfrc_applied)
+ return pair,enter,fs,resumed,t['upright'],t['z'],getattr(f,'getup_metrics',{})
 if __name__=='__main__':
  f=U.UnifiedFSM(lane='flat',model='v454');f.request('v454')
  f.sim.data.qpos[3:7]=[0,1,0,0];mujoco.mj_forward(f.sim.model,f.sim.data)

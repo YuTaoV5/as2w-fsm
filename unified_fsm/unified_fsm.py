@@ -6,22 +6,9 @@ armature .01、frictionloss .5/.15、圆柱+STL 轮）；**地形 = 老 FSM 世�
 平地/沙/泥/水/碎石/圆锥/障碍/旧石阶/实验室楼梯/台阶 B、C/宽踏面/长楼梯/斜坡全部保留，box/摩擦/
 材料/灯光/视角相机原样；见 `env/world.py`、`env/world_f160.xml`）。不导入老 `as2w_fsm.py`。
 
-**两个「合一模型」按键切换（直接切，无场景自动逻辑）**：
-  * `2` / 手柄 `□` → **v449 合一模型** (`FLATWALK`)：AS2W-v449-L28-D6 soft-gate（`models/v449/v449.onnx`
-    SHA `1bda23a2…f8de`）；342 obs + memory 4；raw graph；腿 kp55/kd2、轮 **kd1**；平地 / 转向 /
-    倒车 / 横移 / 斜坡 / 下楼梯 / 零杆保持（HOLD_ON_ZERO）；与老 FSM 里 v449 同一策略与合同
-    （仅换到 F160-native 机器人/物理，实测在 F160 plant 上平地/转向/倒车/横移/零杆均正常）。
-  * `v` / 手柄 `△` → **F160 合一模型** (`F160WALK`)：v453 F160（`models/f160_v453/policy.onnx`
-    SHA `c7bb0577…ce22fb`）；342 obs / 16 act；30 拍零指令 settle；腿 kp55/kd2、轮 kd2；
-    满 W → F160 vx 0.45（合同域 0.30–0.45）；航向保持只用机身 yaw `wz=clip(1.0*(entry_yaw−yaw),±0.6)`；
-    上楼/直行；不能倒车/转向/横移/零杆停车（零杆前移 ~0.47 m/s）。
-  * 走行中可直接 `2`↔`v` 切换模型（同一 F160 robot/plant，不瞬移）；READY 下 `2`/`v` 选模型并开始；
-    `W` 从 READY 用当前所选模型开始（默认 v449）。
-
-**世界/地形与老 FSM 一致**：地面/沙/泥/水/碎石/圆锥/障碍/旧石阶/楼梯/平台/斜坡都在
-`env/world_f160.xml`（从 `env/legacy/as2w_scene.xml` 原样拷贝地形，仅替换机器人为 F160 并加 F160
-foot mesh 碰撞）。地形在静态子体 → 本 FSM 把 `sim.contact_scan()` 覆写为"轮 vs 所有非机器人地形"
-（老 FSM 曾因只数 body 0 漏掉静态楼梯体导致 F160 摆腿限位常开/无 trot；本 FSM 直接修正）。
+行走版本 proprio_r1 + post-getup 权重重接，默认 W3L_2000。只使用操作者输入、机身角速度、重力投影、
+关节位置与速度、策略历史。世界位姿和接触数据仅供复位、显示与离线诊断。
+F160 保留图内 EMA 和轮速上限，移除图外接触限位。独立评估，不沿用旧运动分数。
 
 **状态**：
   READY         : lane 重置后的初始态——冻结在 F160 标准 reset 姿态（H.DEFAULT_POS+RESET_Z，不推进
@@ -31,14 +18,14 @@ foot mesh 碰撞）。地形在静态子体 → 本 FSM 把 `sim.contact_scan()`
   F160WALK      : F160 合一模型（上楼/直行；30 拍 settle；零杆不停）。
   FACTORY_STAND : 动态站定（H.DEFAULT_POS，腿 kp200/kd4，轮 kd2）。走行中 `8`/O 进入；平台实测稳。
                   **从 STAND 不能直接再走**：先 `R`/lane 键回 READY，再 `2`/`v`/W。`0`→PASSIVE。
-  PASSIVE       : 零力矩阻尼；F160WALK/FLATWALK/FACTORY_STAND 中 upright<0.53 自动进入；无 GETUP：
+  PASSIVE       : 零力矩阻尼；F160WALK/FLATWALK/FACTORY_STAND 中 upright<0.53 自动进入；自动起身受静稳检查保护：
                   `R`/lane 键回 READY。
   保护：upright<0.53 → PASSIVE（本体可观测保护，无场景数据）。
 
 **按键**：
   W/S/A/D/Q/E = stick vx+1.2/−0.8, vy±0.4, wz±0.8（v449 原能力；F160 只取 vx≥0→×0.45，vy/wz 不送）
   space = 松杆（v454/v449 零杆保持/刹停；F160 直连零杆仍前移 ~0.47 m/s，不是停车）
-  2 / □ = v454 合一模型（默认；READY 开始 / F160WALK 中切回 / FLATWALK 中无操作）
+  2 / □ = v454 合一模型（READY 开始 / F160WALK 中切回 / FLATWALK 中无操作）
   v / 手柄 △ = F160 直连模型（READY 开始 / FLATWALK 中切入 / F160WALK 中→FACTORY_STAND）
   手柄（evdev，自动识别 DualSense/通用；**不使用 R3**）：□=v454  △=F160  ○=站定  ×=松杆  Select=PASSIVE
   Start=重置当前 lane  L1/R1=上一/下一 lane  D-pad ←/→=lane，↑=重置当前 lane，↓=spawn  L2=精细×0.4
@@ -175,8 +162,8 @@ DEFAULT_MODEL = "w3l_2000"         # 2026-12-25: 默认 = W3.2-long w3L_2000（�
 FWD_MAX = 1.20            # DEFAULT: flat branch is NOT speed-limited (full W 1.2 = v449 range -> vx ~1.00 m/s). Stairs: use slow mode z (x0.5 -> vx 0.60) / gamepad L2 (x0.4 -> 0.48) / --fwd-max 0.80. (K1012 full W 1.2 on stairs tilt-stops; probe: .80/.85 straight OK, .90 long / 1.0 lab+wide+long / 1.2 all fail)
 SLOW_SCALE = 0.5          # keyboard z / --slow: scales stick x0.5 (v454/v454_old/v449 FLATWALK only; vx 1.2->0.60 = validated stair timing)
 F160_FWD_MAX = 0.45       # F160 direct: full W -> vx 0.45 (contract stair range 0.30-0.45)
-HEADING_GAIN = 1.0
-HEADING_CLIP = 0.6
+CONTROL_REVISION = "proprio_r1+post_getup_reattach"
+POST_GETUP_RESUME_TICKS = 15   # 0.30 s FACTORY_STAND settle before auto re-attach (non-F160; F160 waits for forward stick)
 SETTLE_TICKS = 30
 STAND_KP = 200.0
 STAND_KD = 4.0
@@ -299,22 +286,17 @@ def contact_scan_all_terrain(sim):
 class V449Pilot:
     """v449 合一模型 (AS2W-Y23-SIM v449-L28-D6 soft-gate; raw graph + memory 4; wheel kd1)."""
 
-    def __init__(self, sim, policy, heading_assist=False):
+    def __init__(self, sim, policy):
         self.sim = sim
         self.policy = policy
-        self.heading_assist = bool(heading_assist)
         self.reset()
 
-    def _yaw(self):
-        w, x, y, z = [float(v) for v in self.sim.data.qpos[3:7]]
-        return float(np.arctan2(2.0 * (w * z + x * y), 1.0 - 2.0 * (y * y + z * z)))
 
     def reset(self):
         self.hist = None
         self.memory = np.zeros(4, np.float32)
         self.last_raw = np.zeros(16, np.float32)
         self.shaped = np.zeros(3)
-        self.heading_ref = self._yaw()
         self.last_action = np.zeros(16, np.float32)
 
     def step(self, cmd):
@@ -328,13 +310,6 @@ class V449Pilot:
         q = self.sim.get_q(); dq16 = self.sim.get_dq()
         qrel = q - FLAT_DEFAULT; qrel[12:] = 0.0
         fcmd = self.shaped.copy()
-        if self.heading_assist and self.shaped[0] > 0.17:
-            err = self.heading_ref - self._yaw()
-            m0, m1 = float(self.memory[0]), float(self.memory[1])
-            if m0 == 0.0 and abs(m1) <= 100.0:
-                fcmd[2] += float(np.clip(4.0 * err, -0.25, 0.25))
-            elif 0.0 < m0 < 60.0:
-                fcmd[2] += float(np.clip(0.5 * err, -0.08, 0.08))
         frame = np.concatenate([gyro * 0.25, grav, fcmd, qrel, dq16 * 0.05, self.last_raw]).astype(np.float32)
         if self.hist is None:
             self.hist = [frame.copy() for _ in range(6)]
@@ -353,7 +328,6 @@ class V449Pilot:
         wheel_t = np.zeros(16); wheel_t[12:] = wheel
         self.sim.apply_targets(leg_t, wheel_t)
         self.sim.step(4)
-        self.heading_ref += CTRL_DT * float(self.shaped[2])
         return leg_t, wheel_t
 
 
@@ -377,6 +351,12 @@ def _norm_model(m):
     if m in ("w3l_3500", "w3_3500", "w3l3500", "w3l_3500walk", "w3_3500walk", "k"):
         return "w3l_3500"
     return "v454"
+
+
+class F160DirectPilot(H.ExpertPilot):
+    """Keep the exported action, including baked EMA and wheel cap."""
+    def act(self, cmd):
+        return super().act(cmd, postprocess=False)
 
 
 class W2Pilot:
@@ -425,8 +405,8 @@ class UnifiedFSM:
     """合一模型 FSM（v449 + F160；F160-native 环境 + 老 FSM 地形；无场景自动逻辑）。"""
 
     def __init__(self, lane=DEFAULT_LANE, model=DEFAULT_MODEL, fwd_max=FWD_MAX, f160_fwd_max=F160_FWD_MAX,
-                 heading_gain=HEADING_GAIN, heading_clip=HEADING_CLIP, stand_kp=STAND_KP, stand_kd=STAND_KD,
-                 v449_heading_assist=False, f160_policy=None, v449_policy=None, v454_policy=None, v454_old_policy=None,
+                 stand_kp=STAND_KP, stand_kd=STAND_KD,
+                 f160_policy=None, v449_policy=None, v454_policy=None, v454_old_policy=None,
                  w2_policy=None, w2_fwd_max=W2_FWD_MAX, c2_policy=None, ctrl200_policy=None,
                  w3l_2000_policy=None, w3l_3500_policy=None, w3_fwd_max=W3_FWD_MAX, world_path=None, verify_sha=True):
         if verify_sha:
@@ -441,14 +421,14 @@ class UnifiedFSM:
         build_world()
         self.sim = H.StrictRunner(str(world_path or WORLD_XML), H.CONTRACTS[CONTRACT])
         self.sim.contact_scan = contact_scan_all_terrain(self.sim)   # terrain is in static child bodies
-        self.f160 = H.ExpertPilot(self.sim, str(f160_policy or F160_POLICY), self.sim.contract)
-        self.v449 = V449Pilot(self.sim, load_mem_policy(str(v449_policy or V449_POLICY)), heading_assist=v449_heading_assist)
+        self.f160 = F160DirectPilot(self.sim, str(f160_policy or F160_POLICY), self.sim.contract)
+        self.v449 = V449Pilot(self.sim, load_mem_policy(str(v449_policy or V449_POLICY)))
         # v454 (K1012 m120 diagnostic wrapper): same v449 interface/graph/wrapper; flat/down branch = v449 unchanged,
         # up-stairs branch = K1012 m120 native policy (b8258567...), replacing the old v453 F160 up branch.
         # diagnostic_only: wrapper evaluated with v454 FSM wheel kd1 (K1012 training is wheel kd2 -> NOT training-equivalent).
-        self.v454 = V449Pilot(self.sim, load_mem_policy(str(v454_policy or V454_POLICY)), heading_assist=False)
+        self.v454 = V449Pilot(self.sim, load_mem_policy(str(v454_policy or V454_POLICY)))
         # previous v454 r2 (up = v453 F160) kept for fallback / A-B comparison via --model v454_old
-        self.v454_old = V449Pilot(self.sim, load_mem_policy(str(v454_old_policy or V454_OLD_POLICY)), heading_assist=False)
+        self.v454_old = V449Pilot(self.sim, load_mem_policy(str(v454_old_policy or V454_OLD_POLICY)))
         # W2.1 soup75 unified student (direct 342->16, W2 contract, no memory) -- for FSM test; SIM_ONLY, not a candidate
         self.w2 = W2Pilot(self.sim, str(w2_policy or W2_SOUP75_POLICY))
         self.c2 = W2Pilot(self.sim, str(c2_policy or W2_C2_50_POLICY))   # W2.4 C2_50 (same W2 contract)
@@ -470,8 +450,6 @@ class UnifiedFSM:
         self.last_getup = {}
         self.fwd_max = float(fwd_max)
         self.f160_fwd_max = float(f160_fwd_max)
-        self.heading_gain = float(heading_gain)
-        self.heading_clip = float(heading_clip)
         self.stand_kp = float(stand_kp)
         self.stand_kd = float(stand_kd)
         m = str(model).lower()
@@ -482,7 +460,11 @@ class UnifiedFSM:
         self.state = "READY"
         self.lane = lane
         self.settle_left = 0
-        self.heading_ref = None
+        # post-getup weight re-attach (auto getup only): remember which walking weight fell, then re-enter it after FS.
+        self.resume_model = None
+        self.getup_auto = False
+        self.resume_after_getup = False
+        self.resume_ready_ticks = 0
         self.t = 0.0
         self.falls = 0
         self.n_passive_guard = 0
@@ -528,6 +510,10 @@ class UnifiedFSM:
         self.pending_fall=None
         self.manual_pending=False
         self.auto_used=False
+        self.resume_model=None
+        self.getup_auto=False
+        self.resume_after_getup=False
+        self.resume_ready_ticks=0
         if name not in LANES:
             raise KeyError("unknown lane %r (lanes: %s)" % (name, ",".join(LANES)))
         if self.state == "GETUP":
@@ -562,7 +548,6 @@ class UnifiedFSM:
         self.lane = name
         self.state = "READY"
         self.settle_left = 0
-        self.heading_ref = None
         self.stick[:] = 0.0
         if not quiet:
             print("[lane] %s start=(%.2f,%.2f) yaw=%+.1f state=READY (frozen F160 reset pose; 2/v/W to walk)" % (
@@ -579,6 +564,9 @@ class UnifiedFSM:
             # Manual confirmation during the guard delay must not skip braking.
             self.manual_pending=True
             return
+        self.getup_auto = (why == "guard settled")
+        self.resume_after_getup = False
+        self.resume_ready_ticks = 0
         self.roll=Roll()
         self.s8_drive = None
         self.getup_unload = False
@@ -743,16 +731,21 @@ class UnifiedFSM:
             print("[getup] F160 fast drive fault=%s (steps=%d) -> PASSIVE; press R/lane or u retry" % (fault, self.getup_metrics["steps"]), flush=True)
             self._enter_passive("F160 fast drive fault: %s" % fault)
             return
-        up = self._upright(); z = float(sim.data.qpos[2]); q = sim.get_q()   # qpos[2] = root z (avoid root_xyz in control tick; static audit)
+        up = self._upright()
+        q = sim.get_q()
         dev = float(np.max(np.abs(q[:12] - self.s8_stand[:12])))
         if ph == S8_HOLD:
             self.getup_hold_t += CTRL_DT
-            if up > 0.96 and dev < 0.30 and z > 0.365:
+            # Reuse S8 entry stillness limits. No global height or contact oracle.
+            dq_now = sim.get_dq()
+            still = (np.max(np.abs(dq_now[:12])) < 1.7 and np.max(np.abs(dq_now[12:])) < 4.0
+                     and np.linalg.norm(sim.parts()[0]) < 1.0)
+            if up > 0.96 and dev < 0.30 and still:
                 self.getup_hold_ok += CTRL_DT
             else:
                 self.getup_hold_ok = 0.0
             if self.getup_hold_ok >= 2.0:
-                print("[getup] S8 fast HOLD stable 2.0 s (up=%.3f dev=%.3f z=%.3f) -> FACTORY_STAND" % (up, dev, z), flush=True)
+                print("[getup] S8 fast HOLD stable 2.0 s (up=%.3f dev=%.3f) -> FACTORY_STAND" % (up, dev), flush=True)
                 self._enter_stand("S8 HOLD stable")
         else:
             self.getup_hold_t = 0.0; self.getup_hold_ok = 0.0
@@ -761,12 +754,14 @@ class UnifiedFSM:
             print("[getup] S8 fast STOP (retries=%d) -> PASSIVE damping; press R/lane reset, u retry" % info["retry"], flush=True)
             self._enter_passive("S8 STOP")
 
-    def _enter_walk(self, model, why="key"):
+    def _enter_walk(self, model, why="key", allow_stand=False):
         mm = str(model).lower()
         model = _norm_model(mm)
         if self.state in ("FLATWALK", "F160WALK"):
             if model == self.model:
                 return True
+        elif self.state == "FACTORY_STAND" and (allow_stand or self.resume_after_getup):
+            pass   # post-getup weight re-attach (only after auto getup; normal STAND still requires R/READY)
         elif self.state not in ("READY", "GETUP"):
             if self.t - self._last_hint > 1.0:
                 self._last_hint = self.t
@@ -774,8 +769,13 @@ class UnifiedFSM:
             return False
         if self.state == "GETUP":
             self._leave_getup()
+        from_stand = (self.state == "FACTORY_STAND")
+        was_armed = bool(self.resume_after_getup)
+        saved = self.resume_model
+        self.resume_after_getup = False
+        self.resume_ready_ticks = 0
+        self.getup_auto = False
         self.model = model
-        self.heading_ref = None
         self.settle_left = 0
         if model == "v454":
             self._set_gains("v454")
@@ -797,45 +797,44 @@ class UnifiedFSM:
         elif model == "soup75":
             self._set_gains("f160")      # W2 plant: legs kp55/kd2, wheels kp0/kd2
             self.w2.reset()
-            self.heading_ref = self._yaw()
             self.settle_left = 0         # W2.1 eval stairs: settle=0
             self.state = "F160WALK"      # direct-walk state (model=soup75 in telemetry)
-            print("[model] -> W2.1 soup75 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; 无 cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx%.2f; z 慢速×0.5→%.2f; heading hold, wz 输入优先) [%s]" % (
+            print("[model] -> W2.1 soup75 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; 无 cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx%.2f; z 慢速×0.5→%.2f; wz 直通) [%s]" % (
                 self.w2_fwd_max, self.w2_fwd_max * SLOW_SCALE, why), flush=True)
         elif model == "ctrl_200":
             self._set_gains("f160")      # W2 plant: legs kp55/kd2, wheels kp0/kd2
             self.ctrl200.reset()
-            self.heading_ref = self._yaw()
             self.settle_left = 0         # W2 protocol: settle=0
             self.state = "F160WALK"      # direct-walk state (model=ctrl_200 in telemetry)
-            print("[model] -> W2.5 S1 ctrl_200 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; 无 cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx%.2f; z 慢速×0.5→%.2f; heading hold, wz 输入优先) [W2.5 S1 对照臂 stage-200 SHA 6526562a…; SIM_ONLY 研究权重, 未过研究筛选门/非候选, 不可上真机] [%s]" % (
+            print("[model] -> W2.5 S1 ctrl_200 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; 无 cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx%.2f; z 慢速×0.5→%.2f; wz 直通) [W2.5 S1 对照臂 stage-200 SHA 6526562a…; SIM_ONLY 研究权重, 未过研究筛选门/非候选, 不可上真机] [%s]" % (
                 self.w2_fwd_max, self.w2_fwd_max * SLOW_SCALE, why), flush=True)
         elif model == "c2_50":
             self._set_gains("f160")      # W2 plant: legs kp55/kd2, wheels kp0/kd2
             self.c2.reset()
-            self.heading_ref = self._yaw()
             self.settle_left = 0         # W2 protocol: settle=0
             self.state = "F160WALK"      # direct-walk state (model=c2_50 in telemetry)
-            print("[model] -> W2.4 C2_50 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; 无 cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx%.2f; z 慢速×0.5→%.2f; heading hold, wz 输入优先) [W2.4 C2_50 SHA bac33a72…; SIM_ONLY 研究权重, 左前膝/完整运动验收未过, 不可上真机] [%s]" % (
+            print("[model] -> W2.4 C2_50 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; 无 cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx%.2f; z 慢速×0.5→%.2f; wz 直通) [W2.4 C2_50 SHA bac33a72…; SIM_ONLY 研究权重, 左前膝/完整运动验收未过, 不可上真机] [%s]" % (
                 self.w2_fwd_max, self.w2_fwd_max * SLOW_SCALE, why), flush=True)
         elif model in ("w3l_2000", "w3l_3500"):
             self._set_gains("f160")      # W2/W3 plant: legs kp55/kd2, wheels kp0/kd2
             (self.w3_2000 if model == "w3l_2000" else self.w3_3500).reset()
-            self.heading_ref = self._yaw()
             self.settle_left = 0
             self.state = "F160WALK"
-            print("[model] -> W3.2-long %s 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; no cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx%.2f; z 慢速×0.5→%.2f; heading hold; 训练包线 flat vx±0.70/vy±0.40/wz±0.90) [SHA %s; %s; checkpoint-only SIM_ONLY 候选, 非最终验收, 不可真机]" % (
+            print("[model] -> W3.2-long %s 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; no cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx%.2f; z 慢速×0.5→%.2f; wz 直通; 训练包线 flat vx±0.70/vy±0.40/wz±0.90) [SHA %s; %s; checkpoint-only SIM_ONLY 候选, 非最终验收, 不可真机]" % (
                 model, self.w3_fwd_max, self.w3_fwd_max * SLOW_SCALE,
                 "2a3d1023…" if model == "w3l_2000" else "bc5edeed…",
                 "W3L_2000 均衡首选" if model == "w3l_2000" else "W3L_3500 A108/B/探针最强备选"), flush=True)
         else:
             self._set_gains("f160")
             self.f160.reset()
-            self.heading_ref = self._yaw()
             self.settle_left = SETTLE_TICKS
             self.state = "F160WALK"
-            print("[model] -> F160 直连合一模型 F160WALK (%s)  [上楼/直行; 342/16; settle=%d; 满W vx=%.2f; 机身yaw航向保持]" % (
+            print("[model] -> F160 直连合一模型 F160WALK (%s)  [上楼/直行; 342/16; settle=%d; 满W vx=%.2f; 仅前进，wz=0]" % (
                 why, SETTLE_TICKS, self.f160_fwd_max), flush=True)
+        if from_stand:
+            print("[getup] weight re-attached after auto getup: -> %s (%s; pilot history/EMA reset; no lane reset; stick=(%+.2f,%+.2f,%+.2f); FSM %s)" % (
+                model, "saved weight" if (was_armed and saved == model) else "operator-selected weight",
+                float(self.stick[0]), float(self.stick[1]), float(self.stick[2]), self.state), flush=True)
         return True
 
     def _enter_stand(self, why="key"):
@@ -848,8 +847,16 @@ class UnifiedFSM:
             return
         self.state = "FACTORY_STAND"
         self.settle_left = 0
-        self.heading_ref = None
         self._set_gains("stand")
+        if why == "S8 HOLD stable" and self.getup_auto and self.resume_model:
+            # Auto getup after a walking fall: arm weight re-attach (walk resumes after FS settle; weight/pilot reset).
+            self.resume_after_getup = True
+            self.resume_ready_ticks = 0
+            print("[getup] auto weight re-attach armed: %s (FACTORY_STAND settle: non-F160 auto resume after %d ticks; F160 waits for forward stick; keys j/k/2/b/m/n/v switch weight & resume; 0 cancels)"
+                  % (self.resume_model, POST_GETUP_RESUME_TICKS), flush=True)
+        else:
+            self.resume_after_getup = False
+            self.resume_ready_ticks = 0
         print("[model] -> FACTORY_STAND (%s)  [hold DEFAULT_POS kp%.0f/kd%.0f]" % (why, self.stand_kp, self.stand_kd), flush=True)
 
     def _enter_passive(self, why="key"):
@@ -860,10 +867,16 @@ class UnifiedFSM:
         if self.state == "GETUP":
             self._leave_getup()
         if self.state in ("F160WALK", "FLATWALK"):
+            self.resume_model = self.model       # weight that was walking when the fall happened
+        elif self.state == "FACTORY_STAND":
+            self.resume_model = None             # fell while standing: no walking weight to re-attach
+        self.resume_after_getup = False
+        self.resume_ready_ticks = 0
+        self.getup_auto = False
+        if self.state in ("F160WALK", "FLATWALK"):
             self.falls += 1
         self.state = "PASSIVE"
         self.settle_left = 0
-        self.heading_ref = None
         print("[model] -> PASSIVE (%s)  [zero-torque damping; R/lane=reset, 8=stand]" % why, flush=True)
 
     def request(self, name):
@@ -1047,17 +1060,11 @@ class UnifiedFSM:
                     vx = float(np.clip(eff[0], -0.8, 1.2))
                     vx = vx * (self.w3_fwd_max / 1.2) if vx >= 0.0 else vx * (W3_REV_MAX / 0.8)
                     vy = float(np.clip(eff[1], -0.4, 0.4)) * (W3_VY_MAX / 0.4)
-                    if abs(float(eff[2])) > 0.05 or self.heading_gain <= 0.0 or self.heading_ref is None:
-                        wz = float(np.clip(eff[2], -0.8, 0.8)) * (W3_WZ_MAX / 0.8)
-                    else:
-                        wz = float(np.clip(self.heading_gain * (self.heading_ref - self._yaw()), -self.heading_clip, self.heading_clip))
+                    wz = float(np.clip(eff[2], -0.8, 0.8)) * (W3_WZ_MAX / 0.8)
                 else:
                     vx = float(np.clip(eff[0], -0.8, 1.2)) * (self.w2_fwd_max / 1.2)   # soup75 supports reverse too (W2.1 flat reverse 6/6)
                     vy = float(np.clip(eff[1], -0.4, 0.4))
-                    if abs(float(eff[2])) > 0.05 or self.heading_gain <= 0.0 or self.heading_ref is None:
-                        wz = float(np.clip(eff[2], -0.8, 0.8))       # explicit steering (flat turn) -> raw wz
-                    else:
-                        wz = float(np.clip(self.heading_gain * (self.heading_ref - self._yaw()), -self.heading_clip, self.heading_clip))
+                    wz = float(np.clip(eff[2], -0.8, 0.8))       # explicit steering (flat turn) -> raw wz
                 cmd = (vx, vy, wz)
             elif self.settle_left > 0:
                 cmd = (0.0, 0.0, 0.0)
@@ -1065,8 +1072,6 @@ class UnifiedFSM:
             else:
                 vx = float(np.clip(self.stick[0], 0.0, 1.2)) * (self.f160_fwd_max / 1.2)
                 wz = 0.0
-                if self.heading_gain > 0.0 and self.heading_ref is not None:
-                    wz = float(np.clip(self.heading_gain * (self.heading_ref - self._yaw()), -self.heading_clip, self.heading_clip))
                 cmd = (vx, 0.0, wz)
             self.last_cmd = (float(cmd[0]), float(cmd[1]), float(cmd[2]))
             if self.model in ("soup75", "c2_50", "ctrl_200", "w3l_2000", "w3l_3500"):
@@ -1097,13 +1102,25 @@ class UnifiedFSM:
                         self._enter_getup("guard settled")
         else:
             self._apply_stand()
+            if self.state == "FACTORY_STAND" and self.resume_after_getup:
+                self.resume_ready_ticks += 1
+                target_model = self.resume_model if self.resume_model in ("f160", "v454", "v454_old", "v449", "ctrl_200", "c2_50", "soup75", "w3l_2000", "w3l_3500") else self.model
+                if target_model == "f160":
+                    # F160 zero command creeps forward (~0.47 m/s): do NOT auto-enter on zero stick; wait for forward command.
+                    wake = float(self.stick[0]) > 0.02
+                else:
+                    # W3/W2/v454/v449 zero command is safe to hold (measured drift <5 mm/2 s): auto resume after 15 ticks,
+                    # or immediately when the operator is already pushing a stick (same stick response as before the fall).
+                    wake = (float(np.max(np.abs(self.stick))) > 0.05) or (self.resume_ready_ticks >= POST_GETUP_RESUME_TICKS)
+                if wake:
+                    self._enter_walk(target_model, "post-getup resume")
         return self.telemetry()
 
     def telemetry(self):
         """Logging/UI only (never used for control decisions)."""
         p = self.sim.root_xyz()
         vb = self.sim.vel_body()
-        return dict(state=self.state, model=self.model, lane=self.lane, t=round(self.t, 3),
+        return dict(state=self.state, model=self.model, policy_id=f"{self.model}@{CONTROL_REVISION}", lane=self.lane, t=round(self.t, 3),
                     x=round(float(p[0]), 4), y=round(float(p[1]), 4), z=round(float(p[2]), 4),
                     yaw=round(self._yaw(), 4), upright=round(self._upright(), 4), tilt=round(float(self.sim.tilt_deg()), 2),
                     vx=round(float(vb[0]), 3), vy=round(float(vb[1]), 3), settle_left=int(self.settle_left),
@@ -1171,8 +1188,7 @@ def main():
     ap.add_argument("--f160-fwd-max", type=float, default=F160_FWD_MAX, help="F160-direct full-W vx (default 0.45 = contract stair range max)")
     ap.add_argument("--w2-fwd-max", type=float, default=W2_FWD_MAX, help="W2 direct (ctrl_200 / c2_50 / soup75) full-W vx (default 1.20; eval lab/long 6/6 at 1.0/1.2; z slow x0.5 -> 0.60)")
     ap.add_argument("--w3-fwd-max", type=float, default=W3_FWD_MAX, help="W3.2-long direct (w3L_2000 / w3L_3500) full-W vx (default 0.70 = trained flat vxmax; full S -> -0.70; z slow x0.5 -> 0.35)")
-    ap.add_argument("--no-heading", action="store_true", help="disable F160 body-yaw heading hold")
-    ap.add_argument("--v449-heading-assist", action="store_true", help="enable graph-external heading assist for v449 (old FSM default: off)")
+    ap.add_argument("--no-heading", action="store_true", help=argparse.SUPPRESS)  # old launchers, always off
     ap.add_argument("--stand-kp", type=float, default=STAND_KP)
     ap.add_argument("--stand-kd", type=float, default=STAND_KD)
     ap.add_argument("--policy-f160", default=str(F160_POLICY))
@@ -1200,8 +1216,8 @@ def main():
         return
     build_world()
     fsm = UnifiedFSM(lane=args.lane, model=args.model, fwd_max=args.fwd_max, f160_fwd_max=args.f160_fwd_max,
-                     heading_gain=0.0 if args.no_heading else HEADING_GAIN, stand_kp=args.stand_kp, stand_kd=args.stand_kd,
-                     v449_heading_assist=args.v449_heading_assist, f160_policy=args.policy_f160, v449_policy=args.policy_v449,
+                     stand_kp=args.stand_kp, stand_kd=args.stand_kd,
+                     f160_policy=args.policy_f160, v449_policy=args.policy_v449,
                      v454_policy=args.policy_v454, v454_old_policy=args.policy_v454_old, w2_policy=args.policy_w2,
                      c2_policy=args.policy_c2, ctrl200_policy=args.policy_ctrl200,
                      w3l_2000_policy=args.policy_w3l_2000, w3l_3500_policy=args.policy_w3l_3500,
@@ -1216,12 +1232,11 @@ def main():
     print("[w3] w3L_2000 (j / --model w3l_2000 / **默认**; 均衡首选): W3.2-long 4096x6000 it2000; SHA 2a3d1023…; flat 179/210, A108 105, B108 103, slope 167/0/41, stairs 12, probe weighted .2350, current critic lane_min .722; 旧门 formal 失败 strict,gait; 四腿 9/10 未达; SIM_ONLY 非最终/不可真机", flush=True)
     print("[w3] w3L_3500 (k / --model w3l_3500; 性能备选): W3.2-long it3500; SHA bc5edeed…; A108 107, B108 106, probe .2254, flat 179, stairs 12; 代价 gait 8 / long 23 / strict 7 / slope 160 / outside 16 / current rough_stones .271; SIM_ONLY 非最终/不可真机", flush=True)
     print("[models] 2/□ = v454 合一模型 (k1012_m120 deploy 主模型 policy.onnx SHA f4e580e7… = 源 v454r2 同字节; 平地不限速 满W→vx%.2f; 上楼梯=K1012 native b8258567…; 342+mem4; 轮 kd1 diagnostic; 用 z 慢速/L2 上梯) | v/△ = F160 直连 v453 (342/16; wheel kd2; 满W→vx%.2f; settle=%d) | --model v454_old 旧 v454r2(v453 up) | --model v449 legacy" % (args.fwd_max, args.f160_fwd_max, SETTLE_TICKS), flush=True)
-    print("[f160] F160 direct: heading_hold=%s (gain=%.1f clip=%.1f, body yaw only) · v454/v449 heading_assist=%s" % (
-        "off" if args.no_heading else "on", 0.0 if args.no_heading else HEADING_GAIN, HEADING_CLIP, "on" if args.v449_heading_assist else "off"), flush=True)
+    print(f"[control] {fsm.model}@{CONTROL_REVISION} SIM_ONLY | MuJoCo {mujoco.__version__} | no yaw or terrain feedback", flush=True)
     print("[v454] k1012_m120 deploy 包: manifest changed_actions_per_256 flat=0 down=0 up=256; parent=v449 1bda23a2…; up=K1012 native b8258567…; wheel kd1 DIAGNOSTIC (training kd2 -> NOT training-equivalent); 不按 router/memory 自动降速（保留 m120 原始包线 vx[-0.8,+1.2]）", flush=True)
     print("[deploy] 包 deploy_k1012_m120_20261222_DRY_RUN_ONLY: package_status=DRY_RUN_ONLY; source SIM_ONLY; motion_gate=CLOSED; hardware_enabled=false; hardware_runtime_certified=false; hardware_motion_clearance=NOT_CLEARED; sim2sim.status=missing; x86 offline only (CTest 2/2, audit PASS, C++/oracle parity 378 rows/5 scenarios); 未做 CPRO 构建/dry-run/真机，禁止申请运动", flush=True)
     print("[k1012] provider native/train contract: leg kp55/kd2, wheel kp0/kd2.0, leg_action_alpha=0.6, max_wheel_surface_speed=0.65, jam_brake=0, native_wheel_servo=true | m120 (not real-robot cleared; left-front stance-band in-rate 9.5% needs review)", flush=True)
-    print("[w2] ctrl_200 (b / --model ctrl_200; 前默认 W2 试测权重): W2.5 S1 对照臂 stage-200; W2 contract cmd×[2,2,.25], leg .25, wheel 10, alpha 1.0, no cap/soft limits, clip100; legs 55/2 wheels kd2; settle=0; heading hold (explicit wz优先); SHA 6526562a…; W2.5 eval: flat 6/6 all dirs, lab 6/6 .45–1.2, long 5/6 .45 & 6/6 .6–1.2, wide 6/6, stones 6/6, flightB 1–2/6, flightC 1/6 (check full), stairs10/20 6/6; strict 8/9 (knee_x 未过), gait 11/15, second-sim flat/vy/wz/rough/obst 2/2, stairs/down 0/2; S1 判负: 未达抬幅差/无阶段过研究门, promotable=false/continue_training=false; SIM_ONLY 研究权重, 不可上真机/部署", flush=True)
+    print("[w2] ctrl_200 (b / --model ctrl_200; 前默认 W2 试测权重): W2.5 S1 对照臂 stage-200; W2 contract cmd×[2,2,.25], leg .25, wheel 10, alpha 1.0, no cap/soft limits, clip100; legs 55/2 wheels kd2; settle=0; wz 直通; SHA 6526562a…; W2.5 eval: flat 6/6 all dirs, lab 6/6 .45–1.2, long 5/6 .45 & 6/6 .6–1.2, wide 6/6, stones 6/6, flightB 1–2/6, flightC 1/6 (check full), stairs10/20 6/6; strict 8/9 (knee_x 未过), gait 11/15, second-sim flat/vy/wz/rough/obst 2/2, stairs/down 0/2; S1 判负: 未达抬幅差/无阶段过研究门, promotable=false/continue_training=false; SIM_ONLY 研究权重, 不可上真机/部署", flush=True)
     print("[w2] c2_50 (m / --model c2_50; A/B): W2.4 C2_50; SHA bac33a72…; flat 6/6 all dirs, lab 6/6, long 5/6 .45 & 6/6 .6+, wide/stones 6/6; strict 8/9 knee_x, gait 11/15; 非候选/SIM_ONLY", flush=True)
     print("[w2] soup75 (n / --model soup75; A/B 保留): W2.1 unified student; 同 W2 合同; SHA 90402542…; W2.1 eval flat 6/6 all dirs + lab/long 6/6 .45–1.2; SIM_ONLY 非候选", flush=True)
     print("[getup] u (或 PASSIVE 时按 8/O，或 guard 摔倒 1.2s 自动) = S8 fast 统一起身 (S8_live_audit/fast 候选; fast.hpp SHA 6bb0684d… + s8_fast_drive.py 本地限幅/斜率/卸载/静载补偿; 反馈控制器, 不加载旧起身权重/ONNX; F160 plant 不变; 仍仅 SIM_ONLY, 未放行真机; 详情见 unified_fsm/S8_FAST_README.md)", flush=True)

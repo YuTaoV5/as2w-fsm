@@ -1,5 +1,33 @@
 # unified_fsm/ — 合一模型 FSM（F160 原生环境 + 老 FSM 地形；独立版，SIM_ONLY）
 
+## 当前版本 proprio_r1 · 2026-12-25 · SIM_ONLY
+
+默认 w3l_2000，所有行走分支禁止航向保持。航向只供遥测、相机和显式复位。W3 只使用手柄映射与本体反馈，松开转向杆即 wz=0。此版本的 F160 不使用仿真接触软限位，旧 F160 楼梯回归有两项失败。请阅读 [控制审计、实机差距和已知限制](eval/proprio_r1/README.md)。
+
+### 自动起身后重新接入权重（2026-12-25 增量，SIM_ONLY）
+
+`proprio_r1+post_getup_reattach`：**自动起身成功 → FACTORY_STAND 后，把摔倒前的行走权重重新接入**（无需 R/lane；pilot 历史/EMA/last_action 清空；不重置位姿/lane）。
+- 非 F160（w3l_2000 / w3l_3500 / W2 / v454 / v449）：FACTORY_STAND 稳定 15 ticks（0.30 s）自动重接原权重；若摇杆已在推（|stick|>0.05）则立即响应（零杆实测安全：<5 mm/2 s）。
+- F160 直连：零杆会前移（0.47 m/s），**不自动进入**；停在 FACTORY_STAND，前进摇杆（stick[0]>0.02）才唤醒 F160WALK。
+- FS 窗口按 `j/k/2/b/m/n/v` = 直接切到所选权重并进入行走；`0`/Select 取消；手动 `u`/`8` 起身不 arm 自动重接；普通 STAND 仍须 R/READY；每次 reset 至多一次自动起身（`auto_used` 不复位）。
+- 仅对 guard 自动起身（`guard settled`）且摔倒前在行走态生效；`resume_model` 记录；自动起身失败/STOP 不 arm；R/lane 清空。
+- 保留另一个 agent 的 `proprio_r1` 基线（86 OK/2 FAIL）；未纳入本地工作区未文档化的 wheel-free r2 试改（会让 5 项旧测试回归）。
+- 测试 **89 OK / 2 FAIL**（+3 post-getup 检查；2 FAIL 为已知 F160 lab+10°/flightB 楼梯，未放宽）；`verify_adapt.py` 27/27 + CANCEL OK（自动起身后重接 v454）；`tests/test_proprio.py` 仍 PASS。
+- 证据：`eval/post_getup_reattach/`；详述 `../docs/post-getup-reattach-20261225.md`；P3 GUI 默认 W3 重启 log `logs/gui_20261225_103224.csv`。
+
+P3 原场景仍用 ./run.sh 启动。原 flat 前方约 4.2 m 有障碍柱。长距离直行请使用独立平地，下列命令生成仅含机器人与地面的副本，沿用原机器人及地面参数。
+
+```bash
+cd /home/robot/unified_fsm
+./run.sh --lane flat --world /home/robot/fsm_proprio_r1/evidence/flat_only.xml
+```
+
+在其他目录可用训练环境 Python 执行 python tests/flat_proprio.py --write-world /tmp/as2w_plain.xml，随后指定 --world /tmp/as2w_plain.xml。请使用新路径，脚本不会覆盖已有文件。
+
+## 旧版本记录
+
+以下历史启动参数、航向辅助和测试分数不适用于 proprio_r1。
+
 > **v14（2026-12-25：基础权重换成 W3.2-long `w3L_2000`，`j`/`k` 切换）**：`DEFAULT_MODEL = "w3l_2000"`（W3.2-long it2000，均衡首选；`models/w3l_2000/policy.onnx` SHA `2a3d1023…`；`model_2000.pt` `c90db600…`）；新增 **`w3L_3500`**（`k` / `--model w3l_3500`；`bc5edeed…`）。W3 与 W2 **同合同**（obs 342=6×57、no memory、leg .25/wheel 10、clip100、50/200Hz、kp55/kd2、轮 kd2；已核对 `w3_env.py`/`w2_3_env.py` 与 `W2Pilot` 一致）→ 复用 `W2Pilot` + SHA 校验。**按键：`j`=w3L_2000、`k`=w3L_3500**（READY/行走中可切；`2`/□=v454、`b`=ctrl_200、`m`=c2_50、`n`=soup75、`v`/△=F160 不变；手柄无空闲键，W3 用键盘 j/k 或 `--model`）。**W3 指令包线**：full W→vx **0.70**、full S→−0.70、A/D→vy ±0.40、Q/E→wz ±0.90（`--w3-fwd-max` 默认 .70；`z` 慢速→0.35；**上梯按 z**）。默认 `./run.sh` 无 `--model` = w3L_2000；`W`/`FLATWALK` 用当前模型。**测试 88 OK / 0 FAIL**（+2 W3：default/CLI、j/k 切换 + 两 W3 flat full-W 3 s→FS；原 ctrl_200/v454/F160/S8 auto/static 全过）。烟测：W3L_2000 flat full W→FS x+6.51；wide full W→FS z .775；W3L_3500 stones full W→FS z .653；**lab 满 W(0.70) 会摔**（t=8 GETUP→PASSIVE），**lab `--slow`(0.35) 上平台→FS z .930**。P3 GUI 默认 W3 重启 PID 1610438（`--lane lab`；log `logs/gui_20261225_092722.csv`；0 error）。W3 两包均 **checkpoint-only 候选、非最终验收、SIM_ONLY 不可真机**（w3L_2000 旧门 failed strict,gait、四腿 9/10；w3L_3500 另有 long/strict/slope/outside、current rough_stones .271）。旧 `as2w_fsm` 未动；S8 fast 起身不变。详见 `docs/unified-fsm-w3-models-20261225.md`、`eval/w3_delivery_20261225/`。
 > **v13（2026-12-24 晚4：起身逻辑换成 S8_live_audit/fast 候选）**：按交付 `S8_live_audit/fast`（`fast.hpp` SHA `6bb0684d…`；`NOTES.md`/`README.md`/`matrix.py`/`drive.py`；原 `getup.hpp` `2c1b443e…` 保存为 `getup_s8_2c1b443e.hpp`）替换新 `unified_fsm` 起身：`getup.hpp`=fast.hpp；新增 **`s8_fast_drive.py`**（`drive.py` 本地保护 port：800 Hz 限幅 30/30/40/4 Nm、斜率 1.5/0.35、参考限速 1.75 rad/s、关节限位推离、轮阻尼 -.55v、膝卸载 14 Nm/1 Nm步、invalid/speed/power/oscillation/limit latch）；`_step_getup` 实现 **READY/腹趴 fast 路径** = fast.hpp 50 Hz Output → FastDrive（**不调用 fast.hpp 的 torque()**）+ matrix 的膝卸载窗口（≤200 ms，100/5，lo+.16）+ 静载补偿（CONFIRM offset → SOFTEN/HOLD）；**背面/侧面/仍运动摔倒** 先走 `f160_roll` 预处理，再 fast.hpp S8 用 f160_ref+旧 torque limiter（保留原 27/27 恢复；FastDrive 严格 limit latch 在 Roll→S8 瞬态会误触发，故该路径不用 Drive；**混合方案，已在 `_step_getup` 注释/S8_FAST_README.md 写明**）；entry 已越限时自动启用 initial envelope（防 step0 limit）。**未在 FSM 内加人工延迟队列**（FSM 零延迟；handoff 的 8–10 ms 延迟队列留在 matrix.py）。默认权重仍 **ctrl_200**；S8 键/自动策略不变；旧 `as2w_fsm` 仍 base `getup.hpp` 未动。
 > **复验（P3）**：READY→u：CAPTURE .42→CONFIRM 1.0→SOFTEN 1.56→HOLD→FS（peak .167/speed 1.39/over 0/clip 0）；PASSIVE 2.2 s→u：UNLOAD 2.22→CAPTURE 2.3→FOLD 2.7→RISE 3.58→CONFIRM 4.74→SOFTEN 5.18→HOLD 5.74→FS z .450（peak .221/speed 1.74/over .00814/unload True）；手动 roll 60–180° **5/5**；自动 roll+pitch **27/27** + CANCEL OK（peak .5717/speed 3.73/over max .00210/clip 0）；自然两摔自动：ctrl_200 flat（t=1.32 摔）→FS z .417（peak .548/speed 3.40/over 0）；v454 lab（t=2.96 摔）→`CAPTURE>FOLD>BRACE>CENTER>RISE>CONFIRM>SOFTEN>HOLD`→FS z .444（**peak .5/speed 5.70/over .00323/clip 618**）；全测 **88 OK / 0 FAIL**；handoff `verify.py`：main 165/165、unseen 42/42、base 4/6、extra 6/12、boundary 7/12、extended 1/6。**候选仅 SIM_ONLY、README 明示验收未通过、不可真机**；8–10 ms 延迟队列验证属 handoff matrix.py；FSM 零延迟结果不等价。P3 GUI 重启 PID 1144789（log `logs/gui_20261224_205459.csv`，0 error；banner `u/自动=S8 fast 起身`）。详见 `S8_FAST_README.md`、`eval/s8_fast_live_audit/`。
