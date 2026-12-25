@@ -740,22 +740,22 @@ def test_ctrl_200_model():
 
 
 def test_w3_models():
-    """W3.2-long w3L_2000 (default) / w3L_3500 switchable via keys j/k + --model; same W2 342/16 contract."""
+    """W3.2-long w3L_2000 (default) / w3L_3500 / w3L_4000 switchable via keys j/k/l + --model; same W2 342/16 contract."""
     import json as _json
     # key switch round-trip
     g = U.UnifiedFSM(lane="flat", model="ctrl_200")
     seq = []; ok_sw = True
-    for key, expect in (("j", "w3l_2000"), ("k", "w3l_3500"), ("j", "w3l_2000"), ("b", "ctrl_200"), ("k", "w3l_3500"), ("2", "v454"), ("j", "w3l_2000")):
+    for key, expect in (("j", "w3l_2000"), ("k", "w3l_3500"), ("l", "w3l_4000"), ("j", "w3l_2000"), ("b", "ctrl_200"), ("k", "w3l_3500"), ("2", "v454"), ("l", "w3l_4000"), ("j", "w3l_2000")):
         g.handle_key(key)
         seq.append((key, g.model, g.state))
         ok_sw = ok_sw and g.model == expect and g.state in ("FLATWALK", "F160WALK")
     ok_sw = ok_sw and g.state == "F160WALK" and g.model == "w3l_2000"
-    report("W3.2-long key switch: j=w3L_2000 k=w3L_3500 (also b=ctrl_200, 2=v454) round-trip; j from v454 → F160WALK w3L_2000",
+    report("W3.2-long key switch: j=w3L_2000 k=w3L_3500 l=w3L_4000 (also b=ctrl_200, 2=v454) round-trip; l/j from v454 → F160WALK w3L_4000/w3L_2000",
            ok_sw, "seq=%s" % seq)
 
     # CLI flat full-W 3 s for both W3 checkpoints; model column & FS
     det = []; ok_walk = True
-    for model in ("w3l_2000", "w3l_3500"):
+    for model in ("w3l_2000", "w3l_3500", "w3l_4000"):
         p = subprocess.run([sys.executable, str(ROOT / "unified_fsm.py"), "--headless", "--lane", "flat", "--model", model,
                             "--script", "FLATWALK:3.0,FACTORY_STAND:1.5", "--cmd", "1.2,0,0"],
                            cwd=str(ROOT), capture_output=True, text=True, timeout=180)
@@ -764,7 +764,7 @@ def test_w3_models():
                 and rows[-1]["state"] == "FACTORY_STAND" and rows[-1]["x"] > 6.2)
         ok_walk = ok_walk and good
         det.append("%s rc=%d n=%d end=(%+.2f,%.2f) %s" % (model, p.returncode, len(rows), rows[-1]["x"] if rows else -9, rows[-1]["y"] if rows else -9, rows[-1]["state"] if rows else "EMPTY"))
-    report("W3.2-long CLI flat full W 3 s → FS: w3L_2000 & w3L_3500 (W2 342/16 contract; full W → vx 0.70; x>6.2)",
+    report("W3.2-long CLI flat full W 3 s → FS: w3L_2000 & w3L_3500 & w3L_4000 (W2 342/16 contract; full W → vx 0.70; x>6.2)",
            ok_walk, " | ".join(det))
 
 
@@ -1130,19 +1130,21 @@ def test_gamepad(fsm):
     fsm.handle_pad_action("lane_prev"); ok10 = fsm.lane == "flat" and fsm.state == "READY"
     fsm.handle_pad_action("spawn"); ok11 = fsm.lane == "spawn" and fsm.state == "READY"
     ok12 = fsm.handle_pad_action("camera") is False   # camera is handled by the GUI loop (not the FSM)
-    # D-pad up = W3 weight toggle: READY → w3l_2000; toggle → w3l_3500; toggle → w3l_2000; from v454 → w3l_2000
+    # D-pad up = cycle W3 weights: READY → w3l_2000 → w3l_3500 → w3l_4000 → w3l_2000; from v454 → w3l_2000
     fsm.reset_lane("flat"); fsm.handle_pad_action("w3_toggle"); fsm.step(np.zeros(3))
     ok13 = fsm.state == "F160WALK" and fsm.model == "w3l_2000"
     fsm.handle_pad_action("w3_toggle"); fsm.step(np.zeros(3))
     ok14 = fsm.state == "F160WALK" and fsm.model == "w3l_3500"
     fsm.handle_pad_action("w3_toggle"); fsm.step(np.zeros(3))
-    ok15 = fsm.state == "F160WALK" and fsm.model == "w3l_2000"
-    fsm.reset_lane("flat"); fsm.handle_pad_action("v454"); fsm.handle_pad_action("w3_toggle"); fsm.step(np.zeros(3))
+    ok15 = fsm.state == "F160WALK" and fsm.model == "w3l_4000"
+    fsm.handle_pad_action("w3_toggle"); fsm.step(np.zeros(3))
     ok16 = fsm.state == "F160WALK" and fsm.model == "w3l_2000"
-    report("pad actions: square v454 / triangle F160(toggle stand) / reset / Select passive / cross zero / L1 R1 lanes / D-pad ↑ W3 toggle (w3L_2000↔w3L_3500; other→w3L_2000)",
-           all([ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11, ok12, ok13, ok14, ok15, ok16]),
-           "v454=%s f160=%s toggle=%s reset=%s f160=%s passive=%s v454=%s stop=%s next=%s prev=%s spawn=%s dpadW3=%s/%s/%s/fromV454=%s" % (
-               ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11, ok13, ok14, ok15, ok16))
+    fsm.reset_lane("flat"); fsm.handle_pad_action("v454"); fsm.handle_pad_action("w3_toggle"); fsm.step(np.zeros(3))
+    ok17 = fsm.state == "F160WALK" and fsm.model == "w3l_2000"
+    report("pad actions: square v454 / triangle F160(toggle stand) / reset / Select passive / cross zero / L1 R1 lanes / D-pad ↑ W3 cycle (w3L_2000→w3L_3500→w3L_4000→w3L_2000; other→w3L_2000)",
+           all([ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11, ok12, ok13, ok14, ok15, ok16, ok17]),
+           "v454=%s f160=%s toggle=%s reset=%s f160=%s passive=%s v454=%s stop=%s next=%s prev=%s spawn=%s dpadW3=%s/%s/%s/%s/fromV454=%s" % (
+               ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11, ok13, ok14, ok15, ok16, ok17))
 
 
 # ---------------------------------------------------------------- E3. camera views (chase/free)

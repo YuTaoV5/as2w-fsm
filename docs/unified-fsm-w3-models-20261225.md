@@ -40,3 +40,12 @@
 - W3 交付时间 2026-12-25 09:20–09:22（训练当时 ~iter 3730；3750 后续点未纳入）；若用 3750/4000/最终 6000 再出增量包，按同规格替换 ONNX+SHA 即可。
 - 键位：`j`/`k` 为新增；旧 `2`/□、`v`/△、`b`、`m`、`n`、`u`、`8/O`、`0` 不变；手柄无 W3 按钮。
 - 详证：`eval/w3_delivery_20261225/`（TOP_README/MANIFEST/两模型 README/STAGE evidence/汇总/gates/flat/stairs/slope）；`unified_fsm/models/w3l_*/README.md`（模型卡）。
+
+
+## 增量：加入 `w3L_4000`（部署交付候选，2026-12-25 下午）
+
+来源：P3 `/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_deploy_delivery_20261225/`（`deliver_w3L_4000_deploy_20261225.zip` SHA `a4b1ba135169dd3cbc556af5448d4348be2cef49a2ffff086e99b8e7193c24e5`，155 文件；`w3L_4000_deploy/weights/policy.onnx` SHA `fa9a9491d35f3f309edf9784f542fa6dd35d2f9d42031657838e668311453b0c`；`model_4000.pt` `d74ef95585648dec0ff3b820f23365f421c052aca0ad1f380342ddfed0df582c`）。
+- 包内 `DEPLOYMENT.md` / `OBS_ACTION_SPEC.md`：**同 W2/W3 342/16 合同**（6×57、leg .25、wheel 10、clip100、50Hz/200Hz、kp55/kd2、轮 kp0/kv2、力矩±15 N·m）；**r05/4000 轮目标再钳制 ±12 rad/s**。本 FSM `W2Pilot` 一直 `wheel_ctrlrange=12.0` + `ctrllimited=True`（未采用被弃置的 wheel-free r2），与 4000 合同一致；flat 满 W 实测 wheel ctrl 峰值 8.70 ≤12。
+- 接入：`models/w3l_4000/`（policy.onnx、model_4000.pt、manifest、export.json、config_4000.json、training_contract_r05.json、README/DEPLOYMENT/OBS_ACTION_SPEC）；`eval/w3l_4000_deploy/`（交付 zip + 文档 + eval 摘要）；`W3L_4000_POLICY/SHA`；`W2Pilot` 复用；`--model w3l_4000` / `--policy-w3l-4000`；键盘 **`l` = w3L_4000**；**手柄 `D-pad ↑` 三档循环：2000→3500→4000→2000**（其它模型→2000）。默认仍 `w3l_2000`。
+- 验证：综合测试 **89 OK / 2 FAIL**（2 仍为已知 F160 楼梯；W3L_4000 的 `l` 键往返、`--model w3l_4000` CLI flat 满 W 3 s→FS x+6.49、D-pad↑ 三档循环均通过）。`eval/w3l_4000_deploy/probes_20261225.log`：flat 满 W wheel ctrllimited=True max |ctrl| 8.70 x6.40 up_min .997；wide 满 W→FS z .775；stones 满 W→FS z .668（tilt 11.6° up .980）；lab `--slow`→F160WALK z .978→FS z .964 up .976。P3 GUI 默认 W3 重启 PID 1835868（log `gui_20261225_124649.csv`；banner 含 `[w3] w3L_4000`；0 error）。
+- **4000 已知短板（包内明示，必须随性能读）**：旧门 formal 未过（strict 7/9、gait 11/12、long 23/24；continue strict 7<8）；四腿 0/10；fwd0.8 0/6；下楼梯 8/12/16 级 24/24 摔；stones current-critic .358；A108 side3/outside16；B99（fall2/side7）；B99 等。旧门其它：flat 179、A108 105、slope 165、probe 180/480。**SIM_ONLY / 非最终验收 / 不可真机**；延迟 40–80 ms 未覆盖；4500 不如 4000；回退 `fallback_w3a_200`。

@@ -1,0 +1,70 @@
+{
+ "package": "w3L_4000_deploy",
+ "model_sha256": "d74ef95585648dec0ff3b820f23365f421c052aca0ad1f380342ddfed0df582c",
+ "onnx_sha256": "fa9a9491d35f3f309edf9784f542fa6dd35d2f9d42031657838e668311453b0c",
+ "torch": {
+  "iter": 4000,
+  "n_tensors": 30,
+  "finite": true
+ },
+ "onnx": {
+  "input_name": "obs",
+  "input_shape": [
+   "batch",
+   342
+  ],
+  "output_name": "action",
+  "output_shape": [
+   "batch",
+   16
+  ]
+ },
+ "random_obs_inference": [
+  {
+   "seed": 0,
+   "shape": [
+    1,
+    16
+   ],
+   "finite": true,
+   "absmax": 2.0419116020202637
+  },
+  {
+   "seed": 1,
+   "shape": [
+    1,
+    16
+   ],
+   "finite": true,
+   "absmax": 2.8951058387756348
+  },
+  {
+   "seed": 2,
+   "shape": [
+    1,
+    16
+   ],
+   "finite": true,
+   "absmax": 6.062931537628174
+  },
+  {
+   "seed": 3,
+   "shape": [
+    1,
+    16
+   ],
+   "finite": true,
+   "absmax": 3.3694515228271484
+  },
+  {
+   "seed": 4,
+   "shape": [
+    1,
+    16
+   ],
+   "finite": true,
+   "absmax": 5.006592273712158
+  }
+ ],
+ "ok": true
+}

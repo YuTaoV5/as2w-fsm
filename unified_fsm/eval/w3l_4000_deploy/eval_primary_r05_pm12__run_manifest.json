@@ -1,0 +1,323 @@
+{
+ "schema": "w3_eval_run_v1",
+ "run_id": "w3L_4000",
+ "started": "2026-12-25T10:01:18+0800",
+ "finished": "2026-12-25T10:10:32+0800",
+ "tiers": {
+  "w3L_4000": "mid"
+ },
+ "models": [
+  {
+   "tag": "w3L_4000",
+   "arm": "w3L",
+   "stage": 4000,
+   "onnx": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_r05/ckpt/w3L_4000/export/policy.onnx",
+   "sha256": "fa9a9491d35f3f309edf9784f542fa6dd35d2f9d42031657838e668311453b0c",
+   "manifest": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_r05/ckpt/w3L_4000/manifest",
+   "manifest_sha256": "6cdcbd6251414e6d1702417666c939f6d1a3e3cff2a787e9db9dbffbc3816e41",
+   "report_json": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/reports_oldgate/w3L_4000.json",
+   "report_sha256": "85cea3646e651e471b08c629fd964627c9be57b6576601c089b473b18689ccbe",
+   "report_entry": {
+    "name": "w26w3L_4000",
+    "sha": "fa9a9491d35f3f309edf9784f542fa6dd35d2f9d42031657838e668311453b0c",
+    "scores": {
+     "strict": 7,
+     "gait": 11,
+     "lab": 24,
+     "long": 23,
+     "wide": 12,
+     "stones": 12,
+     "zero": 12,
+     "cone": 165,
+     "stairs": 12,
+     "rc4": 4,
+     "rc_climb": 6,
+     "stairs_fwd": 0,
+     "down_fwd": 0
+    },
+    "failed": [
+     "strict",
+     "gait",
+     "long"
+    ],
+    "promotable": false,
+    "continue_training": false
+   },
+   "model_pt_sha256": "d74ef95585648dec0ff3b820f23365f421c052aca0ad1f380342ddfed0df582c"
+  }
+ ],
+ "workers": 3,
+ "probe_episodes": 24,
+ "code_sha256": {
+  "lib/common.py": "b4577d6d9baa552ab2d8e9e8d7b13a6180e0ad4bb50b8d9aa8fb33f73881aed7",
+  "lib/stair_eval.py": "36641aababc820f86f3f3c59e133a5cd3ca8e97262bb2d7ef0b02d043935c0c4",
+  "lib/flat_eval.py": "4ce9ba324a9fc58acd0f662d8fcbf67192ad5c45966abdacbd3bc3375cb303d2",
+  "lib/slope_eval.py": "5a299347d17109320863fd1ef90e6a93214438e1923335b88ed8d7c1bd7410d1",
+  "lib/b_mode.py": "3177dc26122d149486b8fa8f883ff05309a699718ac58845526299d98fac5080",
+  "lib/b_stair_eval.py": "bd4619ae5487374b307285058ed08887d9dff3d827e5801eb1bc41a83986cfb6",
+  "lib/gait_lib.py": "33827bbc93af063aef38c5c870846459c9f38143dd54b61663dc452333d6a507",
+  "scripts/w3_probe.py": "4456ee02a5c175090bc7980977335d9b13fa1dfe9d2327bc19e29fe3fb23eb16",
+  "scripts/collect_rich.py": "59111430e1c80e96b9d46bb64c619bf149f58304c8a7a7d2d74c09ebb4b0e0d2",
+  "scripts/analyze_balance.py": "bf9b478efd5a5925784169522c42d16c7c0577a1190339383915b45b1127cf81",
+  "scripts/analyze_eval.py": "10f881e21e590240922d7124eb09ddf14ab8124ff60d54eee01437504a54a468",
+  "scripts/run_w3.py": "9cba76380de42b004bf44b6fc97994ff0db7fc6955a20c19af64cb6c4d72f7c2",
+  "scripts/precheck_w3.py": "fb6f64398dafc7ef93824d0fc477cd3420c714627ce7b7e8a6ec7040f5dd1883",
+  "scripts/w3_ev.py": "a41a39ccc1d70f231e446d358215243937042ee51eaa8f4f81638d5d198163b7",
+  "scripts/w3_summary.py": "5a7deba3957e397e735405b6062f7d4c62c56082100dfceb94a4e05d01e46a25",
+  "scripts/w3_oldgate.py": "7b6d0cbb294d9028a50200d66c2f1a128d18e151eef30c4914a1bbecd030deb5",
+  "scripts/w3_oldgate_eval.py": "a13e80d374c4547103f2c6c144244d758a5f64523aca260a11e1e0d7d1b96158",
+  "scripts/w3_oldgate_evaluate_candidate.py": "7f65a5b6faf00956c2088f06e6dc07a36b32cc9c71c0291b845171274cbc63e5",
+  "scripts/w3_oldgate_second25.py": "d1ed3acbe6a374ddca9b2a2418752ff8f86c2bbd08d437c1151217db88fd6201",
+  "scripts/w3_oldgate_gate25.py": "5bbe871522bac18c4ace8835df352870e72cb713c38f5808f104c1f2442c2170"
+ },
+ "tasks": [
+  {
+   "name": "w3L_4000.oldgate",
+   "cmd": [
+    "/home/robot/IsaacLab/.venv/bin/python",
+    "-B",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/scripts/w3_oldgate.py",
+    "--tag",
+    "w3L_4000",
+    "--run-dir",
+    "w3L_4000",
+    "--reports",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/reports_oldgate"
+   ],
+   "log": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/logs/oldgate_w3L_4000.log",
+   "seconds": 217.481
+  },
+  {
+   "name": "w3L_4000.stairs",
+   "cmd": [
+    "/home/robot/IsaacLab/.venv/bin/python",
+    "-B",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/lib/stair_eval.py",
+    "--spec",
+    "w3L_4000=/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_r05/ckpt/w3L_4000/export/policy.onnx",
+    "--expect-sha",
+    "w3L_4000=fa9a9491d35f3f309edf9784f542fa6dd35d2f9d42031657838e668311453b0c",
+    "--outdir",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/w3L_4000",
+    "--workers",
+    "1",
+    "--tmpdir",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/_tmp"
+   ],
+   "log": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/logs/w3L_4000.stairs.log",
+   "seconds": 43.931
+  },
+  {
+   "name": "w3L_4000.flat",
+   "cmd": [
+    "/home/robot/IsaacLab/.venv/bin/python",
+    "-B",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/lib/flat_eval.py",
+    "--spec",
+    "w3L_4000=/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_r05/ckpt/w3L_4000/export/policy.onnx",
+    "--expect-sha",
+    "w3L_4000=fa9a9491d35f3f309edf9784f542fa6dd35d2f9d42031657838e668311453b0c",
+    "--outdir",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/w3L_4000",
+    "--workers",
+    "1",
+    "--tmpdir",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/_tmp"
+   ],
+   "log": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/logs/w3L_4000.flat.log",
+   "seconds": 51.825
+  },
+  {
+   "name": "w3L_4000.probe",
+   "cmd": [
+    "/home/robot/IsaacLab/.venv/bin/python",
+    "-B",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/scripts/w3_probe.py",
+    "--model",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_r05/ckpt/w3L_4000/export/policy.onnx",
+    "--tag",
+    "w3L_4000",
+    "--out",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/w3_probe",
+    "--episodes",
+    "24",
+    "--workers",
+    "2",
+    "--seed",
+    "20261224",
+    "--dist",
+    "w32"
+   ],
+   "log": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/logs/w3L_4000.probe.log",
+   "seconds": 81.99
+  },
+  {
+   "name": "w3L_4000.B",
+   "cmd": [
+    "/home/robot/IsaacLab/.venv/bin/python",
+    "-B",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/lib/b_stair_eval.py",
+    "--spec",
+    "w3L_4000=/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_r05/ckpt/w3L_4000/export/policy.onnx",
+    "--expect-sha",
+    "w3L_4000=fa9a9491d35f3f309edf9784f542fa6dd35d2f9d42031657838e668311453b0c",
+    "--outdir",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/w3L_4000_B",
+    "--workers",
+    "1",
+    "--tmpdir",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/_tmp"
+   ],
+   "log": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/logs/w3L_4000.B.log",
+   "seconds": 51.179
+  },
+  {
+   "name": "w3L_4000.slope",
+   "cmd": [
+    "/home/robot/IsaacLab/.venv/bin/python",
+    "-B",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/lib/slope_eval.py",
+    "--spec",
+    "w3L_4000=/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_r05/ckpt/w3L_4000/export/policy.onnx",
+    "--expect-sha",
+    "w3L_4000=fa9a9491d35f3f309edf9784f542fa6dd35d2f9d42031657838e668311453b0c",
+    "--outdir",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/w3L_4000",
+    "--workers",
+    "1",
+    "--tmpdir",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/_tmp"
+   ],
+   "log": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/logs/w3L_4000.slope.log",
+   "seconds": 171.088
+  },
+  {
+   "name": "rich",
+   "cmd": [
+    "/home/robot/IsaacLab/.venv/bin/python",
+    "-B",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/scripts/collect_rich.py",
+    "--spec",
+    "w3L_4000=/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_r05/ckpt/w3L_4000/export/policy.onnx",
+    "--expect-sha",
+    "w3L_4000=fa9a9491d35f3f309edf9784f542fa6dd35d2f9d42031657838e668311453b0c",
+    "--out",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/rich",
+    "--workers",
+    "2",
+    "--tmpdir",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/_tmp"
+   ],
+   "log": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/logs/rich.log",
+   "seconds": 3.329
+  },
+  {
+   "name": "analyze_balance",
+   "cmd": [
+    "/home/robot/IsaacLab/.venv/bin/python",
+    "-B",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/scripts/analyze_balance.py",
+    "--run-dir",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000",
+    "--reports",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/reports"
+   ],
+   "log": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/logs/analyze_balance.log",
+   "seconds": 0.365
+  },
+  {
+   "name": "analyze_eval",
+   "cmd": [
+    "/home/robot/IsaacLab/.venv/bin/python",
+    "-B",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/scripts/analyze_eval.py",
+    "--run-dir",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000",
+    "--reports",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/reports"
+   ],
+   "log": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/logs/analyze_eval.log",
+   "seconds": 0.264
+  },
+  {
+   "name": "flat_detail",
+   "cmd": [
+    "/home/robot/IsaacLab/.venv/bin/python",
+    "-B",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/scripts/flat_detail.py",
+    "--run-dir",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000",
+    "--out",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/reports"
+   ],
+   "log": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/logs/flat_detail.log",
+   "seconds": 0.067
+  },
+  {
+   "name": "w3L_4000.current_critic_ev",
+   "cmd": [
+    "/home/robot/IsaacLab/.venv/bin/python",
+    "-B",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/scripts/w3_critic_eval_r05.py",
+    "--ckpt",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_r05/ckpt/w3L/model_4000.pt",
+    "--out",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/reports/current_critic_ev_4000.json",
+    "--envs",
+    "1024",
+    "--steps",
+    "21",
+    "--warmup",
+    "100",
+    "--seed",
+    "719",
+    "--full-envs",
+    "128",
+    "--full-max-steps",
+    "1000"
+   ],
+   "log": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/logs/current_ev_w3L_4000.log",
+   "seconds": 117.502
+  },
+  {
+   "name": "w3_ev",
+   "cmd": [
+    "/home/robot/IsaacLab/.venv/bin/python",
+    "-B",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/scripts/w3_ev.py",
+    "--out",
+    "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/reports/w3_ev.json"
+   ],
+   "log": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/runs/w3L_4000/logs/w3_ev.log",
+   "seconds": 0.064
+  }
+ ],
+ "timings": {
+  "w3L_4000.oldgate": 217.481,
+  "w3L_4000.stairs": 43.931,
+  "w3L_4000.flat": 51.825,
+  "w3L_4000.probe": 81.99,
+  "w3L_4000.B": 51.179,
+  "w3L_4000.slope": 171.088,
+  "rich": 3.329,
+  "analyze_balance": 0.365,
+  "analyze_eval": 0.264,
+  "flat_detail": 0.067,
+  "w3L_4000.current_critic_ev": 117.502,
+  "w3_ev": 0.064
+ },
+ "status": "ok",
+ "protocol": {
+  "w3_probe": "20 positive W3.2 lanes x 24 eps=480, seed 20261224, stable lane salt; world 9de0; r03 W32 weights (down_12/16 enabled); up .30-.65/±15°/±.20/1.0-2.5m; slope forward/cross/reverse; flat bias",
+  "old_eval": "old world_f160 + stair10/20 + isolated cones unchanged; A108/flat210/slope480/B108/rich60 (W2.6 protocols)",
+  "gate25": "read-only w3_r05/reports/<tag>.json, SHA-validated against ONNX; not re-run",
+  "critic_ev": "run reports/w3_ev.json = initial w3L critic warm/full 20-lane EV (NOT current PPO weights); current-weight EV in w3_r05/reports/current_critic_ev_<it>.json (read by w3_summary)"
+ },
+ "notes": [
+  "only writes under w3_eval_r05/",
+  "models validated fail-closed (manifest+report SHA)",
+  "B/A tables separate",
+  "no seed selection / no threshold change"
+ ],
+ "wall_seconds": 554.13
+}

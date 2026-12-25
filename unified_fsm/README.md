@@ -18,10 +18,14 @@
 ### 手柄切换 W3 权重（D-pad ↑；2026-12-25）
 
 - **当前默认启动权重 = `w3l_2000`**（`./run.sh` 无 `--model`；`DEFAULT_MODEL="w3l_2000"`；`W` / `FLATWALK` 用当前模型）。
-- **手柄 `D-pad ↑` = 切换 W3 权重：`w3l_2000` ↔ `w3l_3500`**；若当前是其它模型（v454/F160/W2），按一次 `D-pad ↑` → `w3l_2000`（默认 W3）。
-- 键盘 `j`=w3L_2000、`k`=w3L_3500 仍可用；CLI `--model w3l_2000|w3l_3500`。
+- **W3 三档权重**：`w3l_2000`（默认，均衡首选，ONNX `2a3d1023…`）→ `w3l_3500`（`bc5edeed…`）→ **`w3l_4000`（2026-12-25 新增；部署交付候选，`fa9a9491…` / model `d74ef955…`）**。
+- **手柄 `D-pad ↑` = 循环切换 W3 权重：`w3l_2000` → `w3l_3500` → `w3l_4000` → `w3l_2000`**；若当前是其它模型（v454/F160/W2），按一次 `D-pad ↑` → `w3l_2000`（默认 W3）。
+- 键盘 `j`=w3L_2000、`k`=w3L_3500、**`l`=w3L_4000**；CLI `--model w3l_2000|w3l_3500|w3l_4000`、`--policy-w3l-4000`。
+- **w3L_4000 口径**：r05 长跑 it4000，**轮目标按 ±12 rad/s 钳制**（本 FSM `W2Pilot` 一直 `wheel_ctrlrange=12.0` + `actuator_ctrllimited=True`，与 4000 训练合同一致；flat 满 W 实测 wheel ctrl 峰值 8.70 ≤12）。已知短板（包内明示）：旧门 **未过 formal** strict 7 / gait 11 / long 23；四腿 0/10；fwd0.8 0/6；下楼梯 8/12/16 级 24/24 摔；stones value .358；A108 side3/outside16；B99（fall2/side7）。旧门其它：flat 179、A108 105、B 99、slope 165、probe 180/480；**SIM_ONLY / 非最终 / 不可真机**（4500 不如 4000；fallback w3a_200）。
+- w3L_4000 烟测：flat 满 W 3 s→FS x+6.49；wide 满 W 4 s→FS z .775；stones 满 W 4 s→FS z .668（FS 时 tilt 11.6°、up .980）；lab `--slow` 8 s→上平台 F160WALK z .978→FS z .964 up .976。上梯仍用 `z` 慢速（0.35）；满 W 上 lab 会摔（同 2000/3500）。
 - 其它手柄键不变：`□`=v454、`△`=F160（F160WALK 再按=站定）、`○`=站定、`×`=松杆、`Select`=PASSIVE、`Start`=重置当前 lane、`L1/R1` 与 `D-pad ←/→`=lane、`D-pad ↓`=spawn、`PS`=视角、`L2`=精细。
 - **`D-pad ↑` 原“重置当前 lane”已并入 `Start`（重置仍可用 Start / 键盘 R）**；`D-pad ↑` 不再重置。
+- `test_w3_models` / `test_gamepad` 已覆盖 `l` 键、`--model w3l_4000`、CLI flat 满 W→FS、D-pad↑ 三档循环；综合测试仍 **89 OK / 2 FAIL**（2 已知 F160 楼梯）。
 - 自动起身后的 FS 窗口（`resume_after_getup`）也允许 `D-pad ↑` 切 W3 并立即重接；普通 FACTORY_STAND 仍须 R/READY。手柄 ←→`w3_toggle` 测试在 `tests/test_unified_fsm.py::test_gamepad`。
 
 P3 原场景仍用 ./run.sh 启动。原 flat 前方约 4.2 m 有障碍柱。长距离直行请使用独立平地，下列命令生成仅含机器人与地面的副本，沿用原机器人及地面参数。

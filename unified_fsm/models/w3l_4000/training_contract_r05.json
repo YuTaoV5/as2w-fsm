@@ -1,0 +1,97 @@
+{
+ "schema": "w3_2_long_contract_v1",
+ "date": "2026-12-25",
+ "sim_only": true,
+ "decision": "user 2026-12-25: overnight long run 4096 envs x 6000 iters; save weights; NO evaluation/stage_guard; morning harvest/eval by user. Replaces W3.2.1 clean 500-iter run (archived attempt2).",
+ "init": {
+  "anchor": "w3_r05/init/w3a_200/model.pt",
+  "anchor_sha": "dc8ef82413ef8e89f7d772e89c05ef1127b86bcfd344828ef80a5f87547d0e2f",
+  "anchor_tag": "w3a_200",
+  "critic": "w3_r05/init/critic/w3b_critic_model_100.pt",
+  "critic_sha": "ff7a3cd6c03acce356e908960d4a8aba0b64fc06fde1194096da52c03b3b1d61",
+  "critic_note": "W3.2 fresh critic (100/519 balanced+invvar on W3.2 env; 20-lane warm gate PASS: overall .97790, lane_min .81017; ev e48efefa..., gate 04c259f2...); reused for long run; no new critic pretrain; actor/estimator/std == w3a_200"
+ },
+ "contract": {
+  "obs": 342,
+  "crit": 262,
+  "actions": 16,
+  "leg_scale": 0.25,
+  "wheel_scale": 10.0,
+  "clip": 100.0,
+  "policy_hz": 50,
+  "physics_hz": 200,
+  "substeps": 4,
+  "no_runtime_terrain_id": true,
+  "no_postprocessing": true
+ },
+ "world": {
+  "path": "w3_r05/worlds/w3_world.xml",
+  "sha": "9de0bc4d53da4883bcd1f7754346c0bc7984d9c95e0de7ed1c367ab0209c6fad"
+ },
+ "distribution": {
+  "curriculum": "W3.2 W32 (20 lanes; down_12/16 enabled; flat scenario-biased; up 0.30-0.65/+-15deg/+-0.20/1.0-2.5m; slope forward/cross/reverse; rough 0.30-0.55); weights=LANE_W W32; macro 30/25/10/25/10"
+ },
+ "reward": {
+  "base": "W3Reward r02 corrected pitch + W3.2 down process_good fix (descent>=8cm); NO new shaping (no Hf/Hr/P/AH/AR/D/S2/F2); long-run base"
+ },
+ "training": {
+  "arm": "w3L",
+  "envs": 4096,
+  "steps": 21,
+  "iters": 6000,
+  "seed": 619,
+  "actor_lr": 1e-06,
+  "critic_lr": 0.0001,
+  "w_soup": 100.0,
+  "std": 0.01,
+  "gamma": 0.99,
+  "lam": 0.95,
+  "clip": 0.1,
+  "target_kl": 0.005,
+  "epochs": 4,
+  "minibatches": 4,
+  "workers": 16,
+  "torch_threads": 6,
+  "save_every": 250,
+  "stages": "250,500,...,6000",
+  "samples_total": 516096000,
+  "no_guard": true,
+  "no_eval": true,
+  "note": "parallel env workers; serial/parallel smoke equivalence exact (ev/ret/reward/flat rmse identical); weights saved model_<it>.pt at 250 multiples; ONNX exported to ckpt/w3L_<it>/export/policy.onnx; final model_6000"
+ },
+ "governance": {
+  "no_evaluation_during_run": true,
+  "no_stage_guard": true,
+  "no_policy_eval": true,
+  "no_auto_promotion": true,
+  "no_seed_selection": true,
+  "user_morning_eval": true,
+  "guards": "meas-audit contract/ops (freeze/launch/weights integrity); gait-audit pre-audit config/reward/curriculum/init/critic/warm evidence/no-eval protocol; eval-harness no eval now, prepare harvest/eval package for morning",
+  "tb": "6010 = w3_r05/tb"
+ },
+ "harvest": {
+  "weights": "w3_r05/ckpt/w3L/model_<250..6000>.pt",
+  "onnx": "w3_r05/ckpt/w3L_<it>/export/policy.onnx",
+  "train_log": "w3_r05/ckpt/w3L/train_log.json",
+  "config": "w3_r05/ckpt/w3L/config_<it>.json",
+  "reference": "w3_r05/init/w3a_200/model.pt",
+  "note": "morning: evaluate any saved weights; training may still be running toward 6000; user decides stop/continue/next stage (Hf/Hr/P/...)"
+ },
+ "imports": {
+  "w3_lanes": "577191b91fb421a5c43c189177aac2bc465d5c58220a3a739ecaaab21f8746e9",
+  "w3_world": "bf7b2376b6ef5fb3f689e381a5cacb10b2c3d1366b30ddcb3a95a4713578c62b",
+  "w3_env": "ae0649b4f0a6e12a657d1b3faa03a93b67fe08095b9b153190e2621c65d47754",
+  "w3_reward": "9d062594e2d62dfc7e70c993707302670104fce60cd3bdf50d3bac5593421aa2",
+  "w3_base_reward": "8f0e21e7d5700afe3bac23e5d88b79ed45cd78d7d79b73a3932c2268ffc56f1e",
+  "w3_ppo": "0117272abea1b2f93f51c6aeb67c693ba0b387417d600c2b8b9c6037eda8adf6",
+  "w3_export": "90ca3ee4cac672dab2d8a1e55ecf3ba8ae2b18cec6af2e18e667dc1f76d44082",
+  "w3_long_queue": "15f74c5ffbdb770c5460e5dc6fd52702a7f3c748c5d35c04591bfe02d9c9f424",
+  "world": "9de0bc4d53da4883bcd1f7754346c0bc7984d9c95e0de7ed1c367ab0209c6fad",
+  "anchor": "dc8ef82413ef8e89f7d772e89c05ef1127b86bcfd344828ef80a5f87547d0e2f",
+  "critic": "ff7a3cd6c03acce356e908960d4a8aba0b64fc06fde1194096da52c03b3b1d61",
+  "warm_ev": "e48efefaa393b9087722c7979492989725cfb7e2899b65da56433e892f764d49",
+  "warm_gate": "04c259f2ff97e17133bf24ff058c88a8f8363a14a99399c1ee14d2f7e5b29efe",
+  "plan": "8250af01e33516c37094b19da67ffba2673861fea04241239fb6db7e77fb4692"
+ },
+ "note": "Overnight long run per user 2026-12-25; no eval; harvest weights in morning; W3.1 last-good/attempt1/attempt2 archives intact; r01/r02 untouched."
+}

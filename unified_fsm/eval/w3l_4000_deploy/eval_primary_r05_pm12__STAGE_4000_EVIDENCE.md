@@ -1,0 +1,12 @@
+# W3.2-long r05 stage 4000 (w3L_4000) evidence — morning harvest, 2026-12-25 10:12
+
+- **无 HOLD**（hold=[], flags=[]；60/60/240/120 完整；checkpoint-only；endpoint_qualified=true；rollback last_good=w3L_4000）。
+- ckpt `w3_r05/ckpt/w3L/model_4000.pt`；ONNX `fa9a9491…`；run `runs/w3L_4000`（manifest `c0fa053c…`，run SHA OK；wall 554.1s）；oldgate `reports_oldgate/w3L_4000.json` `85cea364…`；current EV `reports/current_critic_ev_4000.json` `cf0e438e…`。
+- 旧门：strict **7**（flat9 7/9：zero+knee_x）、gait **11**（failed `[vx_pos, wz_neg_02, wz_pos, mixed]`；**continue gait 11≥11 过**；formal<12 fail）、lab24、**long 23（<24）**、wide12、stones12、**zero 12（恢复）**、cone165、**stairs 12**、rc4 4、rc_climb6；failed **strict,gait,long**；continue **strict7<8**（仅 strict）。second25 rc_climb 6/6（6 fall）、stairs_fwd 0/6（5 fall+1 未过）、down_fwd 0/6。
+- **A108 105**（10 36/36、20 69/72；fall **0**、side 3、**outside 16**）；**B 99**（fall 2/side 7；较 3500 的 106 / 3750 的 105 回落，仍≥86；断言过）；**flat 179**（0 fall；mixedR 0/6、fwd80 0/6、rotL 5/6、swp40 6/6、rotate23/mixed24）；**slope 165/2/44**（iso **44 最佳**；clear132/conf33；rev2）。
+- 四腿 **0/10**：FL H 27.564、RL H 4.179、front/rear gapH 12.544/12.260、front gapR 4.945、rear gapR 2.468、front/rear D 9.402/9.650、FR peakX −2.951、FR R 3.08；Hf 48/60、Hr 60/60；60 完整。
+- probe：overall **180/480（37.5%）、weighted .2405**；flat **0/24**；up **79/.4000**（top 109）；down 72/.80（bottom 18）；slope 29/.2418；rough **0/48**（cleared 40/48）；无 2×/无平跌；flat rmse .1229/.1065/.1450、zero .0366。
+- current EV：warm **.98253** / lane_min **.35796（rough_stones）** / flat **.71395**；full **.95976** / full_flat .33153；weakest rough_stones .358、flat .714、rough_bumps .913、slope_05 .941 → **current lane_min<.70 warning**。
+- warnings：formal strict,gait,long；continue strict7<8；四腿 10 项；current lane_min .3580；无 flat/A/B/rough warning。
+- 对照：vs 2000 — A108 105=105、B 99 vs 103（−4）、flat 179=、slope 165 vs 167（−2）、gait 11 vs 10（+1）、stairs 12=、strict7 vs8、long23 vs24、zero12=、cone165 vs167、**outside 16 vs 0**、probe .2405 vs .2350（略差）、current lane_min .358 vs .722（差；rough_stones .358、flat .714）；vs 3750 — A108 105 vs106、B 99 vs105、gait 11=、slope 165 vs163、zero12 vs11、probe .2405 vs .2329、current .358 vs .589；vs w3a_200 — A108 +17、flat +4、B +7、gait 11<12、stairs 12=12。
+- 判断：4000 完整无 HOLD；zero 恢复、gait 11（continue 过）、stairs 12、slope iso 44 最佳；但 B 回落 99、long23/strict7、outside 16、current rough_stones .358/flat .714；**2000 仍最均衡最佳完整候选**（A105/B103/flat179/slope167/gait10/stairs12/outside0/current 全≥.70）；待 4250/4500... 看 B/rough EV/outside/long。

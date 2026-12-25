@@ -1,0 +1,40 @@
+{
+ "schema": "w3_deploy_delivery_manifest_v1",
+ "created": "2026-12-25T12:52+08:00",
+ "sim_only": true,
+ "not_final": true,
+ "package": "w3L_4000_deploy",
+ "source": "w3_r05 r05 long run 4000/6000; \u00b112 wheel contract; deployment candidate for user request (4000 deployment delivery package)",
+ "zip": "deliver_w3L_4000_deploy_20261225.zip",
+ "zip_sha256": "a4b1ba135169dd3cbc556af5448d4348be2cef49a2ffff086e99b8e7193c24e5",
+ "zip_bytes": 7847307,
+ "package_sha256sums_sha256": "cbe13ab7d0a369c7212f6f6b68f4576acc93b11aaf96bae90ed61e7ec774c613",
+ "n_files": 155,
+ "model_sha256": "d74ef95585648dec0ff3b820f23365f421c052aca0ad1f380342ddfed0df582c",
+ "onnx_sha256": "fa9a9491d35f3f309edf9784f542fa6dd35d2f9d42031657838e668311453b0c",
+ "source_model_sha256": "d74ef95585648dec0ff3b820f23365f421c052aca0ad1f380342ddfed0df582c",
+ "source_onnx_sha256": "fa9a9491d35f3f309edf9784f542fa6dd35d2f9d42031657838e668311453b0c",
+ "model_matches_source": true,
+ "onnx_matches_source": true,
+ "top_readme_sha256": "1e749f105ec35b1b341a43c1d2792cd4d6f0846738993b82ba4df11d7e3afbb3",
+ "deploy_verify_sha256": "171dafa5eb67c9b5d343083a1aa3d4ec6b7794bad58c274b3e4d206a46bea7fa",
+ "verification": {
+  "package_sha256sums": "OK",
+  "zip_integrity": "OK",
+  "extracted_sha256sums": "OK",
+  "torch_load": "OK (iter 4000, 30 tensors, finite)",
+  "onnx_io": "obs [batch,342] -> action [batch,16]; 5 random obs finite",
+  "model_onnx_match_source": true
+ },
+ "training_at_build": {
+  "run": "w3_r06 NO-CLAMP (from w3L_4000 -> 6000; no intermediate evals per user)",
+  "note": "training continues to 6000; 4000 deployment package built from r05; r06 4500 tested (no HOLD, not better than 4000); 3250 HOLD excluded"
+ },
+ "caveats": [
+  "non-final; formal gates not passed (strict 7, gait 11, long 23); continue strict 7<8",
+  "four-leg 0/10; fwd0.80 0/6; down_08/12/16 fail; up_20/t45/long weak",
+  "current rough_stones .358; A108 side3/outside16; B99 (fall2/side7)",
+  "4000 trained with wheel \u00b112 rad/s clamp; no-clamp r06 is research continuation (do not assume equivalence)",
+  "latency 40-80ms not covered (d12); sim2sim MJCF deviations (d11/d13); SIM_ONLY; no real robot/DDS/LowCmd validation"
+ ]
+}
