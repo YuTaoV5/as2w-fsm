@@ -1,0 +1,2 @@
+model,b10,b20,ball,fall,side,timeout,cmd20,bin20,npair,off_pairs,off_samples,mesh_pairs,cyl_min,cyl_max,inv_shas
+w3L_3500,36,70,106,0,2,0,0.32:24/24 / 0.45:24/24 / 0.60:22/24,0.30-0.40:8/8 / 0.40-0.50:0/0 / 0.50-0.60:46/48 / 0.60-0.70:0/0 / 0.70-0.80:0/0 / no_touch:0/0,0,0,0,0,7605,15082,2

@@ -1,0 +1,13 @@
+# W3.2-long r05 stage 3500 (w3L_3500) evidence — morning harvest, 2026-12-25 08:59
+
+- **无 HOLD**（hold=[], flags=[]; 60 组完整 60/60/240/120/缺0；checkpoint-only；endpoint_qualified=true；rollback last_good=w3L_3500）。
+- ckpt `w3_r05/ckpt/w3L/model_3500.pt`；ONNX `bc5edeed…`；run `runs/w3L_3500`（manifest `6a4e4991…`，run SHA OK；wall 568.9s）；oldgate `reports_oldgate/w3L_3500.json` `ac6aa709…`；current EV `reports/current_critic_ev_3500.json` `26050f7b…`。
+- **A108 107（最高）**：10 36/36、20 71/72；fall **0**、side 1、**outside 16**（20 级横向越界/侧偏 16 次，仍计 pass；风险信号）；B **106**（10 35/36、20 71/72；fall 0/side 2；断言过）。
+- **flat 179**（0 fall；**mixedR 2/6**、fwd80 0/6、rotL 3/6、swp40 6/6、rotate21、mixed26）；**slope 160/1/42**（fwd 160；clear128/conf32；iso42；低于 2000 的 167/3250 的 169）。
+- 旧门：strict **7**（flat9 7/9：zero+knee_x）、gait **8**（failed vx_pos,vx_neg,vy_neg_02,wz_neg_02,wz_pos,mixed_pnp,mixed_npp；formal/continue 均差）、lab24、**long 23（<24，formal 失败）**、wide12、stones12、zero12、cone **160**、stairs **12（过）**、rc4 4、rc_climb6；failed **strict,gait,long**；continue strict7<8、gait8<11。second25 rc_climb 6/6（4 fall+2 未跌）、stairs_fwd 0/6（4 fall+2 未过）、down_fwd 0/6。
+- **四腿 1/10**：rear gapR **2.018≤2.15 通过**；FL H 26.94（>25）、RL H 4.36、front/rear gapH 11.645/12.093、front gapR 4.724、front/rear D 9.005/9.167、FR peakX −3.301、FR R 2.925；Hf 48/60、Hr 59/60。
+- probe：overall **167/480（34.8%）、weighted .2254（最佳）**；flat **0/24**；up **64/.3232（最佳）**（top 110）；down 72/.80（bottom 18）；slope 31/.2584；rough **0/48（无 rough warning；cleared 41/48）**；无 2×/无平跌；flat rmse .1214/.1068/.1482、zero .0429。
+- current EV：warm **.98211** / lane_min **.27085（rough_stones，明显回落）** / flat .72544；full **.95772** / full_flat .31097；weakest rough_stones .271、flat .725、slope_05 .914、rough_bumps .920 → **current lane_min<.70 warning**（probe rough 0 与 current rough_stones EV .271 背离，需关注/复核）。
+- warnings：formal strict,gait,long；continue strict7<8,gait8<11；四腿 9 项；current lane_min .271；无 flat/A/B/rough warning。
+- 对照：vs 2000 — A108 107 vs 105（+2）、B 106 vs 103（+3）、flat 179=179、slope 160 vs 167（−7）、**gait 8 vs 10（−2）**、stairs 12=12、long 23 vs 24、cone 160 vs 167、**outside 16 vs 0**、probe .2254 vs .2350（优）、current lane_min .271 vs .722（差）；vs 3000 — A108 107 vs 101、B 106 vs 96、stairs 12 vs 9、probe .225 vs .258、gait 8 vs 9；vs w3a_200 — A108 +19、flat +4、B +14、slope fwd +8、stairs 12=12、gait 8<12。
+- 判断：3500 完整（无 HOLD）；**旧评测最强（A108 107、B 106、flat 179、stairs 12）且 probe 最佳（.2254/up .3232）**；但 **gait 8 退化、slope 回落、outside 16 横向越界、long 23、rough_stones current EV .271**；**2000 仍为更均衡的最佳完整候选（gait10、slope167、outside0、current 全≥.70；A105/B103）**；3500 为强候选备选，待 3750/4000 趋势判断；不筛 seed/不放宽/不晋级。

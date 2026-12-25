@@ -730,13 +730,44 @@ def test_ctrl_200_model():
     report("CLI smoke ctrl_200: --model ctrl_200 + CTRL_200WALK (flat .3 3 s → FS; lab full W 1.2 4.7 s → 8 FS on platform)", ok_cli, " | ".join(det))
 
 
-    # default model = ctrl_200 (2026-12-24)
+    # default model = W3.2-long w3L_2000 (2026-12-25)
     f0 = U.UnifiedFSM(lane="flat")
-    p0 = subprocess.run([sys.executable, str(ROOT / "unified_fsm.py"), "--headless", "--lane", "flat", "--script", "FLATWALK:3.0,FACTORY_STAND:1.5", "--cmd", "0.3,0,0"], cwd=str(ROOT), capture_output=True, text=True, timeout=180)
+    p0 = subprocess.run([sys.executable, str(ROOT / "unified_fsm.py"), "--headless", "--lane", "flat", "--script", "FLATWALK:3.0,FACTORY_STAND:1.5", "--cmd", "1.2,0,0"], cwd=str(ROOT), capture_output=True, text=True, timeout=180)
     rows0 = [json.loads(l[len("[smoke] "):]) for l in p0.stdout.splitlines() if l.startswith("[smoke] ")]
-    ok_def = (U.DEFAULT_MODEL == "ctrl_200" and f0.model == "ctrl_200" and p0.returncode == 0 and len(rows0) == 2 and rows0[0]["model"] == "ctrl_200" and rows0[-1]["state"] == "FACTORY_STAND" and rows0[-1]["x"] > 5.4)
-    report("default model = ctrl_200: DEFAULT_MODEL / fresh UnifiedFSM / CLI without --model (FLATWALK .3 3 s → FS, model ctrl_200)", ok_def,
-           "DEFAULT_MODEL=%s f0.model=%s cli_model=%s rc=%d end=(%+.2f,%.2f) %s" % (U.DEFAULT_MODEL, f0.model, rows0[0]["model"] if rows0 else "?", p0.returncode, rows0[-1]["x"] if rows0 else -9, rows0[-1]["y"] if rows0 else -9, rows0[-1]["state"] if rows0 else "?"))
+    ok_def = (U.DEFAULT_MODEL == "w3l_2000" and f0.model == "w3l_2000" and p0.returncode == 0 and len(rows0) == 2 and rows0[0]["model"] == "w3l_2000" and rows0[-1]["state"] == "FACTORY_STAND" and rows0[-1]["x"] > 6.2)
+    report("default model = w3L_2000: DEFAULT_MODEL / fresh UnifiedFSM / CLI without --model (FLATWALK full W 3 s → FS, model w3l_2000, x>6.2)",
+           ok_def, "DEFAULT_MODEL=%s f0.model=%s cli_model=%s rc=%d end=(%+.2f,%.2f) %s" % (U.DEFAULT_MODEL, f0.model, rows0[0]["model"] if rows0 else "?", p0.returncode, rows0[-1]["x"] if rows0 else -9, rows0[-1]["y"] if rows0 else -9, rows0[-1]["state"] if rows0 else "?"))
+
+
+def test_w3_models():
+    """W3.2-long w3L_2000 (default) / w3L_3500 switchable via keys j/k + --model; same W2 342/16 contract."""
+    import json as _json
+    # key switch round-trip
+    g = U.UnifiedFSM(lane="flat", model="ctrl_200")
+    seq = []; ok_sw = True
+    for key, expect in (("j", "w3l_2000"), ("k", "w3l_3500"), ("j", "w3l_2000"), ("b", "ctrl_200"), ("k", "w3l_3500"), ("2", "v454"), ("j", "w3l_2000")):
+        g.handle_key(key)
+        seq.append((key, g.model, g.state))
+        ok_sw = ok_sw and g.model == expect and g.state in ("FLATWALK", "F160WALK")
+    ok_sw = ok_sw and g.state == "F160WALK" and g.model == "w3l_2000"
+    report("W3.2-long key switch: j=w3L_2000 k=w3L_3500 (also b=ctrl_200, 2=v454) round-trip; j from v454 → F160WALK w3L_2000",
+           ok_sw, "seq=%s" % seq)
+
+    # CLI flat full-W 3 s for both W3 checkpoints; model column & FS
+    det = []; ok_walk = True
+    for model in ("w3l_2000", "w3l_3500"):
+        p = subprocess.run([sys.executable, str(ROOT / "unified_fsm.py"), "--headless", "--lane", "flat", "--model", model,
+                            "--script", "FLATWALK:3.0,FACTORY_STAND:1.5", "--cmd", "1.2,0,0"],
+                           cwd=str(ROOT), capture_output=True, text=True, timeout=180)
+        rows = [json.loads(l[len("[smoke] "):]) for l in p.stdout.splitlines() if l.startswith("[smoke] ")]
+        good = (p.returncode == 0 and len(rows) == 2 and rows[0]["model"] == model and rows[-1]["model"] == model
+                and rows[-1]["state"] == "FACTORY_STAND" and rows[-1]["x"] > 6.2)
+        ok_walk = ok_walk and good
+        det.append("%s rc=%d n=%d end=(%+.2f,%.2f) %s" % (model, p.returncode, len(rows), rows[-1]["x"] if rows else -9, rows[-1]["y"] if rows else -9, rows[-1]["state"] if rows else "EMPTY"))
+    report("W3.2-long CLI flat full W 3 s → FS: w3L_2000 & w3L_3500 (W2 342/16 contract; full W → vx 0.70; x>6.2)",
+           ok_walk, " | ".join(det))
+
+
 
 
 def test_s8_getup():
@@ -1185,6 +1216,8 @@ if __name__ == "__main__":
     test_c2_50_model()
     print("=== A6. W2.5 S1 ctrl_200 in FSM (SIM_ONLY research; current W2 test weight) ===")
     test_ctrl_200_model()
+    print("=== A6b. W3.2-long w3L_2000 (default) / w3L_3500 models ===")
+    test_w3_models()
     print("=== A7. S8 unified getup on new FSM F160 plant (SIM_ONLY) ===")
     test_s8_getup()
     print("=== A8. S8 auto fall recovery (F160 roll/back pre-conditioning; guard -> PASSIVE -> auto GETUP) ===")

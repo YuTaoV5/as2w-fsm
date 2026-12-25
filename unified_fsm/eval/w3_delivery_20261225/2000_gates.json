@@ -1,0 +1,68 @@
+{
+ "w3L_2000": {
+  "gate25": {
+   "name": "w26w3L_2000",
+   "sha": "2a3d1023148b4a3053ad43f117733d8d05897317d4afddb4612c745e4e0414d7",
+   "scores": {
+    "strict": 8,
+    "gait": 10,
+    "lab": 24,
+    "long": 24,
+    "wide": 12,
+    "stones": 12,
+    "zero": 12,
+    "cone": 167,
+    "stairs": 12,
+    "rc4": 4,
+    "rc_climb": 6,
+    "stairs_fwd": 0,
+    "down_fwd": 0
+   },
+   "failed": [
+    "strict",
+    "gait"
+   ],
+   "promotable": false,
+   "continue_training": false
+  },
+  "report_json": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/reports_oldgate/w3L_2000.json",
+  "report_sha256": "8ec73c9da6ce4a7b25f949816ec4e7bc1ecdbdfb6b99c6b68205fbc3b181c12b",
+  "manifest": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_r05/ckpt/w3L_2000/manifest",
+  "onnx_sha256": "2a3d1023148b4a3053ad43f117733d8d05897317d4afddb4612c745e4e0414d7",
+  "second25": {
+   "kind": "second25_csv",
+   "file": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/reports_oldgate/second_w3L_2000.csv",
+   "sha256": "ba88dd4cac54746af56b4a1b387436d7aebba14e749ffb1ff22cf8c7648a93d4",
+   "rows": 18,
+   "lanes": {
+    "rc_climb": {
+     "n": 6,
+     "pass_": 6,
+     "fall": 4,
+     "dx_mean": 9.4495
+    },
+    "stairs_fwd": {
+     "n": 6,
+     "pass_": 0,
+     "fall": 6,
+     "dx_mean": 2.1832
+    },
+    "down_fwd": {
+     "n": 6,
+     "pass_": 0,
+     "fall": 6,
+     "dx_mean": 4.4768
+    }
+   },
+   "total_pass": 6,
+   "total_n": 18,
+   "total_fall": 16,
+   "log": {
+    "file": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r05/reports_oldgate/w3L_2000.meta.json",
+    "sha256": "409facae422e9c345ce5c5da19ab17f5012e25e1fcc58a242da86a274c9d2ed6"
+   },
+   "note": "6 yaw x {rc_climb,stairs_fwd,down_fwd}; read-only context; plan §5.4 mentions 双引擎 threshold separately"
+  },
+  "second25_note": "found (independent w3_eval oldgate)"
+ }
+}

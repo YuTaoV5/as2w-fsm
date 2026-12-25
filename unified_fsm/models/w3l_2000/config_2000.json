@@ -1,0 +1,156 @@
+{
+ "ckpt": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_r05/init/critic/w3b_critic_model_100.pt",
+ "soup": {
+  "mse": 6.193298895595944e-05,
+  "w": 100.0
+ },
+ "envs": 4096,
+ "steps": 21,
+ "iters": 6000,
+ "stages": "250,500,750,1000,1250,1500,1750,2000,2250,2500,2750,3000,3250,3500,3750,4000,4250,4500,4750,5000,5250,5500,5750,6000",
+ "actor_lr": 1e-06,
+ "critic_lr": 0.0001,
+ "clip": 0.1,
+ "target_kl": 0.005,
+ "std": 0.01,
+ "gamma": 0.99,
+ "lam": 0.95,
+ "epochs": 4,
+ "minibatches": 4,
+ "reward_scale": 1.0,
+ "w_soup": 100.0,
+ "seed": 619,
+ "out": "../ckpt/w3L",
+ "tb": "../tb/w3L",
+ "save_every": 250,
+ "workers": 16,
+ "torch_threads": 6,
+ "no_guard": true,
+ "smoke_test": false,
+ "skip_stage": false,
+ "world_sha": "9de0bc4d53da4883bcd1f7754346c0bc7984d9c95e0de7ed1c367ab0209c6fad",
+ "parent_sha256": "dc8ef82413ef8e89f7d772e89c05ef1127b86bcfd344828ef80a5f87547d0e2f",
+ "anchor_ckpt": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_r05/init/w3a_200/model.pt",
+ "reward": "W3Reward r02 corrected pitch + W3.2 down process_good fix (descent>=8cm); NO new shaping; W3.2-long base; no eval during run",
+ "lane_weights": {
+  "flat": 0.3,
+  "up_08": 0.03,
+  "up_12": 0.03,
+  "up_16": 0.04,
+  "up_20": 0.03,
+  "up_t45": 0.03,
+  "up_t60": 0.03,
+  "up_long": 0.03,
+  "up_n3": 0.03,
+  "down_06": 0.02,
+  "down_08": 0.03,
+  "down_12": 0.03,
+  "down_16": 0.02,
+  "slope_05": 0.05,
+  "slope_10": 0.05,
+  "slope_15": 0.05,
+  "slope_20": 0.05,
+  "slope_25": 0.05,
+  "rough_stones": 0.05,
+  "rough_bumps": 0.05
+ },
+ "w32_ranges": {
+  "flat_vx": 0.7,
+  "flat_vy": 0.4,
+  "flat_wz": 0.9,
+  "up_cmd": [
+   0.3,
+   0.65
+  ],
+  "up_dist": [
+   1.0,
+   2.5
+  ],
+  "up_lat": 0.2,
+  "up_ang_deg": 15.0,
+  "up_settle": 15,
+  "down_cmd": [
+   0.2,
+   0.35
+  ],
+  "down_start": [
+   0.9,
+   1.7
+  ],
+  "down_settle": 10,
+  "slope_cmd": [
+   0.25,
+   0.4
+  ],
+  "slope_rev_cmd": [
+   0.25,
+   0.35
+  ],
+  "slope_mode": [
+   0.6,
+   0.2,
+   0.2
+  ],
+  "rough_cmd": [
+   0.3,
+   0.55
+  ]
+ },
+ "env_version": "w3v2",
+ "long_run": true,
+ "expected_samples": 516096000,
+ "save_list": [
+  250,
+  500,
+  750,
+  1000,
+  1250,
+  1500,
+  1750,
+  2000,
+  2250,
+  2500,
+  2750,
+  3000,
+  3250,
+  3500,
+  3750,
+  4000,
+  4250,
+  4500,
+  4750,
+  5000,
+  5250,
+  5500,
+  5750,
+  6000
+ ],
+ "import_files": {
+  "w3_ppo": "0117272abea1b2f93f51c6aeb67c693ba0b387417d600c2b8b9c6037eda8adf6",
+  "w3_env": "ae0649b4f0a6e12a657d1b3faa03a93b67fe08095b9b153190e2621c65d47754",
+  "w3_reward": "9d062594e2d62dfc7e70c993707302670104fce60cd3bdf50d3bac5593421aa2",
+  "w3_lanes": "577191b91fb421a5c43c189177aac2bc465d5c58220a3a739ecaaab21f8746e9",
+  "w3_world": "bf7b2376b6ef5fb3f689e381a5cacb10b2c3d1366b30ddcb3a95a4713578c62b",
+  "world": "9de0bc4d53da4883bcd1f7754346c0bc7984d9c95e0de7ed1c367ab0209c6fad",
+  "w3_export": "90ca3ee4cac672dab2d8a1e55ecf3ba8ae2b18cec6af2e18e667dc1f76d44082",
+  "w3_base_reward": "8f0e21e7d5700afe3bac23e5d88b79ed45cd78d7d79b73a3932c2268ffc56f1e",
+  "w2_3_env": "dcff916703340d462cdf1c0f53fc1efe08fd4766b37b1723fd76f4228b4da067",
+  "w2_2_critic_pretrain": "1bcfb4f62e9a01ef9efc1b008613026aa46255e1edea95fdc69d420c7cc93367"
+ },
+ "contract": {
+  "obs": 342,
+  "crit": 262,
+  "actions": 16,
+  "leg_scale": 0.25,
+  "wheel_scale": 10.0,
+  "alpha": 1.0,
+  "clip": 100.0,
+  "kp_leg": 55.0,
+  "kd_leg": 2.0,
+  "kd_wheel": 2.0,
+  "obs_frames": 6,
+  "policy_hz": 50,
+  "physics_hz": 200
+ },
+ "note": "W3.2-long overnight (user 2026-12-25): 4096 envs x 6000 iters; init/anchor w3a_200; critic w3b_critic model_100 (W3.2 warm gate PASS); W3.2 curriculum; base+down fix; NO new shaping; NO evaluation/stage_guard; save weights+ONNX every 250; morning harvest; arm w3L"
+}

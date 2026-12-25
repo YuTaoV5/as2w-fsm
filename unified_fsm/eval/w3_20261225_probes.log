@@ -1,0 +1,12 @@
+=== W3L_2000 lab full W 8s ===
+[smoke] {"state": "GETUP", "model": "w3l_2000", "lane": "lab", "t": 8.0, "x": 4.2464, "y": -2.9023, "z": 0.468, "yaw": 1.2125, "upright": 0.7228, "tilt": 43.71, "vx": 0.024, "vy": 0.108, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_fwd_max": 1.2, "w3_fwd_max": 0.7, "slow": false, "cmd
+[smoke] {"state": "PASSIVE", "model": "w3l_2000", "lane": "lab", "t": 9.5, "x": 4.7922, "y": -2.7166, "z": 0.2669, "yaw": 2.5872, "upright": -0.9407, "tilt": 160.18, "vx": -0.002, "vy": -0.225, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_fwd_max": 1.2, "w3_fwd_max": 0.7, "slow": fals
+=== W3L_2000 lab slow (z) 8s ===
+[smoke] {"state": "F160WALK", "model": "w3l_2000", "lane": "lab", "t": 8.0, "x": 3.1534, "y": -2.9915, "z": 0.9462, "yaw": 0.0364, "upright": 0.9814, "tilt": 11.07, "vx": 0.377, "vy": 0.001, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_fwd_max": 1.2, "w3_fwd_max": 0.7, "slow": true, "
+[smoke] {"state": "FACTORY_STAND", "model": "w3l_2000", "lane": "lab", "t": 9.5, "x": 3.2677, "y": -2.9775, "z": 0.9295, "yaw": 0.0881, "upright": 0.9749, "tilt": 12.87, "vx": 0.041, "vy": -0.0, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_fwd_max": 1.2, "w3_fwd_max": 0.7, "slow": tru
+=== W3L_2000 wide full W 4s ===
+[smoke] {"state": "F160WALK", "model": "w3l_2000", "lane": "wide", "t": 4.0, "x": 3.5934, "y": -10.1768, "z": 0.7331, "yaw": -0.0042, "upright": 0.9995, "tilt": 1.77, "vx": 0.265, "vy": -0.037, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_fwd_max": 1.2, "w3_fwd_max": 0.7, "slow": fals
+[smoke] {"state": "FACTORY_STAND", "model": "w3l_2000", "lane": "wide", "t": 5.5, "x": 3.5984, "y": -10.1851, "z": 0.7748, "yaw": 0.0006, "upright": 1.0, "tilt": 0.24, "vx": -0.001, "vy": -0.0, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_fwd_max": 1.2, "w3_fwd_max": 0.7, "slow": fals
+=== W3L_3500 stones full W 4s ===
+[smoke] {"state": "F160WALK", "model": "w3l_3500", "lane": "stones", "t": 4.0, "x": -4.1912, "y": 1.9433, "z": 0.6116, "yaw": 1.5637, "upright": 0.998, "tilt": 3.6, "vx": 0.227, "vy": -0.066, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_fwd_max": 1.2, "w3_fwd_max": 0.7, "slow": false,
+[smoke] {"state": "FACTORY_STAND", "model": "w3l_3500", "lane": "stones", "t": 5.5, "x": -4.1806, "y": 1.9893, "z": 0.6527, "yaw": 1.5359, "upright": 0.9999, "tilt": 0.66, "vx": -0.001, "vy": 0.0, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45, "w2_fwd_max": 1.2, "w3_fwd_max": 0.7, "slow": f
