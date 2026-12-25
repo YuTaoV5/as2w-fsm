@@ -28,7 +28,7 @@ F160 保留图内 EMA 和轮速上限，移除图外接触限位。独立评估�
   2 / □ = v454 合一模型（READY 开始 / F160WALK 中切回 / FLATWALK 中无操作）
   v / 手柄 △ = F160 直连模型（READY 开始 / FLATWALK 中切入 / F160WALK 中→FACTORY_STAND）
   手柄（evdev，自动识别 DualSense/通用；**不使用 R3**）：□=v454  △=F160  ○=站定  ×=松杆  Select=PASSIVE
-  Start=重置当前 lane  L1/R1=上一/下一 lane  D-pad ←/→=lane，↑=重置当前 lane，↓=spawn  L2=精细×0.4
+  Start=重置当前 lane  L1/R1=上一/下一 lane  D-pad ←/→=lane，↑=切换 W3 权重(w3L_2000↔w3L_3500)，↓=spawn  L2=精细×0.4
   （R3/L3/R2 不使用；没有 R3 的手柄也能用 △ 切 F160；--no-gamepad / --gamepad-dev / --gamepad-debug）
   `c` / `C`（手柄 `PS`/Guide）= 切换视角：**跟随狗头（默认）**：狗头在画面底部中央、镜头在狗后、
   方位角=狗头 yaw（平滑跟随转向）；**自由视角**：鼠标拖拽/滚轮环绕（原 overview，lookat 跟狗头）。
@@ -941,6 +941,11 @@ class UnifiedFSM:
                 self._enter_stand("pad triangle")
             else:
                 self._enter_walk("f160", "pad triangle")
+        elif act == "w3_toggle":
+            # gamepad D-pad up: toggle w3L_2000 <-> w3L_3500; from any other model -> w3L_2000 (default W3 weight)
+            nxt = "w3l_3500" if self.model == "w3l_2000" else "w3l_2000"
+            if not (self.state == "F160WALK" and self.model == nxt):
+                self._enter_walk(nxt, "pad D-pad up w3_toggle")
         elif act == "stand":
             self._enter_stand("pad circle")
         elif act == "stop":
@@ -1241,7 +1246,7 @@ def main():
     print("[w2] soup75 (n / --model soup75; A/B 保留): W2.1 unified student; 同 W2 合同; SHA 90402542…; W2.1 eval flat 6/6 all dirs + lab/long 6/6 .45–1.2; SIM_ONLY 非候选", flush=True)
     print("[getup] u (或 PASSIVE 时按 8/O，或 guard 摔倒 1.2s 自动) = S8 fast 统一起身 (S8_live_audit/fast 候选; fast.hpp SHA 6bb0684d… + s8_fast_drive.py 本地限幅/斜率/卸载/静载补偿; 反馈控制器, 不加载旧起身权重/ONNX; F160 plant 不变; 仍仅 SIM_ONLY, 未放行真机; 详情见 unified_fsm/S8_FAST_README.md)", flush=True)
     print("[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | W/默认=w3L_2000 j=w3L_2000 k=w3L_3500 2/□=v454 v/△=F160 b=ctrl_200 m=c2_50 n=soup75 u=起身(S8) 8/O/○=站定(被动时=起身S8) 0/Select=被动 | W/S/A/D/Q/E stick (v454 满W→vx%.2f 平地不限速; F160只取vx≥0→%.2f; ctrl_200/c2_50/soup75 满W→vx%.2f) space/×=松杆(v454保持/F160不停) | z=慢速×0.5(上梯: vx→%.2f) | c=切换视角" % (args.fwd_max, args.f160_fwd_max, args.w2_fwd_max, args.fwd_max * SLOW_SCALE), flush=True)
-    print("[pad] 手柄(自动识别,无R3): □=v454 △=F160 ○=站定 ×=松杆 Select=被动 Start=重置 L1/R1/D-pad←→=上/下一lane PS=切换视角 | L2=精细×0.4(上梯请按住 L2: vx→%.2f) | W3 切换: 键盘 j=w3L_2000 / k=w3L_3500 或 --model w3l_2000|w3l_3500 | --no-gamepad 关闭; --gamepad-dev 指定" % (args.fwd_max * 0.4), flush=True)
+    print("[pad] 手柄(自动识别,无R3): □=v454 △=F160 ○=站定 ×=松杆 Select=被动 Start=重置 L1/R1/D-pad←→=上/下一lane D-pad↑=切换W3权重(w3L_2000↔w3L_3500) PS=切换视角 | L2=精细×0.4(上梯请按住 L2: vx→%.2f) | W3 切换: 手柄 D-pad↑ / 键盘 j=w3L_2000 k=w3L_3500 / --model w3l_2000|w3l_3500 | --no-gamepad 关闭; --gamepad-dev 指定" % (args.fwd_max * 0.4), flush=True)
     print("[lane] %s start=(%.2f,%.2f) yaw=%+.0f state=%s | READY=冻结reset姿态; 无场景自动逻辑: 无人为键则不切换/不对正/不停顶" % (
         args.lane, LANES[args.lane]["x0"], LANES[args.lane]["y0"], LANES[args.lane].get("yaw", 0.0), fsm.state), flush=True)
 
@@ -1281,7 +1286,7 @@ def main():
             gp.start()
             time.sleep(0.3)
             if gp.connected():
-                print("[pad] connected: %s @ %s | square=v454 triangle=F160 circle=stand cross=zero Select=passive L1/R1=lane (R3 unused)" % (gp.name, gp.path), flush=True)
+                print("[pad] connected: %s @ %s | square=v454 triangle=F160 circle=stand cross=zero Select=passive L1/R1=lane dpad_up=W3 toggle (R3 unused)" % (gp.name, gp.path), flush=True)
             else:
                 print("[pad] no gamepad found (keyboard only; use --gamepad-dev PATH or --no-gamepad)", flush=True)
                 gp = None

@@ -9,7 +9,7 @@
   ○ (circle)   : FACTORY_STAND 站定
   × (cross)    : 松杆（stick=0；v449 保持/刹停，F160 零杆仍前移 → 停车请按 ○ 或 Select）
   L1 / R1      : 上一个 / 下一个 lane（重置到该 lane 起点 → READY）
-  D-pad ← / →  : 上一个 / 下一个 lane；D-pad ↑ = 重置当前 lane (READY)；D-pad ↓ = spawn
+  D-pad ← / →  : 上一个 / 下一个 lane；D-pad ↑ = 切换 W3 权重 (w3L_2000 ↔ w3L_3500)；D-pad ↓ = spawn（重置用 Start / 键盘 R）
   Select       : PASSIVE         Start : 重置当前 lane (READY)      PS : 切换视角
   R3 / L3 / R2 : 不使用（本 FSM 不依赖 R3；没有 R3 的手柄也能用 △ 切 F160）
 """
@@ -51,7 +51,7 @@ class Gamepad:
         "square": "v454", "l1": "lane_prev", "r1": "lane_next",
         "select": "passive", "start": "reset", "ps": "camera",
     }
-    DPAD_ACTION = {(-1, 0): "lane_prev", (1, 0): "lane_next", (0, -1): "reset", (0, 1): "spawn"}
+    DPAD_ACTION = {(-1, 0): "lane_prev", (1, 0): "lane_next", (0, -1): "w3_toggle", (0, 1): "spawn"}
     AX_X, AX_Y, AX_Z, AX_RX, AX_RY, AX_RZ = 0, 1, 2, 3, 4, 5
     AX_HATX, AX_HATY = 16, 17
     EV_KEY, EV_ABS = 1, 3
@@ -143,7 +143,7 @@ class Gamepad:
         if self.verbose:
             print(f"[pad] {name} @ {path}", flush=True)
             print("[pad] LX/LY=move(vx +1.2/-0.8, vy ±0.4) RX=turn(wz ±0.8) L2=fine(x0.4) | "
-                  "□=v454  △=F160(切换/站定)  ○=站定  ×=松杆 | L1/R1=上一/下一 lane  D-pad ←→=lane ↑=重置 ↓=spawn | "
+                  "□=v454  △=F160(切换/站定)  ○=站定  ×=松杆 | L1/R1=上一/下一 lane  D-pad ←→=lane ↑=切换W3权重 ↓=spawn | "
                   "Select=passive Start=重置 PS=切换视角 | R3/L3/R2 不用(无R3手柄可用△)", flush=True)
         return True
 

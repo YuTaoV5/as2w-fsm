@@ -15,6 +15,15 @@
 - 测试 **89 OK / 2 FAIL**（+3 post-getup 检查；2 FAIL 为已知 F160 lab+10°/flightB 楼梯，未放宽）；`verify_adapt.py` 27/27 + CANCEL OK（自动起身后重接 v454）；`tests/test_proprio.py` 仍 PASS。
 - 证据：`eval/post_getup_reattach/`；详述 `../docs/post-getup-reattach-20261225.md`；P3 GUI 默认 W3 重启 log `logs/gui_20261225_103224.csv`。
 
+### 手柄切换 W3 权重（D-pad ↑；2026-12-25）
+
+- **当前默认启动权重 = `w3l_2000`**（`./run.sh` 无 `--model`；`DEFAULT_MODEL="w3l_2000"`；`W` / `FLATWALK` 用当前模型）。
+- **手柄 `D-pad ↑` = 切换 W3 权重：`w3l_2000` ↔ `w3l_3500`**；若当前是其它模型（v454/F160/W2），按一次 `D-pad ↑` → `w3l_2000`（默认 W3）。
+- 键盘 `j`=w3L_2000、`k`=w3L_3500 仍可用；CLI `--model w3l_2000|w3l_3500`。
+- 其它手柄键不变：`□`=v454、`△`=F160（F160WALK 再按=站定）、`○`=站定、`×`=松杆、`Select`=PASSIVE、`Start`=重置当前 lane、`L1/R1` 与 `D-pad ←/→`=lane、`D-pad ↓`=spawn、`PS`=视角、`L2`=精细。
+- **`D-pad ↑` 原“重置当前 lane”已并入 `Start`（重置仍可用 Start / 键盘 R）**；`D-pad ↑` 不再重置。
+- 自动起身后的 FS 窗口（`resume_after_getup`）也允许 `D-pad ↑` 切 W3 并立即重接；普通 FACTORY_STAND 仍须 R/READY。手柄 ←→`w3_toggle` 测试在 `tests/test_unified_fsm.py::test_gamepad`。
+
 P3 原场景仍用 ./run.sh 启动。原 flat 前方约 4.2 m 有障碍柱。长距离直行请使用独立平地，下列命令生成仅含机器人与地面的副本，沿用原机器人及地面参数。
 
 ```bash
@@ -170,7 +179,7 @@ cd /home/robot/unified_fsm
 | `Start` (0x13b) | 重置当前 lane → READY（=R） |
 | `PS` / Guide (0x13c) | **切换视角** chase ↔ free（=键盘 `c`） |
 | `L1` / `R1` (0x136/0x137) | 上一 / 下一 lane（重置到该 lane 起点 → READY） |
-| D-pad ← / → / ↑ / ↓ | 上一 lane / 下一 lane / 重置当前 lane / spawn lane |
+| D-pad ← / → / ↑ / ↓ | 上一 lane / 下一 lane / **切换 W3 权重（w3L_2000 ↔ w3L_3500）** / spawn lane（重置用 Start / R） |
 | 左摇杆 X/Y、右摇杆 X、L2 | vx/vy（满 +1.2/−0.8、±0.4）、wz（±0.8）、精细 ×0.4（F160 只取 vx≥0→×0.45，vy/wz 不送） |
 | `R3` / `L3` / `R2` | **不使用**（无绑定；原始事件被忽略） |
 

@@ -1105,8 +1105,9 @@ def test_gamepad(fsm):
                   and Gamepad.BTN_ACTION.get("circle") == "stand" and Gamepad.BTN_ACTION.get("cross") == "stop"
                   and Gamepad.BTN_ACTION.get("select") == "passive" and Gamepad.BTN_ACTION.get("start") == "reset"
                   and Gamepad.BTN_ACTION.get("l1") == "lane_prev" and Gamepad.BTN_ACTION.get("r1") == "lane_next"
-                  and Gamepad.BTN_ACTION.get("ps") == "camera")
-    report("gamepad mapping: NO R3/L3; triangle=Y=F160, square=X=v454, circle=stand, cross=zero, L1/R1=lane, PS=camera", no_r3 and mapping_ok,
+                  and Gamepad.BTN_ACTION.get("ps") == "camera"
+                  and Gamepad.DPAD_ACTION.get((0, -1)) == "w3_toggle")
+    report("gamepad mapping: NO R3/L3; triangle=Y=F160, square=X=v454, circle=stand, cross=zero, L1/R1=lane, PS=camera, D-pad↑=W3 toggle", no_r3 and mapping_ok,
            "BTN=%s ACTION=%s" % (sorted(Gamepad.BTN), Gamepad.BTN_ACTION))
     gp = Gamepad(dev=None, verbose=False)
     gp.axes = {0: 128, 1: 0, 2: 0, 3: 255}
@@ -1129,8 +1130,19 @@ def test_gamepad(fsm):
     fsm.handle_pad_action("lane_prev"); ok10 = fsm.lane == "flat" and fsm.state == "READY"
     fsm.handle_pad_action("spawn"); ok11 = fsm.lane == "spawn" and fsm.state == "READY"
     ok12 = fsm.handle_pad_action("camera") is False   # camera is handled by the GUI loop (not the FSM)
-    report("pad actions: square v454 / triangle F160(toggle stand) / reset / Select passive / cross zero / L1 R1 lanes", all([ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11, ok12]),
-           "v454=%s f160=%s toggle=%s reset=%s f160=%s passive=%s v454=%s stop=%s next=%s prev=%s spawn=%s" % (ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11))
+    # D-pad up = W3 weight toggle: READY → w3l_2000; toggle → w3l_3500; toggle → w3l_2000; from v454 → w3l_2000
+    fsm.reset_lane("flat"); fsm.handle_pad_action("w3_toggle"); fsm.step(np.zeros(3))
+    ok13 = fsm.state == "F160WALK" and fsm.model == "w3l_2000"
+    fsm.handle_pad_action("w3_toggle"); fsm.step(np.zeros(3))
+    ok14 = fsm.state == "F160WALK" and fsm.model == "w3l_3500"
+    fsm.handle_pad_action("w3_toggle"); fsm.step(np.zeros(3))
+    ok15 = fsm.state == "F160WALK" and fsm.model == "w3l_2000"
+    fsm.reset_lane("flat"); fsm.handle_pad_action("v454"); fsm.handle_pad_action("w3_toggle"); fsm.step(np.zeros(3))
+    ok16 = fsm.state == "F160WALK" and fsm.model == "w3l_2000"
+    report("pad actions: square v454 / triangle F160(toggle stand) / reset / Select passive / cross zero / L1 R1 lanes / D-pad ↑ W3 toggle (w3L_2000↔w3L_3500; other→w3L_2000)",
+           all([ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11, ok12, ok13, ok14, ok15, ok16]),
+           "v454=%s f160=%s toggle=%s reset=%s f160=%s passive=%s v454=%s stop=%s next=%s prev=%s spawn=%s dpadW3=%s/%s/%s/fromV454=%s" % (
+               ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11, ok13, ok14, ok15, ok16))
 
 
 # ---------------------------------------------------------------- E3. camera views (chase/free)
