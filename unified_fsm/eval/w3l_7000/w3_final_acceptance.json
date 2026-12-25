@@ -1,0 +1,452 @@
+{
+ "schema": "w3_final_acceptance_v32_v1",
+ "final_tag": "w3N_7000",
+ "status": "checkpoint-only (not final)",
+ "checks": {
+  "flat210": {
+   "value": 177,
+   "target": ">=178 and improving",
+   "status": "evaluated",
+   "pass_": false,
+   "improving": false,
+   "prev": null
+  },
+  "stairs_A108": {
+   "value": 108,
+   "target": ">=87 and improving",
+   "status": "evaluated",
+   "pass_": true,
+   "improving": true,
+   "prev": null
+  },
+  "old_gates": {
+   "scores": {
+    "strict": 6,
+    "gait": 6,
+    "lab": 24,
+    "long": 24,
+    "wide": 12,
+    "stones": 12,
+    "zero": 12,
+    "cone": 171,
+    "stairs": 12,
+    "rc4": 4,
+    "rc_climb": 6,
+    "stairs_fwd": 0,
+    "down_fwd": 0
+   },
+   "failed": [
+    "strict",
+    "gait"
+   ],
+   "old_gate_floors_w26": {
+    "strict": 9,
+    "gait": 12,
+    "lab": 24,
+    "long": 24,
+    "wide": 12,
+    "stones": 11,
+    "zero": 12,
+    "cone": 154,
+    "rc4": 3,
+    "rc_climb": 6,
+    "stairs": 12,
+    "stairs_fwd": 0,
+    "down_fwd": 0
+   },
+   "old_gate_floors_w26_pass": {
+    "strict": false,
+    "gait": false,
+    "lab": true,
+    "long": true,
+    "wide": true,
+    "stones": true,
+    "zero": true,
+    "cone": true,
+    "rc4": true,
+    "rc_climb": true,
+    "stairs": true,
+    "stairs_fwd": true,
+    "down_fwd": true
+   },
+   "old_gate_floors_w26_fail": [
+    "strict",
+    "gait"
+   ],
+   "continue_floors_reference": {
+    "strict": 8,
+    "gait": 11
+   },
+   "continue_floors_pass": {
+    "strict": false,
+    "gait": false
+   },
+   "continue_floors_fail": [
+    "strict",
+    "gait"
+   ],
+   "pass_": false,
+   "note": "W3.2: final old gates = W2.6 FORMAL floors (unchanged); strict>=8/gait>=11 = continue floors trend-only warnings; formal/continue failures are WARNINGS at checkpoints, required before final."
+  },
+  "B": {
+   "value": 108,
+   "fall": 0,
+   "side": 0,
+   "assertions_ok": true,
+   "baseline": 86,
+   "ge_baseline": true,
+   "status": "evaluated",
+   "pass_": true,
+   "note": "B assertions required; B<86 is a WARNING (not HOLD/not relaxed); B table separate from A (pure cylinder vs dual collision)."
+  },
+  "slope": {
+   "fwd": 171,
+   "rev": 2,
+   "iso_fwd": 47,
+   "baseline": {
+    "fwd": 152,
+    "rev": 0,
+    "iso_fwd": 36
+   },
+   "reported": true,
+   "status": "evaluated"
+  },
+  "balance_60": {
+   "valid": {
+    "front": 60,
+    "rear": 60
+   },
+   "actions": 240,
+   "actions_expected": 240,
+   "pairs": 120,
+   "pairs_expected": 120,
+   "missing_actions": 0,
+   "missing_pairs": 0,
+   "missing_actions_csv": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r07/runs/w3N_7000/reports/missing_actions.csv",
+   "missing_pairs_csv": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r07/runs/w3N_7000/reports/missing_pairs.csv",
+   "complete": true,
+   "status": "evaluated",
+   "median_cm": {
+    "front": {
+     "H_L": 26.856,
+     "H_R": 14.77,
+     "R_L": 7.68,
+     "R_R": 2.784,
+     "peakX_L": 1.19,
+     "peakX_R": -3.377,
+     "gapH": 11.954,
+     "gapR": 4.65,
+     "D": 9.034
+    },
+    "rear": {
+     "H_L": 4.324,
+     "H_R": 16.379,
+     "R_L": 3.211,
+     "R_R": 2.733,
+     "peakX_L": 1.014,
+     "peakX_R": 0.735,
+     "gapH": 12.197,
+     "gapR": 2.185,
+     "D": 9.053
+    }
+   },
+   "gait_targets": {
+    "FL_H_le25": {
+     "value": 26.856,
+     "target": "le25.0",
+     "pass_": false
+    },
+    "RL_H_ge6": {
+     "value": 4.324,
+     "target": "ge6.0",
+     "pass_": false
+    },
+    "front_gapH_le11_4": {
+     "value": 11.954,
+     "target": "le11.4",
+     "pass_": false
+    },
+    "rear_gapH_le10_2": {
+     "value": 12.197,
+     "target": "le10.2",
+     "pass_": false
+    },
+    "front_gapR_le4_45": {
+     "value": 4.65,
+     "target": "le4.45",
+     "pass_": false
+    },
+    "rear_gapR_le2_15": {
+     "value": 2.185,
+     "target": "le2.15",
+     "pass_": false
+    },
+    "front_D_le8_4": {
+     "value": 9.034,
+     "target": "le8.4",
+     "pass_": false
+    },
+    "rear_D_le7_95": {
+     "value": 9.053,
+     "target": "le7.95",
+     "pass_": false
+    },
+    "FR_peakX_ge_minus1_5": {
+     "value": -3.377,
+     "target": "ge-1.5",
+     "pass_": false
+    },
+    "FR_R_ge3_5": {
+     "value": 2.784,
+     "target": "ge3.5",
+     "pass_": false
+    }
+   },
+   "gait_targets_pass": false,
+   "note": "W3.2: 60/60 valid front/rear, 240 actions, 120 pairs, missing 0 MANDATORY (incomplete = HOLD); four-leg values on remaining valid actions if incomplete; W2.6 targets reported, new motion gates frozen before final."
+  },
+  "critic_ev": {
+   "reported": true,
+   "warm_gate_pass": false,
+   "initial_warm_ev": 0.9816996172005783,
+   "initial_flat_ev": 0.7559510526187663,
+   "initial_full_ev": 0.9586794331009111,
+   "initial_full_flat_ev": 0.39352232361228556,
+   "initial_full_lane_min": 0.39352232361228556,
+   "current_reported": true,
+   "current_warm_ev": 0.976413561721929,
+   "current_warm_lane_min": 0.6232716900485924,
+   "current_warm_flat_ev": 0.6795086664210919,
+   "current_full_ev": 0.9468958059791177,
+   "current_full_flat_ev": 0.46682566446748286,
+   "current_full_lane_min": 0.46682566446748286,
+   "current_pass_": false,
+   "pass_": false,
+   "note": "initial w3M_6000 critic warm/full EV is NOT current PPO-weight EV; current-weight per-scene EV at each evaluated it from current_critic_ev_<it>.json (w3_critic_eval_r07 on ckpt/w3N/model_<it>.pt); full EV GAE-diagnostic; flat lane separately."
+  },
+  "w3_probe": {
+   "coverage": {
+    "lanes": 6,
+    "episodes": 480
+   },
+   "macro": {
+    "flat": {
+     "n": 24,
+     "falls": 0,
+     "fall_rate": 0.0,
+     "weighted_fall_rate": 0.0,
+     "weight": 0.3,
+     "timeout": 24,
+     "mean_vx": 0.1284
+    },
+    "up": {
+     "n": 192,
+     "falls": 54,
+     "fall_rate": 0.281,
+     "weighted_fall_rate": 0.2718,
+     "weight": 0.25,
+     "timeout": 138,
+     "mean_vx": 0.4792,
+     "reached_top": 119,
+     "reached_top_rate": 0.62
+    },
+    "down": {
+     "n": 96,
+     "falls": 72,
+     "fall_rate": 0.75,
+     "weighted_fall_rate": 0.8,
+     "weight": 0.1,
+     "timeout": 24,
+     "mean_vx": 0.2983,
+     "reached_bottom": 18,
+     "reached_bottom_rate": 0.188
+    },
+    "slope": {
+     "n": 120,
+     "falls": 28,
+     "fall_rate": 0.233,
+     "weighted_fall_rate": 0.2334,
+     "weight": 0.25,
+     "timeout": 92,
+     "mean_vx": 0.2199,
+     "up_gain_mean": 0.193,
+     "travel_mean": 2.571,
+     "by_mode": {
+      "forward": {
+       "n": 60,
+       "falls": 21,
+       "fall_rate": 0.35,
+       "up_gain_mean": 0.31,
+       "travel_mean": 2.77
+      },
+      "cross": {
+       "n": 31,
+       "falls": 0,
+       "fall_rate": 0.0,
+       "up_gain_mean": 0.001,
+       "travel_mean": 3.162
+      },
+      "reverse": {
+       "n": 29,
+       "falls": 7,
+       "fall_rate": 0.241,
+       "up_gain_mean": 0.155,
+       "travel_mean": 1.528
+      }
+     }
+    },
+    "rough": {
+     "n": 48,
+     "falls": 1,
+     "fall_rate": 0.021,
+     "weighted_fall_rate": 0.021,
+     "weight": 0.1,
+     "timeout": 47,
+     "mean_vx": 0.4085,
+     "cleared": 42,
+     "cleared_rate": 0.875
+    },
+    "overall": {
+     "n": 480,
+     "falls": 155,
+     "fall_rate": 0.323,
+     "weighted_fall_rate": 0.2084,
+     "weight": 1.0
+    }
+   },
+   "macro_fall_gt_2x": [],
+   "flat_fall_review": []
+  },
+  "hold": {
+   "hold_": false,
+   "reasons": [],
+   "completeness_complete": true,
+   "note": "HOLD => preserve site, no automatic retrain/promotion; W3.2 HOLD rules: evidence/hash/contract/warm gate (NEW critic; r07 initial critic continuation-waiver per Lead ruling A is record-only)/60-group incomplete/flat fall/macro>2x/two_bad."
+  },
+  "warnings": [
+   "formal_gate_fail:strict,gait",
+   "continue_floor_alarm:strict=6<8,gait=6<11",
+   "flat_below_final_target:177<178",
+   "four_leg_targets_not_met:FL_H_le25,RL_H_ge6,front_gapH_le11_4,rear_gapH_le10_2,front_gapR_le4_45,rear_gapR_le2_15,front_D_le8_4,rear_D_le7_95,FR_peakX_ge_minus1_5,FR_R_ge3_5",
+   "rough_above_baseline:1 falls (W3.2.0 baseline rough=0; HOLD threshold rough>.2084 retained)",
+   "current_critic_warm_lane_min_low:0.6233",
+   "initial_critic_warm_gate_false_waived:rough_stones 0.53617<.70 (record only; Lead ruling A; no new-critic/final/current-EV/threshold relaxation)"
+  ],
+  "no_seed_selection": true,
+  "no_relaxation": true,
+  "no_auto_promotion": true,
+  "decisions": "W3.2 rules (weighted W3.2.0 baseline/thresholds inherited from r06, env unchanged; r07 LSS training-only): 60-group incomplete = HOLD; B<86 / formal gate fail / continue gait<11 / flat<178 / A108<87 / four-leg targets / current-EV notes = WARNINGS; two_bad / macro 2x / flat fall / warm gate fail = HOLD; initial critic EV separate from current-weight EV; final only *_10000; w3N_* checkpoint-only.",
+  "immediate_stop_flags": [],
+  "r07_targets": {
+   "targets": {
+    "A108": 95,
+    "B": 90,
+    "oldgate_stairs": 12,
+    "oldgate_gait": 11,
+    "oldgate_strict": 7,
+    "flat": 179,
+    "probe_weighted": 0.235,
+    "current_lane_min": 0.7
+   },
+   "checks": {
+    "A108_ge_95": true,
+    "B_ge_90": true,
+    "oldgate_stairs_ge_12": true,
+    "oldgate_gait_ge_11": false,
+    "oldgate_strict_ge_7": false,
+    "flat_ge_179": false,
+    "probe_weighted_le_0_235": true,
+    "current_lane_min_ge_0_70": false
+   },
+   "met": false,
+   "missing": [
+    "oldgate_gait_ge_11",
+    "oldgate_strict_ge_7",
+    "flat_ge_179",
+    "current_lane_min_ge_0_70"
+   ],
+   "unknown": [],
+   "note": "r07专项 contracts targets (NOT a relaxation of old-gate formal floors/targets or HOLD rules); 无 HOLD required separately"
+  }
+ },
+ "notes": [
+  "W3.2: 60 组完整性 60/60 valid front/rear、240 动作、120 对、缺 0 为强制项，缺任一 = HOLD（CP500 教训）；四腿/leg 指标在不完整时仅基于剩余有效动作，不得与 C2 60/60 等价比较",
+  "W3.2: B<86 / W2.6 formal fail / continue gait<11 / flat<178 / A108<87 / 四腿未达 / current-EV notes = WARNINGS（记录，不 HOLD）；final 前必须解决；B 无替代数值门、不找平",
+  "W3.2: HOLD = 证据/哈希/合同/warm gate/60 组不完整/平地跌倒/macro>2× W3.2.0 baseline/two_bad；HOLD 保留现场、不自动重训/晋级；last_good 由 guard allowed 决定",
+  "初始 critic = w3M_6000 model critic（r07 continuation，PPO --ckpt w3M_6000；无 fresh pretrain）：initial_critic_warm_gate=false（仅 rough_stones .53617<.70；overall .98170≥.90；flat .75595≥.70）；Lead 裁定 A continuation-waiver 仅记录（WARM_GATE_RULING.json；不放宽新 critic/final/current-EV/阈值）；w3b_critic 仅 critic_ref/referee（no-clamp EV .97794/.81581/PASS）。当前 PPO 权重分场景 EV（独立 w3_critic_eval_r07 on ckpt/w3N/model_<it>.pt；current_critic_ev_<it>.json；每个所评 it；lane_min<.70 仍 warning）与初始 critic 分开报告；full EV 为 GAE 口径诊断；flat lane 单列",
+  "final 仅 tag 以 _10000 结尾；w3N_* 一律 checkpoint-only；final 验收 = W2.6 正式门 + A108>=87 + flat>=178 且改善 + 60/60 + 四腿/冻结新门 + 当前权重分场景 EV + B/slope/480 对照；不筛 seed/不放宽/不自动晋级"
+ ],
+ "required": {
+  "flat": false,
+  "A108": true,
+  "old": false,
+  "B": true,
+  "balance": true,
+  "ev": false,
+  "no_stop": true,
+  "macro": true,
+  "hold_none": true,
+  "four_leg": false,
+  "current_ev": false,
+  "warnings_resolved": false
+ },
+ "final_required": {
+  "flat": false,
+  "A108": true,
+  "old": false,
+  "B": true,
+  "balance": true,
+  "four_leg": false,
+  "ev_current": false,
+  "no_stop": true,
+  "macro": true,
+  "warnings_resolved": false
+ },
+ "is_final": false,
+ "r07_targets": {
+  "targets": {
+   "A108": 95,
+   "B": 90,
+   "oldgate_stairs": 12,
+   "oldgate_gait": 11,
+   "oldgate_strict": 7,
+   "flat": 179,
+   "probe_weighted": 0.235,
+   "current_lane_min": 0.7
+  },
+  "checks": {
+   "A108_ge_95": true,
+   "B_ge_90": true,
+   "oldgate_stairs_ge_12": true,
+   "oldgate_gait_ge_11": false,
+   "oldgate_strict_ge_7": false,
+   "flat_ge_179": false,
+   "probe_weighted_le_0_235": true,
+   "current_lane_min_ge_0_70": false
+  },
+  "met": false,
+  "missing": [
+   "oldgate_gait_ge_11",
+   "oldgate_strict_ge_7",
+   "flat_ge_179",
+   "current_lane_min_ge_0_70"
+  ],
+  "unknown": [],
+  "note": "r07专项 contracts targets (NOT a relaxation of old-gate formal floors/targets or HOLD rules); 无 HOLD required separately"
+ },
+ "expected_final_tag": "w3a_10000",
+ "expected_final_tag_rule": "is_final only for tag ending _10000; w3N_* always checkpoint-only (is_final only for tags ending _10000)",
+ "hold": false,
+ "hold_reasons": [],
+ "warnings": [
+  "formal_gate_fail:strict,gait",
+  "continue_floor_alarm:strict=6<8,gait=6<11",
+  "flat_below_final_target:177<178",
+  "four_leg_targets_not_met:FL_H_le25,RL_H_ge6,front_gapH_le11_4,rear_gapH_le10_2,front_gapR_le4_45,rear_gapR_le2_15,front_D_le8_4,rear_D_le7_95,FR_peakX_ge_minus1_5,FR_R_ge3_5",
+  "rough_above_baseline:1 falls (W3.2.0 baseline rough=0; HOLD threshold rough>.2084 retained)",
+  "current_critic_warm_lane_min_low:0.6233",
+  "initial_critic_warm_gate_false_waived:rough_stones 0.53617<.70 (record only; Lead ruling A; no new-critic/final/current-EV/threshold relaxation)"
+ ],
+ "endpoint_qualified": true,
+ "accepted": true
+}

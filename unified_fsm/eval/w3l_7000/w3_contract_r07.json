@@ -1,0 +1,211 @@
+{
+ "schema": "w3_2_r07_lss_contract_v1",
+ "date": "2026-12-25",
+ "sim_only": true,
+ "decision": "user 2026-12-25: low-speed stair special based on 6000 (curriculum + low-speed stair forward-speed shaping + behavior anchor 4000); 2000 iters to 8000; evaluate 7000/7500/8000; 4000 deployment package unchanged.",
+ "init": {
+  "init": "w3_r07/init/w3M_6000/model.pt",
+  "init_sha": "83eea66a9d0827c2a026c2e6e0b7180da79506bc9878ea6641945ccc21ac43ef",
+  "init_tag": "w3M_6000",
+  "anchor": "w3_r07/init/w3L_4000/model.pt",
+  "anchor_sha": "d74ef95585648dec0ff3b820f23365f421c052aca0ad1f380342ddfed0df582c",
+  "anchor_tag": "w3L_4000",
+  "parent": "w3M_6000",
+  "parent_sha": "83eea66a9d0827c2a026c2e6e0b7180da79506bc9878ea6641945ccc21ac43ef",
+  "critic": "from w3M_6000 ckpt (same model); no new critic pretrain; continuation of r06 critic",
+  "critic_ref": "w3_r07/init/critic/w3b_critic_model_100.pt",
+  "critic_ref_sha": "ff7a3cd6c03acce356e908960d4a8aba0b64fc06fde1194096da52c03b3b1d61",
+  "a200_ref": "w3_r06/init/w3a_200/model.pt",
+  "a200_ref_sha": "dc8ef82413ef8e89f7d772e89c05ef1127b86bcfd344828ef80a5f87547d0e2f"
+ },
+ "clamp": {
+  "removed": true,
+  "kept_from_r06": true,
+  "wheel_ctrlrange": 1000.0,
+  "world_ctrllimited": false,
+  "wheel_force_range": [
+   -15.0,
+   15.0
+  ]
+ },
+ "world": {
+  "path": "w3_r07/worlds/w3_world.xml",
+  "sha": "7b609ff67d23109ae60ed8dc62ecced7c64980d5a6d5ed09acfec17319ae0f96"
+ },
+ "lss": {
+  "curriculum": "W32_LSS (training only; W32/LANE_W_W32 unchanged for eval)",
+  "lane_weights": "LANE_W_LSS: flat .30, up .30 (up_08 .04, up_12 .04, up_16 .07, up_20 .03, up_t45 .02, up_t60 .02, up_long .06, up_n3 .02), down .08, slope .24, rough .08",
+  "up_low_p": 0.7,
+  "up_low_p_long": 0.8,
+  "up_low_cmd": [
+   0.28,
+   0.36
+  ],
+  "up_cmd_high": [
+   0.36,
+   0.65
+  ],
+  "flat_low_p": 0.4,
+  "flat_low_vx": [
+   0.2,
+   0.4
+  ],
+  "flat_low_plan": "zero 20% / straight +-vx 55% / small turn 15% / small strafe 10%; 60% 1-seg, 40% 2-seg, 35% extra zero segment (2-seg)",
+  "reward": {
+   "term": "lss_vel",
+   "formula": "0.10*clip(vx/0.32,0,1.2) per step",
+   "scope": "lane kind up AND 0.05<cmd[0]<=0.42",
+   "gate": "lss_enabled (True only in W32_LSS; W32 eval absent -> off)",
+   "vel_w": 0.1,
+   "cmd_max": 0.42,
+   "vref": 0.32,
+   "clip": 1.2
+  },
+  "eval_invariance": {
+   "r07_W32_vs_r06_W32": "6 lanes x 40 steps random-action trace equal (obs/crit/reward/done/cur_cmd); traces_equal=true; flat RNG gated; W32 q2/lss off (re-audited after Q2)",
+   "baseline_reuse": "r06 no-clamp baseline/2x + C2/w3a_200/w3L_4000 refs reused (eval env/old-gate unchanged)"
+  }
+ },
+ "reward": {
+  "base": "W3Reward r02 + W3.2 down process_good fix + W3.2-r07 LSS low-speed stair term (training only); otherwise unchanged; no Hf/Hr/..."
+ },
+ "training": {
+  "arm": "w3N",
+  "envs": 4096,
+  "steps": 21,
+  "iters": 2000,
+  "start_iter": 6000,
+  "end_iter": 8000,
+  "seed": 619,
+  "actor_lr": 1e-06,
+  "critic_lr": 0.0001,
+  "w_soup": 100.0,
+  "std": 0.01,
+  "gamma": 0.99,
+  "lam": 0.95,
+  "clip": 0.1,
+  "target_kl": 0.005,
+  "epochs": 4,
+  "minibatches": 4,
+  "workers": 16,
+  "torch_threads": 6,
+  "save_every": 250,
+  "stages": "6250,6500,6750,7000,7250,7500,7750,8000",
+  "stages_list": [
+   6250,
+   6500,
+   6750,
+   7000,
+   7250,
+   7500,
+   7750,
+   8000
+  ],
+  "samples_total": 172032000,
+  "no_guard": true,
+  "no_eval": true,
+  "note": "init=w3M_6000, anchor/soup=w3L_4000; no-clamp kept; LSS training only; TB 6012; save+ONNX 6250..8000; no eval during run"
+ },
+ "eval": {
+  "package": "w3_eval_r07 (fork r06; tag w3N_<it>; init=6000 anchor=4000; W32/no-clamp; baselines/refs reused)",
+  "only": [
+   "7000",
+   "7500",
+   "8000"
+  ],
+  "others": "6250..6750/7250/7750 weights only",
+  "initial_critic": {
+   "model": "w3M_6000 on r06 no-clamp env",
+   "warm": 0.9817,
+   "lane_min": 0.53617,
+   "lane_min_lane": "rough_stones",
+   "flat": 0.75595,
+   "full": 0.95868,
+   "full_flat": 0.39352,
+   "warm_gate_pass": false,
+   "fail_lanes": [
+    "rough_stones .53617<.70"
+   ],
+   "waiver": "continuation-waiver A (r06->r07 same critic; record only; no relaxation)"
+  },
+  "two_bad": {
+   "evaluated_order": [
+    "6000(prior r06 complete)",
+    "7000",
+    "7500",
+    "8000"
+   ],
+   "rule": "consecutive complete points flat<168 or A108<77 -> HOLD; 6000 A108=73<77; so 7000 A108<77 => two_bad HOLD; >=77 resets; then 7500/8000 consecutive",
+   "lead_ruling": "6000 included as prior complete point"
+  },
+  "targets": {
+   "A108": ">=95",
+   "B": ">=90",
+   "oldgate_stairs": ">=12",
+   "oldgate_gait": ">=11",
+   "oldgate_strict": ">=7",
+   "flat": ">=179",
+   "probe_weighted": "<=0.235",
+   "current_lane_min": ">=0.70",
+   "HOLD": "none"
+  }
+ },
+ "governance": {
+  "no_eval_during_run": true,
+  "no_auto_promotion": true,
+  "no_seed_selection": true,
+  "no_relaxation": true,
+  "deployment": "4000 package aa132ac1 unchanged",
+  "guards": "meas-audit r07 contract/ops; gait-audit r07 design/acceptance; eval-harness w3_eval_r07; Lead"
+ },
+ "deployment": {
+  "package": "w3_deploy_delivery_20261225/deliver_w3L_4000_deploy_20261225.zip",
+  "zip_sha256": "aa132ac13ae3ef78fad4936859d1c9832666561c7abc478193ffd1a177f21d42",
+  "unchanged": true,
+  "note": "r07 research only; no auto replacement"
+ },
+ "imports": {
+  "w3_lanes": "f31d5a3934e27ea5bc1aeba6c129aa79c90b60452e9e322cb0683343d86417ba",
+  "w3_env": "eaa5fae7a9b870e567f6190584800a8b79ef1eaa9150d8efef6f80bb5898045f",
+  "w3_reward": "1b9fcf7ea20cce52010d23f66270766bb77f0cf80c00678d9a3aa86eed32e686",
+  "w3_base_reward": "8f0e21e7d5700afe3bac23e5d88b79ed45cd78d7d79b73a3932c2268ffc56f1e",
+  "w3_ppo": "b1c87a716640d8710a9689e933cbf4440aadda3d328874d9178bdb1a7c09c9ac",
+  "w3_export": "d466d8b2449437f572336bddebbd240fb597b160c407b5c1a8ba284f5d5aeb0f",
+  "w3_world": "c044bdbac6c96363b06656468967575ced5529b000a84eff775079ebe950ead2",
+  "w3_no_clamp": "562762dd58187120a59c0e42dd6018974b87d999d5b3da389c56a800b493ed31",
+  "w3_long_queue": "b8547936e501a3db9ff283a42babacc1fcfbc944290b9dd630d71d25f4fb95ea",
+  "lss_audit": "25ad6ba21c79938432c4a6517d90836820f8445ac13ccdf1aae55885fb87269a",
+  "lss_audit_report": "1a26ed31a97ff29672affc1fb83c96b5021aef2dcab3825d352ade614ac267b3",
+  "q2_audit": "5f6cd75e8c1a5e827a5fec427868e40f254f235927556b95857415186c83704e",
+  "q2_audit_report": "59aec966906a883ee86ccba0944d399d9ff493cb5ad00c793abfa64ae9d2e8b6",
+  "smoke_equiv": "53209c64e00316e8ef9ea5958a466e8da27fc3e4054b831799ff6af2a1afba9d",
+  "world": "7b609ff67d23109ae60ed8dc62ecced7c64980d5a6d5ed09acfec17319ae0f96",
+  "init": "83eea66a9d0827c2a026c2e6e0b7180da79506bc9878ea6641945ccc21ac43ef",
+  "anchor": "d74ef95585648dec0ff3b820f23365f421c052aca0ad1f380342ddfed0df582c",
+  "plan": "e580b0c09f2a167ad3f4a4b5e8cbe259065be9e19481bdbf41aa25aaaf599075"
+ },
+ "note": "r07 low-speed stair special; 6000 is prior complete bad-on-A108 point for two_bad; old \u00b112/r06 history untouched; final W3.4 w3a_10000; SIM_ONLY. Q2 added per user 16:31: diagonal gait L/R symmetry + right-leg new-tread stepping (up stairs; training only; eval W32 off); attempt1 (no Q2) archived; attempt2.",
+ "q2": {
+  "enabled": true,
+  "gate": "q2_enabled (True only in W32_LSS; W32 eval absent -> off)",
+  "scope": "up-stair lanes only (kind==up); training only; stacked on base + LSS",
+  "terms": {
+   "trot_w": 0.02,
+   "nondiag_pen": -0.02,
+   "flip_w": 0.05,
+   "right_riser_w": 0.06,
+   "pair_riser_w": 0.06,
+   "mismatch_w": -0.05,
+   "load_bal_w": -0.08,
+   "lift_excess_w": -0.1,
+   "mismatch_tolerance_riser": 0.5,
+   "lift_threshold_m": 0.1,
+   "load_ema_alpha": 0.02
+  },
+  "semantics": "diagonal support FL+RR / FR+RL bonus & flip; same-axle penalty; right-leg new-riser bonus (FR+RR); both-legs-pair riser bonus; L/R tread mismatch; L/R load balance EMA; swing lift above NEXT tread >0.10 m penalty",
+  "unit_tests": "reports/q2_audit.json (8 unit cases + sequence + gating)",
+  "q2_eval_metrics": "per-leg new treads (FL/FR/RL/RR), right-leg share, |FL-FR|/|RL-RR|, diagonal support fraction & flips, max lift above next tread, L/R load diff on A108-style 10/20 stairs (.32/.45/.60) + up probe; compare 4000/6000/7000/7500/8000",
+  "state_semantics": "state (prev_best, ema_load, prev_diag, q2_last) initialized in reset(), persists across steps; step() must NOT reset; verified by q2_audit state tests + env multi-step",
+  "attempts": "attempt1 no-Q2 archived; attempt2 Q2-state-bug (no ckpt) archived; attempt3 effective"
+ }
+}

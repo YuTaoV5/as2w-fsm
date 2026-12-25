@@ -1,0 +1,112 @@
+{
+ "schema": "w3_oldgate_v1",
+ "tag": "w3N_7000",
+ "name": "w26w3N_7000",
+ "onnx": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_r07/ckpt/w3N_7000/export/policy.onnx",
+ "onnx_sha256": "e0a94a81c9540cf2943172ad3b81b391bfbbb1c693ea676aa0fec2ac0293a54a",
+ "w3_manifest": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_r07/ckpt/w3N_7000/manifest",
+ "checks_dir": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r07/runs/w3N_7000/oldgate/checks/w26w3N_7000",
+ "knee_dir": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r07/runs/w3N_7000/oldgate/knee/w26w3N_7000",
+ "gate_json": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r07/reports_oldgate/w3N_7000.json",
+ "second_csv": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r07/reports_oldgate/second_w3N_7000.csv",
+ "gate_sha256": "ee45345aac64dc5ff4c20ecde0654bb4c9e18b62b149eccb50224b09c24dcbad",
+ "second_sha256": "27ae49f02b12cc2421392df1c835723444a3606774b0ec3e1b1a3b3bc328a234",
+ "summary_sha256": "e5370c88bb0a199093aaffe73d6c48aaf4f49be92e5b84a17f5aacbc048d6eeb",
+ "lane_eval_sha256": "045ccb9dee1e1f7851e5b3f839249cc87639142ba9c7a468c223968b49399213",
+ "knee_sha256": "0e192de3e44f90da8df0dee869291247945e42b1fff11f81f396e45137618fae",
+ "knee_pass": false,
+ "strict_summary": {
+  "name": "w26w3N_7000",
+  "onnx": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_r07/ckpt/w3N_7000/export/policy.onnx",
+  "flat9": {
+   "pass": 6,
+   "total": 9,
+   "gates": {
+    "axes_tracking": true,
+    "axes_stop": false,
+    "knee_axes": true,
+    "zero": false,
+    "straight": true,
+    "rolling": true,
+    "local_roll": true,
+    "stop": true,
+    "knee_x": false
+   }
+  },
+  "gait": {
+   "competent": 15,
+   "pass": 6,
+   "failed": [
+    "vx_pos",
+    "vx_neg",
+    "vy_neg_02",
+    "wz_neg_02",
+    "wz_pos",
+    "mixed",
+    "mixed_pnp",
+    "mixed_npp",
+    "mixed_xb"
+   ]
+  },
+  "strict_max_track_err": {
+   "vx": 0.0394001720825059,
+   "vy": 0.050737213943281845,
+   "wz": 0.09479327111601954
+  }
+ },
+ "rows": 342,
+ "scores": {
+  "strict": 6,
+  "gait": 6,
+  "lab": 24,
+  "long": 24,
+  "wide": 12,
+  "stones": 12,
+  "zero": 12,
+  "cone": 171,
+  "stairs": 12,
+  "rc4": 4,
+  "rc_climb": 6,
+  "stairs_fwd": 0,
+  "down_fwd": 0
+ },
+ "failed": [
+  "strict",
+  "gait"
+ ],
+ "timings": {
+  "eval": 216.03,
+  "second25": 3.35,
+  "gate25": 0.22
+ },
+ "elapsed_s": 219.6,
+ "path_adapted_copies": {
+  "evaluate_candidate": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r07/scripts/w3_oldgate_evaluate_candidate.py",
+  "w2_3_eval": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r07/scripts/w3_oldgate_eval.py",
+  "second25": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r07/scripts/w3_oldgate_second25.py",
+  "gate25": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r07/scripts/w3_oldgate_gate25.py",
+  "knee_vendor": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r07/vendor/eval_vx11",
+  "knee_gate_source_sha256": "8e90c07a889bee13d046d15c548d09367f10defbc7d14e18ec9d9e6966057c93"
+ },
+ "noclamp": {
+  "mode": "r07 no-clamp (same as r06): W1 legacy paths (gait_audit_common/eval_strict_flat/multicap second25/second_sim_quick/knee) run under w3_noclamp_plant.install() via w1_noclamp_run.py; wheel actuators ctrlrange \u00b11000/ctrllimited=0; no W1 XML/assets modified",
+  "evidence": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r07/reports/w1_noclamp_evidence.json",
+  "evidence_sha256": "8ddcb843c95b86a29c52c990591e16b79119e8e2afd718df36a278c13c85e30e",
+  "plant_patch_sha256": "0267aa40b79a48205d82d3927be643205dd3770258dbb3c000b16c446f8cb42a",
+  "wrapper_sha256": "3032a1aed71174ae436805328c3e2d8947f64f4e567175949cebf2a196264f02",
+  "world_sha256": "7b609ff67d23109ae60ed8dc62ecced7c64980d5a6d5ed09acfec17319ae0f96",
+  "eval_env": "r07 base env, W32 eval keys, no LSS keys (LSS training-only)"
+ },
+ "sources_read_only": {
+  "w1_evaluate_candidate": "/home/robot/as2w-op-runs-20261217/him_flat_distill_fsall16_s601_r01/tools/evaluate_candidate.py",
+  "w2_6_gate25": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w2_6_r01/tools/gate25.py",
+  "w2_6_second25": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w2_6_r01/tools/second25.py",
+  "ref_summary": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w2_6_r01/checks/w24base01_reference_lane_summary.json",
+  "ref_summary_sha256": "45c22f6552438e09024a805462a874477551afc12b9150332ea2714a8d4fd5be"
+ },
+ "notes": [
+  "path-adapted copies only: output paths redirected into w3_eval; thresholds/scenarios/gate logic/assertions unchanged",
+  "knee gate runs from vendor/eval_vx11 copy (verify.py/start_stop.py path-adapted to vendor mj); W1 not written",
+  "C2 validation: compare scores/failed with w2_4 gates_checked w24c2_50 (8/11/24/23/12/12/11/152/12/4; failed strict,gait,long,zero,cone)"
+ ]
+}

@@ -1,0 +1,27 @@
+=== 7000 flat full W 3s + clamp ===
+[0;93m2026-12-25 19:22:54.400892132 [W:onnxruntime:, graph.cc:5337 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-25 19:22:54.400990751 [W:onnxruntime:, graph.cc:5337 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-25 19:22:54.400995107 [W:onnxruntime:, graph.cc:5337 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-25 19:22:54.400996648 [W:onnxruntime:, graph.cc:5337 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-25 19:22:54.444536140 [W:onnxruntime:, graph.cc:5337 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-25 19:22:54.444589987 [W:onnxruntime:, graph.cc:5337 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-25 19:22:54.444594025 [W:onnxruntime:, graph.cc:5337 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-25 19:22:54.444595498 [W:onnxruntime:, graph.cc:5337 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[model] -> W3.2 w3l_7000 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; no cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx0.70; z 慢速×0.5→0.35; wz 直通; 训练包线 flat vx±0.70/vy±0.40/wz±0.90; NO-CLAMP 轮目标±1000 (ctrllimited=False)) [SHA e0a94a81…; W3N_7000 r07 低速楼梯专项(研究, 非候选; A108/B 108/108, flat177, slope171; 旧门未过 strict6/gait6; 下台阶8/12/16全摔; 四腿0/10); checkpoint-only SIM_ONLY, 非最终验收, 不可真机]
+enter7000 (False, [-1000.0, 1000.0]) state F160WALK
+flat7000 x 6.355 up_min? 1.0 max_abs_wheel_ctrl 8.573 state F160WALK
+[model] -> W3.2 w3l_2000 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; no cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx0.70; z 慢速×0.5→0.35; wz 直通; 训练包线 flat vx±0.70/vy±0.40/wz±0.90; 轮目标±12 rad/s) [SHA 2a3d1023…; W3L_2000 均衡首选; checkpoint-only SIM_ONLY, 非最终验收, 不可真机]
+after j w3l_2000 (True, [-12.0, 12.0])
+[model] -> W3.2 w3l_7000 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; no cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx0.70; z 慢速×0.5→0.35; wz 直通; 训练包线 flat vx±0.70/vy±0.40/wz±0.90; NO-CLAMP 轮目标±1000 (ctrllimited=False)) [SHA e0a94a81…; W3N_7000 r07 低速楼梯专项(研究, 非候选; A108/B 108/108, flat177, slope171; 旧门未过 strict6/gait6; 下台阶8/12/16全摔; 四腿0/10); checkpoint-only SIM_ONLY, 非最终验收, 不可真机]
+after i w3l_7000 (False, [-1000.0, 1000.0])
+[model] -> W3.2 w3l_2000 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; no cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx0.70; z 慢速×0.5→0.35; wz 直通; 训练包线 flat vx±0.70/vy±0.40/wz±0.90; 轮目标±12 rad/s) [SHA 2a3d1023…; W3L_2000 均衡首选; checkpoint-only SIM_ONLY, 非最终验收, 不可真机]
+after j w3l_2000 (True, [-12.0, 12.0])
+=== 7000 lab --slow 8s ===
+[smoke] {"state": "F160WALK", "model": "w3l_7000", "policy_id": "w3l_7000@proprio_r1+post_getup_reattach", "lane": "lab", "t": 8.0, "x": 3.1046, "y": -2.9006, "z": 0.9594, "yaw": 0.1235, "upright": 0.9784, "tilt": 11.94, "vx": 0.404, "vy": 0.002, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.4
+[smoke] {"state": "FACTORY_STAND", "model": "w3l_7000", "policy_id": "w3l_7000@proprio_r1+post_getup_reattach", "lane": "lab", "t": 9.5, "x": 3.2074, "y": -2.8857, "z": 0.9414, "yaw": 0.1368, "upright": 0.9746, "tilt": 12.94, "vx": 0.04, "vy": -0.0, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 
+=== 7000 wide full W 4s ===
+[smoke] {"state": "F160WALK", "model": "w3l_7000", "policy_id": "w3l_7000@proprio_r1+post_getup_reattach", "lane": "wide", "t": 4.0, "x": 3.5669, "y": -10.2101, "z": 0.7318, "yaw": -0.0253, "upright": 0.9993, "tilt": 2.21, "vx": 0.426, "vy": 0.008, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0
+[smoke] {"state": "FACTORY_STAND", "model": "w3l_7000", "policy_id": "w3l_7000@proprio_r1+post_getup_reattach", "lane": "wide", "t": 5.5, "x": 3.5942, "y": -10.2127, "z": 0.777, "yaw": -0.0004, "upright": 1.0, "tilt": 0.2, "vx": 0.0, "vy": -0.0, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45
+=== 7000 stones full W 4s ===
+[smoke] {"state": "F160WALK", "model": "w3l_7000", "policy_id": "w3l_7000@proprio_r1+post_getup_reattach", "lane": "stones", "t": 4.0, "x": -4.1865, "y": 2.0037, "z": 0.6123, "yaw": 1.5975, "upright": 0.9995, "tilt": 1.88, "vx": 0.055, "vy": -0.047, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 
+[smoke] {"state": "FACTORY_STAND", "model": "w3l_7000", "policy_id": "w3l_7000@proprio_r1+post_getup_reattach", "lane": "stones", "t": 5.5, "x": -4.1872, "y": 2.0014, "z": 0.655, "yaw": 1.5768, "upright": 1.0, "tilt": 0.25, "vx": -0.002, "vy": 0.001, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max":
