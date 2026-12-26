@@ -1,0 +1,66 @@
+[run] DISPLAY=:1  已关闭息屏/DPMS
+[run] 启动 unified_fsm.py --lane lab
+[0;93m2026-12-26 12:50:53.052682156 [W:onnxruntime:, graph.cc:5337 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-26 12:50:53.052720873 [W:onnxruntime:, graph.cc:5337 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-26 12:50:53.052723726 [W:onnxruntime:, graph.cc:5337 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-26 12:50:53.052724954 [W:onnxruntime:, graph.cc:5337 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-26 12:50:53.093848130 [W:onnxruntime:, graph.cc:5337 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-26 12:50:53.093878398 [W:onnxruntime:, graph.cc:5337 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-26 12:50:53.093881359 [W:onnxruntime:, graph.cc:5337 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-26 12:50:53.093882458 [W:onnxruntime:, graph.cc:5337 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[unified] 合一模型 FSM · F160-native 环境 + 老 FSM 地形 · 独立版 (SIM_ONLY) | world=env/world_f160.xml
+[plant] F160 env: 27.512 kg · 5 ms implicitfast/elliptic/impratio10 · armature .01 · frictionloss .5/.15 · cyl+mesh wheel | 地形=老 FSM(沙泥水/圆锥/障碍/石阶/全部楼梯/斜坡)
+[default] --model 默认 = w3L_2000 (W3.2-long 均衡首选; SHA 2a3d1023…; W 从 READY 用当前模型; j=w3L_2000 k=w3L_3500 l=w3L_4000 i=w3L_7000 p=A500 / 手柄 D-pad↑ 循环; 其它 b=ctrl_200 2/□=v454; u/自动=S8 fast 起身) [checkpoint-only SIM_ONLY 候选, 非最终验收, 不可真机]
+[w3] w3L_2000 (j / --model w3l_2000 / **默认**; 均衡首选): W3.2-long 4096x6000 it2000; SHA 2a3d1023…; flat 179/210, A108 105, B108 103, slope 167/0/41, stairs 12, probe weighted .2350, current critic lane_min .722; 旧门 formal 失败 strict,gait; 四腿 9/10 未达; SIM_ONLY 非最终/不可真机
+[w3] w3L_3500 (k / --model w3l_3500; 性能备选): W3.2-long it3500; SHA bc5edeed…; A108 107, B108 106, probe .2254, flat 179, stairs 12; 代价 gait 8 / long 23 / strict 7 / slope 160 / outside 16 / current rough_stones .271; SIM_ONLY 非最终/不可真机
+[w3] w3L_4000 (l / --model w3l_4000 / 手柄 D-pad↑ 第3档; 部署候选): W3.2-long r05 it4000; SHA fa9a9491…; flat 179, A108 105, B 99, slope 165, probe 180/480; 旧门 **未过 formal** strict7/gait11/long23; 四腿 0/10; fwd0.8 0/6; 下楼梯 8/12/16 级 24/24 摔; stones value .358; **轮目标±12 rad/s 合同**（FSM 已设 ±12）；SIM_ONLY 非最终/不可真机
+[w3] w3L_7000 (i / --model w3l_7000 / 手柄 D-pad↑ 第4档; w3_r07 arm w3N_7000 低速楼梯专项, 研究权重非候选): SHA e0a94a81…; A108 108/108, B 108/108, stairs12, lab/long 24/24, slope 171, flat 177, probe .2084; 旧门 **未过 formal** strict 6/gait 6; 下台阶 8/12/16 级 24/24 摔, fwd0.8 0/6, 四腿 0/10, 左转弱; **NO-CLAMP 轮合同**（ctrllimited=False, ctrlrange±1000；与 2000/3500/4000 的 ±12 不同）；SIM_ONLY 非最终/不可真机
+[r09a] A500 (p / --model r09a_500 / 手柄 D-pad↑ 第5档; w3_r09A arm w3Q_500 恢复 Stage A, 研究非候选): SHA ae525a6f…; A108 108/108 (n10 .32 12/12), B 108/108, flat 179, stairs 12, lab/long 24/24, slope fwd173/rev2/iso47; 旧门 **未过 formal** strict 6/gait 7; four_leg 1/10; probe up .2368; down_08/12/16 24/24 摔, down_fwd 0; **Stage B 门禁未过**; **NO-CLAMP 轮合同**（ctrllimited=False, ctrlrange±1000）；SIM_ONLY 非最终/不可真机
+[models] 2/□ = v454 合一模型 (k1012_m120 deploy 主模型 policy.onnx SHA f4e580e7… = 源 v454r2 同字节; 平地不限速 满W→vx1.20; 上楼梯=K1012 native b8258567…; 342+mem4; 轮 kd1 diagnostic; 用 z 慢速/L2 上梯) | v/△ = F160 直连 v453 (342/16; wheel kd2; 满W→vx0.45; settle=30) | --model v454_old 旧 v454r2(v453 up) | --model v449 legacy
+[control] w3l_2000@proprio_r1+post_getup_reattach SIM_ONLY | MuJoCo 3.12.0 | no yaw or terrain feedback
+[v454] k1012_m120 deploy 包: manifest changed_actions_per_256 flat=0 down=0 up=256; parent=v449 1bda23a2…; up=K1012 native b8258567…; wheel kd1 DIAGNOSTIC (training kd2 -> NOT training-equivalent); 不按 router/memory 自动降速（保留 m120 原始包线 vx[-0.8,+1.2]）
+[deploy] 包 deploy_k1012_m120_20261222_DRY_RUN_ONLY: package_status=DRY_RUN_ONLY; source SIM_ONLY; motion_gate=CLOSED; hardware_enabled=false; hardware_runtime_certified=false; hardware_motion_clearance=NOT_CLEARED; sim2sim.status=missing; x86 offline only (CTest 2/2, audit PASS, C++/oracle parity 378 rows/5 scenarios); 未做 CPRO 构建/dry-run/真机，禁止申请运动
+[k1012] provider native/train contract: leg kp55/kd2, wheel kp0/kd2.0, leg_action_alpha=0.6, max_wheel_surface_speed=0.65, jam_brake=0, native_wheel_servo=true | m120 (not real-robot cleared; left-front stance-band in-rate 9.5% needs review)
+[w2] ctrl_200 (b / --model ctrl_200; 前默认 W2 试测权重): W2.5 S1 对照臂 stage-200; W2 contract cmd×[2,2,.25], leg .25, wheel 10, alpha 1.0, no cap/soft limits, clip100; legs 55/2 wheels kd2; settle=0; wz 直通; SHA 6526562a…; W2.5 eval: flat 6/6 all dirs, lab 6/6 .45–1.2, long 5/6 .45 & 6/6 .6–1.2, wide 6/6, stones 6/6, flightB 1–2/6, flightC 1/6 (check full), stairs10/20 6/6; strict 8/9 (knee_x 未过), gait 11/15, second-sim flat/vy/wz/rough/obst 2/2, stairs/down 0/2; S1 判负: 未达抬幅差/无阶段过研究门, promotable=false/continue_training=false; SIM_ONLY 研究权重, 不可上真机/部署
+[w2] c2_50 (m / --model c2_50; A/B): W2.4 C2_50; SHA bac33a72…; flat 6/6 all dirs, lab 6/6, long 5/6 .45 & 6/6 .6+, wide/stones 6/6; strict 8/9 knee_x, gait 11/15; 非候选/SIM_ONLY
+[w2] soup75 (n / --model soup75; A/B 保留): W2.1 unified student; 同 W2 合同; SHA 90402542…; W2.1 eval flat 6/6 all dirs + lab/long 6/6 .45–1.2; SIM_ONLY 非候选
+[getup] u (或 PASSIVE 时按 8/O，或 guard 摔倒 1.2s 自动) = S8 fast 统一起身 (S8_live_audit/fast 候选; fast.hpp SHA 6bb0684d… + s8_fast_drive.py 本地限幅/斜率/卸载/静载补偿; 反馈控制器, 不加载旧起身权重/ONNX; F160 plant 不变; 仍仅 SIM_ONLY, 未放行真机; 详情见 unified_fsm/S8_FAST_README.md)
+[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | W/默认=w3L_2000 j=w3L_2000 k=w3L_3500 l=w3L_4000 i=w3L_7000 p=A500 2/□=v454 v/△=F160 b=ctrl_200 m=c2_50 n=soup75 u=起身(S8) 8/O/○=站定(被动时=起身S8) 0/Select=被动 | W/S/A/D/Q/E stick (v454 满W→vx1.20 平地不限速; F160只取vx≥0→0.45; ctrl_200/c2_50/soup75 满W→vx1.20) space/×=松杆(v454保持/F160不停) | z=慢速×0.5(上梯: vx→0.60) | c=切换视角
+[pad] 手柄(自动识别,无R3): □=v454 △=F160 ○=站定 ×=松杆 Select=被动 Start=重置 L1/R1/D-pad←→=上/下一lane D-pad↑=循环权重(w3L_2000→w3L_3500→w3L_4000→w3L_7000→A500→w3L_2000) PS=切换视角 | L2=精细×0.4(上梯请按住 L2: vx→0.48) | 权重切换: 手柄 D-pad↑ / 键盘 j=w3L_2000 k=w3L_3500 l=w3L_4000 i=w3L_7000 p=A500 / --model w3l_2000|w3l_3500|w3l_4000|w3l_7000|r09a_500 | --no-gamepad 关闭; --gamepad-dev 指定
+[lane] lab start=(-0.30,-3.00) yaw=+0 state=READY | READY=冻结reset姿态; 无场景自动逻辑: 无人为键则不切换/不对正/不停顶
+[pad] Sony Interactive Entertainment DualSense Wireless Controller @ /dev/input/event19
+[pad] LX/LY=move(vx +1.2/-0.8, vy ±0.4) RX=turn(wz ±0.8) L2=fine(x0.4) | □=v454  △=F160(切换/站定)  ○=站定  ×=松杆 | L1/R1=上一/下一 lane  D-pad ←→=lane ↑=切换W3权重 ↓=spawn | Select=passive Start=重置 PS=切换视角 | R3/L3/R2 不用(无R3手柄可用△)
+[pad] connected: Sony Interactive Entertainment DualSense Wireless Controller @ /dev/input/event19 | square=v454 triangle=F160 circle=stand cross=zero Select=passive L1/R1=lane dpad_up=W3 toggle (R3 unused)
+[hud] 界面左上角实时显示当前运行模型 MODEL（切换模型/状态每拍更新；j/k/l/i 或手柄 D-pad↑）
+[view] mode=chase | c/C 或手柄 PS 切换 跟随狗头(chase: 狗头底部中央, 方位角=狗头yaw, lookat=狗头+前向0.75, dist=3.2, elev=-27) / 自由视角(free: 鼠标拖拽+滚轮)
+[keys] scene env/world_f160.xml (legacy terrain + F160 robot)  state READY
+[log] 每拍手柄+仿真 CSV（全量 37 列, 50 Hz）-> /home/robot/unified_fsm/logs/gui_20261226_125054.csv
+[log] 关闭 MuJoCo 窗口后终端会显示仿真 log 的完整保存地址（--console-log path；path=地址+摘要[默认], full=地址+全部行×37列, summary=仅摘要, none=关闭）
+[pad] d-pad -> w3_toggle
+[model] -> W3.2 w3l_3500 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; no cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx0.70; z 慢速×0.5→0.35; wz 直通; 训练包线 flat vx±0.70/vy±0.40/wz±0.90; 轮目标±12 rad/s) [SHA bc5edeed…; W3L_3500 A108/B/探针最强备选; checkpoint-only SIM_ONLY, 非最终验收, 不可真机]
+[pad] d-pad -> w3_toggle
+[model] -> W3.2 w3l_4000 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; no cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx0.70; z 慢速×0.5→0.35; wz 直通; 训练包线 flat vx±0.70/vy±0.40/wz±0.90; 轮目标±12 rad/s) [SHA fa9a9491…; W3L_4000 r05 部署候选(旧门 strict7/gait11/long23；四腿0/10；SIM_ONLY 非最终); checkpoint-only SIM_ONLY, 非最终验收, 不可真机]
+[pad] d-pad -> w3_toggle
+[model] -> W3.2 w3l_7000 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; no cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx0.70; z 慢速×0.5→0.35; wz 直通; 训练包线 flat vx±0.70/vy±0.40/wz±0.90; NO-CLAMP 轮目标±1000 (ctrllimited=False)) [SHA e0a94a81…; W3N_7000 r07 低速楼梯专项(研究, 非候选; A108/B 108/108, flat177, slope171; 旧门未过 strict6/gait6; 下台阶8/12/16全摔; 四腿0/10); checkpoint-only SIM_ONLY, 非最终验收, 不可真机]
+[pad] d-pad -> w3_toggle
+[model] -> W3.2 r09a_500 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; no cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx0.70; z 慢速×0.5→0.35; wz 直通; 训练包线 flat vx±0.70/vy±0.40/wz±0.90; NO-CLAMP 轮目标±1000 (ctrllimited=False)) [SHA ae525a6f…; A500 (r09A w3Q_500) 恢复 Stage A(研究, 非候选; A108/B 108/108, flat179, stairs12, slope173/2/47; 旧门未过 strict6/gait7; four_leg1/10; down_08 24/24摔; Stage B 门禁未过); checkpoint-only SIM_ONLY, 非最终验收, 不可真机]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+[model] -> S8 fast 统一起身 GETUP (guard settled)  [S8_live_audit/fast candidate: fast.hpp SHA 6bb0684d… + s8_fast_drive.py (drive.py local-protection port: cap 30/30/40/4 Nm, slew 1.5/0.35, speed/power/oscillation/limit latches) + 卸载窗口200ms + 静载补偿; f160_roll 背面/侧面预处理; 50Hz 外环 + 800Hz 内环; F160 plant 不变; 重试2次; 41s STOP; SIM_ONLY 未放行真机]
+[getup] S8 fast HOLD stable 2.0 s (up=1.000 dev=0.189) -> FACTORY_STAND
+[F160_METRICS] {'peak': 0.565255778015422, 'speed': 3.398398221226112, 'wheel_speed': 3.174370710273203, 'over': 0.0, 'clip': 0, 'steps': 14480, 'fault': '', 'unload': False}
+[getup] auto weight re-attach armed: r09a_500 (FACTORY_STAND settle: non-F160 auto resume after 15 ticks; F160 waits for forward stick; keys j/k/2/b/m/n/v switch weight & resume; 0 cancels)
+[model] -> FACTORY_STAND (S8 HOLD stable)  [hold DEFAULT_POS kp200/kd4]
+[model] -> W3.2 r09a_500 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; no cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx0.70; z 慢速×0.5→0.35; wz 直通; 训练包线 flat vx±0.70/vy±0.40/wz±0.90; NO-CLAMP 轮目标±1000 (ctrllimited=False)) [SHA ae525a6f…; A500 (r09A w3Q_500) 恢复 Stage A(研究, 非候选; A108/B 108/108, flat179, stairs12, slope173/2/47; 旧门未过 strict6/gait7; four_leg1/10; down_08 24/24摔; Stage B 门禁未过); checkpoint-only SIM_ONLY, 非最终验收, 不可真机]
+[getup] weight re-attached after auto getup: -> r09a_500 (saved weight; pilot history/EMA reset; no lane reset; stick=(+0.00,+0.00,+0.00); FSM F160WALK)
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+[pad] r1 -> lane_next
+[lane] wide start=(1.50,-10.20) yaw=+0.0 state=READY (frozen F160 reset pose; 2/v/W to walk)
+[model] -> W3.2 r09a_500 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; no cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx0.70; z 慢速×0.5→0.35; wz 直通; 训练包线 flat vx±0.70/vy±0.40/wz±0.90; NO-CLAMP 轮目标±1000 (ctrllimited=False)) [SHA ae525a6f…; A500 (r09A w3Q_500) 恢复 Stage A(研究, 非候选; A108/B 108/108, flat179, stairs12, slope173/2/47; 旧门未过 strict6/gait7; four_leg1/10; down_08 24/24摔; Stage B 门禁未过); checkpoint-only SIM_ONLY, 非最终验收, 不可真机]
+[model] -> PASSIVE (upright<0.53 guard)  [zero-torque damping; R/lane=reset, 8=stand]
+[model] -> S8 fast 统一起身 GETUP (guard settled)  [S8_live_audit/fast candidate: fast.hpp SHA 6bb0684d… + s8_fast_drive.py (drive.py local-protection port: cap 30/30/40/4 Nm, slew 1.5/0.35, speed/power/oscillation/limit latches) + 卸载窗口200ms + 静载补偿; f160_roll 背面/侧面预处理; 50Hz 外环 + 800Hz 内环; F160 plant 不变; 重试2次; 41s STOP; SIM_ONLY 未放行真机]
+[log] wrote 247632 rows -> /home/robot/unified_fsm/logs/gui_20261226_125054.csv
+[log] ===== 仿真 LOG 保存地址（完整路径）=====
+[log] 逐拍 CSV（全量，247632 行 x 37 列，36827099 bytes）: /home/robot/unified_fsm/logs/gui_20261226_125054.csv
+[log] 摘要: rows=247632  wall 12:50:54.037..14:14:48.418  sim_t=4952.64  state_counts={READY:241884 F160WALK:3852 PASSIVE:525 GETUP:1356 FACTORY_STAND:15}  pad_ticks=3915  pad_actions=[w3_toggle w3_toggle w3_toggle w3_toggle lane_next]  end=(8.7903,-10.7171,0.467) up=-0.57 model=r09a_500 lane=wide
+[log] 终端/事件 log 保存地址: /home/robot/unified_fsm/gui.log
+[log] ===========================================
