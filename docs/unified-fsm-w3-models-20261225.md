@@ -53,3 +53,7 @@
 ## 增量：W3N_7000（`w3l_7000`，r07 低速楼梯，NO-CLAMP）+ 界面 HUD
 
 详见 `w3l-7000-hud-20261225.md`。要点：7000 为 `w3_r07/ckpt/w3N_7000`（ONNX `e0a94a81…` / model `3ebd15f1…`）；`i` / `--model w3l_7000` / D-pad↑ 第4档；轮合同 **NO-CLAMP**（`ctrllimited=False, ctrlrange=±1000`），2000/3500/4000 仍 ±12；`_set_wheel_limit` 按模型切换并在 reset 恢复。r07（基于 6000 的专项）7000 低速上台阶 A108/B 108/108、stairs 12、lab/long 30/30、slope 171，但旧门 strict6/gait6 未过、下台阶 8/12/16 全摔、四腿0/10、flat177 → 非候选；4000 仍部署包。HUD：MuJoCo `Handle.set_texts` 左上大字显示当前 `MODEL`、右上 STATE/LANE、左下切换提示、右下遥测；切换实时更新（实拍 `eval/w3l_7000/hud_live_20261225_lab.png`）。
+
+## 增量：A500（`r09a_500` = r09A `w3Q_500`）
+
+详见 `r09a-500-20261226.md`。A500 是 r09A Stage A 恢复权重（no-clamp）；键盘 `p` / `--model r09a_500` / 手柄 D-pad↑ 第5档（2000→3500→4000→7000→A500→2000）。NO-CLAMP（`ctrllimited=False ±1000`）与 7000 同，2000/3500/4000 仍 ±12；默认仍 `w3l_2000`。HOLD=[]；A108/B 108/108、flat179、stairs12；旧门 formal 未过 strict6/gait7、four_leg1/10、down_08/12/16 24/24 摔、current min .344；Stage A 硬项未全达、Stage B 门禁未过 → 研究非候选；4000 部署包不变。

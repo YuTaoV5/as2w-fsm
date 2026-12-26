@@ -1,0 +1,785 @@
+{
+ "schema": "w3_r09_guard_report_v1",
+ "generated_at": "2026-12-26T03:22:38+0800",
+ "status": "PASS",
+ "pass": true,
+ "n_checks": 208,
+ "n_failed": 0,
+ "n_warnings": 5,
+ "failures": [],
+ "warnings": [
+  {
+   "category": "runtime",
+   "check": "tb_6008_listening",
+   "ok": false,
+   "expected": "port 6008 listening",
+   "actual": false,
+   "note": "down",
+   "severity": "warn"
+  },
+  {
+   "category": "eval_side",
+   "check": "w3Q_500_q2_corrected_verdict",
+   "ok": false,
+   "expected": "Q2 corrected verdict (non-HOLD)",
+   "actual": {
+    "met": false,
+    "classification": "not_met_penalty_only_no_diag_right_improvement"
+   },
+   "note": "",
+   "severity": "warn"
+  },
+  {
+   "category": "eval_side",
+   "check": "w3Q_500_downhill_stageB_target_15deg_ge15",
+   "ok": false,
+   "expected": "Stage B target: 15deg >=15/16 (prior 12/16); Stage A record only",
+   "actual": {
+    "pass": 12,
+    "n": 16
+   },
+   "note": "amendment_1 Stage B target; Stage A 仅记录",
+   "severity": "warn"
+  },
+  {
+   "category": "eval_side",
+   "check": "w3Q_500_down_special_0.08_stageA_target",
+   "ok": false,
+   "expected": "Stage A: h.0.08 pass>=50% (prior 0%/100%)",
+   "actual": {
+    "pass_rate": 0.0,
+    "raw": {
+     "n": 12,
+     "outcomes": {
+      "pass": 0,
+      "fall": 12,
+      "side": 0,
+      "timeout": 0
+     },
+     "pass_rate": 0.0,
+     "fall_rate": 1.0,
+     "side_rate": 0.0,
+     "timeout_rate": 0.0
+    }
+   },
+   "note": "amendment_1 Stage A target (non-HOLD)",
+   "severity": "warn"
+  },
+  {
+   "category": "eval_side",
+   "check": "w3Q_500_stage_b_gate_pass",
+   "ok": false,
+   "expected": "Stage B gate pass (no HOLD + A108>=95 + n10>=10 + all hard + rev>=10%)",
+   "actual": {
+    "pass_all": false,
+    "hard_not_met": [
+     "gait_ge11",
+     "strict_ge7",
+     "fourleg_ge2",
+     "current_ge70",
+     "down_08_le12",
+     "down_special_h08_ge50",
+     "down_fwd_ge3"
+    ],
+    "down_08_bottleneck": true,
+    "rev_stretch_ge10": false
+   },
+   "note": "Stage B 不自动签；未过即停/报告；down_08 瓶颈",
+   "severity": "warn"
+  }
+ ],
+ "extra": {
+  "contract": {
+   "sha256": "b1ffe9b0d75a3bd83a7be5b075be34a641aad3e4377e30d9d8bb5a50f6f94676"
+  },
+  "freeze_sha": "8684ee7c552c44e169f40657ba4bfa6054ba39522cba6d9b20753038e73d2472",
+  "plan_sha": "99dbf01a33bbd1e128bc9223f3d145b4d2f9ac070bef78f248548af88a9b2526",
+  "stage": "500",
+  "runtime": {
+   "runtime": {
+    "queue_pids": [],
+    "ppo_count": 0,
+    "finished": true,
+    "complete": true,
+    "ppo_done": true,
+    "tb": {
+     "6014": true,
+     "6013": true,
+     "6012": true,
+     "6011": true,
+     "6010": true,
+     "6007": true,
+     "6008": false
+    },
+    "eval_runs": [
+     "w3Q_500"
+    ],
+    "stage": "500",
+    "cmd_evidence": "static_after_completion"
+   }
+  },
+  "weights": {
+   "saved_iters": [
+    250,
+    500
+   ],
+   "latest": 500,
+   "all_saved_complete": true,
+   "saved": {
+    "250": {
+     "it": 250,
+     "model_sha256": "ed2e2008deeb62ef5e14497ba901922b99bdf6bccfddb0fee4ff33fe8e720f6b",
+     "onnx_sha256": "18030206ba1ac80e94c10e84eda3fada6d5edd38a78e4ba6fcd7e5c3f852a7bf",
+     "config_sha256": "b51e9ada50b1b5b81bc5f518c475649568b1c5ac002218707061708b35eb0e77",
+     "export_log_sha256": "1af3f84c66193bcbbf6f429255c39b1fe16bfb2b2e1f18db5e1a80cc4a2f00c7",
+     "model_bytes": 2311953,
+     "onnx_bytes": 1067035
+    },
+    "500": {
+     "it": 500,
+     "model_sha256": "50e0c227324b23ff320aca3d7b26eb755b4b589f9d93b1f046ec78bce0783904",
+     "onnx_sha256": "ae525a6fbf2cbbcf1f36dffde12c66d00bee8684bbd2c677b81cc887247df51e",
+     "config_sha256": "616727bbbe64e3fd55147cf3839d902d5f930ed8e22b2fdc40d7c92186d33e35",
+     "export_log_sha256": "ecd7d0bfb9824046fba7f76ee1d5cbfda4243ebf103284262e5b955f8752cc1d",
+     "model_bytes": 2311953,
+     "onnx_bytes": 1067035
+    }
+   },
+   "train_log": {
+    "len": 500,
+    "first_it": 1,
+    "last_it": 500,
+    "last": {
+     "it": 500,
+     "ev": 0.9628783389925957,
+     "ret": 9.51191234588623,
+     "reward_total": 0.122076116502285,
+     "actor_loss": 0.009907754079904407,
+     "critic_loss": 1.4674375355243683,
+     "kl": 0.0017270967218862275,
+     "soup_mse": 0.00010689976534195011,
+     "done_episodes": 214,
+     "fall_rate": 0.21962616822429906
+    }
+   }
+  },
+  "eval_side_audit": {
+   "runs": {
+    "w3Q_500": {
+     "summary_has_tag": true,
+     "hold": [],
+     "flags": [],
+     "flat": 179,
+     "flat_falls": 0,
+     "A108": 108,
+     "B": 108,
+     "slope": {
+      "fwd": 173,
+      "rev": 2,
+      "iso_fwd": 47
+     },
+     "gate_scores": {
+      "strict": 6,
+      "gait": 7,
+      "lab": 24,
+      "long": 24,
+      "wide": 12,
+      "stones": 11,
+      "zero": 12,
+      "cone": 173,
+      "stairs": 12,
+      "rc4": 4,
+      "rc_climb": 6,
+      "stairs_fwd": 0,
+      "down_fwd": 0
+     },
+     "gate_failed": [
+      "strict",
+      "gait"
+     ],
+     "warnings": [
+      "formal_gate_fail:strict,gait",
+      "continue_floor_alarm:strict=6<8,gait=7<11",
+      "four_leg_targets_not_met:FL_H_le25,RL_H_ge6,front_gapH_le11_4,rear_gapH_le10_2,front_gapR_le4_45,front_D_le8_4,rear_D_le7_95,FR_peakX_ge_minus1_5,FR_R_ge3_5",
+      "rough_above_baseline:1 falls (W3.2.0 baseline rough=0; HOLD threshold rough>.2084 retained)",
+      "current_critic_warm_lane_min_low:0.3439",
+      "initial_critic_warm_gate_false_waived:flat 0.56615<.70,rough_stones 0.42376<.70 (record only; Lead ruling A; no new-critic/final/current-EV/threshold relaxation)"
+     ],
+     "two_bad": false,
+     "overall_weighted": 0.2038,
+     "a108_diag": {
+      "n10_v032": {
+       "n": 12,
+       "pass_": 12,
+       "timeout": 0,
+       "fall": 0,
+       "side": 0,
+       "stall": 0
+      },
+      "n20_v032": {
+       "n": 24,
+       "pass_": 24,
+       "timeout": 0,
+       "fall": 0,
+       "side": 0,
+       "stall": 0
+      },
+      "timeout_total": 0,
+      "stall_total": 0,
+      "rows": 108,
+      "note": "r09 A108: full 108 official; v=.32 single column + timeout/stall; hard gate n10 v=.32>=10/12 (stall = timeout & x_end<1.3 first tread)"
+     },
+     "probe_flat_n": 48,
+     "over2x": [],
+     "a108_032": {
+      "n10_pass": 12,
+      "n10_n": 12,
+      "n10_timeout": 0,
+      "n10_stall": 0,
+      "n20_pass": 24,
+      "n20_n": 24,
+      "timeout_total": 0,
+      "stall_total": 0
+     },
+     "r09_targets_record": {
+      "met": false,
+      "missing": [
+       "oldgate_gait_ge_11",
+       "oldgate_strict_ge_7",
+       "current_lane_min_ge_0_70",
+       "four_leg_met_ge_2",
+       "down_08_probe_falls_le_12",
+       "down_special_h08_pass_ge_50",
+       "down_fwd_ge_3"
+      ],
+      "unknown": [],
+      "hard": {
+       "A108_ge_95": true,
+       "A108_n10_v032_ge_10_12": true,
+       "B_ge_90": true,
+       "oldgate_stairs_ge_12": true,
+       "oldgate_gait_ge_11": false,
+       "oldgate_strict_ge_7": false,
+       "flat_ge_179": true,
+       "current_lane_min_ge_0_70": false,
+       "four_leg_met_ge_2": false,
+       "down_06_falls_le_0": true,
+       "down_08_probe_falls_le_12": false,
+       "down_special_h08_pass_ge_50": false,
+       "down_special_h06_keep_100": true,
+       "down_fwd_ge_3": false,
+       "slope_fwd_ge_160": true,
+       "slope_iso_ge_36": true
+      },
+      "stretch": {
+       "rev_ge_10pct": false,
+       "rev_stretch_20pct": false
+      },
+      "record": {
+       "A108_v032": {
+        "n10": {
+         "n": 12,
+         "pass_": 12,
+         "timeout": 0,
+         "fall": 0,
+         "side": 0,
+         "stall": 0
+        },
+        "n20": {
+         "n": 24,
+         "pass_": 24,
+         "timeout": 0,
+         "fall": 0,
+         "side": 0,
+         "stall": 0
+        },
+        "timeout_total": 0,
+        "stall_total": 0
+       },
+       "downhill_10_15": {
+        "pass_rate": 0.875,
+        "pass_10": 1.0,
+        "pass_15": 0.75,
+        "official_n": 32,
+        "record_20_25": 0.0
+       },
+       "down_special": {
+        "h06": 1.0,
+        "h08": 0.0,
+        "h12": 0.0,
+        "h16": 0.0,
+        "by_height": {
+         "0.06": {
+          "n": 12,
+          "outcomes": {
+           "pass": 12,
+           "fall": 0,
+           "side": 0,
+           "timeout": 0
+          },
+          "pass_rate": 1.0,
+          "fall_rate": 0.0,
+          "side_rate": 0.0,
+          "timeout_rate": 0.0
+         },
+         "0.08": {
+          "n": 12,
+          "outcomes": {
+           "pass": 0,
+           "fall": 12,
+           "side": 0,
+           "timeout": 0
+          },
+          "pass_rate": 0.0,
+          "fall_rate": 1.0,
+          "side_rate": 0.0,
+          "timeout_rate": 0.0
+         },
+         "0.12": {
+          "n": 12,
+          "outcomes": {
+           "pass": 0,
+           "fall": 12,
+           "side": 0,
+           "timeout": 0
+          },
+          "pass_rate": 0.0,
+          "fall_rate": 1.0,
+          "side_rate": 0.0,
+          "timeout_rate": 0.0
+         },
+         "0.16": {
+          "n": 12,
+          "outcomes": {
+           "pass": 0,
+           "fall": 12,
+           "side": 0,
+           "timeout": 0
+          },
+          "pass_rate": 0.0,
+          "fall_rate": 1.0,
+          "side_rate": 0.0,
+          "timeout_rate": 0.0
+         }
+        }
+       },
+       "q2_verdict": null,
+       "q3_q4": "diagnostic_only (Stage A no verdict; see special metrics)"
+      }
+     },
+     "r09_targets": {
+      "A108_ge95": true,
+      "B_ge90": true,
+      "stairs_ge12": true,
+      "flat_ge179": true,
+      "gait_ge11": false,
+      "strict_ge7": false,
+      "fourleg_ge2": false,
+      "current_ge70": false,
+      "down_06_zero": true,
+      "down_08_le12": false,
+      "down_special_h08_ge50": false,
+      "down_special_h06_100": true,
+      "down_fwd_ge3": false,
+      "slope_fwd_ge160": true,
+      "slope_iso_ge36": true,
+      "rev_ge10": false,
+      "A108_n10_032_ge10": true
+     },
+     "a108_hard_gate_95": true,
+     "current_ev": {
+      "warm_ev": 0.9749909541311329,
+      "warm_lane_min": 0.34394966332276544,
+      "warm_flat_ev": 0.7714718479966672,
+      "full_ev": 0.9351871183457634,
+      "full_lane_min": 0.32392800883827455,
+      "full_flat_ev": 0.4593511361156597
+     },
+     "waiver": {
+      "ruling": "A",
+      "gate": null
+     },
+     "rollback": {
+      "triggered_at": null,
+      "recommend": "continue (no HOLD trigger at latest checkpoint)",
+      "last_good": "w3Q_500",
+      "last_good_iter": 500
+     },
+     "run_manifest": "w3_eval_run_v1",
+     "q2_verdict": {
+      "met": false,
+      "classification": "not_met_penalty_only_no_diag_right_improvement"
+     },
+     "down_special": {
+      "overall": {
+       "n": 48,
+       "outcomes": {
+        "pass": 12,
+        "fall": 36,
+        "side": 0,
+        "timeout": 0
+       },
+       "pass_rate": 0.25,
+       "fall_rate": 0.75,
+       "side_rate": 0.0,
+       "timeout_rate": 0.0
+      },
+      "by_height": {
+       "0.06": {
+        "n": 12,
+        "outcomes": {
+         "pass": 12,
+         "fall": 0,
+         "side": 0,
+         "timeout": 0
+        },
+        "pass_rate": 1.0,
+        "fall_rate": 0.0,
+        "side_rate": 0.0,
+        "timeout_rate": 0.0
+       },
+       "0.08": {
+        "n": 12,
+        "outcomes": {
+         "pass": 0,
+         "fall": 12,
+         "side": 0,
+         "timeout": 0
+        },
+        "pass_rate": 0.0,
+        "fall_rate": 1.0,
+        "side_rate": 0.0,
+        "timeout_rate": 0.0
+       },
+       "0.12": {
+        "n": 12,
+        "outcomes": {
+         "pass": 0,
+         "fall": 12,
+         "side": 0,
+         "timeout": 0
+        },
+        "pass_rate": 0.0,
+        "fall_rate": 1.0,
+        "side_rate": 0.0,
+        "timeout_rate": 0.0
+       },
+       "0.16": {
+        "n": 12,
+        "outcomes": {
+         "pass": 0,
+         "fall": 12,
+         "side": 0,
+         "timeout": 0
+        },
+        "pass_rate": 0.0,
+        "fall_rate": 1.0,
+        "side_rate": 0.0,
+        "timeout_rate": 0.0
+       }
+      }
+     },
+     "downhill": {
+      "overall": {
+       "n": 32,
+       "outcomes": {
+        "pass": 28,
+        "fall": 4,
+        "side": 0,
+        "timeout": 0
+       },
+       "pass_rate": 0.875,
+       "fall_rate": 0.125,
+       "side_rate": 0.0,
+       "timeout_rate": 0.0
+      },
+      "by_lane": {
+       "slope_10": {
+        "n": 16,
+        "outcomes": {
+         "pass": 16,
+         "fall": 0,
+         "side": 0,
+         "timeout": 0
+        },
+        "pass_rate": 1.0,
+        "fall_rate": 0.0,
+        "side_rate": 0.0,
+        "timeout_rate": 0.0
+       },
+       "slope_15": {
+        "n": 16,
+        "outcomes": {
+         "pass": 12,
+         "fall": 4,
+         "side": 0,
+         "timeout": 0
+        },
+        "pass_rate": 0.75,
+        "fall_rate": 0.25,
+        "side_rate": 0.0,
+        "timeout_rate": 0.0
+       },
+       "slope_20": {
+        "n": 16,
+        "outcomes": {
+         "pass": 0,
+         "fall": 16,
+         "side": 0,
+         "timeout": 0
+        },
+        "pass_rate": 0.0,
+        "fall_rate": 1.0,
+        "side_rate": 0.0,
+        "timeout_rate": 0.0
+       },
+       "slope_25": {
+        "n": 16,
+        "outcomes": {
+         "pass": 0,
+         "fall": 16,
+         "side": 0,
+         "timeout": 0
+        },
+        "pass_rate": 0.0,
+        "fall_rate": 1.0,
+        "side_rate": 0.0,
+        "timeout_rate": 0.0
+       }
+      },
+      "stageA": "record only"
+     },
+     "four_leg": {
+      "met": 1,
+      "total": 10,
+      "checks": {
+       "FL_H_le25": false,
+       "RL_H_ge6": false,
+       "front_gapH_le11_4": false,
+       "rear_gapH_le10_2": false,
+       "front_gapR_le4_45": false,
+       "rear_gapR_le2_15": true,
+       "front_D_le8_4": false,
+       "rear_D_le7_95": false,
+       "FR_peakX_ge_minus1_5": false,
+       "FR_R_ge3_5": false
+      },
+      "fails": [
+       "FL_H_le25",
+       "RL_H_ge6",
+       "front_gapH_le11_4",
+       "rear_gapH_le10_2",
+       "front_gapR_le4_45",
+       "front_D_le8_4",
+       "rear_D_le7_95",
+       "FR_peakX_ge_minus1_5",
+       "FR_R_ge3_5"
+      ],
+      "note": "10 front/rear balance checks; same thresholds as four_leg warnings"
+     },
+     "probe_macro": {
+      "flat": {
+       "n": 48,
+       "falls": 0,
+       "fall_rate": 0.0,
+       "weighted_fall_rate": 0.0,
+       "timeout": 48
+      },
+      "up": {
+       "n": 192,
+       "falls": 47,
+       "fall_rate": 0.245,
+       "weighted_fall_rate": 0.2368,
+       "timeout": 145
+      },
+      "down": {
+       "n": 96,
+       "falls": 72,
+       "fall_rate": 0.75,
+       "weighted_fall_rate": 0.8,
+       "timeout": 24
+      },
+      "slope": {
+       "n": 120,
+       "falls": 30,
+       "fall_rate": 0.25,
+       "weighted_fall_rate": 0.25,
+       "timeout": 90
+      },
+      "rough": {
+       "n": 48,
+       "falls": 1,
+       "fall_rate": 0.021,
+       "weighted_fall_rate": 0.021,
+       "timeout": 47
+      }
+     },
+     "probe_down_lanes": {
+      "down_06": {
+       "falls": 0,
+       "n": 24,
+       "timeout": 24,
+       "reached_bottom": 18
+      },
+      "down_08": {
+       "falls": 24,
+       "n": 24,
+       "timeout": 0,
+       "reached_bottom": 0
+      },
+      "down_12": {
+       "falls": 24,
+       "n": 24,
+       "timeout": 0,
+       "reached_bottom": 0
+      },
+      "down_16": {
+       "falls": 24,
+       "n": 24,
+       "timeout": 0,
+       "reached_bottom": 0
+      }
+     },
+     "oldgate_gate_scores": {
+      "strict": 6,
+      "gait": 7,
+      "lab": 24,
+      "long": 24,
+      "wide": 12,
+      "stones": 11,
+      "zero": 12,
+      "cone": 173,
+      "stairs": 12,
+      "rc4": 4,
+      "rc_climb": 6,
+      "stairs_fwd": 0,
+      "down_fwd": 0
+     },
+     "downhill_15deg": {
+      "pass": 12,
+      "n": 16
+     },
+     "flat_probe_n": 48,
+     "probe_flat_falls": 0,
+     "probe_down_overall": {
+      "n": 96,
+      "falls": 72,
+      "fall_rate": 0.75,
+      "weighted_fall_rate": 0.8,
+      "weight": 0.1,
+      "timeout": 24,
+      "mean_vx": 0.3082,
+      "reached_bottom": 18,
+      "reached_bottom_rate": 0.188
+     },
+     "stage_b_gate": {
+      "no_hold": true,
+      "A108_ge95": true,
+      "n10_032_ge10": true,
+      "down_08_pass_ge50": false,
+      "down_08_probe_falls_le12": false,
+      "down_06_zero": true,
+      "hard_targets": {
+       "A108_ge95": true,
+       "B_ge90": true,
+       "stairs_ge12": true,
+       "flat_ge179": true,
+       "gait_ge11": false,
+       "strict_ge7": false,
+       "fourleg_ge2": false,
+       "current_ge70": false,
+       "down_06_zero": true,
+       "down_08_le12": false,
+       "down_special_h08_ge50": false,
+       "down_special_h06_100": true,
+       "down_fwd_ge3": false,
+       "slope_fwd_ge160": true,
+       "slope_iso_ge36": true,
+       "A108_n10_032_ge10": true
+      },
+      "hard_all_met": false,
+      "rev_stretch_ge10": false,
+      "pass_all": false
+     }
+    }
+   },
+   "holds": {
+    "w3Q_500": []
+   },
+   "two_bad": {
+    "w3Q_500": false
+   },
+   "complete": [],
+   "incomplete": [],
+   "runs_now": [
+    "w3Q_500"
+   ],
+   "prior_7500": {
+    "A108": 108
+   }
+  },
+  "baseline": {
+   "contracts/w3_contract.json": "b1ffe9b0d75a3bd83a7be5b075be34a641aad3e4377e30d9d8bb5a50f6f94676",
+   "freeze.sha": "8684ee7c552c44e169f40657ba4bfa6054ba39522cba6d9b20753038e73d2472",
+   "W3_R09_PLAN.md": "99dbf01a33bbd1e128bc9223f3d145b4d2f9ac070bef78f248548af88a9b2526",
+   "worlds/w3_world.xml": "7b609ff67d23109ae60ed8dc62ecced7c64980d5a6d5ed09acfec17319ae0f96",
+   "init/w3N_7500/model.pt": "77dbde1ed28d71dbe6e1705f6249e569523bc723a045914f119a9fb64bbe8e33",
+   "init/w3N_7500/policy_7500.onnx": "dcbc733120c8f15665168d7c6fed4c3b86c8eacb287242f2c18ac150b5691067",
+   "init/w3L_4000/model.pt": "d74ef95585648dec0ff3b820f23365f421c052aca0ad1f380342ddfed0df582c",
+   "init/critic/w3b_critic_model_100.pt": "ff7a3cd6c03acce356e908960d4a8aba0b64fc06fde1194096da52c03b3b1d61",
+   "tools/w3_ppo.py": "a7d65d8027dee53851193088e78b520f8fb62d354d79745f4d3f33f8e6f42246",
+   "tools/w3_env.py": "c09a4f0bd102ed6f36fcfc7fcbd468e0cdac04b7f8fe07f5a6d7b2842aff789e",
+   "tools/w3_reward.py": "9432166c241a3627b22eda49f926fee9e1075d12df93da860e83ca23f1e3c7ff",
+   "tools/w3_base_reward.py": "8f0e21e7d5700afe3bac23e5d88b79ed45cd78d7d79b73a3932c2268ffc56f1e",
+   "tools/w3_lanes.py": "c50828ccaeac5fdb7d0436a847036f28209e3f95610aa1177bfe9f2084ca9d3b",
+   "tools/w3_export.py": "0d48419631c9f3e5565aeb61ade45247c34a721b65e07b21e5f844ea55e8b872",
+   "tools/w3_world.py": "c044bdbac6c96363b06656468967575ced5529b000a84eff775079ebe950ead2",
+   "tools/w3_no_clamp.py": "39cd741fdf214ebcfe393226f6f3fc575c4dafd21d9508ba4303268ad34e7580",
+   "tools/w3_long_queue.sh": "36c24de775de98fbd4f92e60bb7e001bbb067b304b26c410510c165c9015f2c8",
+   "tools/r09_audit.py": "65da21b70b6074237034bc5c52710c53d02180968cd1d6721960b50d175cd5d5",
+   "reports/r09_audit.json": "0fdb859c5225ca3c7a77512f6480e33b498585c0febecf9e6d4f4612a5d5cd73",
+   "reports/smoke_equiv.json": "3b462c8f258ca765c3ef1b008fe25ff29ab6336c56afe33cc5a8528f0146d436",
+   "_meta": {
+    "created": "2026-12-26T02:05:04+0800",
+    "note": "r09A read-only baseline at launch (after 250? none; 02:01:34 launch); r08/r07/r06/r05/deploy/old-rocks immutable snapshot"
+   },
+   "deploy_4000": {
+    "zip_sha256": "aa132ac13ae3ef78fad4936859d1c9832666561c7abc478193ffd1a177f21d42",
+    "expected": "aa132ac13ae3ef78fad4936859d1c9832666561c7abc478193ffd1a177f21d42"
+   },
+   "r08": {
+    "weights": {
+     "250": "74e99d18312f530764f2642793f1a275b528f95a6e9ebf600beed95ce7dbc7a3",
+     "500": "c33ed344feb9a5fa63d73775fedc4a83d1415a9f826580c473dcf1b8aaa793b5",
+     "750": "b057c1c710b67a47c9fbe91f9dc2b6c344f6d9494ae7a55845a1ab49cd7b6472",
+     "1000": "f77e67110b0b9009f5039cbbc37bc1078573445a40a4cdc59f67507a6c9c262f"
+    },
+    "handover_sha256": "342c940bfe81fc3d9f5180ac3ba7762f968016d5cd22b354b9fc9c9f02d351e4"
+   },
+   "r07": {
+    "weights": {
+     "6250": "6d3bea84f037f39916a225e62be8d7c9ed14c6df73334754ab06aea3645a79a9",
+     "6500": "6c9bc341c0c6a3e716df99b5312605bb99f73e0986306c2738edc75fd0013ed5",
+     "6750": "ad80678062d9b250eb88a741573e6bf1b0cf0433d0ee539047f0819014545f32",
+     "7000": "3ebd15f16ea8bf465901a3ab7111b6e81b7048fc5a933a9c2bf6fd5773784a77",
+     "7250": "ab1d224b65d80586bfb5603849d169dbf1f4f071dff348064cbd0314b0ff7e76",
+     "7500": "77dbde1ed28d71dbe6e1705f6249e569523bc723a045914f119a9fb64bbe8e33"
+    },
+    "archive": [
+     "final_stop_at_7500_20261225_2004"
+    ]
+   },
+   "r06": {
+    "weights": {}
+   },
+   "r05_zips": {
+    "deliver_w3L_3500_20261225.zip": "99dfb4cb33559d9d807c1b3684b34f1062a493ea388ee65c0e8f9c12106924cf",
+    "deliver_w3L_2000_20261225.zip": "92ea1e21ef7182ddca13be40e72cedcc03cc7f947aa1a26bc4ffc1b0f7906d3b"
+   },
+   "r08_eval_250_run": {
+    "present": true,
+    "no_500_750_1000": true
+   }
+  }
+ }
+}

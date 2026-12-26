@@ -1,0 +1,40 @@
+{
+ "schema": "w3_r09_contract_amendment_v1",
+ "contract_sha256": "b1ffe9b0d75a3bd83a7be5b075be34a641aad3e4377e30d9d8bb5a50f6f94676",
+ "created": "2026-12-26T02:21+08:00",
+ "reason": "r09 fixed-protocol reference baselines (T=800 down-special, downhill 10/15 official, flat probe 48, A108 .32) change target interpretation; no frozen training code changed",
+ "baseline_7500": {
+  "down_special_T800": "12/48=25% (h.06 100%, h.08 0%, h.12 0%, h.16 0%)",
+  "probe_down_08_falls": "24/24",
+  "probe_down_06_falls": "0",
+  "downhill_official_10_15": "28/32=87.5% (10deg 16/16, 15deg 12/16)",
+  "downhill_20_25_record": "0%",
+  "flat_probe48_weighted": ".2146 (baseline w3a .2571, 2x .5142)",
+  "A108": "108/108; n10 .32 12/12",
+  "down_fwd": "0/6",
+  "rev": "5/192=2.6%",
+  "flat": "176",
+  "gait": "5",
+  "strict": "6",
+  "four_leg": "1/10",
+  "current": "warm .97716/min .42376(rough)/flat .56615/full .94342/full_flat .49252"
+ },
+ "target_revision": {
+  "stageA": {
+   "down_special_h08": ">=50% (prior 0%; real improvement)",
+   "down_special_h06": "maintain 100% (prior 100%)",
+   "probe_down_08_falls": "<=50% (<=12/24; prior 24/24)",
+   "downhill": "record only (prior official 87.5%)",
+   "unchanged": "A108>=95 & n10 .32>=10/12; B>=90; stairs>=12; flat>=179; gait>=11; strict>=7; four_leg>=2/10; current lane_min>=.70; down_06 0 falls; down_fwd>=3/6; slope fwd>=160; iso>=36; rev>=10% (stretch 20%); no HOLD"
+  },
+  "stageB": {
+   "downhill_official_10_15": "15deg >=15/16 (>=94%) improving prior 12/16; 10deg maintain 16/16; overall 10/15 >=30/32 (>=94%) improving prior 28/32=87.5%; 20/25 record/stretch only",
+   "down_12": ">=25% (prior 0%)",
+   "down_16": "improve from 0% (any >0; target >=25% tentative)",
+   "rev": ">=40% (prior 2.6%)",
+   "down_special_h08": ">=50% (prior 0%)",
+   "keep": "A108>=95 & n10 .32>=10/12; B>=90; stairs>=12; flat>=179; gait>=11; strict>=7; four_leg>=2/10; current lane_min>=.70; no HOLD"
+  }
+ },
+ "note": "Stage A downhill record only; Stage B downhill target measured on 10/15 official set (32 trials) not 64; down-special uses T=800 (prior 7500 12/48=25%); flat probe n=48; 2x/HOLD rules unchanged; 4000/r08/r07 read-only"
+}

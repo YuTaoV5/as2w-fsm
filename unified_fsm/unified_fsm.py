@@ -28,7 +28,7 @@ F160 保留图内 EMA 和轮速上限，移除图外接触限位。独立评估�
   2 / □ = v454 合一模型（READY 开始 / F160WALK 中切回 / FLATWALK 中无操作）
   v / 手柄 △ = F160 直连模型（READY 开始 / FLATWALK 中切入 / F160WALK 中→FACTORY_STAND）
   手柄（evdev，自动识别 DualSense/通用；**不使用 R3**）：□=v454  △=F160  ○=站定  ×=松杆  Select=PASSIVE
-  Start=重置当前 lane  L1/R1=上一/下一 lane  D-pad ←/→=lane，↑=循环 W3 权重(w3L_2000→w3L_3500→w3L_4000→w3L_7000)，↓=spawn  L2=精细×0.4
+  Start=重置当前 lane  L1/R1=上一/下一 lane  D-pad ←/→=lane，↑=循环权重(w3L_2000→w3L_3500→w3L_4000→w3L_7000→A500)，↓=spawn  L2=精细×0.4
   （R3/L3/R2 不使用；没有 R3 的手柄也能用 △ 切 F160；--no-gamepad / --gamepad-dev / --gamepad-debug）
   `c` / `C`（手柄 `PS`/Guide）= 切换视角：**跟随狗头（默认）**：狗头在画面底部中央、镜头在狗后、
   方位角=狗头 yaw（平滑跟随转向）；**自由视角**：鼠标拖拽/滚轮环绕（原 overview，lookat 跟狗头）。
@@ -190,9 +190,11 @@ W3L_4000_POLICY = MODEL_DIR / "w3l_4000" / "policy.onnx"       # W3.2-long r05 c
 W3L_4000_SHA = "fa9a9491d35f3f309edf9784f542fa6dd35d2f9d42031657838e668311453b0c"
 W3L_7000_POLICY = MODEL_DIR / "w3l_7000" / "policy.onnx"       # W3.2-r07 arm w3N checkpoint 7000 (low-speed stair special; NO-CLAMP wheel contract)
 W3L_7000_SHA = "e0a94a81c9540cf2943172ad3b81b391bfbbb1c693ea676aa0fec2ac0293a54a"
-W3_WEIGHT_CYCLE = ("w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000")   # gamepad D-pad up cycles this order
+R09A_500_POLICY = MODEL_DIR / "r09a_500" / "policy.onnx"       # W3.2-r09A arm w3Q checkpoint 500 (Stage A recovery; NO-CLAMP wheel contract)
+R09A_500_SHA = "ae525a6fbf2cbbcf1f36dffde12c66d00bee8684bbd2c677b81cc887247df51e"
+W3_WEIGHT_CYCLE = ("w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000", "r09a_500")   # gamepad D-pad up cycles this order (W3 x4 + A500)
 WHEEL_CTRL_LIMIT = 12.0       # r05 W3L 2000/3500/4000 + legacy: wheel target clamp +-12 rad/s
-WHEEL_CTRL_NOCLAMP = 1000.0   # r07 W3N_7000: no-clamp (== max |10*clip(a,+/-100)|); ctrllimited=False
+WHEEL_CTRL_NOCLAMP = 1000.0   # r07 W3N_7000 + r09A w3Q_500: no-clamp (== max |10*clip(a,+/-100)|); ctrllimited=False
 W3_FWD_MAX = 0.70          # W3.2 trained flat envelope: vx +-0.70 (full W -> +0.70); W3_REV_MAX=0.70 (full S -> -0.70)
 W3_REV_MAX = 0.70
 W3_VY_MAX = 0.40           # W3.2 flat vy +-0.40
@@ -361,6 +363,8 @@ def _norm_model(m):
         return "w3l_4000"
     if m in ("w3l_7000", "w3_7000", "w3l7000", "w3l_7000walk", "w3_7000walk", "w3n_7000", "w3n7000", "w3n_7000walk", "i"):
         return "w3l_7000"
+    if m in ("r09a_500", "r09a500", "r09_500", "w3q_500", "w3q500", "w3q_500walk", "a500", "a500walk", "w3a500", "r09a_500walk", "p"):
+        return "r09a_500"
     return "v454"
 
 
@@ -417,6 +421,7 @@ HUD_MODEL_LABELS = {
     "w3l_3500": "W3L_3500",
     "w3l_4000": "W3L_4000  [deploy cand.]",
     "w3l_7000": "W3N_7000  [r07 no-clamp]",
+    "r09a_500": "A500  [r09A w3Q no-clamp]",
     "v454": "v454  [K1012]",
     "v454_old": "v454_old",
     "v449": "v449",
@@ -439,7 +444,7 @@ def build_hud_texts(model, state, lane, cmd=(0.0, 0.0, 0.0), upright=1.0, z=0.0,
     GP = mujoco.mjtGridPos
     st = str(state) + ((" / " + str(phase)) if phase else "") + "   LANE " + str(lane)
     hint = ("AUTO-GETUP  re-attach armed -> %s   (0/Select cancels)" % armed_model) if armed_model else \
-           "SWITCH  j=2000  k=3500  l=4000  i=7000   |   D-pad up = cycle"
+           "SWITCH  j=2000  k=3500  l=4000  i=7000  p=A500   |   D-pad up = cycle"
     return [
         (FS.mjFONTSCALE_250, GP.mjGRID_TOPLEFT, "MODEL  %s" % hud_model_label(model), ""),
         (FS.mjFONTSCALE_150, GP.mjGRID_TOPRIGHT, "STATE  %s" % st, ""),
@@ -457,14 +462,15 @@ class UnifiedFSM:
                  stand_kp=STAND_KP, stand_kd=STAND_KD,
                  f160_policy=None, v449_policy=None, v454_policy=None, v454_old_policy=None,
                  w2_policy=None, w2_fwd_max=W2_FWD_MAX, c2_policy=None, ctrl200_policy=None,
-                 w3l_2000_policy=None, w3l_3500_policy=None, w3l_4000_policy=None, w3l_7000_policy=None, w3_fwd_max=W3_FWD_MAX, world_path=None, verify_sha=True):
+                 w3l_2000_policy=None, w3l_3500_policy=None, w3l_4000_policy=None, w3l_7000_policy=None, r09a_500_policy=None, w3_fwd_max=W3_FWD_MAX, world_path=None, verify_sha=True):
         if verify_sha:
             for path, want in (((f160_policy or F160_POLICY), F160_SHA), (v449_policy or V449_POLICY, V449_SHA),
                                (v454_policy or V454_POLICY, V454_SHA), (v454_old_policy or V454_OLD_POLICY, V454_OLD_SHA),
                                (K1012_NATIVE_POLICY, K1012_NATIVE_SHA), (w2_policy or W2_SOUP75_POLICY, W2_SOUP75_SHA),
                                (c2_policy or W2_C2_50_POLICY, W2_C2_50_SHA), (ctrl200_policy or W2_CTRL_200_POLICY, W2_CTRL_200_SHA),
                                (w3l_2000_policy or W3L_2000_POLICY, W3L_2000_SHA), (w3l_3500_policy or W3L_3500_POLICY, W3L_3500_SHA),
-                               (w3l_4000_policy or W3L_4000_POLICY, W3L_4000_SHA), (w3l_7000_policy or W3L_7000_POLICY, W3L_7000_SHA)):
+                               (w3l_4000_policy or W3L_4000_POLICY, W3L_4000_SHA), (w3l_7000_policy or W3L_7000_POLICY, W3L_7000_SHA),
+                               (r09a_500_policy or R09A_500_POLICY, R09A_500_SHA)):
                 got = sha256_file(str(path))
                 if got != want:
                     raise RuntimeError("policy SHA mismatch %s: %s != %s" % (path, got, want))
@@ -487,6 +493,7 @@ class UnifiedFSM:
         self.w3_3500 = W2Pilot(self.sim, str(w3l_3500_policy or W3L_3500_POLICY))   # W3.2-long w3L_3500
         self.w3_4000 = W2Pilot(self.sim, str(w3l_4000_policy or W3L_4000_POLICY))   # W3.2-long r05 w3L_4000 (deployment candidate)
         self.w3_7000 = W2Pilot(self.sim, str(w3l_7000_policy or W3L_7000_POLICY))   # W3.2-r07 w3N_7000 (low-speed stair special; no-clamp)
+        self.a500 = W2Pilot(self.sim, str(r09a_500_policy or R09A_500_POLICY))     # W3.2-r09A w3Q_500 (Stage A recovery; no-clamp)
         self.w2_fwd_max = float(w2_fwd_max)
         self.w3_fwd_max = float(w3_fwd_max)
         # S8 unified getup (P3 SIM_ONLY candidate; feedback controller, no old weights/ONNX).
@@ -598,7 +605,7 @@ class UnifiedFSM:
         self.ctrl200.reset()
         self.s8.reset()
         self.lane = name
-        self._set_wheel_limit("default")   # reset to READY -> default +-12 clamp; w3l_7000 re-applies no-clamp in _enter_walk
+        self._set_wheel_limit("default")   # reset to READY -> default +-12 clamp; w3l_7000/r09a_500 re-apply no-clamp in _enter_walk
         self.state = "READY"
         self.settle_left = 0
         self.stick[:] = 0.0
@@ -809,12 +816,12 @@ class UnifiedFSM:
 
     def _set_wheel_limit(self, model=None):
         """Per-model wheel target limit (training-contract aligned):
-        * w3l_7000 = w3_r07 arm w3N_7000: NO-CLAMP (ctrllimited=False, ctrlrange +-1000 == max |10*clip(a,+-100)|);
+        * w3l_7000 (r07 w3N_7000) and r09a_500 (r09A w3Q_500): NO-CLAMP (ctrllimited=False, ctrlrange +-1000 == max |10*clip(a,+-100)|);
         * w3l_2000/3500/4000 (r05 +-12) and all legacy models/F160: wheel target clamp +-12 rad/s (ctrllimited=True).
         """
         model = self.model if model is None else str(model)
         ids = [self.sim.aid[n] for n in H.WHEELS]
-        if model == "w3l_7000":
+        if model in ("w3l_7000", "r09a_500"):
             self.sim.model.actuator_ctrllimited[ids] = False
             self.sim.model.actuator_ctrlrange[ids] = [-WHEEL_CTRL_NOCLAMP, WHEEL_CTRL_NOCLAMP]
         else:
@@ -883,9 +890,9 @@ class UnifiedFSM:
             self.state = "F160WALK"      # direct-walk state (model=c2_50 in telemetry)
             print("[model] -> W2.4 C2_50 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; 无 cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx%.2f; z 慢速×0.5→%.2f; wz 直通) [W2.4 C2_50 SHA bac33a72…; SIM_ONLY 研究权重, 左前膝/完整运动验收未过, 不可上真机] [%s]" % (
                 self.w2_fwd_max, self.w2_fwd_max * SLOW_SCALE, why), flush=True)
-        elif model in ("w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000"):
+        elif model in ("w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000", "r09a_500"):
             self._set_gains("f160")      # W2/W3 plant: legs kp55/kd2, wheels kp0/kd2
-            {"w3l_2000": self.w3_2000, "w3l_3500": self.w3_3500, "w3l_4000": self.w3_4000, "w3l_7000": self.w3_7000}[model].reset()
+            {"w3l_2000": self.w3_2000, "w3l_3500": self.w3_3500, "w3l_4000": self.w3_4000, "w3l_7000": self.w3_7000, "r09a_500": self.a500}[model].reset()
             self.settle_left = 0
             self.state = "F160WALK"
             _w3meta = {
@@ -893,6 +900,7 @@ class UnifiedFSM:
                 "w3l_3500": ("bc5edeed…", "W3L_3500 A108/B/探针最强备选", "轮目标±12 rad/s"),
                 "w3l_4000": ("fa9a9491…", "W3L_4000 r05 部署候选(旧门 strict7/gait11/long23；四腿0/10；SIM_ONLY 非最终)", "轮目标±12 rad/s"),
                 "w3l_7000": ("e0a94a81…", "W3N_7000 r07 低速楼梯专项(研究, 非候选; A108/B 108/108, flat177, slope171; 旧门未过 strict6/gait6; 下台阶8/12/16全摔; 四腿0/10)", "NO-CLAMP 轮目标±1000 (ctrllimited=False)"),
+                "r09a_500": ("ae525a6f…", "A500 (r09A w3Q_500) 恢复 Stage A(研究, 非候选; A108/B 108/108, flat179, stairs12, slope173/2/47; 旧门未过 strict6/gait7; four_leg1/10; down_08 24/24摔; Stage B 门禁未过)", "NO-CLAMP 轮目标±1000 (ctrllimited=False)"),
             }[model]
             print("[model] -> W3.2 %s 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; no cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx%.2f; z 慢速×0.5→%.2f; wz 直通; 训练包线 flat vx±0.70/vy±0.40/wz±0.90; %s) [SHA %s; %s; checkpoint-only SIM_ONLY, 非最终验收, 不可真机]" % (
                 model, self.w3_fwd_max, self.w3_fwd_max * SLOW_SCALE, _w3meta[2], _w3meta[0], _w3meta[1]), flush=True)
@@ -966,7 +974,7 @@ class UnifiedFSM:
             self._enter_walk("f160", "request")
         elif u in ("FLATWALK",):
             # FLATWALK = current flat-walk model (default w3L_2000; also v454 / v454_old / v449 / c2_50 / soup75 / w3L_3500)
-            self._enter_walk(self.model if self.model in ("v454", "v454_old", "v449", "ctrl_200", "c2_50", "soup75", "w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000") else "w3l_2000", "request")
+            self._enter_walk(self.model if self.model in ("v454", "v454_old", "v449", "ctrl_200", "c2_50", "soup75", "w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000", "r09a_500") else "w3l_2000", "request")
         elif u in ("V454", "V454WALK", "2"):
             self._enter_walk("v454", "request")
         elif u in ("V454OLD", "V454_OLD", "V454R2_OLD"):
@@ -991,6 +999,8 @@ class UnifiedFSM:
             self._enter_walk("w3l_4000", "request")
         elif u in ("W3L_7000", "W3N_7000", "W3N7000", "W3_7000", "I"):
             self._enter_walk("w3l_7000", "request")
+        elif u in ("R09A_500", "A500", "W3Q_500", "W3Q500", "R09_500", "P"):
+            self._enter_walk("r09a_500", "request")
         elif u in ("PASSIVE", "0"):
             self._enter_passive("request")
         else:
@@ -1083,6 +1093,9 @@ class UnifiedFSM:
         elif ch in ("i", "I"):
             if not (self.state == "F160WALK" and self.model == "w3l_7000"):
                 self._enter_walk("w3l_7000", "key i")
+        elif ch in ("p", "P"):
+            if not (self.state == "F160WALK" and self.model == "r09a_500"):
+                self._enter_walk("r09a_500", "key p")
         elif ch == "z":
             self.slow = not self.slow
             print("[slow] %s  [v454/v454_old/v449 stick ×%.1f -> full W vx %.2f；上梯用；F160 直连不受影响；键盘 z 切换 / 手柄按住 L2 ×0.4]" % (
@@ -1140,9 +1153,9 @@ class UnifiedFSM:
                 self.last_cmd = (float(cmd[0]), float(cmd[1]), float(cmd[2]))
                 self.v449.step(cmd)
         elif self.state == "F160WALK":
-            if self.model in ("soup75", "c2_50", "ctrl_200", "w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000"):
+            if self.model in ("soup75", "c2_50", "ctrl_200", "w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000", "r09a_500"):
                 eff = self.stick * (SLOW_SCALE if self.slow else 1.0)
-                if self.model in ("w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000"):
+                if self.model in ("w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000", "r09a_500"):
                     # W3.2-long trained flat envelope: vx ±0.70 (full W -> +0.70, full S -> -0.70), vy ±0.40, wz ±0.90
                     vx = float(np.clip(eff[0], -0.8, 1.2))
                     vx = vx * (self.w3_fwd_max / 1.2) if vx >= 0.0 else vx * (W3_REV_MAX / 0.8)
@@ -1161,7 +1174,7 @@ class UnifiedFSM:
                 wz = 0.0
                 cmd = (vx, 0.0, wz)
             self.last_cmd = (float(cmd[0]), float(cmd[1]), float(cmd[2]))
-            if self.model in ("soup75", "c2_50", "ctrl_200", "w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000"):
+            if self.model in ("soup75", "c2_50", "ctrl_200", "w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000", "r09a_500"):
                 if self.model == "soup75":
                     pilot = self.w2
                 elif self.model == "c2_50":
@@ -1174,8 +1187,10 @@ class UnifiedFSM:
                     pilot = self.w3_3500
                 elif self.model == "w3l_4000":
                     pilot = self.w3_4000
-                else:
+                elif self.model == "w3l_7000":
                     pilot = self.w3_7000
+                else:
+                    pilot = self.a500
                 pilot.step(cmd)
             else:
                 self.f160.step(cmd)
@@ -1195,7 +1210,7 @@ class UnifiedFSM:
             self._apply_stand()
             if self.state == "FACTORY_STAND" and self.resume_after_getup:
                 self.resume_ready_ticks += 1
-                target_model = self.resume_model if self.resume_model in ("f160", "v454", "v454_old", "v449", "ctrl_200", "c2_50", "soup75", "w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000") else self.model
+                target_model = self.resume_model if self.resume_model in ("f160", "v454", "v454_old", "v449", "ctrl_200", "c2_50", "soup75", "w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000", "r09a_500") else self.model
                 if target_model == "f160":
                     # F160 zero command creeps forward (~0.47 m/s): do NOT auto-enter on zero stick; wait for forward command.
                     wake = float(self.stick[0]) > 0.02
@@ -1258,8 +1273,8 @@ def run_script(fsm, script, cmd, lane=None, verbose=True):
 def main():
     ap = argparse.ArgumentParser(description="AS2-W 合一模型 FSM — F160-native 环境 + 老 FSM 地形（独立版, SIM_ONLY）")
     ap.add_argument("--lane", default=DEFAULT_LANE, choices=list(LANES))
-    ap.add_argument("--model", default=DEFAULT_MODEL, choices=["v454", "v454_old", "f160", "v449", "ctrl_200", "c2_50", "soup75", "w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000"],
-                    help="initial/current model started by W from READY: w3l_2000 (DEFAULT since 2026-12-25; W3.2-long balanced first-choice candidate, same W2 342/16 direct contract; checkpoint-only SIM_ONLY) | w3l_3500 (W3.2-long A108/B/probe strongest alternate) | w3l_4000 (W3.2-long r05 it4000 deployment candidate; wheel target +-12 rad/s contract) | w3l_7000 (W3.2-r07 w3N it7000 low-speed stair special; NO-CLAMP wheel contract) | ctrl_200 (W2.5 S1 control arm stage-200) | c2_50 (W2.4, A/B) | soup75 (W2.1, A/B) | v454 (K1012 m120 diagnostic wrapper; previous default) | v454_old (prev v454r2, up=v453 F160) | f160 (F160 direct v453) | v449 (legacy, full-speed flat + old stones)")
+    ap.add_argument("--model", default=DEFAULT_MODEL, choices=["v454", "v454_old", "f160", "v449", "ctrl_200", "c2_50", "soup75", "w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000", "r09a_500"],
+                    help="initial/current model started by W from READY: w3l_2000 (DEFAULT since 2026-12-25; W3.2-long balanced first-choice candidate, same W2 342/16 direct contract; checkpoint-only SIM_ONLY) | w3l_3500 (W3.2-long A108/B/probe strongest alternate) | w3l_4000 (W3.2-long r05 it4000 deployment candidate; wheel target +-12 rad/s contract) | w3l_7000 (W3.2-r07 w3N it7000 low-speed stair special; NO-CLAMP wheel contract) | r09a_500 (A500: W3.2-r09A w3Q_500 Stage A recovery; NO-CLAMP wheel contract) | ctrl_200 (W2.5 S1 control arm stage-200) | c2_50 (W2.4, A/B) | soup75 (W2.1, A/B) | v454 (K1012 m120 diagnostic wrapper; previous default) | v454_old (prev v454r2, up=v453 F160) | f160 (F160 direct v453) | v449 (legacy, full-speed flat + old stones)")
     ap.add_argument("--yaw", type=float, default=None, help="initial yaw offset override (deg); default = lane preset yaw")
     ap.add_argument("--headless", action="store_true")
     ap.add_argument("--view", default="chase", choices=list(VIEW_MODES),
@@ -1293,6 +1308,7 @@ def main():
     ap.add_argument("--policy-w3l-3500", default=str(W3L_3500_POLICY))
     ap.add_argument("--policy-w3l-4000", default=str(W3L_4000_POLICY))
     ap.add_argument("--policy-w3l-7000", default=str(W3L_7000_POLICY))
+    ap.add_argument("--policy-r09a-500", default=str(R09A_500_POLICY))
     ap.add_argument("--world", default=str(WORLD_XML))
     ap.add_argument("--list-lanes", action="store_true")
     args = ap.parse_args()
@@ -1313,7 +1329,7 @@ def main():
                      f160_policy=args.policy_f160, v449_policy=args.policy_v449,
                      v454_policy=args.policy_v454, v454_old_policy=args.policy_v454_old, w2_policy=args.policy_w2,
                      c2_policy=args.policy_c2, ctrl200_policy=args.policy_ctrl200,
-                     w3l_2000_policy=args.policy_w3l_2000, w3l_3500_policy=args.policy_w3l_3500, w3l_4000_policy=args.policy_w3l_4000, w3l_7000_policy=args.policy_w3l_7000,
+                     w3l_2000_policy=args.policy_w3l_2000, w3l_3500_policy=args.policy_w3l_3500, w3l_4000_policy=args.policy_w3l_4000, w3l_7000_policy=args.policy_w3l_7000, r09a_500_policy=args.policy_r09a_500,
                      w2_fwd_max=args.w2_fwd_max, w3_fwd_max=args.w3_fwd_max, world_path=args.world)
     if args.yaw is not None:
         fsm.reset_lane(args.lane, yaw_deg=args.yaw)
@@ -1321,11 +1337,12 @@ def main():
         fsm.slow = True
     print("[unified] 合一模型 FSM · F160-native 环境 + 老 FSM 地形 · 独立版 (SIM_ONLY) | world=%s" % os.path.relpath(str(args.world or WORLD_XML), str(ROOT)), flush=True)
     print("[plant] F160 env: 27.512 kg · 5 ms implicitfast/elliptic/impratio10 · armature .01 · frictionloss .5/.15 · cyl+mesh wheel | 地形=老 FSM(沙泥水/圆锥/障碍/石阶/全部楼梯/斜坡)", flush=True)
-    print("[default] --model 默认 = w3L_2000 (W3.2-long 均衡首选; SHA 2a3d1023…; W 从 READY 用当前模型; j=w3L_2000 k=w3L_3500 l=w3L_4000 i=w3L_7000 / 手柄 D-pad↑ 循环; 其它 b=ctrl_200 2/□=v454; u/自动=S8 fast 起身) [checkpoint-only SIM_ONLY 候选, 非最终验收, 不可真机]", flush=True)
+    print("[default] --model 默认 = w3L_2000 (W3.2-long 均衡首选; SHA 2a3d1023…; W 从 READY 用当前模型; j=w3L_2000 k=w3L_3500 l=w3L_4000 i=w3L_7000 p=A500 / 手柄 D-pad↑ 循环; 其它 b=ctrl_200 2/□=v454; u/自动=S8 fast 起身) [checkpoint-only SIM_ONLY 候选, 非最终验收, 不可真机]", flush=True)
     print("[w3] w3L_2000 (j / --model w3l_2000 / **默认**; 均衡首选): W3.2-long 4096x6000 it2000; SHA 2a3d1023…; flat 179/210, A108 105, B108 103, slope 167/0/41, stairs 12, probe weighted .2350, current critic lane_min .722; 旧门 formal 失败 strict,gait; 四腿 9/10 未达; SIM_ONLY 非最终/不可真机", flush=True)
     print("[w3] w3L_3500 (k / --model w3l_3500; 性能备选): W3.2-long it3500; SHA bc5edeed…; A108 107, B108 106, probe .2254, flat 179, stairs 12; 代价 gait 8 / long 23 / strict 7 / slope 160 / outside 16 / current rough_stones .271; SIM_ONLY 非最终/不可真机", flush=True)
     print("[w3] w3L_4000 (l / --model w3l_4000 / 手柄 D-pad↑ 第3档; 部署候选): W3.2-long r05 it4000; SHA fa9a9491…; flat 179, A108 105, B 99, slope 165, probe 180/480; 旧门 **未过 formal** strict7/gait11/long23; 四腿 0/10; fwd0.8 0/6; 下楼梯 8/12/16 级 24/24 摔; stones value .358; **轮目标±12 rad/s 合同**（FSM 已设 ±12）；SIM_ONLY 非最终/不可真机", flush=True)
     print("[w3] w3L_7000 (i / --model w3l_7000 / 手柄 D-pad↑ 第4档; w3_r07 arm w3N_7000 低速楼梯专项, 研究权重非候选): SHA e0a94a81…; A108 108/108, B 108/108, stairs12, lab/long 24/24, slope 171, flat 177, probe .2084; 旧门 **未过 formal** strict 6/gait 6; 下台阶 8/12/16 级 24/24 摔, fwd0.8 0/6, 四腿 0/10, 左转弱; **NO-CLAMP 轮合同**（ctrllimited=False, ctrlrange±1000；与 2000/3500/4000 的 ±12 不同）；SIM_ONLY 非最终/不可真机", flush=True)
+    print("[r09a] A500 (p / --model r09a_500 / 手柄 D-pad↑ 第5档; w3_r09A arm w3Q_500 恢复 Stage A, 研究非候选): SHA ae525a6f…; A108 108/108 (n10 .32 12/12), B 108/108, flat 179, stairs 12, lab/long 24/24, slope fwd173/rev2/iso47; 旧门 **未过 formal** strict 6/gait 7; four_leg 1/10; probe up .2368; down_08/12/16 24/24 摔, down_fwd 0; **Stage B 门禁未过**; **NO-CLAMP 轮合同**（ctrllimited=False, ctrlrange±1000）；SIM_ONLY 非最终/不可真机", flush=True)
     print("[models] 2/□ = v454 合一模型 (k1012_m120 deploy 主模型 policy.onnx SHA f4e580e7… = 源 v454r2 同字节; 平地不限速 满W→vx%.2f; 上楼梯=K1012 native b8258567…; 342+mem4; 轮 kd1 diagnostic; 用 z 慢速/L2 上梯) | v/△ = F160 直连 v453 (342/16; wheel kd2; 满W→vx%.2f; settle=%d) | --model v454_old 旧 v454r2(v453 up) | --model v449 legacy" % (args.fwd_max, args.f160_fwd_max, SETTLE_TICKS), flush=True)
     print(f"[control] {fsm.model}@{CONTROL_REVISION} SIM_ONLY | MuJoCo {mujoco.__version__} | no yaw or terrain feedback", flush=True)
     print("[v454] k1012_m120 deploy 包: manifest changed_actions_per_256 flat=0 down=0 up=256; parent=v449 1bda23a2…; up=K1012 native b8258567…; wheel kd1 DIAGNOSTIC (training kd2 -> NOT training-equivalent); 不按 router/memory 自动降速（保留 m120 原始包线 vx[-0.8,+1.2]）", flush=True)
@@ -1335,8 +1352,8 @@ def main():
     print("[w2] c2_50 (m / --model c2_50; A/B): W2.4 C2_50; SHA bac33a72…; flat 6/6 all dirs, lab 6/6, long 5/6 .45 & 6/6 .6+, wide/stones 6/6; strict 8/9 knee_x, gait 11/15; 非候选/SIM_ONLY", flush=True)
     print("[w2] soup75 (n / --model soup75; A/B 保留): W2.1 unified student; 同 W2 合同; SHA 90402542…; W2.1 eval flat 6/6 all dirs + lab/long 6/6 .45–1.2; SIM_ONLY 非候选", flush=True)
     print("[getup] u (或 PASSIVE 时按 8/O，或 guard 摔倒 1.2s 自动) = S8 fast 统一起身 (S8_live_audit/fast 候选; fast.hpp SHA 6bb0684d… + s8_fast_drive.py 本地限幅/斜率/卸载/静载补偿; 反馈控制器, 不加载旧起身权重/ONNX; F160 plant 不变; 仍仅 SIM_ONLY, 未放行真机; 详情见 unified_fsm/S8_FAST_README.md)", flush=True)
-    print("[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | W/默认=w3L_2000 j=w3L_2000 k=w3L_3500 l=w3L_4000 i=w3L_7000 2/□=v454 v/△=F160 b=ctrl_200 m=c2_50 n=soup75 u=起身(S8) 8/O/○=站定(被动时=起身S8) 0/Select=被动 | W/S/A/D/Q/E stick (v454 满W→vx%.2f 平地不限速; F160只取vx≥0→%.2f; ctrl_200/c2_50/soup75 满W→vx%.2f) space/×=松杆(v454保持/F160不停) | z=慢速×0.5(上梯: vx→%.2f) | c=切换视角" % (args.fwd_max, args.f160_fwd_max, args.w2_fwd_max, args.fwd_max * SLOW_SCALE), flush=True)
-    print("[pad] 手柄(自动识别,无R3): □=v454 △=F160 ○=站定 ×=松杆 Select=被动 Start=重置 L1/R1/D-pad←→=上/下一lane D-pad↑=循环W3权重(w3L_2000→w3L_3500→w3L_4000→w3L_7000→w3L_2000) PS=切换视角 | L2=精细×0.4(上梯请按住 L2: vx→%.2f) | W3 切换: 手柄 D-pad↑ / 键盘 j=w3L_2000 k=w3L_3500 l=w3L_4000 i=w3L_7000 / --model w3l_2000|w3l_3500|w3l_4000|w3l_7000 | --no-gamepad 关闭; --gamepad-dev 指定" % (args.fwd_max * 0.4), flush=True)
+    print("[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | W/默认=w3L_2000 j=w3L_2000 k=w3L_3500 l=w3L_4000 i=w3L_7000 p=A500 2/□=v454 v/△=F160 b=ctrl_200 m=c2_50 n=soup75 u=起身(S8) 8/O/○=站定(被动时=起身S8) 0/Select=被动 | W/S/A/D/Q/E stick (v454 满W→vx%.2f 平地不限速; F160只取vx≥0→%.2f; ctrl_200/c2_50/soup75 满W→vx%.2f) space/×=松杆(v454保持/F160不停) | z=慢速×0.5(上梯: vx→%.2f) | c=切换视角" % (args.fwd_max, args.f160_fwd_max, args.w2_fwd_max, args.fwd_max * SLOW_SCALE), flush=True)
+    print("[pad] 手柄(自动识别,无R3): □=v454 △=F160 ○=站定 ×=松杆 Select=被动 Start=重置 L1/R1/D-pad←→=上/下一lane D-pad↑=循环权重(w3L_2000→w3L_3500→w3L_4000→w3L_7000→A500→w3L_2000) PS=切换视角 | L2=精细×0.4(上梯请按住 L2: vx→%.2f) | 权重切换: 手柄 D-pad↑ / 键盘 j=w3L_2000 k=w3L_3500 l=w3L_4000 i=w3L_7000 p=A500 / --model w3l_2000|w3l_3500|w3l_4000|w3l_7000|r09a_500 | --no-gamepad 关闭; --gamepad-dev 指定" % (args.fwd_max * 0.4), flush=True)
     print("[lane] %s start=(%.2f,%.2f) yaw=%+.0f state=%s | READY=冻结reset姿态; 无场景自动逻辑: 无人为键则不切换/不对正/不停顶" % (
         args.lane, LANES[args.lane]["x0"], LANES[args.lane]["y0"], LANES[args.lane].get("yaw", 0.0), fsm.state), flush=True)
 
@@ -1376,7 +1393,7 @@ def main():
             gp.start()
             time.sleep(0.3)
             if gp.connected():
-                print("[pad] connected: %s @ %s | square=v454 triangle=F160 circle=stand cross=zero Select=passive L1/R1=lane dpad_up=W3 toggle (R3 unused)" % (gp.name, gp.path), flush=True)
+                print("[pad] connected: %s @ %s | square=v454 triangle=F160 circle=stand cross=zero Select=passive L1/R1=lane dpad_up=weight cycle W3x4+A500 (R3 unused)" % (gp.name, gp.path), flush=True)
             else:
                 print("[pad] no gamepad found (keyboard only; use --gamepad-dev PATH or --no-gamepad)", flush=True)
                 gp = None
@@ -1438,7 +1455,7 @@ def main():
     except Exception:
         pass
     if hasattr(win, "set_texts"):
-        print("[hud] 界面左上角实时显示当前运行模型 MODEL（切换模型/状态每拍更新；j/k/l/i 或手柄 D-pad↑）", flush=True)
+        print("[hud] 界面左上角实时显示当前运行模型 MODEL（切换模型/状态每拍更新；j/k/l/i/p 或手柄 D-pad↑）", flush=True)
     print("[view] mode=%s | c/C 或手柄 PS 切换 跟随狗头(chase: 狗头底部中央, 方位角=狗头yaw, lookat=狗头+前向%.2f, dist=%.1f, elev=%.0f) / 自由视角(free: 鼠标拖拽+滚轮)" % (
         view["mode"], VIEW_CHASE["ahead"], VIEW_CHASE["dist"], VIEW_CHASE["elev"]), flush=True)
     if sys.stdin.isatty():

@@ -12,23 +12,26 @@
 - FS 窗口按 `j/k/2/b/m/n/v` = 直接切到所选权重并进入行走；`0`/Select 取消；手动 `u`/`8` 起身不 arm 自动重接；普通 STAND 仍须 R/READY；每次 reset 至多一次自动起身（`auto_used` 不复位）。
 - 仅对 guard 自动起身（`guard settled`）且摔倒前在行走态生效；`resume_model` 记录；自动起身失败/STOP 不 arm；R/lane 清空。
 - 保留另一个 agent 的 `proprio_r1` 基线（86 OK/2 FAIL）；未纳入本地工作区未文档化的 wheel-free r2 试改（会让 5 项旧测试回归）。
-- 测试 **91 OK / 2 FAIL**（+3 post-getup 检查 +2（轮限幅合同 / HUD）；2 FAIL 为已知 F160 lab+10°/flightB 楼梯，未放宽）；`verify_adapt.py` 27/27 + CANCEL OK（自动起身后重接 v454）；`tests/test_proprio.py` 仍 PASS。
+- 测试 **91 OK / 2 FAIL**（+3 post-getup 检查 +2（轮限幅合同 / HUD）；2 FAIL 为已知 F160 lab+10°/flightB 楼梯，未放宽；A500 接入复用既有测试，不增报告行）；`verify_adapt.py` 27/27 + CANCEL OK（自动起身后重接 v454）；`tests/test_proprio.py` 仍 PASS。
 - 证据：`eval/post_getup_reattach/`；详述 `../docs/post-getup-reattach-20261225.md`；P3 GUI 默认 W3 重启 log `logs/gui_20261225_103224.csv`。
 
-### 手柄切换 W3 权重（D-pad ↑；2026-12-25）
+### 权重切换（键盘 / 手柄 D-pad ↑；2026-12-26 更新）
 
-- **当前默认启动权重 = `w3l_2000`**（`./run.sh` 无 `--model`；`DEFAULT_MODEL="w3l_2000"`；`W` / `FLATWALK` 用当前模型）。
-- **W3 四档权重**：`w3l_2000`（默认，均衡首选，ONNX `2a3d1023…`）→ `w3l_3500`（`bc5edeed…`）→ **`w3l_4000`（2026-12-25 新增；部署交付候选，`fa9a9491…` / model `d74ef955…`）**。
-- **手柄 `D-pad ↑` = 循环切换 W3 权重：`w3l_2000` → `w3l_3500` → `w3l_4000` → `w3l_2000`**；若当前是其它模型（v454/F160/W2），按一次 `D-pad ↑` → `w3l_2000`（默认 W3）。
-- 键盘 `j`=w3L_2000、`k`=w3L_3500、**`l`=w3L_4000**；CLI `--model w3l_2000|w3l_3500|w3l_4000`、`--policy-w3l-4000`。
-- **w3L_4000 口径**：r05 长跑 it4000，**轮目标按 ±12 rad/s 钳制**（本 FSM `W2Pilot` 一直 `wheel_ctrlrange=12.0` + `actuator_ctrllimited=True`，与 4000 训练合同一致；flat 满 W 实测 wheel ctrl 峰值 8.70 ≤12）。已知短板（包内明示）：旧门 **未过 formal** strict 7 / gait 11 / long 23；四腿 0/10；fwd0.8 0/6；下楼梯 8/12/16 级 24/24 摔；stones value .358；A108 side3/outside16；B99（fall2/side7）。旧门其它：flat 179、A108 105、B 99、slope 165、probe 180/480；**SIM_ONLY / 非最终 / 不可真机**（4500 不如 4000；fallback w3a_200）。
-- w3L_4000 烟测：flat 满 W 3 s→FS x+6.49；wide 满 W 4 s→FS z .775；stones 满 W 4 s→FS z .668（FS 时 tilt 11.6°、up .980）；lab `--slow` 8 s→上平台 F160WALK z .978→FS z .964 up .976。上梯仍用 `z` 慢速（0.35）；满 W 上 lab 会摔（同 2000/3500）。
-- **2026-12-25 晚增量：W3N_7000（`w3l_7000`）** — 第4档，键盘 **`i`** / `--model w3l_7000`；**D-pad↑ 四档循环 2000→3500→4000→7000→2000**（非 W3→2000）；默认仍 `w3l_2000`。**唯一轮合同差异：7000 是 r07 NO-CLAMP（`ctrllimited=False, ctrlrange=±1000`）**；2000/3500/4000/legacy 仍 ±12（`ctrllimited=True`）；FSM 按模型设置并在切换/重置时恢复（测试逐项验证）。7000 定位：低速上台阶专精（A108/B 108/108、stairs 12、lab/long 30/30、slope 171、flat 177），但旧门 formal 未过 strict6/gait6、下台阶 8/12/16 24/24 摔、fwd0.8 0/12、四腿 0/10、value rough .623/flat .6795；**研究权重、非候选、SIM_ONLY、不可真机**；4000 部署包不变。烟测：flat 满 W 3 s x 6.355（no-clamp）；lab --slow→FS z .941 up .975；wide→FS z .777；stones→FS z .655 up 1.0。文件 `models/w3l_7000/README.md`、`eval/w3l_7000/`、`../docs/w3l-7000-hud-20261225.md`。
-- **界面 HUD 显示当前运行模型（2026-12-25 晚）** — MuJoCo viewer `Handle.set_texts`：左上大字 `MODEL  <label>`（W3L_2000 default / W3L_3500 / W3L_4000 deploy cand. / **W3N_7000 [r07 no-clamp]** / v454 / F160 direct …），右上 `STATE / LANE`（GETUP phase），左下 `SWITCH j=2000 k=3500 l=4000 i=7000 | D-pad↑ cycle`（自动起身窗口显示 `re-attach armed -> model`），右下 cmd/up/z/t；模型/状态变化即时更新、遥测 0.2 s 刷新。切换模型后界面左上立即变（实拍 `eval/w3l_7000/hud_live_20261225_lab.png`：已切到 W3L_4000 在 lab 行走，HUD 显示 `MODEL W3L_4000 [deploy cand.]`）。测试 `test_hud_overlay` 通过。
-- 其它手柄键不变：`□`=v454、`△`=F160（F160WALK 再按=站定）、`○`=站定、`×`=松杆、`Select`=PASSIVE、`Start`=重置当前 lane、`L1/R1` 与 `D-pad ←/→`=lane、`D-pad ↓`=spawn、`PS`=视角、`L2`=精细。
-- **`D-pad ↑` 原“重置当前 lane”已并入 `Start`（重置仍可用 Start / 键盘 R）**；`D-pad ↑` 不再重置。
-- `test_w3_models` / `test_gamepad` 已覆盖 `l` 键、`--model w3l_4000`、CLI flat 满 W→FS、D-pad↑ 三档循环；综合测试仍 **89 OK / 2 FAIL**（2 已知 F160 楼梯）。
-- 自动起身后的 FS 窗口（`resume_after_getup`）也允许 `D-pad ↑` 切 W3 并立即重接；普通 FACTORY_STAND 仍须 R/READY。手柄 ←→`w3_toggle` 测试在 `tests/test_unified_fsm.py::test_gamepad`。
+- **默认启动权重 = `w3l_2000`**（`./run.sh` 无 `--model`；`DEFAULT_MODEL="w3l_2000"`；`W` / `FLATWALK` 用当前模型）。
+- **五档**：`w3l_2000`（默认，ONNX `2a3d1023…`）→ `w3l_3500`（`bc5edeed…`）→ `w3l_4000`（r05 部署候选，`fa9a9491…` / model `d74ef955…`）→ `w3l_7000`（r07 `w3N_7000` 低速楼梯研究，`e0a94a81…`）→ **`r09a_500`（A500 = r09A `w3Q_500` 恢复 Stage A，`ae525a6f…` / model `50e0c227…`）**。
+- **手柄 `D-pad ↑` = 五档循环**：`w3l_2000 → w3l_3500 → w3l_4000 → w3l_7000 → A500 → w3l_2000`；当前是其它模型（v454/F160/W2）时按一次 → `w3l_2000`。从 7000 按一下就是 A500。
+- **键盘**：`j`=w3L_2000、`k`=w3L_3500、`l`=w3L_4000、`i`=w3L_7000、**`p`=A500**；CLI `--model w3l_2000|w3l_3500|w3l_4000|w3l_7000|r09a_500`，`--policy-r09a-500`（也接受别名 `a500`/`w3q_500`；`request('A500')`）。
+- **轮限幅按模型隔离（必须匹配训练合同）**：
+  - `w3l_2000/3500/4000`（r05）与 legacy/F160：`actuator_ctrllimited=True, ctrlrange=±12 rad/s`；
+  - **`w3l_7000`（r07）与 `r09a_500`（r09A）：NO-CLAMP**，`ctrllimited=False, ctrlrange=±1000`（动作 clip ±100 → 轮目标 10*a 上限 ±1000；r07/r09 world 均 `7b609ff6…`）；
+  - `_set_wheel_limit` 在 `_enter_walk` 按模型设置、`reset_lane` 回默认 ±12；切换往返逐项测试通过（2000/3500/4000/7000/A500）。
+- **A500（r09A_500 = w3Q_500）**：w3_r09 Stage A（init w3N_7500、anchor 4000 掩码、LANE_W_R09A、LSS+Q2+R09；Q3/Q4 off；no-clamp）。**HOLD=[]**；A108 **108/108**（.32 n10 12/12）、B **108/108**、flat **179**、stairs **12/12**、lab/long 24/24、slope fwd 173/iso 47；**旧门 formal 未过 strict 6 / gait 7**、four_leg **1/10**、down_08/12/16 **24/24 摔**、down_fwd 0/6、slope rev 2/192、current lane_min .34395；**Stage A 硬项 9 过/7 未过、Stage B 门禁未过 → 研究权重、非候选、不晋级**；r09 基线仍 w3N_7500；**4000 `aa132ac1…` 部署包不变**。烟测：flat 满 W 3 s→FS x 6.356（no-clamp ±1000，max|c| 8.607）；lab --slow→F160WALK z .933→FS z .916 up .976；wide→FS z .777；stones→FS z .655 up 1.0。详见 `../docs/r09a-500-20261226.md`、`models/r09a_500/README.md`、`eval/r09a_500/`。
+- **w3L_7000（r07，`i`）**：低速上台阶专精：A108/B 108/108、stairs 12、lab/long 30/30、slope 171、flat 177；旧门未过 strict6/gait6、下台阶 8/12/16 24/24 摔、four_leg 0/10、fwd0.8 0/12；**研究、非候选**；详见 `../docs/w3l-7000-hud-20261225.md`。
+- **w3L_4000（`l`）**：r05 部署候选（±12）：flat 179、A108 105、B 99、slope 165、probe 180/480；旧门未过 strict7/gait11/long23、four_leg 0/10、fwd0.8 0/6、下台阶 8/12/16 24/24 摔；**部署仍以 4000 包为准**。
+- **HUD（MuJoCo `Handle.set_texts`）**：左上大字 `MODEL`（`W3L_2000 [default]` / `W3L_3500` / `W3L_4000 [deploy cand.]` / `W3N_7000 [r07 no-clamp]` / **`A500 [r09A w3Q no-clamp]`** / `v454 [K1012]` / `F160 direct`），右上 `STATE / LANE`，左下 `SWITCH j=2000 k=3500 l=4000 i=7000 p=A500 | D-pad up = cycle`（自动起身窗口显示 `re-attach armed -> model`），右下 `cmd/up/z/t`；切模型/状态当拍更新（实拍 `eval/w3l_7000/hud_live_20261225_lab.png` 显示 `MODEL W3L_4000 [deploy cand.]`）；测试 `test_hud_overlay` 通过。
+- 其它手柄键不变：`□`=v454、`△`=F160（F160WALK 再按=站定）、`○`=站定、`×`=松杆、`Select`=PASSIVE、`Start`=重置当前 lane、`L1/R1` 与 `D-pad ←/→`=lane、`D-pad ↓`=spawn、`PS`=视角、`L2`=精细；`D-pad ↑` 原“重置当前 lane”已并入 `Start`（重置仍可用 Start / 键盘 R）。
+- 测试：`test_w3_models` / `test_gamepad` / `test_hud_overlay` 覆盖 5 档键位、CLI（2000/3500/4000/7000/A500 flat 满 W→FS）、D-pad↑ 五档循环、轮限幅往返、HUD 标签与 `p=A500` 提示；**综合 91 OK / 2 FAIL**（2 为已知 F160 lab+10°/flightB 楼梯，未放宽）。
+- 自动起身后的 FS 窗口（`resume_after_getup`）也允许 `j/k/l/i/p` / D-pad↑ 切权重并立即重接；普通 FACTORY_STAND 仍须 R/READY。
 
 P3 原场景仍用 ./run.sh 启动。原 flat 前方约 4.2 m 有障碍柱。长距离直行请使用独立平地，下列命令生成仅含机器人与地面的副本，沿用原机器人及地面参数。
 

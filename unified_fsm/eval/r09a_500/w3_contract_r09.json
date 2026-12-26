@@ -1,0 +1,238 @@
+{
+ "schema": "w3_r09_contract_v1",
+ "run": "w3_r09",
+ "stage": "A",
+ "arm": "w3Q",
+ "created": "2026-12-26T02:05+08:00",
+ "user_decision": "2026-12-26 02:05 用户选方案1：r09 两阶段（A 500 → eval → B 700）",
+ "init": {
+  "ckpt": "w3_r09/init/w3N_7500/model.pt",
+  "sha256": "77dbde1ed28d71dbe6e1705f6249e569523bc723a045914f119a9fb64bbe8e33",
+  "onnx_sha256": "dcbc733120c8f15665168d7c6fed4c3b86c8eacb287242f2c18ac150b5691067",
+  "tag": "w3N_7500",
+  "source": "r07 last_good; A108/B/slope best"
+ },
+ "anchor": {
+  "ckpt": "w3_r09/init/w3L_4000/model.pt",
+  "sha256": "d74ef95585648dec0ff3b820f23365f421c052aca0ad1f380342ddfed0df582c",
+  "tag": "w3L_4000",
+  "mask": "soup only on flat/up/rough/down_06/slope forward+cross; 0 on down_08/12/16, slope reverse, downhill; expected mask frac .834"
+ },
+ "world": {
+  "path": "w3_r09/worlds/w3_world.xml",
+  "sha256": "7b609ff67d23109ae60ed8dc62ecced7c64980d5a6d5ed09acfec17319ae0f96",
+  "wheel_ctrlrange": 1000.0,
+  "wheel_clamp_removed": true,
+  "legacy_clamp_world": "r05 only"
+ },
+ "training": {
+  "envs": 4096,
+  "steps": 21,
+  "iters": 500,
+  "start_iter": 0,
+  "stages": [
+   250,
+   500
+  ],
+  "save_every": 250,
+  "workers": 16,
+  "torch_threads": 6,
+  "epochs": 4,
+  "minibatches": 4,
+  "actor_lr": 1e-06,
+  "critic_lr": 0.0001,
+  "std": 0.01,
+  "gamma": 0.99,
+  "lam": 0.95,
+  "clip": 0.1,
+  "target_kl": 0.005,
+  "reward_scale": 1.0,
+  "w_soup": 100.0,
+  "seed": 619,
+  "no_guard": true,
+  "expected_samples": 43008000,
+  "tb": "6014",
+  "benchmark": "4096x21x2: workers16/torch6 6.7s vs workers20/torch4 7.6s -> choose 16/6"
+ },
+ "terrain": {
+  "lane_weights": {
+   "flat": 0.3,
+   "up_08": 0.03,
+   "up_12": 0.03,
+   "up_16": 0.06,
+   "up_20": 0.02,
+   "up_t45": 0.015,
+   "up_t60": 0.015,
+   "up_long": 0.05,
+   "up_n3": 0.02,
+   "down_06": 0.08,
+   "down_08": 0.08,
+   "down_12": 0.019,
+   "down_16": 0.001,
+   "slope_05": 0.06,
+   "slope_10": 0.06,
+   "slope_15": 0.06,
+   "slope_20": 0.02,
+   "slope_25": 0.02,
+   "rough_stones": 0.03,
+   "rough_bumps": 0.03
+  },
+  "macro": {
+   "flat": 0.3,
+   "up": 0.24,
+   "down": 0.18,
+   "slope": 0.22,
+   "rough": 0.06
+  },
+  "slope_mode": [
+   0.55,
+   0.15,
+   0.3
+  ],
+  "down_start": [
+   2.0,
+   2.3
+  ],
+  "down_cmd": [
+   0.24,
+   0.34
+  ],
+  "no_downhill": true,
+  "slope_heading_assist": "training-only (W32 unchanged)"
+ },
+ "q3": {
+  "enabled": false,
+  "note": "Stage A off"
+ },
+ "q4": {
+  "enabled": false,
+  "note": "Stage A off; Stage B planned up-only"
+ },
+ "lss": {
+  "enabled": true,
+  "cmd_max": 0.42,
+  "vref": 0.32,
+  "vel_w": 0.1,
+  "generalized": "cmd>0.42: +0.10*clip(vx/max(.32,cmd),0,1.2) on all up lanes"
+ },
+ "q2": {
+  "enabled": true,
+  "note": "r07 Q2 retained; eval corrected trace; UP posterior correction"
+ },
+ "r09_reward": {
+  "up_antistall": {
+   "vx_thr": 0.1,
+   "pen": -0.1,
+   "stall_frac": 0.5,
+   "stall_ticks": 8,
+   "stall_pen": -0.05
+  },
+  "down": {
+   "progress_w": 3.0,
+   "rear_air_pen": -0.05,
+   "rear_air_ticks": 6,
+   "rear_air_extra": -0.05,
+   "recontact_w": 0.15,
+   "air_min_ticks": 3,
+   "pitch_air_w": -0.02,
+   "pitch_thr": 18.0,
+   "stall_frac": 0.5,
+   "stall_ticks": 8,
+   "stall_pen": -0.04,
+   "process_bad": false
+  },
+  "slope": {
+   "progress_w": 3.0,
+   "down_progress_w": 2.5,
+   "heading_assist": true
+  }
+ },
+ "protocol_fixes": [
+  "done-tick pre-reset/drop-last-frame for trace metrics; pre-fall root/end_radius",
+  "down-special T=800",
+  "downhill official 10/15 deg only; 20/25 record/stretch; no fall-threshold change for official 10/15",
+  "flat probe n=48",
+  "A108 v=.32 + timeout/stall reported; hard gate n10 v=.32 >=10/12",
+  "Q3/Q4 Stage A no verdict (diagnostic corrected only); Q2 corrected; Q4 Stage B up-only",
+  "two_bad prior 7500 good; initial critic=7500 & continuation waiver A",
+  "HOLD rules unchanged"
+ ],
+ "targets": {
+  "A": {
+   "hard": [
+    "no HOLD",
+    "A108>=95",
+    "A108 n10 v=.32 >=10/12",
+    "B>=90",
+    "stairs>=12",
+    "flat>=179",
+    "gait>=11",
+    "strict>=7",
+    "four_leg>=2/10",
+    "current_lane_min>=.70",
+    "down_06 0 falls",
+    "down_08 probe falls<=50% and down-special h=.08 pass>=50%",
+    "down_fwd>=3/6",
+    "slope fwd>=160",
+    "slope iso>=36"
+   ],
+   "stretch": [
+    "rev>=10% (stretch 20%)"
+   ],
+   "record": [
+    "downhill 10/15",
+    "down-special .12/.16",
+    "down_12/16"
+   ]
+  },
+  "B": "after A pass: down_12/.16, rev 20/25, downhill 10/15 only, Q4 up-only; eval B700"
+ },
+ "eval": {
+  "package": "w3_eval_r09 (to build; fork r08 + fixes)",
+  "points": [
+   500
+  ],
+  "allowed_tags": [
+   "w3Q_500"
+  ],
+  "stage_b_allowed": [
+   "w3Q_B700"
+  ],
+  "eval_only_500": true,
+  "notes": "refs 4000/7000/7500 re-run under fixed protocol; prior 7500; baselines C2/w3a_200/4000/7000/7500; no eval 500/750/1000 r08; r08/r07/r06/r05/4000 read-only"
+ },
+ "guards": {
+  "contract_guard": "w3_contract_guard_r09_20261226 (meas-audit)",
+  "acceptance_guard": "w3_acceptance_guard_r09_20261226 (gait-audit)",
+  "eval": "w3_eval_r09 (eval-harness)"
+ },
+ "stage_b": {
+  "planned": true,
+  "init_from": "w3Q_500",
+  "iters": 700,
+  "envs": 4096,
+  "changes": "down_12/.16, rev 20/25, downhill 10/15 by lane, Q4 up-only; eval B700",
+  "status": "pending A 500 eval/gate"
+ },
+ "imports": {
+  "w3_ppo": "a7d65d8027dee53851193088e78b520f8fb62d354d79745f4d3f33f8e6f42246",
+  "w3_env": "c09a4f0bd102ed6f36fcfc7fcbd468e0cdac04b7f8fe07f5a6d7b2842aff789e",
+  "w3_reward": "9432166c241a3627b22eda49f926fee9e1075d12df93da860e83ca23f1e3c7ff",
+  "w3_base_reward": "8f0e21e7d5700afe3bac23e5d88b79ed45cd78d7d79b73a3932c2268ffc56f1e",
+  "w3_lanes": "c50828ccaeac5fdb7d0436a847036f28209e3f95610aa1177bfe9f2084ca9d3b",
+  "w3_export": "0d48419631c9f3e5565aeb61ade45247c34a721b65e07b21e5f844ea55e8b872",
+  "w3_world": "c044bdbac6c96363b06656468967575ced5529b000a84eff775079ebe950ead2",
+  "w3_no_clamp": "39cd741fdf214ebcfe393226f6f3fc575c4dafd21d9508ba4303268ad34e7580",
+  "w3_long_queue": "36c24de775de98fbd4f92e60bb7e001bbb067b304b26c410510c165c9015f2c8",
+  "r09_audit": "65da21b70b6074237034bc5c52710c53d02180968cd1d6721960b50d175cd5d5",
+  "r09_audit_report": "0fdb859c5225ca3c7a77512f6480e33b498585c0febecf9e6d4f4612a5d5cd73",
+  "smoke_equiv": "3b462c8f258ca765c3ef1b008fe25ff29ab6336c56afe33cc5a8528f0146d436",
+  "world": "7b609ff67d23109ae60ed8dc62ecced7c64980d5a6d5ed09acfec17319ae0f96",
+  "init": "77dbde1ed28d71dbe6e1705f6249e569523bc723a045914f119a9fb64bbe8e33",
+  "init_onnx": "dcbc733120c8f15665168d7c6fed4c3b86c8eacb287242f2c18ac150b5691067",
+  "anchor": "d74ef95585648dec0ff3b820f23365f421c052aca0ad1f380342ddfed0df582c",
+  "critic_ref": "ff7a3cd6c03acce356e908960d4a8aba0b64fc06fde1194096da52c03b3b1d61",
+  "plan": "99dbf01a33bbd1e128bc9223f3d145b4d2f9ac070bef78f248548af88a9b2526"
+ },
+ "freeze_plan": "contract+init7500+anchor+critic_ref+world+audit reports+smoke+all tools+plan"
+}

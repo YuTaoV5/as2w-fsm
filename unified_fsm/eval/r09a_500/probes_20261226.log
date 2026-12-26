@@ -1,0 +1,29 @@
+=== A500 flat full W 3s + clamp ===
+[0;93m2026-12-26 12:49:54.600541848 [W:onnxruntime:, graph.cc:5337 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-26 12:49:54.601125075 [W:onnxruntime:, graph.cc:5337 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-26 12:49:54.601133101 [W:onnxruntime:, graph.cc:5337 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-26 12:49:54.601135319 [W:onnxruntime:, graph.cc:5337 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-26 12:49:54.658359409 [W:onnxruntime:, graph.cc:5337 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-26 12:49:54.658404145 [W:onnxruntime:, graph.cc:5337 CleanUnusedInitializersAndNodeArgs] Removing initializer 'actSign'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-26 12:49:54.658409336 [W:onnxruntime:, graph.cc:5337 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symIdx'. It is not used by any node and should be removed from the model.[m
+[0;93m2026-12-26 12:49:54.658411303 [W:onnxruntime:, graph.cc:5337 CleanUnusedInitializersAndNodeArgs] Removing initializer 'symSign'. It is not used by any node and should be removed from the model.[m
+[model] -> W3.2 r09a_500 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; no cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx0.70; z 慢速×0.5→0.35; wz 直通; 训练包线 flat vx±0.70/vy±0.40/wz±0.90; NO-CLAMP 轮目标±1000 (ctrllimited=False)) [SHA ae525a6f…; A500 (r09A w3Q_500) 恢复 Stage A(研究, 非候选; A108/B 108/108, flat179, stairs12, slope173/2/47; 旧门未过 strict6/gait7; four_leg1/10; down_08 24/24摔; Stage B 门禁未过); checkpoint-only SIM_ONLY, 非最终验收, 不可真机]
+enterA500 (False, [-1000.0, 1000.0]) state F160WALK
+flatA500 x 6.356 up 1.0 max_abs_wheel_ctrl 8.607 state F160WALK
+[model] -> W3.2 w3l_2000 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; no cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx0.70; z 慢速×0.5→0.35; wz 直通; 训练包线 flat vx±0.70/vy±0.40/wz±0.90; 轮目标±12 rad/s) [SHA 2a3d1023…; W3L_2000 均衡首选; checkpoint-only SIM_ONLY, 非最终验收, 不可真机]
+after j w3l_2000 (True, [-12.0, 12.0])
+[model] -> W3.2 r09a_500 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; no cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx0.70; z 慢速×0.5→0.35; wz 直通; 训练包线 flat vx±0.70/vy±0.40/wz±0.90; NO-CLAMP 轮目标±1000 (ctrllimited=False)) [SHA ae525a6f…; A500 (r09A w3Q_500) 恢复 Stage A(研究, 非候选; A108/B 108/108, flat179, stairs12, slope173/2/47; 旧门未过 strict6/gait7; four_leg1/10; down_08 24/24摔; Stage B 门禁未过); checkpoint-only SIM_ONLY, 非最终验收, 不可真机]
+after p r09a_500 (False, [-1000.0, 1000.0])
+[model] -> W3.2 w3l_7000 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; no cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx0.70; z 慢速×0.5→0.35; wz 直通; 训练包线 flat vx±0.70/vy±0.40/wz±0.90; NO-CLAMP 轮目标±1000 (ctrllimited=False)) [SHA e0a94a81…; W3N_7000 r07 低速楼梯专项(研究, 非候选; A108/B 108/108, flat177, slope171; 旧门未过 strict6/gait6; 下台阶8/12/16全摔; 四腿0/10); checkpoint-only SIM_ONLY, 非最终验收, 不可真机]
+after i w3l_7000 (False, [-1000.0, 1000.0])
+[model] -> W3.2 w3l_2000 全地形合一 (W2 合同: 342/16; cmd×[2,2,.25]; leg .25; wheel 10; alpha 1.0; no cap/soft; legs 55/2 wheels kd2; settle=0; 满W→vx0.70; z 慢速×0.5→0.35; wz 直通; 训练包线 flat vx±0.70/vy±0.40/wz±0.90; 轮目标±12 rad/s) [SHA 2a3d1023…; W3L_2000 均衡首选; checkpoint-only SIM_ONLY, 非最终验收, 不可真机]
+after j w3l_2000 (True, [-12.0, 12.0])
+=== A500 lab --slow 8s ===
+[smoke] {"state": "F160WALK", "model": "r09a_500", "policy_id": "r09a_500@proprio_r1+post_getup_reattach", "lane": "lab", "t": 8.0, "x": 3.237, "y": -2.9806, "z": 0.9332, "yaw": 0.042, "upright": 0.9787, "tilt": 11.85, "vx": 0.417, "vy": -0.001, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45
+[smoke] {"state": "FACTORY_STAND", "model": "r09a_500", "policy_id": "r09a_500@proprio_r1+post_getup_reattach", "lane": "lab", "t": 9.5, "x": 3.343, "y": -2.9737, "z": 0.9158, "yaw": 0.0575, "upright": 0.9758, "tilt": 12.63, "vx": 0.041, "vy": 0.0, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0
+=== A500 wide full W 4s ===
+[smoke] {"state": "F160WALK", "model": "r09a_500", "policy_id": "r09a_500@proprio_r1+post_getup_reattach", "lane": "wide", "t": 4.0, "x": 3.5454, "y": -10.2242, "z": 0.7342, "yaw": -0.0288, "upright": 0.9984, "tilt": 3.19, "vx": 0.429, "vy": -0.041, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 
+[smoke] {"state": "FACTORY_STAND", "model": "r09a_500", "policy_id": "r09a_500@proprio_r1+post_getup_reattach", "lane": "wide", "t": 5.5, "x": 3.5835, "y": -10.2408, "z": 0.7766, "yaw": 0.0197, "upright": 1.0, "tilt": 0.23, "vx": -0.0, "vy": -0.0, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.
+=== A500 stones full W 4s ===
+[smoke] {"state": "F160WALK", "model": "r09a_500", "policy_id": "r09a_500@proprio_r1+post_getup_reattach", "lane": "stones", "t": 4.0, "x": -4.184, "y": 1.9317, "z": 0.6174, "yaw": 1.5654, "upright": 0.9981, "tilt": 3.49, "vx": 0.31, "vy": -0.1, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.45
+[smoke] {"state": "FACTORY_STAND", "model": "r09a_500", "policy_id": "r09a_500@proprio_r1+post_getup_reattach", "lane": "stones", "t": 5.5, "x": -4.1714, "y": 1.9901, "z": 0.6545, "yaw": 1.5502, "upright": 1.0, "tilt": 0.18, "vx": 0.0, "vy": 0.0, "settle_left": 0, "fwd_max": 1.2, "f160_fwd_max": 0.4

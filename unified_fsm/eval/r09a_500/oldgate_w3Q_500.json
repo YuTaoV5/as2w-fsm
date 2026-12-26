@@ -1,0 +1,28 @@
+[
+ {
+  "name": "w26w3Q_500",
+  "sha": "ae525a6fbf2cbbcf1f36dffde12c66d00bee8684bbd2c677b81cc887247df51e",
+  "scores": {
+   "strict": 6,
+   "gait": 7,
+   "lab": 24,
+   "long": 24,
+   "wide": 12,
+   "stones": 11,
+   "zero": 12,
+   "cone": 173,
+   "stairs": 12,
+   "rc4": 4,
+   "rc_climb": 6,
+   "stairs_fwd": 0,
+   "down_fwd": 0
+  },
+  "failed": [
+   "strict",
+   "gait"
+  ],
+  "g750_report_only": 0.36653333333333327,
+  "promotable": false,
+  "continue_training": false
+ }
+]

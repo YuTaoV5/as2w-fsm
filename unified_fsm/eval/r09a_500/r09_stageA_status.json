@@ -1,0 +1,753 @@
+{
+ "schema": "r09_stageA_status_v1",
+ "date": "2026-12-26T03:21:57+0800",
+ "stage": "A",
+ "arm": "w3Q",
+ "evaluated": [
+  "w3Q_500"
+ ],
+ "eval_started": "2026-12-26T03:06:09+08:00",
+ "eval_done": "2026-12-26T03:19:51+08:00",
+ "wall_s": 821.16,
+ "run": "runs/w3Q_500",
+ "run_manifest_sha256": "d0130f525fc27e61373bd6f01198d7246fd910667b01b96b4b4b8c7376fbed12",
+ "run_sha256sums_ok": true,
+ "model_sha256": "50e0c227324b23ff320aca3d7b26eb755b4b589f9d93b1f046ec78bce0783904",
+ "onnx_sha256": "ae525a6fbf2cbbcf1f36dffde12c66d00bee8684bbd2c677b81cc887247df51e",
+ "config_sha256": "616727bb…",
+ "hold": [],
+ "flags": [],
+ "warnings": [
+  "formal_gate_fail:strict,gait",
+  "continue_floor_alarm:strict=6<8,gait=7<11",
+  "four_leg_targets_not_met:FL_H_le25,RL_H_ge6,front_gapH_le11_4,rear_gapH_le10_2,front_gapR_le4_45,front_D_le8_4,rear_D_le7_95,FR_peakX_ge_minus1_5,FR_R_ge3_5",
+  "rough_above_baseline:1 falls (W3.2.0 baseline rough=0; HOLD threshold rough>.2084 retained)",
+  "current_critic_warm_lane_min_low:0.3439",
+  "initial_critic_warm_gate_false_waived:flat 0.56615<.70,rough_stones 0.42376<.70 (record only; Lead ruling A; no new-critic/final/current-EV/threshold relaxation)"
+ ],
+ "completeness": {
+  "valid": {
+   "front": 60,
+   "rear": 60
+  },
+  "actions": 240,
+  "actions_expected": 240,
+  "pairs": 120,
+  "pairs_expected": 120,
+  "missing_actions": 0,
+  "missing_pairs": 0,
+  "missing_actions_csv_rows": 0,
+  "missing_pairs_csv_rows": 0,
+  "csv_sentinel_rows_ignored": {
+   "actions": 0,
+   "pairs": 0
+  },
+  "missing_actions_csv": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r09/runs/w3Q_500/reports/missing_actions.csv",
+  "missing_pairs_csv": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r09/runs/w3Q_500/reports/missing_pairs.csv",
+  "complete": true
+ },
+ "oldgate": {
+  "scores": {
+   "strict": 6,
+   "gait": 7,
+   "lab": 24,
+   "long": 24,
+   "wide": 12,
+   "stones": 11,
+   "zero": 12,
+   "cone": 173,
+   "stairs": 12,
+   "rc4": 4,
+   "rc_climb": 6,
+   "stairs_fwd": 0,
+   "down_fwd": 0
+  },
+  "failed": [
+   "strict",
+   "gait"
+  ],
+  "stairs": 12,
+  "down_fwd": 0,
+  "strict": 6,
+  "gait": 7
+ },
+ "a108": {
+  "all108": 108,
+  "n10_v032": {
+   "pass_": 12,
+   "n": 12,
+   "timeout": 0,
+   "stall": 0
+  },
+  "n20_v032": {
+   "pass_": 24,
+   "n": 24,
+   "timeout": 0,
+   "stall": 0
+  },
+  "timeout_total": 0,
+  "stall_total": 0,
+  "hard_gate_n10_v032_ge_10_12": true
+ },
+ "targets": {
+  "met": false,
+  "hard": {
+   "A108_ge_95": true,
+   "A108_n10_v032_ge_10_12": true,
+   "B_ge_90": true,
+   "oldgate_stairs_ge_12": true,
+   "oldgate_gait_ge_11": false,
+   "oldgate_strict_ge_7": false,
+   "flat_ge_179": true,
+   "current_lane_min_ge_0_70": false,
+   "four_leg_met_ge_2": false,
+   "down_06_falls_le_0": true,
+   "down_08_probe_falls_le_12": false,
+   "down_special_h08_pass_ge_50": false,
+   "down_special_h06_keep_100": true,
+   "down_fwd_ge_3": false,
+   "slope_fwd_ge_160": true,
+   "slope_iso_ge_36": true
+  },
+  "stretch": {
+   "rev_ge_10pct": false,
+   "rev_stretch_20pct": false
+  },
+  "record": {
+   "A108_v032": {
+    "n10": {
+     "n": 12,
+     "pass_": 12,
+     "timeout": 0,
+     "fall": 0,
+     "side": 0,
+     "stall": 0
+    },
+    "n20": {
+     "n": 24,
+     "pass_": 24,
+     "timeout": 0,
+     "fall": 0,
+     "side": 0,
+     "stall": 0
+    },
+    "timeout_total": 0,
+    "stall_total": 0
+   },
+   "downhill_10_15": {
+    "pass_rate": 0.875,
+    "pass_10": 1.0,
+    "pass_15": 0.75,
+    "official_n": 32,
+    "record_20_25": 0.0
+   },
+   "down_special": {
+    "h06": 1.0,
+    "h08": 0.0,
+    "h12": 0.0,
+    "h16": 0.0,
+    "by_height": {
+     "0.06": {
+      "n": 12,
+      "outcomes": {
+       "pass": 12,
+       "fall": 0,
+       "side": 0,
+       "timeout": 0
+      },
+      "pass_rate": 1.0,
+      "fall_rate": 0.0,
+      "side_rate": 0.0,
+      "timeout_rate": 0.0
+     },
+     "0.08": {
+      "n": 12,
+      "outcomes": {
+       "pass": 0,
+       "fall": 12,
+       "side": 0,
+       "timeout": 0
+      },
+      "pass_rate": 0.0,
+      "fall_rate": 1.0,
+      "side_rate": 0.0,
+      "timeout_rate": 0.0
+     },
+     "0.12": {
+      "n": 12,
+      "outcomes": {
+       "pass": 0,
+       "fall": 12,
+       "side": 0,
+       "timeout": 0
+      },
+      "pass_rate": 0.0,
+      "fall_rate": 1.0,
+      "side_rate": 0.0,
+      "timeout_rate": 0.0
+     },
+     "0.16": {
+      "n": 12,
+      "outcomes": {
+       "pass": 0,
+       "fall": 12,
+       "side": 0,
+       "timeout": 0
+      },
+      "pass_rate": 0.0,
+      "fall_rate": 1.0,
+      "side_rate": 0.0,
+      "timeout_rate": 0.0
+     }
+    }
+   },
+   "q2_verdict": null,
+   "q3_q4": "diagnostic_only (Stage A no verdict; see special metrics)"
+  },
+  "missing": [
+   "oldgate_gait_ge_11",
+   "oldgate_strict_ge_7",
+   "current_lane_min_ge_0_70",
+   "four_leg_met_ge_2",
+   "down_08_probe_falls_le_12",
+   "down_special_h08_pass_ge_50",
+   "down_fwd_ge_3"
+  ],
+  "unknown": [],
+  "values": {
+   "A108": 108,
+   "A108_n10_v032_pass": 12,
+   "A108_n10_v032_timeout": 0,
+   "A108_n10_v032_stall": 0,
+   "B": 108,
+   "flat": 179,
+   "current_lane_min": 0.34394966332276544,
+   "four_leg_met": 1,
+   "down_06_falls": 0,
+   "down_08_probe_falls": 24,
+   "down_fwd": 0,
+   "slope_fwd": "173",
+   "slope_iso": "47",
+   "slope_rev": "2",
+   "slope_rev_rate": 0.0104,
+   "down_special_h08_pass": 0.0,
+   "down_special_h06": 1.0,
+   "down_special_h12": 0.0,
+   "down_special_h16": 0.0,
+   "downhill_pass_rate": 0.875,
+   "downhill_pass_10": 1.0,
+   "downhill_pass_15": 0.75,
+   "downhill_record_20_25": 0.0
+  },
+  "stageA_hard_pass": [
+   "A108_ge_95",
+   "A108_n10_v032_ge_10_12",
+   "B_ge_90",
+   "oldgate_stairs_ge_12",
+   "flat_ge_179",
+   "down_06_falls_le_0",
+   "down_special_h06_keep_100",
+   "slope_fwd_ge_160",
+   "slope_iso_ge_36"
+  ],
+  "stageA_hard_fail": [
+   "oldgate_gait_ge_11",
+   "oldgate_strict_ge_7",
+   "current_lane_min_ge_0_70",
+   "four_leg_met_ge_2",
+   "down_08_probe_falls_le_12",
+   "down_special_h08_pass_ge_50",
+   "down_fwd_ge_3"
+  ]
+ },
+ "four_leg": {
+  "met": 1,
+  "total": 10,
+  "checks": {
+   "FL_H_le25": false,
+   "RL_H_ge6": false,
+   "front_gapH_le11_4": false,
+   "rear_gapH_le10_2": false,
+   "front_gapR_le4_45": false,
+   "rear_gapR_le2_15": true,
+   "front_D_le8_4": false,
+   "rear_D_le7_95": false,
+   "FR_peakX_ge_minus1_5": false,
+   "FR_R_ge3_5": false
+  },
+  "fails": [
+   "FL_H_le25",
+   "RL_H_ge6",
+   "front_gapH_le11_4",
+   "rear_gapH_le10_2",
+   "front_gapR_le4_45",
+   "front_D_le8_4",
+   "rear_D_le7_95",
+   "FR_peakX_ge_minus1_5",
+   "FR_R_ge3_5"
+  ],
+  "note": "10 front/rear balance checks; same thresholds as four_leg warnings"
+ },
+ "probe_down": {
+  "down_06_falls": 0,
+  "down_08_falls": 24,
+  "down_12_falls": 24,
+  "down_16_falls": 24,
+  "flat_falls": 0,
+  "flat_n": 48,
+  "probe_weighted": null,
+  "probe_overall_fall": null
+ },
+ "current_critic": {
+  "warm_ev": 0.9749909541311329,
+  "warm_lane_min": 0.34394966332276544,
+  "warm_flat_ev": 0.7714718479966672,
+  "full_ev": 0.9351871183457634,
+  "full_flat_ev": 0.4593511361156597,
+  "full_lane_min": 0.32392800883827455,
+  "ckpt": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_r09/ckpt/w3Q/model_500.pt",
+  "ckpt_sha256": "50e0c227324b23ff320aca3d7b26eb755b4b589f9d93b1f046ec78bce0783904",
+  "warm_lanes": {
+   "flat": {
+    "n": 1092,
+    "ev": 0.7714718479966672,
+    "value_mean": 6.504313713301232,
+    "ret_mean": 6.796614690850943,
+    "mse": 1.0093970834105201,
+    "var_ret": 4.043078342139226
+   },
+   "up_08": {
+    "n": 1092,
+    "ev": 0.9577917910873551,
+    "value_mean": 11.163245975862056,
+    "ret_mean": 10.587452085463555,
+    "mse": 1.831912674094315,
+    "var_ret": 35.54697317242819
+   },
+   "up_12": {
+    "n": 1092,
+    "ev": 0.8879765000677113,
+    "value_mean": 13.076144601835873,
+    "ret_mean": 12.71957544180063,
+    "mse": 1.2179770877484823,
+    "var_ret": 9.73755973094463
+   },
+   "up_16": {
+    "n": 1092,
+    "ev": 0.9660565769062829,
+    "value_mean": 13.37681498282995,
+    "ret_mean": 13.124230428493066,
+    "mse": 0.587809060412261,
+    "var_ret": 15.437750691080362
+   },
+   "up_20": {
+    "n": 1071,
+    "ev": 0.9519570604163271,
+    "value_mean": 11.456578836192827,
+    "ret_mean": 10.98172392815101,
+    "mse": 2.002208199511477,
+    "var_ret": 36.98193805825812
+   },
+   "up_t45": {
+    "n": 1071,
+    "ev": 0.975871481379625,
+    "value_mean": 13.147136404957312,
+    "ret_mean": 12.767874155057912,
+    "mse": 0.5983997350219502,
+    "var_ret": 18.839112668911334
+   },
+   "up_t60": {
+    "n": 1071,
+    "ev": 0.9533028908167045,
+    "value_mean": 12.198236028019453,
+    "ret_mean": 11.89351845989708,
+    "mse": 0.7903529037676573,
+    "var_ret": 14.936687080722074
+   },
+   "up_long": {
+    "n": 1071,
+    "ev": 0.9423330399000149,
+    "value_mean": 13.189031626441343,
+    "ret_mean": 12.748520061971984,
+    "mse": 1.167358616737112,
+    "var_ret": 16.878090619277565
+   },
+   "up_n3": {
+    "n": 1071,
+    "ev": 0.9422625374766452,
+    "value_mean": 13.399481226638809,
+    "ret_mean": 13.312426787909784,
+    "mse": 0.6042680219042893,
+    "var_ret": 10.334530139083375
+   },
+   "down_06": {
+    "n": 1071,
+    "ev": 0.7171924939509318,
+    "value_mean": 11.123266224545034,
+    "ret_mean": 11.134819895390814,
+    "mse": 0.01717161389522085,
+    "var_ret": 0.06024637331220352
+   },
+   "down_08": {
+    "n": 1071,
+    "ev": 0.9760220315599708,
+    "value_mean": 6.179144123494347,
+    "ret_mean": 6.282741910547546,
+    "mse": 0.18346530178151516,
+    "var_ret": 7.2038129807030895
+   },
+   "down_12": {
+    "n": 1071,
+    "ev": 0.9612906813586193,
+    "value_mean": 3.8764229927744185,
+    "ret_mean": 4.021569632056381,
+    "mse": 0.43137030349114214,
+    "var_ret": 10.599586120269167
+   },
+   "down_16": {
+    "n": 1071,
+    "ev": 0.9786985513501193,
+    "value_mean": 5.241607001404357,
+    "ret_mean": 5.33599699308781,
+    "mse": 0.335210093693828,
+    "var_ret": 15.318236263036098
+   },
+   "slope_05": {
+    "n": 1071,
+    "ev": 0.9966513048001795,
+    "value_mean": 13.470135416303362,
+    "ret_mean": 13.474992690633993,
+    "mse": 0.058381822197653456,
+    "var_ret": 17.42715463827651
+   },
+   "slope_10": {
+    "n": 1071,
+    "ev": 0.9934050024842955,
+    "value_mean": 11.909058890979386,
+    "ret_mean": 11.884578065934525,
+    "mse": 0.10696114830890356,
+    "var_ret": 16.127653916584983
+   },
+   "slope_15": {
+    "n": 1071,
+    "ev": 0.9833859622706236,
+    "value_mean": 11.108904718350963,
+    "ret_mean": 11.244430444042445,
+    "mse": 0.37401874458941076,
+    "var_ret": 21.40668801036493
+   },
+   "slope_20": {
+    "n": 1071,
+    "ev": 0.9817179078810091,
+    "value_mean": 7.030648742069383,
+    "ret_mean": 6.913227545335736,
+    "mse": 0.3470693502838113,
+    "var_ret": 18.229949322661408
+   },
+   "slope_25": {
+    "n": 1071,
+    "ev": 0.9460864639807164,
+    "value_mean": 2.323193078399762,
+    "ret_mean": 2.044760191480931,
+    "mse": 0.831876180036904,
+    "var_ret": 13.99187223129053
+   },
+   "rough_stones": {
+    "n": 1071,
+    "ev": 0.34394966332276544,
+    "value_mean": 9.99501601699131,
+    "ret_mean": 10.189733644159569,
+    "mse": 0.15673775169784698,
+    "var_ret": 0.18111841534746878
+   },
+   "rough_bumps": {
+    "n": 1071,
+    "ev": 0.705975180769542,
+    "value_mean": 9.12676850398159,
+    "ret_mean": 9.178789517236135,
+    "mse": 0.1945004517011634,
+    "var_ret": 0.6523063814232317
+   }
+  },
+  "full_lanes": {
+   "flat": {
+    "n": 1400,
+    "ev": 0.4593511361156597,
+    "mse": 3.019227557388518,
+    "value_mean": 7.847906860113144,
+    "ret_mean": 7.567898483899701
+   },
+   "up_08": {
+    "n": 3191,
+    "ev": 0.9309570186440094,
+    "mse": 3.0194602462036526,
+    "value_mean": 9.773931598297223,
+    "ret_mean": 9.001885209453471
+   },
+   "up_12": {
+    "n": 4060,
+    "ev": 0.8332998445407473,
+    "mse": 4.236494275289419,
+    "value_mean": 14.817462781203792,
+    "ret_mean": 13.777706948123953
+   },
+   "up_16": {
+    "n": 4470,
+    "ev": 0.8879559748894337,
+    "mse": 4.371395073179442,
+    "value_mean": 13.724920081868934,
+    "ret_mean": 12.635522551101502
+   },
+   "up_20": {
+    "n": 2875,
+    "ev": 0.9348588505743208,
+    "mse": 6.94602739563,
+    "value_mean": 11.261850722577261,
+    "ret_mean": 9.990159294521398
+   },
+   "up_t45": {
+    "n": 3485,
+    "ev": 0.93691371472836,
+    "mse": 3.8504468450321543,
+    "value_mean": 3.8761567908901737,
+    "ret_mean": 3.5599805286641697
+   },
+   "up_t60": {
+    "n": 3285,
+    "ev": 0.9179284230491682,
+    "mse": 2.6481629601190186,
+    "value_mean": 8.309890104535418,
+    "ret_mean": 7.733174501884989
+   },
+   "up_long": {
+    "n": 6311,
+    "ev": 0.9504850953521725,
+    "mse": 4.760651543995842,
+    "value_mean": 14.07498550350816,
+    "ret_mean": 12.648619917818937
+   },
+   "up_n3": {
+    "n": 2430,
+    "ev": 0.7894165908908963,
+    "mse": 3.806590264979335,
+    "value_mean": 13.528151297667389,
+    "ret_mean": 12.667955507840295
+   },
+   "down_06": {
+    "n": 3060,
+    "ev": 0.32392800883827455,
+    "mse": 2.1427946748090148,
+    "value_mean": 11.60682065471325,
+    "ret_mean": 11.2360958087893
+   },
+   "down_08": {
+    "n": 2005,
+    "ev": 0.9797592238267608,
+    "mse": 0.7986917978683209,
+    "value_mean": 2.9154496529601754,
+    "ret_mean": 3.38135879389848
+   },
+   "down_12": {
+    "n": 2035,
+    "ev": 0.9631097556193802,
+    "mse": 1.5694813397533882,
+    "value_mean": 1.9053139021121313,
+    "ret_mean": 2.706748356700033
+   },
+   "down_16": {
+    "n": 1158,
+    "ev": 0.943869461773019,
+    "mse": 1.8894518526280597,
+    "value_mean": 0.9799805135178237,
+    "ret_mean": 1.315449301903993
+   },
+   "slope_05": {
+    "n": 2700,
+    "ev": 0.9271364689324844,
+    "mse": 1.0641563569003838,
+    "value_mean": 10.36460354036755,
+    "ret_mean": 10.250760398214563
+   },
+   "slope_10": {
+    "n": 2700,
+    "ev": 0.8595739690072013,
+    "mse": 0.7806770811542728,
+    "value_mean": 8.5419073843956,
+    "ret_mean": 8.703405997632114
+   },
+   "slope_15": {
+    "n": 2700,
+    "ev": 0.934003404134845,
+    "mse": 0.29042787507874274,
+    "value_mean": 8.174920592793711,
+    "ret_mean": 8.269459571183656
+   },
+   "slope_20": {
+    "n": 2531,
+    "ev": 0.931965155296917,
+    "mse": 1.833114977716917,
+    "value_mean": 9.754914127746527,
+    "ret_mean": 9.23644794777142
+   },
+   "slope_25": {
+    "n": 1506,
+    "ev": 0.9406713343726036,
+    "mse": 0.984161100157675,
+    "value_mean": 0.859381336669325,
+    "ret_mean": 0.7346302241853521
+   },
+   "rough_stones": {
+    "n": 2400,
+    "ev": 0.8354851315442513,
+    "mse": 0.7682368509867267,
+    "value_mean": 8.487128506700198,
+    "ret_mean": 8.530063505686021
+   },
+   "rough_bumps": {
+    "n": 3900,
+    "ev": 0.7308882872407587,
+    "mse": 0.8579723019122164,
+    "value_mean": 8.70562316148709,
+    "ret_mean": 8.690767500454974
+   }
+  },
+  "file": "/home/robot/as2w-op-runs-20261217/him_w2_unified_s601_r01/w3_eval_r09/reports/current_critic_ev_500.json",
+  "sha256": "f98d06b9688f777790a9501b048c653c14544bcc67cf94b5d6f19ed5504458cc",
+  "source": "independent w3_critic_eval_r09 on current PPO weights (ckpt/w3Q/model_<it>.pt; base W3.2 env, W32 no-LSS)",
+  "note": "current PPO weights; independent w3_critic_eval_r05; full EV GAE-diagnostic; flat lane separately"
+ },
+ "special": {
+  "down_special": {
+   "pass_": 12,
+   "n": 48,
+   "pass_rate": 0.25,
+   "by_height": {
+    "0.06": 1.0,
+    "0.08": 0.0,
+    "0.12": 0.0,
+    "0.16": 0.0
+   },
+   "h06_keep_100": true,
+   "h08_ge_50": false
+  },
+  "downhill": {
+   "official": {
+    "pass_": 28,
+    "n": 32,
+    "pass_rate": 0.875,
+    "pass_10": 1.0,
+    "pass_15": 0.75,
+    "prior": 0.875
+   },
+   "record_20_25": {
+    "pass_": 0,
+    "n": 32,
+    "pass_rate": 0.0
+   },
+   "stage": "record_only; no improvement vs prior 7500"
+  },
+  "q2": {
+   "verdict": false,
+   "classification": "not_met_penalty_only_no_diag_right_improvement",
+   "a108_missing": [
+    "right_event/final",
+    "progress_front",
+    "diag_flips",
+    "same_axle",
+    "lift_posterior",
+    "load_diff"
+   ],
+   "up_missing": [
+    "right_event/final",
+    "progress_front",
+    "lift_posterior"
+   ]
+  },
+  "q3": {
+   "diagnostic_only": true,
+   "w3_pass": "5/18",
+   "extra": 39.0556,
+   "excess6": 1.7056,
+   "impact": 0.6107,
+   "p95": 2.7121,
+   "roll": 1.3334,
+   "accel": 4.4441,
+   "vs7500": "extra -0.7%, ex6 +10.1%, impact +6.8%, p95 +8.8%, roll +9.9%, accel +14.2%, pass 5<6"
+  },
+  "q4": {
+   "diagnostic_only": true,
+   "active_n": {
+    "a108": "108/0",
+    "w3_wide": "18/0",
+    "down_special": "44/4",
+    "flat_low": "12/0"
+   },
+   "a108": {
+    "diag": 0.4138,
+    "same": 0.0861,
+    "TD": 0.7375
+   },
+   "wide": {
+    "pass_": 5,
+    "diag": 0.1962,
+    "same": 0.1269,
+    "TD": 0.5182,
+    "accel": 4.4441
+   },
+   "down": {
+    "pass_": 6,
+    "diag": 0.0126,
+    "same": 0.343,
+    "TD": 0.2244
+   },
+   "flat": {
+    "diag": 0.0,
+    "TD": 0.0487,
+    "accel": 0.5281
+   },
+   "q4_up_only": "not in this round (Stage B plan only)"
+  }
+ },
+ "stage_b_gate": {
+  "eligible": false,
+  "rule": "Lead gate: no HOLD & A108>=95 & n10 .32>=10/12 & down_08>=50% etc.; Lead/user confirm before Stage B",
+  "passed": [
+   "no HOLD",
+   "A108>=95 (108)",
+   "n10 .32>=10/12 (12/12)"
+  ],
+  "failed": [
+   "down_08 probe falls<=12 (24/24; 0% pass)",
+   "down-special h=.08>=50% (0%)",
+   "Stage A hard targets 7 not met"
+  ],
+  "stage_b_launched": false
+ },
+ "verdict": {
+  "r09A": "no HOLD; Stage A targets NOT met; Stage B gate NOT passed; no promotion/no candidate; not launched Stage B",
+  "candidate": false,
+  "promoted": false,
+  "stage_b_launched": false,
+  "last_good": "w3Q_500",
+  "rollback_triggered": false,
+  "final": "W3.4 w3a_10000 unchanged",
+  "deploy_4000_unchanged": true,
+  "deploy_4000_sha256": "aa132ac13ae3ef78fad4936859d1c9832666561c7abc478193ffd1a177f21d42",
+  "pending": "Lead/user decision: stop r09 or targeted Stage B/adjustment; no auto stop/promote/relaxation",
+  "site_500_preserved": true,
+  "no_new_eval": true,
+  "r08_r07_readonly": true
+ },
+ "evidence": {
+  "stage": "reports/STAGE_500_EVIDENCE.md",
+  "run_manifest": "d0130f52…",
+  "oldgate": "a0a73285…",
+  "current_ev": "f98d06b9…",
+  "q2": "4aacbbd0…",
+  "down_special": "8c05add8…",
+  "downhill": "2c46407b…",
+  "q3": "fa86718a…",
+  "q4": "4e43650b…",
+  "precheck_models_sha256": "70b67ba2e7071f25e7bb940dbeff7f0fdfb30ed6e3a09ad94c1891063b20d48a"
+ }
+}
