@@ -1,0 +1,118 @@
+{
+  "round": 48,
+  "updates": 67200,
+  "raw_environment_steps": 88473600,
+  "fit": [
+    0.013741443865001202,
+    0.007032493595033884,
+    0.0008344202069565654,
+    0.08799806982278824,
+    0.119423508644104,
+    0.0174988005310297,
+    0.2310289889574051
+  ],
+  "sim_only": true,
+  "continue_training": true,
+  "promotable": false,
+  "original": {
+    "tag": "student_048",
+    "model": "8f971b6ed061d92c3f84d8a7f4556135a5074b0b8c09c03343a02169cf736d6b",
+    "onnx": "66fcab5664429aeb29d26491719085cb98f61d79eb709939cf3034b74f83fe75",
+    "summary": {
+      "student": {
+        "n": 160,
+        "early": 0,
+        "passed": 88,
+        "high": 160,
+        "track": 88,
+        "hip_ok": 160,
+        "zero": 0.45003359019756317,
+        "fwd": 0.44769546389579773,
+        "rev": 0.4475560635328293
+      },
+      "flat57": {
+        "n": 160,
+        "early": 0,
+        "passed": 89,
+        "high": 160,
+        "track": 89,
+        "hip_ok": 160,
+        "zero": 0.45059072971343994,
+        "fwd": 0.44930100440979004,
+        "rev": 0.4494273066520691
+      },
+      "push": {
+        "n": 48,
+        "early": 8,
+        "passed": 40,
+        "recovered_high": 40
+      },
+      "tilt": {
+        "n": 24,
+        "early": 0,
+        "passed": 24,
+        "recovered_high": 24
+      },
+      "up": {
+        "n": 96,
+        "early": 0,
+        "passed": 95,
+        "entry_high": 96,
+        "top_high": 1
+      },
+      "down": {
+        "n": 96,
+        "early": 0,
+        "passed": 96,
+        "entry_high": 96,
+        "top_high": 0
+      },
+      "long_up": {
+        "n": 48,
+        "early": 0,
+        "passed": 40,
+        "entry_high": 48,
+        "top_high": 0
+      },
+      "long_down": {
+        "n": 48,
+        "early": 0,
+        "passed": 48,
+        "entry_high": 48,
+        "top_high": 0
+      },
+      "incline": {
+        "n": 72,
+        "early": 0,
+        "passed": 72,
+        "entry_high": 72,
+        "top_high": 4
+      },
+      "decline": {
+        "n": 72,
+        "early": 0,
+        "passed": 71,
+        "entry_high": 72,
+        "top_high": 11
+      }
+    },
+    "high": true,
+    "complete_screen": false,
+    "spread": 0.16666666666666663,
+    "fixed_flat_early": 4,
+    "fixed_counts": {
+      "ramp+": 23,
+      "ramp-": 24,
+      "stair+": 32,
+      "stair-": 32
+    },
+    "fixed_floor": false,
+    "sim_only": true,
+    "screen_sha": "ce434046074b1c1e968b261bfa22ef1abd354d6b595b4d1328bc9a9f2de22734",
+    "fixed_sha": "d323086e9be23033a34433180728d9897d3488bb95a249db9bbfc45ad999d539",
+    "continue_training": false,
+    "promotable": false
+  },
+  "seconds": 116.39543271064758,
+  "contract": "41b36f82d755da03fa229670d81a21a85b22764ddbeec15f97a3a14e81835539"
+}
