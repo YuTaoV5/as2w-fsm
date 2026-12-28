@@ -1,0 +1,793 @@
+{
+  "mesh_stops_raw": {
+    "n": 32,
+    "ok": 24,
+    "falls": 8,
+    "failed": [
+      [
+        "afterB",
+        12901,
+        "fall"
+      ],
+      [
+        "afterB",
+        12902,
+        "fall"
+      ],
+      [
+        "afterB",
+        12903,
+        "fall"
+      ],
+      [
+        "afterB",
+        12904,
+        "fall"
+      ],
+      [
+        "afterB",
+        12905,
+        "fall"
+      ],
+      [
+        "afterB",
+        12906,
+        "fall"
+      ],
+      [
+        "afterB",
+        12907,
+        "fall"
+      ],
+      [
+        "afterB",
+        12908,
+        "fall"
+      ]
+    ],
+    "max_leg_change_transition": 0.0,
+    "max_wheel_change_transition": 0.0,
+    "max_final5s_xy_mm": 34.67920167611086,
+    "min_final5s_height_cm": 34.97645603496769,
+    "max_height_swing_mm": 0.8629156978182118,
+    "max_xy_after_stop_cm": 14.693946128182642,
+    "tail_medians_cm": {
+      "after": 35.445330787350535,
+      "upstop": 35.07731390093468,
+      "flatstop2": 45.25377255067149
+    }
+  },
+  "mesh_stops_pp4": {
+    "n": 32,
+    "ok": 32,
+    "falls": 0,
+    "failed": [],
+    "max_leg_change_transition": 0.07999999993896675,
+    "max_wheel_change_transition": 1.8069877202888063,
+    "max_final5s_xy_mm": 126.05716252766086,
+    "min_final5s_height_cm": 42.798954039829226,
+    "max_height_swing_mm": 0.4260255364347265,
+    "max_xy_after_stop_cm": 34.191962719584275,
+    "tail_medians_cm": {
+      "after": 43.67623916104635,
+      "afterB": 43.74351011049842,
+      "upstop": 42.90792211965763,
+      "flatstop2": 45.25377255067149
+    }
+  },
+  "mesh_stops_pp5": {
+    "n": 32,
+    "ok": 32,
+    "falls": 0,
+    "failed": [],
+    "max_leg_change_transition": 0.07999999993896675,
+    "max_wheel_change_transition": 1.8069877202888063,
+    "max_final5s_xy_mm": 3.78156287484445,
+    "min_final5s_height_cm": 42.77433852087717,
+    "max_height_swing_mm": 0.370857703317351,
+    "max_xy_after_stop_cm": 12.234848993247036,
+    "tail_medians_cm": {
+      "after": 43.587789187436634,
+      "afterB": 43.677733718155935,
+      "upstop": 42.87761137134677,
+      "flatstop2": 45.25377255067149
+    }
+  },
+  "mesh_starts_raw": {
+    "n": 32,
+    "ok": 24,
+    "falls": 8,
+    "failed": [
+      [
+        "afterB",
+        12901,
+        "fall"
+      ],
+      [
+        "afterB",
+        12902,
+        "fall"
+      ],
+      [
+        "afterB",
+        12903,
+        "fall"
+      ],
+      [
+        "afterB",
+        12904,
+        "fall"
+      ],
+      [
+        "afterB",
+        12905,
+        "fall"
+      ],
+      [
+        "afterB",
+        12906,
+        "fall"
+      ],
+      [
+        "afterB",
+        12907,
+        "fall"
+      ],
+      [
+        "afterB",
+        12908,
+        "fall"
+      ]
+    ],
+    "max_leg_change_transition": 0.0,
+    "max_wheel_change_transition": 0.0
+  },
+  "mesh_starts_pp4": {
+    "n": 32,
+    "ok": 31,
+    "falls": 0,
+    "failed": [
+      [
+        "afterB",
+        12905,
+        "edge"
+      ]
+    ],
+    "max_leg_change_transition": 0.07999999994594115,
+    "max_wheel_change_transition": 1.963494450285861
+  },
+  "mesh_starts_pp5": {
+    "n": 32,
+    "ok": 31,
+    "falls": 0,
+    "failed": [
+      [
+        "afterB",
+        12905,
+        "edge"
+      ]
+    ],
+    "max_leg_change_transition": 0.07999999994220366,
+    "max_wheel_change_transition": 1.8069877202888063
+  },
+  "mesh_retest_raw": {
+    "n": 64,
+    "ok": 18,
+    "falls": 0,
+    "failed": [
+      [
+        "upturn",
+        11701,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11702,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11703,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11704,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11705,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11706,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11707,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11708,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11709,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11710,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11711,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11712,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11713,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11714,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11715,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11716,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11701,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11702,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11703,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11704,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11705,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11706,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11707,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11708,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11709,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11710,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11711,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11712,
+        "edge"
+      ],
+      [
+        "upcurve",
+        11713,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11714,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11715,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11716,
+        "edge"
+      ],
+      [
+        "upflip",
+        11708,
+        "edge"
+      ],
+      [
+        "upflip",
+        11712,
+        "edge"
+      ],
+      [
+        "upflip",
+        11713,
+        "edge"
+      ],
+      [
+        "climbturn",
+        11701,
+        "edge"
+      ],
+      [
+        "climbturn",
+        11702,
+        "edge"
+      ],
+      [
+        "climbturn",
+        11703,
+        "edge"
+      ],
+      [
+        "climbturn",
+        11704,
+        "edge"
+      ],
+      [
+        "climbturn",
+        11705,
+        "edge"
+      ],
+      [
+        "climbturn",
+        11706,
+        "edge"
+      ],
+      [
+        "climbturn",
+        11709,
+        "edge"
+      ],
+      [
+        "climbturn",
+        11711,
+        "edge"
+      ],
+      [
+        "climbturn",
+        11712,
+        "edge"
+      ],
+      [
+        "climbturn",
+        11713,
+        "edge"
+      ],
+      [
+        "climbturn",
+        11715,
+        "edge"
+      ]
+    ],
+    "max_leg_change_transition": 0.0,
+    "max_wheel_change_transition": 0.0
+  },
+  "mesh_retest_pp5": {
+    "n": 64,
+    "ok": 63,
+    "falls": 0,
+    "failed": [
+      [
+        "upcurve",
+        11710,
+        "edge"
+      ]
+    ],
+    "max_leg_change_transition": 0.0,
+    "max_wheel_change_transition": 0.0
+  },
+  "gui_stops_raw": {
+    "n": 32,
+    "ok": 24,
+    "falls": 7,
+    "failed": [
+      [
+        "afterB",
+        12901,
+        "edge"
+      ],
+      [
+        "afterB",
+        12902,
+        "fall"
+      ],
+      [
+        "afterB",
+        12903,
+        "fall"
+      ],
+      [
+        "afterB",
+        12904,
+        "fall"
+      ],
+      [
+        "afterB",
+        12905,
+        "fall"
+      ],
+      [
+        "afterB",
+        12906,
+        "fall"
+      ],
+      [
+        "afterB",
+        12907,
+        "fall"
+      ],
+      [
+        "afterB",
+        12908,
+        "fall"
+      ]
+    ],
+    "max_leg_change_transition": 0.0,
+    "max_wheel_change_transition": 0.0,
+    "max_final5s_xy_mm": 157.8239192338959,
+    "min_final5s_height_cm": 35.111974682871775,
+    "max_height_swing_mm": 0.6794083048554111,
+    "max_xy_after_stop_cm": 44.10458748163612,
+    "tail_medians_cm": {
+      "after": 35.97541360559839,
+      "upstop": 35.15998975890769,
+      "flatstop2": 45.58422135459104
+    }
+  },
+  "gui_stops_pp4": {
+    "n": 32,
+    "ok": 32,
+    "falls": 0,
+    "failed": [],
+    "max_leg_change_transition": 0.07999999994214652,
+    "max_wheel_change_transition": 2.368754267921338,
+    "max_final5s_xy_mm": 118.77172693835084,
+    "min_final5s_height_cm": 42.846017144839756,
+    "max_height_swing_mm": 0.5005047261451567,
+    "max_xy_after_stop_cm": 34.47282960213259,
+    "tail_medians_cm": {
+      "after": 44.51857091865151,
+      "afterB": 44.25674854506204,
+      "upstop": 42.9476866605996,
+      "flatstop2": 45.58422135459104
+    }
+  },
+  "gui_stops_pp5": {
+    "n": 32,
+    "ok": 32,
+    "falls": 0,
+    "failed": [],
+    "max_leg_change_transition": 0.07999999994214652,
+    "max_wheel_change_transition": 2.368754267921338,
+    "max_final5s_xy_mm": 1.8921603603570762,
+    "min_final5s_height_cm": 42.812741839130574,
+    "max_height_swing_mm": 0.5005047261451567,
+    "max_xy_after_stop_cm": 14.144569958224846,
+    "tail_medians_cm": {
+      "after": 44.426819647936505,
+      "afterB": 44.167437727832656,
+      "upstop": 42.90943537747963,
+      "flatstop2": 45.58422135459104
+    }
+  },
+  "gui_starts_raw": {
+    "n": 32,
+    "ok": 24,
+    "falls": 7,
+    "failed": [
+      [
+        "afterB",
+        12901,
+        "edge"
+      ],
+      [
+        "afterB",
+        12902,
+        "fall"
+      ],
+      [
+        "afterB",
+        12903,
+        "fall"
+      ],
+      [
+        "afterB",
+        12904,
+        "fall"
+      ],
+      [
+        "afterB",
+        12905,
+        "fall"
+      ],
+      [
+        "afterB",
+        12906,
+        "fall"
+      ],
+      [
+        "afterB",
+        12907,
+        "fall"
+      ],
+      [
+        "afterB",
+        12908,
+        "fall"
+      ]
+    ],
+    "max_leg_change_transition": 0.0,
+    "max_wheel_change_transition": 0.0
+  },
+  "gui_starts_pp4": {
+    "n": 32,
+    "ok": 32,
+    "falls": 0,
+    "failed": [],
+    "max_leg_change_transition": 0.07999999994971507,
+    "max_wheel_change_transition": 2.368754267921338
+  },
+  "gui_starts_pp5": {
+    "n": 32,
+    "ok": 32,
+    "falls": 0,
+    "failed": [],
+    "max_leg_change_transition": 0.07999999994214652,
+    "max_wheel_change_transition": 2.368754267921338
+  },
+  "gui_retest_raw": {
+    "n": 64,
+    "ok": 27,
+    "falls": 3,
+    "failed": [
+      [
+        "upturn",
+        11701,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11702,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11703,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11704,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11705,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11706,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11707,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11708,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11709,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11710,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11711,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11712,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11713,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11714,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11715,
+        "timeout"
+      ],
+      [
+        "upturn",
+        11716,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11701,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11702,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11703,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11704,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11705,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11706,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11707,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11708,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11709,
+        "fall"
+      ],
+      [
+        "upcurve",
+        11710,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11711,
+        "fall"
+      ],
+      [
+        "upcurve",
+        11712,
+        "fall"
+      ],
+      [
+        "upcurve",
+        11713,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11714,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11715,
+        "timeout"
+      ],
+      [
+        "upcurve",
+        11716,
+        "edge"
+      ],
+      [
+        "climbturn",
+        11706,
+        "timeout"
+      ],
+      [
+        "climbturn",
+        11709,
+        "edge"
+      ],
+      [
+        "climbturn",
+        11711,
+        "edge"
+      ],
+      [
+        "climbturn",
+        11712,
+        "timeout"
+      ],
+      [
+        "climbturn",
+        11716,
+        "edge"
+      ]
+    ],
+    "max_leg_change_transition": 0.0,
+    "max_wheel_change_transition": 0.0
+  },
+  "gui_retest_pp5": {
+    "n": 64,
+    "ok": 63,
+    "falls": 0,
+    "failed": [
+      [
+        "upturn",
+        11701,
+        "edge"
+      ]
+    ],
+    "max_leg_change_transition": 0.06986620128154758,
+    "max_wheel_change_transition": 1.0053488016128542
+  }
+}

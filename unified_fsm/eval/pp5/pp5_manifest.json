@@ -1,0 +1,139 @@
+{
+  "policy_id": "HIM-D04-032-PP5",
+  "sim_only": true,
+  "promotable": false,
+  "continue_training": false,
+  "source": {
+    "s032": "0a7eb83504e6b73931fd5341a6c07c129be17c956f0062a702c1a055827c0c82",
+    "d03": "019d7961bfbebf8695783c17157790829dfc5f57635ddbe5f2e3bc85e0def25b",
+    "dag": "a3d905fe53510bc7b20bff75b20860e3a9031bba5b77106ba2ac10395b1792e0"
+  },
+  "contract_sha": {
+    "s032": "44e2f1815ab5088627abd4ea918fdec7b4a32a28b7c51c1a4fc3a74113a5fca9",
+    "dag": "ed8eafb9bca2da19e677dbd6eef4b9601c2194381da21007e126b4988aac2c42",
+    "d03": "075d217c03795a312607beccb94bec3f5dc8910511bd4446e1885f1e322b8d37"
+  },
+  "source_flags": {
+    "name": "w1_flat",
+    "obs_mode": "342",
+    "cmd_scale": [
+      2.0,
+      2.0,
+      0.25
+    ],
+    "vel_scale": 10.0,
+    "kd_wheel": 2.0,
+    "leg_scale": [
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "leg_action_alpha": 1.0,
+    "wheel_action_cap": null,
+    "soft_limits": null,
+    "wheel_feedback": true,
+    "legacy_loads": false,
+    "wheel_ctrlrange": 1000.0,
+    "rear_relax_th": 0.0,
+    "rear_relax_ca": 0.0,
+    "rear_relax_th_st": 0.0,
+    "rear_relax_ca_st": 0.0,
+    "kp_leg": 55,
+    "kd_leg": 2,
+    "hip_sign": [
+      1,
+      1,
+      1,
+      1
+    ],
+    "heading_assist": false,
+    "slope_heading_assist": false,
+    "wheel_force_range": 15,
+    "actor_clip": 100,
+    "frequency_hz": [
+      50,
+      200
+    ],
+    "wheel_collision": "mesh",
+    "order": [
+      "FL_hip",
+      "FL_thigh",
+      "FL_calf",
+      "FR_hip",
+      "FR_thigh",
+      "FR_calf",
+      "RL_hip",
+      "RL_thigh",
+      "RL_calf",
+      "RR_hip",
+      "RR_thigh",
+      "RR_calf",
+      "FL_foot",
+      "FR_foot",
+      "RL_foot",
+      "RR_foot"
+    ]
+  },
+  "processor_sha": "19d95955c7dcf2e5de24cdc8b5d4ebaa8ed2b0f73085a38f94f783252d29817c",
+  "policy_variants": {
+    "HIM-D04-032-PP5-MESH": "mesh, main sim2sim",
+    "HIM-D04-032-PP5-GUI": "mesh+cylinder diagnostic",
+    "HIM-D04-032-PP5-FOUR": "legacy 3.2.3 mesh replay, fp32 wheel conversion"
+  },
+  "post": {
+    "heading_assist": false,
+    "wheel_target_speed_cap": null,
+    "sole_history": "executed",
+    "down_pitch": 4.5,
+    "on_ticks": 2,
+    "release_ticks": 16,
+    "dwell_ticks": 24,
+    "slow_cmd_x": 0.51,
+    "weight_rise": 0.1,
+    "weight_fall": 0.045,
+    "down_wz_gain": 0.78,
+    "down_wz_ema": 0.21,
+    "up_wz_gain": 0.4,
+    "up_wz_ema": 0.12,
+    "up_wz_hold": 16,
+    "restore_leg_ratio": 0.44,
+    "zero_wheel_weight": 0.9,
+    "zero_ticks": 16,
+    "transition_leg_rad": 0.08,
+    "transition_wheel_delta_rad_s": 3.5,
+    "conditional_leg_step_rad": 0.2
+  },
+  "locked_code": {
+    "pp5.py": "19d95955c7dcf2e5de24cdc8b5d4ebaa8ed2b0f73085a38f94f783252d29817c",
+    "pp4.py": "9679c8a960ce134d6c69c7b0c7c292780075310804feda205c363157a39449a7",
+    "report_pp5.py": "cf51d85e46e75179f9a49f8dd9ecfcc2abaa66fd9005aee222a01e2fe6432812",
+    "verify_pp5.py": "1b69776492bcea4b51e05d28548f00ca6b4749b0fd5b99b1ef03a40f3dd931ee",
+    "stop_pp5.py": "ad0cf978fafe8ab85691920eb4702e46a172854272a3633c7dc514c1d452cf34",
+    "resume_pp5.py": "5407565a017b0e1f4288ebd2f020f0d191c619de4bc17562e4df30f9ebe4aa9f",
+    "field_pp5.py": "9811c7a01068a87b56d0e2c053e55e16f8c17e991dfaf459a0ff23a8fcad4b3e",
+    "extended5.sh": "4814709908d97647e9331b7b3986980c60284e44b0e3f038c5500786beb03a76",
+    "replay_pp5.sh": "d1f864e172e775f7c4b9b9f144add0509b83e345cc73222366483bd470f9dce5",
+    "audit_pp5.py": "b56a49baa23799b340cb1bb2b14e36a03bfe1547feb7547554e1966143becf83",
+    "gui_prefix.csv": "bdb45747ea98e2180fc3d973f146405a19dd19ff4233739c5c02a3da7db47d47"
+  },
+  "locked_evidence": {
+    "final5mesh.json": "6485d91d5dfe69ba0360ba04c7dfe8cec1b2fe1b1ca5038c6e4d035acfa23f4d",
+    "check5stopsmesh.json": "79b6e829c938102981e793f63e59e09c41555ffec9389f4e141056c6f12eaf1c",
+    "check5startsmesh.json": "8507514518e17e543e13034ad641edf38b47898c113b968c378c9a0b7f14dc09",
+    "check5retestmesh.json": "293a159958f3f6be987ab79280bca0abe4065690089f7126b6ddfc4611ec596c",
+    "final5gui.json": "c2c0cc2db5221b5701b986b8a4e48deb38f4a3efbb129cda88ddece3539aa792",
+    "check5stopsgui.json": "85378c21b6608e5bc043505c931fc1ba3a5a50fd5ee504d8a3020ecaab1a34cb",
+    "check5startsgui.json": "8d18eb9ffbd57317a276150db440257e6e1dad74cbf7eb4a5a70bb0f9ab06f5b",
+    "check5retestgui.json": "85328d2565d15dad4964ac7c7522e097236b5171dd9a1ae0ee7bc5bb80c83e8e",
+    "final5stairs.json": "19ccf3bfc03cd900f666f9e89bd123eb6d332a6c4521dffa68ff55c511cae26a"
+  }
+}
