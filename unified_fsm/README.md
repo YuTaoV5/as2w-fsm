@@ -2,7 +2,14 @@
 
 ## 当前版本 proprio_r1 · 2026-12-25 · SIM_ONLY
 
-默认 w3l_2000，所有行走分支禁止航向保持。航向只供遥测、相机和显式复位。W3 只使用手柄映射与本体反馈，松开转向杆即 wz=0。此版本的 F160 不使用仿真接触软限位，旧 F160 楼梯回归有两项失败。请阅读 [控制审计、实机差距和已知限制](eval/proprio_r1/README.md)。
+默认 HIM-P9500-D05 student_048 (D05-048；旧默认 w3l_2000 仍可 j/--model w3l_2000)，所有行走分支禁止航向保持。航向只供遥测、相机和显式复位。W3 只使用手柄映射与本体反馈，松开转向杆即 wz=0。此版本的 F160 不使用仿真接触软限位，旧 F160 楼梯回归有两项失败。请阅读 [控制审计、实机差距和已知限制](eval/proprio_r1/README.md)。
+
+### 默认权重 = HIM-P9500-D05 student_048（D05-048；2026-12-28）
+- `DEFAULT_MODEL = "him_p9500_d05"`：默认 `./run.sh` / `--model` 缺省 / `UnifiedFSM()` 默认 / HUD `[default]` 全部为 **HIM-P9500-D05 r01 joint01 student_048（D05-048；HIM342 342→16；HOLD/SIM_ONLY）**；HUD 左上 `HIM-P9500-D05 student_048  [default/SIM_ONLY/HOLD]`；`W3L_2000` 不再标 default；`[default] --model 默认 = HIM-P9500-D05 ...`、`[keys] W/默认=D05-048`。
+- 旧默认 `w3l_2000` 仍可 `j` / `--model w3l_2000`；默认 lane 仍 `spawn`；九档环顺序/内容不变（当前 D05 时 D-pad↑ 下一档 = PP5 → w3L_2000…）；`x` 仍是 D05-048；`--model` 显式覆盖仍有效。
+- 默认改为 D05-048 = r01 round48 中间点（r01 64 轮最终 student_064 未纳入）；HOLD/SIM_ONLY 研究非候选，不可真机；不改 D05 权重/合同/既有评估结论。
+- 测试 **103 OK / 2 FAIL**（2 已知 F160 楼梯）；default 测试 OK（`DEFAULT_MODEL=him_p9500_d05 f0.model=him_p9500_d05 cli_model=him_p9500_d05 rc=0 end=(+7.63,-7.77) FACTORY_STAND`）；HUD default=D05 OK；单窗口 AnyMotion 测试仍 OK。证据 `eval/default_d05_20261228/`；详述 `../docs/default-d05-20261228.md`。
+- **P3 当前 GUI PID 623222（20:21:44 启动）早于单窗口（20:25:57）与默认 D05 改动 → 需关窗重启 `./run.sh`**；重启后默认即 D05-048。
 
 ### 真正单窗口/单进程：新 FSM 内建 AnyMotion 模式（2026-12-28 最终版）
 - **默认 `./run.sh` 现在只有一个 FSM 窗口/一个进程**：新 FSM 窗口 `F`/`R2+R3` → 关闭自己的 viewer → **同一进程**运行 AnyMotion 模式（旧 `as2w_fsm` 的 `Sim/FSM/LiveMotion/MotionPicker` 作为库；**老 AS2-W 1.25ms 力矩 plant**；新 FSM 风格 HUD 5 文字框 + AnyMotion 选择提示 + picker `#... [family]`；`Y+1..104+Enter` / 手柄 R2 层、`R2+L2`或`R2+R3` 播放、`R2+L3` 预览、`□100 △82 ○70 L1 103 R1 94`；相机 `C/X/L3` `follow→chase→free`）→ `F`/`Esc`/关闭 AnyMotion 窗口 → 同进程重开新 FSM viewer，**权重/位姿/lane/状态保留**（实测 D05 + Q2Q_jump pass=True 后返回仍 D05）。**不再启动老 `as2w_fsm.py` 程序/第二个窗口**；旧 exit42/run.sh 循环仅兜底。
@@ -69,8 +76,8 @@
 
 ### 权重切换（键盘 / 手柄 D-pad ↑；2026-12-28 D05 更新）
 
-- **默认启动权重 = `w3l_2000`**（`./run.sh` 无 `--model`；`DEFAULT_MODEL="w3l_2000"`；`W` / `FLATWALK` 用当前模型）。
-- **九档**：`w3l_2000`（默认，ONNX `2a3d1023…`）→ `w3l_3500`（`bc5edeed…`）→ `w3l_4000`（r05 部署候选，`fa9a9491…` / model `d74ef955…`）→ `w3l_7000`（r07 `w3N_7000` 低速楼梯研究，`e0a94a81…`）→ **`r09a_500`（A500 = r09A `w3Q_500` 恢复 Stage A，`ae525a6f…` / model `50e0c227…`）** → **`him_p9500_dag2`（HIM-P9500-D01-dag2：P1_500 HIMLoco + P9500 蒸馏，`a3d905fe…` / PT `5767051d…`，HIM342 342→16，NO-CLAMP）** → **`him_p9500_d04`（HIM-P9500-D04 joint01 student_032 原始第32轮权重，非 avg；`0a7eb835…` / PT `928276c6…`，HIM342 同合同，NO-CLAMP；HOLD/SIM_ONLY，用户当前首选真机候选但暂不建议真机）** → **`him_p9500_d05`（HIM-P9500-D05 r01 joint01 student_048：D04 配方+下坡转向课程；round48 中间点，非最终 064；66fcab56…；HIM342 同合同 NO-CLAMP；HOLD/SIM_ONLY）** → **`him_d04_pp5`（HIM-D04-032-PP5 复合控制器：s032 + D01 dag2 + D03 ppo_0100 + 原样 `pp5.py`；共享历史/实际动作回填；NO-CLAMP；HOLD/SIM_ONLY，研究非候选）**。
+- **默认启动权重 = `him_p9500_d05`（HIM-P9500-D05 r01 joint01 student_048 / D05-048；2026-12-28 起）**（`./run.sh` 无 `--model`；`DEFAULT_MODEL="him_p9500_d05"`；`W` / `FLATWALK` 用当前模型；HUD `[default/SIM_ONLY/HOLD]`；HOLD/SIM_ONLY 研究权重，不可真机）。旧默认 `w3l_2000` 仍 `j` / `--model w3l_2000`；`--model` 显式指定可覆盖；默认 lane 仍 `spawn`。详见 `../docs/default-d05-20261228.md`。
+- **九档**：`w3l_2000`（旧默认 2026-12-25，ONNX `2a3d1023…`）→ `w3l_3500`（`bc5edeed…`）→ `w3l_4000`（r05 部署候选，`fa9a9491…` / model `d74ef955…`）→ `w3l_7000`（r07 `w3N_7000` 低速楼梯研究，`e0a94a81…`）→ **`r09a_500`（A500 = r09A `w3Q_500` 恢复 Stage A，`ae525a6f…` / model `50e0c227…`）** → **`him_p9500_dag2`（HIM-P9500-D01-dag2：P1_500 HIMLoco + P9500 蒸馏，`a3d905fe…` / PT `5767051d…`，HIM342 342→16，NO-CLAMP）** → **`him_p9500_d04`（HIM-P9500-D04 joint01 student_032 原始第32轮权重，非 avg；`0a7eb835…` / PT `928276c6…`，HIM342 同合同，NO-CLAMP；HOLD/SIM_ONLY，用户当前首选真机候选但暂不建议真机）** → **`him_p9500_d05`（HIM-P9500-D05 r01 joint01 student_048：D04 配方+下坡转向课程；round48 中间点，非最终 064；66fcab56…；HIM342 同合同 NO-CLAMP；HOLD/SIM_ONLY）** → **`him_d04_pp5`（HIM-D04-032-PP5 复合控制器：s032 + D01 dag2 + D03 ppo_0100 + 原样 `pp5.py`；共享历史/实际动作回填；NO-CLAMP；HOLD/SIM_ONLY，研究非候选）**。
 - **手柄 `D-pad ↑` = 九档循环**：`w3l_2000 → w3l_3500 → w3l_4000 → w3l_7000 → A500 → HIM-P9500-D01 → HIM-P9500-D04-032 → HIM-P9500-D05-048 → HIM-D04-032-PP5 → w3l_2000`；当前是其它模型（v454/F160/W2）时按一次 → `w3l_2000`。从 D04-032 再按一下是 D05-048，再按是 PP5。
 - **键盘**：`j`=w3L_2000、`k`=w3L_3500、`l`=w3L_4000、`i`=w3L_7000、**`p`=A500**、**`h`=HIM-P9500-D01-dag2**、**`y`=HIM-P9500-D04 student_032**、**`x`=HIM-P9500-D05 student_048**、**`t`=HIM-D04-032-PP5**；CLI `--model w3l_2000|w3l_3500|w3l_4000|w3l_7000|r09a_500|him_p9500_dag2|him_p9500_d04|him_p9500_d05|him_d04_pp5`，`--policy-r09a-500`、`--policy-him-p9500`、`--policy-him-d04`、`--policy-him-d05`、`--policy-him-d03`、`--him-fwd-max`（默认 .80，D01/D04/D05/PP5 共用）；也接受别名 `a500`/`w3q_500`/`him_p9500`/`p9500`/`dag2`/`d04`/`student_032`/`d05`/`student_048`/`pp5`/`d04_pp5`。
 - **轮限幅按模型隔离（必须匹配训练合同）**：

@@ -730,12 +730,12 @@ def test_ctrl_200_model():
     report("CLI smoke ctrl_200: --model ctrl_200 + CTRL_200WALK (flat .3 3 s → FS; lab full W 1.2 4.7 s → 8 FS on platform)", ok_cli, " | ".join(det))
 
 
-    # default model = W3.2-long w3L_2000 (2026-12-25)
+    # default model = HIM-P9500-D05 r01 joint01 student_048 (D05-048; 2026-12-28)
     f0 = U.UnifiedFSM(lane="flat")
     p0 = subprocess.run([sys.executable, str(ROOT / "unified_fsm.py"), "--headless", "--lane", "flat", "--script", "FLATWALK:3.0,FACTORY_STAND:1.5", "--cmd", "1.2,0,0"], cwd=str(ROOT), capture_output=True, text=True, timeout=180)
     rows0 = [json.loads(l[len("[smoke] "):]) for l in p0.stdout.splitlines() if l.startswith("[smoke] ")]
-    ok_def = (U.DEFAULT_MODEL == "w3l_2000" and f0.model == "w3l_2000" and p0.returncode == 0 and len(rows0) == 2 and rows0[0]["model"] == "w3l_2000" and rows0[-1]["state"] == "FACTORY_STAND" and rows0[-1]["x"] > 6.2)
-    report("default model = w3L_2000: DEFAULT_MODEL / fresh UnifiedFSM / CLI without --model (FLATWALK full W 3 s → FS, model w3l_2000, x>6.2)",
+    ok_def = (U.DEFAULT_MODEL == "him_p9500_d05" and f0.model == "him_p9500_d05" and p0.returncode == 0 and len(rows0) == 2 and rows0[0]["model"] == "him_p9500_d05" and rows0[-1]["state"] == "FACTORY_STAND" and rows0[-1]["x"] > 2.1)
+    report("default model = HIM-P9500-D05 student_048 (D05-048): DEFAULT_MODEL / fresh UnifiedFSM / CLI without --model (FLATWALK full W 3 s → FS, model him_p9500_d05, x>2.1)",
            ok_def, "DEFAULT_MODEL=%s f0.model=%s cli_model=%s rc=%d end=(%+.2f,%.2f) %s" % (U.DEFAULT_MODEL, f0.model, rows0[0]["model"] if rows0 else "?", p0.returncode, rows0[-1]["x"] if rows0 else -9, rows0[-1]["y"] if rows0 else -9, rows0[-1]["state"] if rows0 else "?"))
 
 
@@ -1500,7 +1500,9 @@ def test_hud_overlay():
     ok = ok and hasattr(Handle, "set_texts") and hasattr(Handle, "clear_texts")
     any_ok = all(len(texts[m]) >= 5 and any("ANYMOTION" in str(x) and "F / R2+R3" in str(x) for x in texts[m]) for m in models)
     ok = ok and any_ok
-    report("on-screen HUD (MuJoCo Handle.set_texts): top-left large MODEL label (W3L_2000 default / W3L_3500 / W3L_4000 deploy / W3N_7000 r07 no-clamp / A500 r09A no-clamp / HIM-P9500-D01-dag2 / HIM-P9500-D04 student_032 / HIM-P9500-D05 student_048 / HIM-D04-032-PP5 / v454 / F160), state+lane top-right, switch hint bottom-left (j/k/l/i/p/h/y/x/t), cmd+pose bottom-right, **top-center ANYMOTION F / R2+R3 prompt**; changes on model switch; shows auto-getup re-attach",
+    default_ok = ("[default" in labels["him_p9500_d05"] and "[default" not in labels["w3l_2000"])
+    ok = ok and default_ok
+    report("on-screen HUD (MuJoCo Handle.set_texts): top-left large MODEL label (**D05-048 default** / W3L_2000 / W3L_3500 / W3L_4000 deploy / W3N_7000 r07 no-clamp / A500 r09A no-clamp / HIM-P9500-D01-dag2 / HIM-P9500-D04 student_032 / HIM-P9500-D05 student_048 / HIM-D04-032-PP5 / v454 / F160), state+lane top-right, switch hint bottom-left (j/k/l/i/p/h/y/x/t), cmd+pose bottom-right, **top-center ANYMOTION F / R2+R3 prompt**; changes on model switch; shows auto-getup re-attach",
            ok, "labels=%s | D05 label=%r | ANYMOTION_line=%s" % (labels, labels["him_p9500_d05"], any_ok))
 
 
