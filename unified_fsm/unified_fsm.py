@@ -477,6 +477,8 @@ def build_hud_texts(model, state, lane, cmd=(0.0, 0.0, 0.0), upright=1.0, z=0.0,
         (FS.mjFONTSCALE_150, GP.mjGRID_BOTTOMRIGHT,
          "cmd  %+.2f / %+.2f / %+.2f   up %.2f  z %.2f  t %.1fs" % (
              float(cmd[0]), float(cmd[1]), float(cmd[2]), float(upright), float(z), float(t)), ""),
+        (FS.mjFONTSCALE_150, GP.mjGRID_TOP,
+         "ANYMOTION  F / R2+R3  →  老 AS2-W 窗口  (Y+1..104+Enter  R2+←/→ 选动作  R2+↑/↓ 家族  R2+L2/R3 播  R2+L3 预览)", ""),
     ]
 
 
@@ -1442,8 +1444,8 @@ def main():
     print("[w2] c2_50 (m / --model c2_50; A/B): W2.4 C2_50; SHA bac33a72…; flat 6/6 all dirs, lab 6/6, long 5/6 .45 & 6/6 .6+, wide/stones 6/6; strict 8/9 knee_x, gait 11/15; 非候选/SIM_ONLY", flush=True)
     print("[w2] soup75 (n / --model soup75; A/B 保留): W2.1 unified student; 同 W2 合同; SHA 90402542…; W2.1 eval flat 6/6 all dirs + lab/long 6/6 .45–1.2; SIM_ONLY 非候选", flush=True)
     print("[getup] u (或 PASSIVE 时按 8/O，或 guard 摔倒 1.2s 自动) = V12 RL 统一起身 (AS2W_RL_v12_SIM rc2: selected.pt 82->12 + righting phases FOLD/SIDE/RIGHT1-3/RISE/SETTLE/HOLD + control12_fsm 800Hz local loop; 25Hz policy x 32x1.25ms; 20s, retry<=2; replaces S8 fast; SIM_ONLY, 未放行真机)" % (), flush=True)
-    print("[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | W/默认=w3L_2000 j=w3L_2000 k=w3L_3500 l=w3L_4000 i=w3L_7000 p=A500 h=HIM-D01 y=D04-032 x=D05-048 t=PP5 2/□=v454 v/△=F160 b=ctrl_200 m=c2_50 n=soup75 u=起身(S8) 8/O/○=站定(被动时=起身S8) 0/Select=被动 | W/S/A/D/Q/E stick (v454 满W→vx%.2f 平地不限速; F160只取vx≥0→%.2f; ctrl_200/c2_50/soup75 满W→vx%.2f) space/×=松杆(v454保持/F160不停) | z=慢速×0.5(上梯: vx→%.2f) | c=切换视角" % (args.fwd_max, args.f160_fwd_max, args.w2_fwd_max, args.fwd_max * SLOW_SCALE), flush=True)
-    print("[pad] 手柄(自动识别; 统一手柄层 2026-12-28): □=v454 △=getup(V12) R3=F160 ○=站定 ×=松杆 PS=stop L3=视角 Select=被动 Start=重置 | L1/R1 & D-pad←→=上/下一lane D-pad↑=循环权重(w3L_2000→w3L_3500→w3L_4000→w3L_7000→A500→HIM-D01→HIM-D04-032→HIM-D05-048→PP5→w3L_2000) D-pad↓=spawn | L2=精细×0.4(上梯请按住 L2: vx→%.2f) | **R2=AnyMotion 保留层: 新窗口按住=安全锁定(松杆+忽略所有方向/按键；不改 lane/权重)；AnyMotion 用 --anymotion-menu / --legacy-as2w legacy 窗口** | 权重切换: 手柄 D-pad↑ / 键盘 j=w3L_2000 k=w3L_3500 l=w3L_4000 i=w3L_7000 p=A500 h=HIM-D01 y=HIM-D04-032 x=HIM-D05-048 t=PP5 / --model w3l_2000|w3l_3500|w3l_4000|w3l_7000|r09a_500|him_p9500_dag2|him_p9500_d04|him_p9500_d05|him_d04_pp5 | --no-gamepad 关闭; --gamepad-dev 指定" % (args.fwd_max * 0.4), flush=True)
+    print("[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | W/默认=w3L_2000 j=w3L_2000 k=w3L_3500 l=w3L_4000 i=w3L_7000 p=A500 h=HIM-D01 y=D04-032 x=D05-048 t=PP5 f=AnyMotion 2/□=v454 v/△=F160 b=ctrl_200 m=c2_50 n=soup75 u=起身(S8) 8/O/○=站定(被动时=起身S8) 0/Select=被动 | W/S/A/D/Q/E stick (v454 满W→vx%.2f 平地不限速; F160只取vx≥0→%.2f; ctrl_200/c2_50/soup75 满W→vx%.2f) space/×=松杆(v454保持/F160不停) | z=慢速×0.5(上梯: vx→%.2f) | c=切换视角" % (args.fwd_max, args.f160_fwd_max, args.w2_fwd_max, args.fwd_max * SLOW_SCALE), flush=True)
+    print("[pad] 手柄(自动识别; 统一手柄层 2026-12-28): □=v454 △=getup(V12) R3=F160 ○=站定 ×=松杆 PS=stop L3=视角 Select=被动 Start=重置 | L1/R1 & D-pad←→=上/下一lane D-pad↑=循环权重(w3L_2000→w3L_3500→w3L_4000→w3L_7000→A500→HIM-D01→HIM-D04-032→HIM-D05-048→PP5→w3L_2000) D-pad↓=spawn | L2=精细×0.4(上梯请按住 L2: vx→%.2f) | **R2=AnyMotion 保留层: 新窗口按住=安全锁定(松杆+忽略所有方向/按键；不改 lane/权重)；**R2+R3 或键盘 F → 老 AS2-W AnyMotion 窗口（关闭后自动回新 FSM；run.sh 默认内建）** | 权重切换: 手柄 D-pad↑ / 键盘 j=w3L_2000 k=w3L_3500 l=w3L_4000 i=w3L_7000 p=A500 h=HIM-D01 y=HIM-D04-032 x=HIM-D05-048 t=PP5 / --model w3l_2000|w3l_3500|w3l_4000|w3l_7000|r09a_500|him_p9500_dag2|him_p9500_d04|him_p9500_d05|him_d04_pp5 | --no-gamepad 关闭; --gamepad-dev 指定" % (args.fwd_max * 0.4), flush=True)
     print("[lane] %s start=(%.2f,%.2f) yaw=%+.0f state=%s | READY=冻结reset姿态; 无场景自动逻辑: 无人为键则不切换/不对正/不停顶" % (
         args.lane, LANES[args.lane]["x0"], LANES[args.lane]["y0"], LANES[args.lane].get("yaw", 0.0), fsm.state), flush=True)
 
@@ -1460,7 +1462,7 @@ def main():
 
     # ------------------------------------------------------------ GUI
     import mujoco.viewer as viewer
-    vstate = {"last_key": [0.0], "stop": threading.Event()}
+    vstate = {"last_key": [0.0], "stop": threading.Event(), "anymotion_switch": False}
     view = {"mode": args.view if args.view in VIEW_MODES else "chase", "yaw_s": None, "last_toggle": 0.0}
 
     def toggle_view(now=None):
@@ -1495,6 +1497,11 @@ def main():
     def key_cb(key):
         try:
             ch = chr(key)
+            if ch in ("f", "F"):
+                if not vstate["anymotion_switch"]:
+                    vstate["anymotion_switch"] = True
+                    print("[anymotion] F → 老 AS2-W AnyMotion 窗口（Y+1..104+Enter；手柄 R2+←/→ 选动作、↑/↓ 家族、R2+L2 或 R2+R3 播放、R2+L3 预览；关闭后自动回新 FSM）", flush=True)
+                return
             if ch in ("c", "C"):
                 toggle_view()
                 return
@@ -1516,6 +1523,11 @@ def main():
                     r, _, _ = select.select([sys.stdin], [], [], 0.1)
                     if r:
                         ch = sys.stdin.read(1)
+                        if ch in ("f", "F"):
+                            if not vstate["anymotion_switch"]:
+                                vstate["anymotion_switch"] = True
+                                print("[anymotion] F → 老 AS2-W AnyMotion 窗口（Y+1..104+Enter；手柄 R2+←/→ 选动作、↑/↓ 家族、R2+L2 或 R2+R3 播放、R2+L3 预览；关闭后自动回新 FSM）", flush=True)
+                            continue
                         if ch in ("c", "C"):
                             toggle_view()
                             continue
@@ -1552,6 +1564,7 @@ def main():
         threading.Thread(target=stdin_loop, daemon=True).start()
         print("[keys] type in THIS terminal (no Enter); the viewer window steals WASD", flush=True)
     print(f"[keys] scene env/world_f160.xml (legacy terrain + F160 robot)  state {fsm.state}", flush=True)
+    print("[anymotion] 内建入口：键盘 F 或手柄 R2+R3 → 老 AS2-W AnyMotion 窗口；窗口内 Y+1..104+Enter / 手柄 R2+←/→ 选动作、R2+↑/↓ 选家族、R2+L2（先R2再新扣L2）或 R2+R3 播放、R2+L3 预览、R2+□100 △82 ○70 L1 103 R1 94 直选；关闭 AnyMotion 窗口后 run.sh 自动回到新 FSM", flush=True)
     ticklog = None
     if not args.no_log:
         try:
@@ -1578,12 +1591,18 @@ def main():
                     actions_now.append(act)
                     if act == "camera":
                         toggle_view(now)
+                    elif act == "anymotion":
+                        if not vstate["anymotion_switch"]:
+                            vstate["anymotion_switch"] = True
+                            print("[anymotion] R2+R3 → 老 AS2-W AnyMotion 窗口（Y+1..104+Enter；R2+←/→ 选动作、↑/↓ 家族、R2+L2 或 R2+R3 播放、R2+L3 预览；关闭后自动回新 FSM）", flush=True)
                     elif act == "stop":
                         fsm.stick[:] = 0.0
                         pad_suppress[0] = now + 0.35
                     elif fsm.handle_pad_action(act):
                         pad_suppress[0] = max(pad_suppress[0], now + 0.15)
                     vstate["last_key"][0] = now
+            if vstate.get("anymotion_switch"):
+                break
             pc = gp.command() if (gp is not None and now >= pad_suppress[0]) else None
             if pc is not None:
                 fsm.stick[:] = pc
@@ -1698,6 +1717,17 @@ def main():
             win.close()
         except Exception:
             pass
+    if vstate.get("anymotion_switch"):
+        # Sentinel file: robust even if MuJoCo/GLFW teardown segfaults (exit code may be 139 instead of 42).
+        try:
+            _mk = os.environ.get("AS2W_ANYMOTION_MARKER") or os.path.join(str(ROOT), "logs", ".anymotion_switch")
+            os.makedirs(os.path.dirname(_mk), exist_ok=True)
+            with open(_mk, "w", encoding="utf-8") as _f:
+                _f.write("1\n")
+        except Exception as _ex:
+            print("[anymotion] marker write failed (%s); rely on exit code 42" % _ex, flush=True)
+        print("[anymotion] 关闭新 FSM 窗口 → 老 AS2-W AnyMotion 窗口（关闭该窗口后自动回新 FSM；run.sh 内建切换）", flush=True)
+        sys.exit(42)
 
 
 if __name__ == "__main__":

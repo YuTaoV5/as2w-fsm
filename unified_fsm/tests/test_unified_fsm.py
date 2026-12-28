@@ -994,6 +994,23 @@ def test_him_d05_student048():
         print("STDOUT tail:", (p.stdout + p.stderr)[-1600:])
 
 
+def test_anymotion_inline_entry():
+    """Default ./run.sh: F / R2+R3 → old AS2-W AnyMotion window with text prompts → auto back to new FSM."""
+    rs = (ROOT / "run.sh").read_text(encoding="utf-8")
+    us = (ROOT / "unified_fsm.py").read_text(encoding="utf-8")
+    gs = (ROOT / "gamepad.py").read_text(encoding="utf-8")
+    ok_run = ("AnyMotion 内建入口" in rs and 'RC" = "42"' in rs and 'run.sh" --unified-pad' in rs
+              and "--anymotion-menu --unified-pad" not in rs and "AS2W_ANYMOTION_MARKER" in rs
+              and "--unified-pad" in rs and "AS2W_LEGACY_DIR" in rs and "continue" in rs)
+    ok_py = ("anymotion_switch" in us and "sys.exit(42)" in us and "AS2W_ANYMOTION_MARKER" in us and "F / R2+R3" in us
+             and "R2+R3 -> anymotion" not in us and "def key_cb(" in us and "def stdin_loop(" in us)
+    ok_gp = ('self.actions.append("anymotion")' in gs and "R2+R3 -> anymotion" in gs)
+    texts = U.build_hud_texts("w3l_2000", "READY", "flat")
+    ok_hud = len(texts) == 5 and any("ANYMOTION" in str(x) and "F / R2+R3" in str(x) for x in texts)
+    report("AnyMotion inline entry (default ./run.sh): keyboard F / gamepad R2+R3 → old AS2-W AnyMotion window (Y+1..104+Enter; R2+arrows/L2/R3; text prompts) → close → auto back to new FSM; HUD top-center prompt; static rc42 loop + F handlers + R2+R3 action",
+           ok_run and ok_py and ok_gp and ok_hud, "run.sh=%s py=%s gamepad=%s hud=%s" % (ok_run, ok_py, ok_gp, ok_hud))
+
+
 def test_legacy_as2w_wrapper():
     """New FSM entry exposes old AS2-W engine: AnyMotion 104 clips/headless + v449/F160 合一模型 (old 1.25ms plant)."""
     p1 = subprocess.run([sys.executable, str(ROOT / "unified_fsm.py"), "--list-anymotion"], cwd=str(ROOT),
@@ -1377,9 +1394,10 @@ def test_gamepad(fsm):
                Gamepad.AX_RZ: 255, Gamepad.AX_HATX: 0, Gamepad.AX_HATY: 0}
     gr._process_events([(Gamepad.EV_ABS, Gamepad.AX_RZ, 255)])   # R2 axis event sets r2
     ok_lock = gr.command() is None            # R2 held: sticks neutral + L2 fine ignored
-    gr._process_events([(Gamepad.EV_KEY, 0x133, 1), (Gamepad.EV_KEY, 0x134, 1), (Gamepad.EV_KEY, 0x13e, 1),
-                        (Gamepad.EV_ABS, Gamepad.AX_HATX, 1)])
+    gr._process_events([(Gamepad.EV_KEY, 0x133, 1), (Gamepad.EV_KEY, 0x134, 1), (Gamepad.EV_ABS, Gamepad.AX_HATX, 1)])
     ok_supp = gr.take_actions() == []
+    gr._process_events([(Gamepad.EV_KEY, 0x13e, 1)])
+    got_anymotion = gr.take_actions() == ["anymotion"]
     gr.axes[Gamepad.AX_RZ] = 0
     gr._process_events([(Gamepad.EV_ABS, Gamepad.AX_RZ, 0), (Gamepad.EV_ABS, Gamepad.AX_HATX, 0), (Gamepad.EV_ABS, Gamepad.AX_HATY, -1)])
     ok_base = gr.take_actions() == ["w3_toggle"]
@@ -1390,9 +1408,9 @@ def test_gamepad(fsm):
     g2._process_events([(Gamepad.EV_KEY, 0x13e, 1)]); got_r3 = g2.take_actions() == ["f160"]
     g2._process_events([(Gamepad.EV_KEY, 0x13d, 1)]); got_l3 = g2.take_actions() == ["camera"]
     g2._process_events([(Gamepad.EV_KEY, 0x13c, 1)]); got_ps = g2.take_actions() == ["stop"]
-    report("gamepad R2 safe-lock: R2 held → sticks neutral & R2+△/□/R3/D-pad suppressed (no lane/weight/getup/F160); R2 released → D-pad↑=w3_toggle, △=getup, R3=F160, L3=camera, PS=stop",
-           all([ok_lock, ok_supp, ok_base, got_tri, got_r3, got_l3, got_ps]),
-           "lock=%s suppressed=%s base_dpad=%s tri=%s r3=%s l3=%s ps=%s" % (ok_lock, ok_supp, ok_base, got_tri, got_r3, got_l3, got_ps))
+    report("gamepad R2 safe-lock: R2 held → sticks neutral & R2+△/□/D-pad suppressed (no lane/weight/getup/F160); R2+R3 → anymotion (switch to legacy AnyMotion window); R2 released → D-pad↑=w3_toggle, △=getup, R3=F160, L3=camera, PS=stop",
+           all([ok_lock, ok_supp, got_anymotion, ok_base, got_tri, got_r3, got_l3, got_ps]),
+           "lock=%s suppressed=%s anymotion=%s base_dpad=%s tri=%s r3=%s l3=%s ps=%s" % (ok_lock, ok_supp, got_anymotion, ok_base, got_tri, got_r3, got_l3, got_ps))
     gp = Gamepad(dev=None, verbose=False)
     gp.axes = {0: 128, 1: 0, 2: 0, 3: 255}
     c = gp.command()
@@ -1464,8 +1482,10 @@ def test_hud_overlay():
     ts_getup = U.build_hud_texts("w3l_7000", "GETUP", "lab", phase="RISE", armed_model="")
     ok = ok and ("STATE  GETUP / RISE" in ts_getup[1][2])
     ok = ok and hasattr(Handle, "set_texts") and hasattr(Handle, "clear_texts")
-    report("on-screen HUD (MuJoCo Handle.set_texts): top-left large MODEL label (W3L_2000 default / W3L_3500 / W3L_4000 deploy / W3N_7000 r07 no-clamp / A500 r09A no-clamp / HIM-P9500-D01-dag2 / HIM-P9500-D04 student_032 / HIM-P9500-D05 student_048 / HIM-D04-032-PP5 / v454 / F160), state+lane top-right, switch hint bottom-left (j/k/l/i/p/h/y/x/t), cmd+pose bottom-right; changes on model switch; shows auto-getup re-attach",
-           ok, "labels=%s | D05 label=%r | top-left font=250 grid=TOPLEFT" % (labels, labels["him_p9500_d05"]))
+    any_ok = all(len(texts[m]) >= 5 and any("ANYMOTION" in str(x) and "F / R2+R3" in str(x) for x in texts[m]) for m in models)
+    ok = ok and any_ok
+    report("on-screen HUD (MuJoCo Handle.set_texts): top-left large MODEL label (W3L_2000 default / W3L_3500 / W3L_4000 deploy / W3N_7000 r07 no-clamp / A500 r09A no-clamp / HIM-P9500-D01-dag2 / HIM-P9500-D04 student_032 / HIM-P9500-D05 student_048 / HIM-D04-032-PP5 / v454 / F160), state+lane top-right, switch hint bottom-left (j/k/l/i/p/h/y/x/t), cmd+pose bottom-right, **top-center ANYMOTION F / R2+R3 prompt**; changes on model switch; shows auto-getup re-attach",
+           ok, "labels=%s | D05 label=%r | ANYMOTION_line=%s" % (labels, labels["him_p9500_d05"], any_ok))
 
 
 # ---------------------------------------------------------------- E3. camera views (chase/free)
@@ -1673,6 +1693,8 @@ if __name__ == "__main__":
     test_him_d05_student048()
     print("=== A6d. legacy AS2-W integration: AnyMotion + v449/F160 合一模型 wrapper (old 1.25ms plant) ===")
     test_legacy_as2w_wrapper()
+    print("=== A6e. AnyMotion inline entry in default ./run.sh (F / R2+R3 → old AS2-W window → auto back) ===")
+    test_anymotion_inline_entry()
     print("=== A7. V12 RL getup on new FSM F160 world (AS2W_RL_v12_SIM rc2; replaces S8 fast; SIM_ONLY) ===")
     test_v12_getup()
     print("=== A8. V12 auto fall recovery (guard -> PASSIVE -> V12 GETUP; roll/flat/lab/wide) ===")

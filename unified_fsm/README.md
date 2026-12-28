@@ -4,6 +4,14 @@
 
 默认 w3l_2000，所有行走分支禁止航向保持。航向只供遥测、相机和显式复位。W3 只使用手柄映射与本体反馈，松开转向杆即 wz=0。此版本的 F160 不使用仿真接触软限位，旧 F160 楼梯回归有两项失败。请阅读 [控制审计、实机差距和已知限制](eval/proprio_r1/README.md)。
 
+### 默认 `./run.sh` 直接带 AnyMotion（F / R2+R3；像 as2w_fsm 的文字提示；2026-12-28）
+- 新 FSM 默认 `./run.sh` 现在**无需任何参数**即含 AnyMotion 入口：新 FSM 窗口顶部中央 HUD 显示 **`ANYMOTION  F / R2+R3 → 老 AS2-W 窗口 (Y+1..104+Enter  R2+←/→ 选动作  R2+↑/↓ 家族  R2+L2/R3 播  R2+L3 预览)`**；终端启动打印 `[anymotion] 内建入口...`。
+- 按 **键盘 `F`** 或 **手柄 `R2+R3`** → 新 FSM 关窗（sentinel+exit42）→ `run.sh` 自动开 **老 AS2-W AnyMotion 窗口**（`--unified-pad`；保留 `as2w_fsm` 原版文字提示：`[AnyMotion] Y + 1..104 + Enter | R2 + □100 △82 ○70 L1 103 R1 94 | Select=PASSIVE`、`[AnyMotion] Hold R2: ←/→ browse ↑/↓ family L3 preview L2 or R3 play`、手柄选动画面标签 `#100 ... [family]`）→ **关闭 AnyMotion 窗口自动回新 FSM**（`run.sh` 循环）。一次只运行一个窗口/一个手柄读取者，不抢手柄。
+- 新窗口 R2 单按/R2+其他仍安全锁定（只 R2+R3=切 AnyMotion）；老窗口 R2 层仍 AnyMotion；`--anymotion-menu`/`--legacy-as2w`/`--anymotion 100,94,82`/`--list-anymotion` 直达保留；`AS2W_LEGACY_DIR` 可指定老 FSM。
+- 注意：切换会丢弃新 FSM 当前状态（换 plant/进程；回新 FSM 是 READY 默认）；老 Anything 窗口里 `F` 仍是旧 sideflip；AnyMotion/老 FSM 仍 SIM_ONLY。
+- 测试 **103 OK / 2 FAIL**（2 仍已知 F160 楼梯；新增 `test_anymotion_inline_entry`；R2+R3→anymotion、HUD 5 文字框/ANYMOTION、run.sh static marker/rc42/`--unified-pad` 均过）；Xvfb 默认 banner 无 overlay error；Xvfb+pty 按 F 实际切到老 AnyMotion 窗口（`[AnyMotion] Y + 1..104 + Enter` 等文字出现）。证据 `eval/anymotion_inline_20261228/`；详述 `../docs/anymotion-inline-20261228.md`。
+- **P3 当前 GUI PID 594469（19:21:10 启动）早于上传（19:35–19:39），仍不含 inline 切换**；19:41 活跃测试中未打断 → 关窗重启 `./run.sh` 后按 F/R2+R3。默认权重/lane 未改（w3l_2000/spawn）。
+
 ### 统一手柄层（DualSense；2026-12-28；R2=AnyMotion 保留层，无冲突）
 
 - **R2 = 唯一的 AnyMotion/legacy 层**：在 legacy AS2-W 窗口（`--anymotion-menu` / `--legacy-as2w`）按住 R2 才进 AnyMotion 组合（R2+←/→ 选动作、R2+↑/↓ 选家族、R2+L2（先按住R2再新扣L2）或 R2+R3 播放、R2+L3 预览、R2+□100 △82 ○70 L1 103 R1 94 直选）；**新 FSM 正常窗口按住 R2 = 安全锁定**（松杆、忽略所有方向/按键、L2 不 fine、不改 lane/权重/模型），不再出现 R2+←/→ 改 lane、R2+↑ 改权重、R2+△ 切 F160 的冲突。
@@ -63,7 +71,7 @@
 - **w3L_4000（`l`）**：r05 部署候选（±12）：flat 179、A108 105、B 99、slope 165、probe 180/480；旧门未过 strict7/gait11/long23、four_leg 0/10、fwd0.8 0/6、下台阶 8/12/16 24/24 摔；**部署仍以 4000 包为准**。
 - **HUD（MuJoCo `Handle.set_texts`）**：左上大字 `MODEL`（`W3L_2000 [default]` / `W3L_3500` / `W3L_4000 [deploy cand.]` / `W3N_7000 [r07 no-clamp]` / **`A500 [r09A w3Q no-clamp]`** / **`HIM-P9500-D01-dag2 [SIM_ONLY]`** / **`HIM-P9500-D04 student_032 [SIM_ONLY/HOLD]`** / **`HIM-P9500-D05 student_048 [SIM_ONLY/HOLD]`** / **`HIM-D04-032-PP5 [SIM_ONLY/HOLD]`** / `v454 [K1012]` / `F160 direct`），右上 `STATE / LANE`，左下 `SWITCH j=2000 k=3500 l=4000 i=7000 p=A500 h=HIM-D01 y=D04-032 x=D05-048 t=PP5 | D-pad up = cycle`（自动起身窗口显示 `re-attach armed -> model`），右下 `cmd/up/z/t`；切模型/状态当拍更新（实拍 `eval/w3l_7000/hud_live_20261225_lab.png` 显示 `MODEL W3L_4000 [deploy cand.]`）；测试 `test_hud_overlay` 通过。
 - 其它手柄键不变：`□`=v454、`△`=F160（F160WALK 再按=站定）、`○`=站定、`×`=松杆、`Select`=PASSIVE、`Start`=重置当前 lane、`L1/R1` 与 `D-pad ←/→`=lane、`D-pad ↓`=spawn、`PS`=视角、`L2`=精细；`D-pad ↑` 原“重置当前 lane”已并入 `Start`（重置仍可用 Start / 键盘 R）。
-- 测试：`test_w3_models` / `test_gamepad` / `test_hud_overlay` / `test_him_p9500_model` 覆盖 6 档键位、CLI（2000/3500/4000/7000/A500/HIM-P9500 flat 满 W→FS）、D-pad↑ 六档循环、轮限幅往返（HIM NO-CLAMP ±1000）、HUD 标签与 `h=HIM-P9500` 提示、HIM 指令包线/slow/pilot reset/flat+lab smoke；**综合 102 OK / 2 FAIL**（2 为已知 F160 lab+10°/flightB 楼梯，未放宽；D05 2 条 + PP5 2 条 + D04 2 条 + legacy AnyMotion/合一模型 2 条 + 统一手柄 R2 safe-lock 1 条已含）。
+- 测试：`test_w3_models` / `test_gamepad` / `test_hud_overlay` / `test_him_p9500_model` 覆盖 6 档键位、CLI（2000/3500/4000/7000/A500/HIM-P9500 flat 满 W→FS）、D-pad↑ 六档循环、轮限幅往返（HIM NO-CLAMP ±1000）、HUD 标签与 `h=HIM-P9500` 提示、HIM 指令包线/slow/pilot reset/flat+lab smoke；**综合 103 OK / 2 FAIL**（2 为已知 F160 lab+10°/flightB 楼梯，未放宽；新增 inline AnyMotion 1 条 + R2+R3/HUD 更新；D05/PP5/D04/legacy/统一手柄报告已含）。
 - 自动起身后的 FS 窗口（`resume_after_getup`）也允许 `j/k/l/i/p` / D-pad↑ 切权重并立即重接；普通 FACTORY_STAND 仍须 R/READY。
 
 P3 原场景仍用 ./run.sh 启动。原 flat 前方约 4.2 m 有障碍柱。长距离直行请使用独立平地，下列命令生成仅含机器人与地面的副本，沿用原机器人及地面参数。

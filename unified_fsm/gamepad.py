@@ -5,8 +5,8 @@
   右摇杆 : wz ±0.8
   L2     : 精细 ×0.4（单独按下；R2 按住时新 FSM 为安全锁定，不缩放/不动作）
   R2     : **AnyMotion/legacy 保留层**。新 FSM 正常窗口按住 R2 = 安全锁定：松杆、忽略所有方向/按键
-           （不会再让 R2+←/→ 改 lane、R2+↑ 改权重、R2+L2 变 fine）；要播 AnyMotion 请开
-           legacy 窗口 `./run.sh --anymotion-menu` 或 `--legacy-as2w`（老 AS2-W plant）。
+           （不会再让 R2+←/→ 改 lane、R2+↑ 改权重、R2+L2 变 fine）；**R2+R3 = 切到老 AS2-W AnyMotion 窗口**
+           （`./run.sh` 默认内建：新 FSM 窗口关闭→老 AnyMotion 窗口；关闭它自动回新 FSM；也可 `--anymotion-menu`）。
   □ (square)   : 平地合一模型（新窗口 v454；legacy 窗口 v449）
   △ (triangle) : 起身（新窗口 V12 GETUP；legacy 老 S8 GETUP；行走中忽略/按旧 FSM 规则）
   R3           : F160 合一模型（新窗口切换/站定；legacy 老 FSM F160）
@@ -49,7 +49,8 @@ class Gamepad:
       R2            : RESERVED AnyMotion/legacy layer. In normal new-FSM window holding R2 is a
                       SAFE LOCK: sticks neutral + all D-pad/buttons ignored + L2 fine ignored,
                       so R2+arrows cannot change lane/weight and R2+L2 cannot act as fine/confirm.
-                      AnyMotion itself runs only in legacy AS2-W window (--anymotion-menu/--legacy-as2w).
+                      **R2+R3 = switch to old AS2-W AnyMotion window** (default ./run.sh built-in;
+                      close that window to return to new FSM; or --anymotion-menu/--legacy-as2w).
     """
 
     NAME_HINTS = ("dualsense", "sony", "playstation", "xbox", "gamepad",
@@ -164,7 +165,7 @@ class Gamepad:
             print("[pad] LX/LY=move(vx +1.2/-0.8, vy ±0.4) RX=turn(wz ±0.8) L2=fine(x0.4) | "
                   "□=v454  △=getup(V12)  R3=F160(切换/站定)  ○=站定  ×=松杆  PS=stop  L3=视角 | "
                   "L1/R1 / D-pad←→=lane  D-pad↑=权重7档循环  D-pad↓=spawn | Select=passive Start=重置 | "
-                  "R2=AnyMotion保留层/新窗口安全锁定(按住=松杆且忽略所有方向/按键；AnyMotion 用 --anymotion-menu legacy 窗口)", flush=True)
+                  "R2=AnyMotion保留层/新窗口安全锁定(按住=松杆且忽略所有方向/按键)；R2+R3 或键盘 F → 老 AS2-W AnyMotion 窗口（关闭后回新 FSM）", flush=True)
         return True
 
     def _run(self):
@@ -218,8 +219,14 @@ class Gamepad:
             hat_changed = (nx, ny) != self.hat
             self.hat = (nx, ny)
         if r2 and not was_r2 and self.verbose:
-            print("[pad] R2 保留为 AnyMotion/legacy 层：新 FSM 正常窗口按住 R2 = 安全锁定（松杆；R2+方向/按键不改 lane/权重/模型，也不触发动作）；AnyMotion 请用 --anymotion-menu / --legacy-as2w", flush=True)
+            print("[pad] R2 保留为 AnyMotion/legacy 层：新 FSM 正常窗口按住 R2 = 安全锁定（松杆；R2+方向/按键不改 lane/权重/模型，也不触发动作）；R2+R3 → 老 AS2-W AnyMotion 窗口（或 F 键；关闭后回新 FSM）", flush=True)
         if r2:
+            for t, c, v in events:
+                if t == self.EV_KEY and v == 1 and c == self.BTN["r3"]:
+                    with self.lock:
+                        self.actions.append("anymotion")
+                    if self.verbose:
+                        print("[pad] R2+R3 -> anymotion (switch to legacy AS2-W AnyMotion window)", flush=True)
             return
         if hat_changed:
             self._emit("d-pad", self.DPAD_ACTION.get((nx, ny)))
