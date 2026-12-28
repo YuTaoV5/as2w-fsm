@@ -740,17 +740,17 @@ def test_ctrl_200_model():
 
 
 def test_w3_models():
-    """W3 weights: w3L_2000 (default) / w3L_3500 / w3L_4000 (r05 +-12) / w3L_7000 (r07 w3N, NO-CLAMP) / A500 r09a_500 (r09A w3Q, NO-CLAMP) via j/k/l/i/p + --model."""
+    """Weights: w3L_2000 (default) / w3L_3500 / w3L_4000 (r05 +-12) / w3L_7000 (r07 w3N, NO-CLAMP) / A500 r09a_500 (r09A w3Q, NO-CLAMP) / HIM-P9500-D01-dag2 (HIM342, NO-CLAMP) via j/k/l/i/p/h + --model."""
     import json as _json
     # key switch round-trip
     g = U.UnifiedFSM(lane="flat", model="ctrl_200")
     seq = []; ok_sw = True
-    for key, expect in (("j", "w3l_2000"), ("k", "w3l_3500"), ("l", "w3l_4000"), ("i", "w3l_7000"), ("p", "r09a_500"), ("j", "w3l_2000"), ("b", "ctrl_200"), ("k", "w3l_3500"), ("2", "v454"), ("p", "r09a_500"), ("j", "w3l_2000")):
+    for key, expect in (("j", "w3l_2000"), ("k", "w3l_3500"), ("l", "w3l_4000"), ("i", "w3l_7000"), ("p", "r09a_500"), ("h", "him_p9500_dag2"), ("j", "w3l_2000"), ("b", "ctrl_200"), ("k", "w3l_3500"), ("2", "v454"), ("p", "r09a_500"), ("h", "him_p9500_dag2"), ("j", "w3l_2000")):
         g.handle_key(key)
         seq.append((key, g.model, g.state))
         ok_sw = ok_sw and g.model == expect and g.state in ("FLATWALK", "F160WALK")
     ok_sw = ok_sw and g.state == "F160WALK" and g.model == "w3l_2000"
-    report("weight key switch: j=w3L_2000 k=w3L_3500 l=w3L_4000 i=w3L_7000 p=A500(r09a_500) (also b=ctrl_200, 2=v454) round-trip; p/j from v454 → F160WALK A500/w3L_2000",
+    report("weight key switch: j=w3L_2000 k=w3L_3500 l=w3L_4000 i=w3L_7000 p=A500(r09a_500) h=HIM-P9500 (also b=ctrl_200, 2=v454) round-trip; p/h from v454 → F160WALK A500/HIM-P9500",
            ok_sw, "seq=%s" % seq)
 
     # per-model wheel-target limit contract: r05 W3L 2000/3500/4000 + legacy = +-12 rad/s ctrllimited=True;
@@ -766,17 +766,18 @@ def test_w3_models():
     g.handle_key("j"); lback = _lim()
     g.handle_key("i"); l7000b = _lim()
     g.handle_key("p"); l500b = _lim()
+    g.handle_key("h"); lhim = _lim()
     g.handle_key("j"); lback2 = _lim()
     ok_lim = (l2000 == (True, [-12.0, 12.0]) and l3500 == (True, [-12.0, 12.0]) and l4000 == (True, [-12.0, 12.0])
               and l7000 == (False, [-1000.0, 1000.0]) and l500 == (False, [-1000.0, 1000.0])
               and lback == (True, [-12.0, 12.0]) and l7000b == (False, [-1000.0, 1000.0])
-              and l500b == (False, [-1000.0, 1000.0]) and lback2 == (True, [-12.0, 12.0]))
-    report("wheel-target limit per model MUST match training contract: 2000/3500/4000 (r05) ctrllimited=True ±12 rad/s; 7000 (r07 w3N) & A500 (r09A w3Q) NO-CLAMP ctrllimited=False ctrlrange ±1000; switching restores each",
-           ok_lim, "2000=%s 3500=%s 4000=%s 7000=%s A500=%s ->2000=%s ->7000=%s ->A500=%s ->2000=%s" % (l2000, l3500, l4000, l7000, l500, lback, l7000b, l500b, lback2))
+              and l500b == (False, [-1000.0, 1000.0]) and lhim == (False, [-1000.0, 1000.0]) and lback2 == (True, [-12.0, 12.0]))
+    report("wheel-target limit per model MUST match training contract: 2000/3500/4000 (r05) ctrllimited=True ±12 rad/s; 7000 (r07 w3N), A500 (r09A w3Q) & HIM-P9500 (dag2) NO-CLAMP ctrllimited=False ctrlrange ±1000; switching restores each",
+           ok_lim, "2000=%s 3500=%s 4000=%s 7000=%s A500=%s HIM=%s ->2000=%s ->7000=%s ->A500=%s ->HIM=%s ->2000=%s" % (l2000, l3500, l4000, l7000, l500, lhim, lback, l7000b, l500b, lhim, lback2))
 
     # CLI flat full-W 3 s for both W3 checkpoints; model column & FS
     det = []; ok_walk = True
-    for model in ("w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000", "r09a_500"):
+    for model in ("w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000", "r09a_500", "him_p9500_dag2"):
         p = subprocess.run([sys.executable, str(ROOT / "unified_fsm.py"), "--headless", "--lane", "flat", "--model", model,
                             "--script", "FLATWALK:3.0,FACTORY_STAND:1.5", "--cmd", "1.2,0,0"],
                            cwd=str(ROOT), capture_output=True, text=True, timeout=180)
@@ -785,10 +786,58 @@ def test_w3_models():
                 and rows[-1]["state"] == "FACTORY_STAND" and rows[-1]["x"] > 6.2)
         ok_walk = ok_walk and good
         det.append("%s rc=%d n=%d end=(%+.2f,%.2f) %s" % (model, p.returncode, len(rows), rows[-1]["x"] if rows else -9, rows[-1]["y"] if rows else -9, rows[-1]["state"] if rows else "EMPTY"))
-    report("CLI flat full W 3 s → FS: w3L_2000 & w3L_3500 & w3L_4000 & w3L_7000 & A500(r09a_500) (W2 342/16 obs/action; full W cmd 0.70; x>6.2)",
+    report("CLI flat full W 3 s → FS: w3L_2000 & w3L_3500 & w3L_4000 & w3L_7000 & A500(r09a_500) & HIM-P9500 (342/16; full W cmd 0.70 for W3/A500, 0.80 for HIM; x>6.2)",
            ok_walk, " | ".join(det))
 
 
+
+
+def test_him_p9500_model():
+    """HIM-P9500-D01-dag2 (P1_500 HIMLoco distilled, 342->16, measured wheel dq, NO-CLAMP) in FSM."""
+    import json as _json
+    # key h / command envelope / no-clamp / pilot reset on re-entry
+    g = U.UnifiedFSM(lane="flat", model="ctrl_200")
+    g.handle_key("h")
+    ok_h = (g.state == "F160WALK" and g.model == "him_p9500_dag2")
+    g.step((1.2, 0.4, 0.8))
+    cmd_full = tuple(round(float(x), 6) for x in g.last_cmd)
+    ok_map = cmd_full == (0.8, 0.4, 1.0)
+    wa = [g.sim.aid[n] for n in U.H.WHEELS]
+    lim = (bool(g.sim.model.actuator_ctrllimited[wa].all()), [round(float(x), 1) for x in g.sim.model.actuator_ctrlrange[wa[0]]])
+    ok_lim = lim == (False, [-1000.0, 1000.0])
+    g.handle_key("z"); g.step((1.2, 0, 0)); cmd_slow = tuple(round(float(x), 6) for x in g.last_cmd); g.handle_key("z")
+    ok_slow = abs(cmd_slow[0] - 0.4) < 1e-6
+    g.handle_key("j"); g.step((0, 0, 0))
+    g.p9500.last_a[:] = 55.0; g.p9500.obs.hist[:] = 55.0
+    g.handle_key("h"); ok_re = (g.state == "F160WALK" and g.model == "him_p9500_dag2")
+    ok_reset = (np.allclose(g.p9500.last_a, 0.0) and g.p9500.obs.valid is False and not np.allclose(g.p9500.obs.hist, 55.0))
+    ok_no_clamp_back = (not bool(g.sim.model.actuator_ctrllimited[wa].all()))
+    g.handle_key("j"); ok_restore = (bool(g.sim.model.actuator_ctrllimited[wa].all()) and np.allclose(g.sim.model.actuator_ctrlrange[wa[0]], [-12.0, 12.0]))
+    report("HIM-P9500 key h → F160WALK him_p9500_dag2; cmd envelope full W (.80,.40,1.0), z slow .40; NO-CLAMP ±1000; re-entry resets pilot history/last_a; j restores ±12",
+           ok_h and ok_map and ok_lim and ok_slow and ok_re and ok_reset and ok_no_clamp_back and ok_restore,
+           "key_h=%s cmd=%s slow=%s lim=%s reset=%s restore12=%s" % (ok_h, cmd_full, cmd_slow, lim, ok_reset, ok_restore))
+
+    # closed-loop flat 2.5 s + CLI flat full W 3 s → FS + lab --slow 8 s → FS
+    f = U.UnifiedFSM(lane="flat", model="him_p9500_dag2"); f._enter_walk("him_p9500_dag2"); ups = []; xs = []
+    for _ in range(int(2.5 / 0.02)):
+        t = f.step((1.2, 0, 0)); ups.append(t["upright"]); xs.append((t["x"], t["vx"]))
+    ok_flat = (f.state == "F160WALK" and f.model == "him_p9500_dag2" and min(ups) > 0.95 and xs[-1][0] - xs[0][0] > 1.2)
+    det = []; ok_cli = True
+    for model, lane, script, cmd, extra, zneed in (
+            ("him_p9500_dag2", "flat", "FLATWALK:3.0,FACTORY_STAND:1.5", "1.2,0,0", [], False),
+            ("him_p9500_dag2", "lab", "FLATWALK:8.0,FACTORY_STAND:1.5", "1.2,0,0", ["--slow"], True)):
+        p = subprocess.run([sys.executable, str(ROOT / "unified_fsm.py"), "--headless", "--lane", lane, "--model", model,
+                            "--script", script, "--cmd", cmd] + extra, cwd=str(ROOT), capture_output=True, text=True, timeout=240)
+        rows = [json.loads(l[len("[smoke] "):]) for l in p.stdout.splitlines() if l.startswith("[smoke] ")]
+        good = (p.returncode == 0 and len(rows) == 2 and rows[-1]["state"] == "FACTORY_STAND" and rows[-1]["model"] == model
+                and rows[-1]["up_min"] > 0.9 and (rows[-1]["z"] > 0.9 if zneed else rows[-1]["x"] > 6.2))
+        ok_cli = ok_cli and good
+        det.append("%s/%s rc=%d n=%d end=(%+.2f,%+.2f,%.2f) %s up_min=%.2f" % (
+            model, lane, p.returncode, len(rows), rows[-1]["x"] if rows else 0, rows[-1]["y"] if rows else 0, rows[-1]["z"] if rows else 0,
+            rows[-1]["state"] if rows else "?", rows[-1].get("up_min", 0) if rows else 0))
+    report("HIM-P9500 FSM smoke: flat full W 2.5 s stable (up>0.95, dx>1.2 m); CLI flat full W 3 s → FS x>6.2; lab --slow 8 s → FS z>0.9",
+           ok_flat and ok_cli, "flat: state=%s up_min=%.3f dx=%.2f vx_end=%.2f | %s" % (
+               f.state, min(ups), xs[-1][0] - xs[0][0], xs[-1][1], " | ".join(det)))
 
 
 def test_v12_getup():
@@ -1160,7 +1209,7 @@ def test_gamepad(fsm):
     fsm.handle_pad_action("lane_prev"); ok10 = fsm.lane == "flat" and fsm.state == "READY"
     fsm.handle_pad_action("spawn"); ok11 = fsm.lane == "spawn" and fsm.state == "READY"
     ok12 = fsm.handle_pad_action("camera") is False   # camera is handled by the GUI loop (not the FSM)
-    # D-pad up = cycle weights: READY → w3l_2000 → w3l_3500 → w3l_4000 → w3l_7000 → r09a_500 → w3l_2000; from v454 → w3l_2000
+    # D-pad up = cycle weights: READY → w3l_2000 → w3l_3500 → w3l_4000 → w3l_7000 → r09a_500 → him_p9500_dag2 → w3l_2000; from v454 → w3l_2000
     fsm.reset_lane("flat"); fsm.handle_pad_action("w3_toggle"); fsm.step(np.zeros(3))
     ok13 = fsm.state == "F160WALK" and fsm.model == "w3l_2000"
     fsm.handle_pad_action("w3_toggle"); fsm.step(np.zeros(3))
@@ -1172,19 +1221,21 @@ def test_gamepad(fsm):
     fsm.handle_pad_action("w3_toggle"); fsm.step(np.zeros(3))
     ok17 = fsm.state == "F160WALK" and fsm.model == "r09a_500"
     fsm.handle_pad_action("w3_toggle"); fsm.step(np.zeros(3))
-    ok18 = fsm.state == "F160WALK" and fsm.model == "w3l_2000"
-    fsm.reset_lane("flat"); fsm.handle_pad_action("v454"); fsm.handle_pad_action("w3_toggle"); fsm.step(np.zeros(3))
+    ok18 = fsm.state == "F160WALK" and fsm.model == "him_p9500_dag2"
+    fsm.handle_pad_action("w3_toggle"); fsm.step(np.zeros(3))
     ok19 = fsm.state == "F160WALK" and fsm.model == "w3l_2000"
-    report("pad actions: square v454 / triangle F160(toggle stand) / reset / Select passive / cross zero / L1 R1 lanes / D-pad ↑ 5-cycle (w3L_2000→w3L_3500→w3L_4000→w3L_7000→A500→w3L_2000; other→w3L_2000)",
-           all([ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11, ok12, ok13, ok14, ok15, ok16, ok17, ok18, ok19]),
-           "v454=%s f160=%s toggle=%s reset=%s f160=%s passive=%s v454=%s stop=%s next=%s prev=%s spawn=%s dpad=%s/%s/%s/%s/%s/%s/fromV454=%s" % (
-               ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11, ok13, ok14, ok15, ok16, ok17, ok18, ok19))
+    fsm.reset_lane("flat"); fsm.handle_pad_action("v454"); fsm.handle_pad_action("w3_toggle"); fsm.step(np.zeros(3))
+    ok20 = fsm.state == "F160WALK" and fsm.model == "w3l_2000"
+    report("pad actions: square v454 / triangle F160(toggle stand) / reset / Select passive / cross zero / L1 R1 lanes / D-pad ↑ 6-cycle (w3L_2000→w3L_3500→w3L_4000→w3L_7000→A500→HIM-P9500→w3L_2000; other→w3L_2000)",
+           all([ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11, ok12, ok13, ok14, ok15, ok16, ok17, ok18, ok19, ok20]),
+           "v454=%s f160=%s toggle=%s reset=%s f160=%s passive=%s v454=%s stop=%s next=%s prev=%s spawn=%s dpad=%s/%s/%s/%s/%s/%s/%s/fromV454=%s" % (
+               ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11, ok13, ok14, ok15, ok16, ok17, ok18, ok19, ok20))
 
 
 def test_hud_overlay():
     """On-screen MuJoCo viewer HUD (Handle.set_texts): big current-MODEL top-left, state/lane top-right, switch hint, re-attach notice."""
     from mujoco.viewer import Handle
-    models = ("w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000", "r09a_500", "v454", "f160")
+    models = ("w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000", "r09a_500", "him_p9500_dag2", "v454", "f160")
     labels = {m: U.hud_model_label(m) for m in models}
     texts = {m: U.build_hud_texts(m, "F160WALK", "lab", cmd=(0.70, 0.10, 0.20), upright=0.99, z=0.45, t=12.3) for m in models}
     top = {m: texts[m][0] for m in models}
@@ -1193,15 +1244,15 @@ def test_hud_overlay():
           and all(top[m][0] == mujoco.mjtFontScale.mjFONTSCALE_250 and top[m][1] == mujoco.mjtGridPos.mjGRID_TOPLEFT for m in models)
           and len(set(top[m][2] for m in models)) == len(models)     # HUD label changes with model
           and all("STATE  F160WALK" in texts[m][1][2] and "LANE lab" in texts[m][1][2] for m in models)
-          and all("j=2000" in texts[m][2][2] and "k=3500" in texts[m][2][2] and "l=4000" in texts[m][2][2] and "i=7000" in texts[m][2][2] and "p=A500" in texts[m][2][2] and "D-pad up" in texts[m][2][2] for m in models)
+          and all("j=2000" in texts[m][2][2] and "k=3500" in texts[m][2][2] and "l=4000" in texts[m][2][2] and "i=7000" in texts[m][2][2] and "p=A500" in texts[m][2][2] and "h=HIM-P9500" in texts[m][2][2] and "D-pad up" in texts[m][2][2] for m in models)
           and all("cmd  +0.70 / +0.10 / +0.20" in texts[m][3][2] and "up 0.99" in texts[m][3][2] for m in models))
     ts_re = U.build_hud_texts("w3l_4000", "FACTORY_STAND", "lab", armed_model="w3l_4000")
     ok = ok and ("re-attach armed -> w3l_4000" in ts_re[2][2])
     ts_getup = U.build_hud_texts("w3l_7000", "GETUP", "lab", phase="RISE", armed_model="")
     ok = ok and ("STATE  GETUP / RISE" in ts_getup[1][2])
     ok = ok and hasattr(Handle, "set_texts") and hasattr(Handle, "clear_texts")
-    report("on-screen HUD (MuJoCo Handle.set_texts): top-left large MODEL label (W3L_2000 default / W3L_3500 / W3L_4000 deploy / W3N_7000 r07 no-clamp / A500 r09A no-clamp / v454 / F160), state+lane top-right, switch hint bottom-left (j/k/l/i/p), cmd+pose bottom-right; changes on model switch; shows auto-getup re-attach",
-           ok, "labels=%s | A500 label=%r | top-left font=250 grid=TOPLEFT" % (labels, labels["r09a_500"]))
+    report("on-screen HUD (MuJoCo Handle.set_texts): top-left large MODEL label (W3L_2000 default / W3L_3500 / W3L_4000 deploy / W3N_7000 r07 no-clamp / A500 r09A no-clamp / HIM-P9500-D01-dag2 / v454 / F160), state+lane top-right, switch hint bottom-left (j/k/l/i/p/h), cmd+pose bottom-right; changes on model switch; shows auto-getup re-attach",
+           ok, "labels=%s | HIM label=%r | top-left font=250 grid=TOPLEFT" % (labels, labels["him_p9500_dag2"]))
 
 
 # ---------------------------------------------------------------- E3. camera views (chase/free)
@@ -1394,6 +1445,8 @@ if __name__ == "__main__":
     test_ctrl_200_model()
     print("=== A6b. W3.2-long w3L_2000 (default) / w3L_3500 models ===")
     test_w3_models()
+    print("=== A6c. HIM-P9500-D01-dag2 (P1_500 HIMLoco + P9500 distillation; SIM_ONLY) ===")
+    test_him_p9500_model()
     print("=== A7. V12 RL getup on new FSM F160 world (AS2W_RL_v12_SIM rc2; replaces S8 fast; SIM_ONLY) ===")
     test_v12_getup()
     print("=== A8. V12 auto fall recovery (guard -> PASSIVE -> V12 GETUP; roll/flat/lab/wide) ===")
