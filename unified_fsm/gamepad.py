@@ -93,6 +93,7 @@ class Gamepad:
         self.actions = []
         self.r2 = False              # AnyMotion/legacy reserved layer; safe-lock in new FSM
         self._pending = []           # EV_KEY/EV_ABS events until SYN_REPORT (R2 order-proof)
+        self._paused = False         # pause while old AS2-W AnyMotion child window owns the pad
         self._stop = False
         self._thread = None
         self._open_events = 0
@@ -171,6 +172,9 @@ class Gamepad:
     def _run(self):
         fmt = struct.Struct("<qqHHi")     # Linux 64-bit struct input_event (24 B)
         while not self._stop:
+            if self._paused:
+                time.sleep(0.05)
+                continue
             if self.fd is None:
                 if not self._open():
                     time.sleep(1.5)
@@ -245,13 +249,46 @@ class Gamepad:
             print(f"[pad] {src} -> {act}", flush=True)
 
     # ---- state for the main loop ----------------------------------------
+    def pause(self):
+        """Pause reading & clear state while old AS2-W AnyMotion child owns the gamepad."""
+        self._paused = True
+        with self.lock:
+            self.actions = []; self._pending = []; self.axes.clear(); self.hat = (0, 0); self.r2 = False
+        try:
+            if self.fd is not None:
+                while True:
+                    d = os.read(self.fd, 24 * 64)
+                    if not d:
+                        break
+        except Exception:
+            pass
+
+    def resume(self):
+        """Drain events generated during pause, clear stale state, resume reading."""
+        try:
+            if self.fd is not None:
+                while True:
+                    d = os.read(self.fd, 24 * 64)
+                    if not d:
+                        break
+        except Exception:
+            pass
+        with self.lock:
+            self.actions = []; self._pending = []; self.axes.clear(); self.hat = (0, 0); self.r2 = False
+        self._paused = False
+
     def take_actions(self):
         with self.lock:
+            if self._paused:
+                self.actions = []
+                return []
             out, self.actions = self.actions, []
         return out
 
     def command(self):
         """Current stick/trigger command (vx, vy, wz) or None when centered."""
+        if self._paused:
+            return None
         with self.lock:
             ax = dict(self.axes)
             r2 = self.r2

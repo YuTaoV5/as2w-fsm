@@ -4,6 +4,14 @@
 
 默认 w3l_2000，所有行走分支禁止航向保持。航向只供遥测、相机和显式复位。W3 只使用手柄映射与本体反馈，松开转向杆即 wz=0。此版本的 F160 不使用仿真接触软限位，旧 F160 楼梯回归有两项失败。请阅读 [控制审计、实机差距和已知限制](eval/proprio_r1/README.md)。
 
+### 一个 FSM 会话：权重 + AnyMotion 暂停/恢复 + 视角切换/跟随（2026-12-28）
+- 默认 `./run.sh` 新 FSM **同一进程/会话**兼顾三件事：**权重九档**（D-pad↑/`j k l i p h y x t`）+ **AnyMotion**（`F`/`R2+R3`）+ **相机**（新窗口 `C`/`L3`：`chase ↔ free`；AnyMotion 窗口 `x`/`L3`：`follow → chase → free`，全部跟随机器人；`chase` 跟随朝向）。
+- **`F`/`R2+R3` 不再退出重置**：新 FSM 暂停（`gp.pause()`、键盘不读、sim 不走，**权重/位姿/lane/相机保留**）→ 前台老 AS2-W AnyMotion 子窗口（`--unified-pad`；`[AnyMotion] Y + 1..104 + Enter …`、`Hold R2 …`、picker 标签；`x`/`L3` 相机 follow/chase/free）→ **关闭子窗口 → 新 FSM 原地恢复**（`gp.resume()`，无 reset；实测日志 `[anymotion] AnyMotion 窗口关闭 → 恢复新 FSM（权重/位姿/相机保留）`）。两个窗口短暂并存：新 FSM 冻结在后面、AnyMotion 在前台；一次只一个活动窗口/一个手柄读取者。
+- 老 AnyMotion 窗口相机：`x` / 手柄 `L3`（单按；`R2+L3` 仍 AnyMotion 预览）循环 **follow（旧 az315 固定方位第三人称位置跟随，默认）→ chase（跟随机器人 yaw，−27°/−3.2）→ free（鼠标自由 + lookat 跟随）**；`[view] camera -> …` 打印；老 `[keys]`/`[pad]` 已加 `x`/`L3=视角`。新 FSM 相机 `C`/`L3`（`PS=stop`）不变。
+- 不能在 AnyMotion 子窗口切新 F160-native 权重（AnyMotion 只跑老 1.25ms 力矩 plant）；老窗口仍可 `2`=v449 / `v`/`R3`=F160；关闭子窗口回到进 AnyMotion 前的**新 FSM 原权重/位姿/lane/相机**。原 exit42/marker/run.sh 循环保留为兜底。
+- 测试 **103 OK / 2 FAIL**（2 仍已知 F160 楼梯；`test_anymotion_inline_entry` 更新为 pause/child/resume + 老相机 static；gamepad R2+R3；HUD ANYMOTION）；Xvfb+pty：老窗口 `x`×3 → chase/free/follow；新 FSM `F`→暂停子窗口→老 AnyMotion+`x`→chase/free/follow；终止子进程→恢复新 FSM 日志。证据 `eval/anymotion_camera_20261228/`；详述 `../docs/unified-camera-anymotion-20261228.md`。
+- **P3 当前 GUI PID 609504（19:57:31 启动）** 晚于本次上传（新 FSM 19:54:22、老 FSM 19:55:45）→ **已加载全部新功能**；无需重启即可测。
+
 ### 默认 `./run.sh` 直接带 AnyMotion（F / R2+R3；像 as2w_fsm 的文字提示；2026-12-28）
 - 新 FSM 默认 `./run.sh` 现在**无需任何参数**即含 AnyMotion 入口：新 FSM 窗口顶部中央 HUD 显示 **`ANYMOTION  F / R2+R3 → 老 AS2-W 窗口 (Y+1..104+Enter  R2+←/→ 选动作  R2+↑/↓ 家族  R2+L2/R3 播  R2+L3 预览)`**；终端启动打印 `[anymotion] 内建入口...`。
 - 按 **键盘 `F`** 或 **手柄 `R2+R3`** → 新 FSM 关窗（sentinel+exit42）→ `run.sh` 自动开 **老 AS2-W AnyMotion 窗口**（`--unified-pad`；保留 `as2w_fsm` 原版文字提示：`[AnyMotion] Y + 1..104 + Enter | R2 + □100 △82 ○70 L1 103 R1 94 | Select=PASSIVE`、`[AnyMotion] Hold R2: ←/→ browse ↑/↓ family L3 preview L2 or R3 play`、手柄选动画面标签 `#100 ... [family]`）→ **关闭 AnyMotion 窗口自动回新 FSM**（`run.sh` 循环）。一次只运行一个窗口/一个手柄读取者，不抢手柄。

@@ -2535,7 +2535,7 @@ class Gamepad:
         "cross": "stop", "circle": "stand", "triangle": "getup",
         "square": "walk", "l1": "sideflip", "r1": "backflip",
         "select": "passive", "start": "reset", "ps": "stop",
-        "r3": "f160walk",
+        "r3": "f160walk", "l3": "camera",
     }
     DPAD_ACTION = {(0, -1): "jump", (0, 1): "sit", (-1, 0): "twist", (1, 0): "shake"}
     AM_HAT = {(-1, 0): "am_prev", (1, 0): "am_next",
@@ -2682,13 +2682,13 @@ class Gamepad:
         if self.verbose:
             print(f"[pad] {name} @ {path}", flush=True)
             if self.unified_pad:
-                print("[pad] LX/LY=move(vx +1.2/-0.8, vy ±0.4)  RX=turn(wz ±0.8)  L2=fine(x0.4) | X/PS=stop  O=stand  △=getup  □=walk(v449)  R3=F160 | "
+                print("[pad] LX/LY=move(vx +1.2/-0.8, vy ±0.4)  RX=turn(wz ±0.8)  L2=fine(x0.4) | X/PS=stop  O=stand  △=getup  □=walk(v449)  R3=F160 | L3=视角(follow/chase/free) | "
                       "base D-pad & L1/R1 disabled (unified-pad) | Select=passive Start=reset | "
                       "Hold R2: ←/→ browse ↑/↓ family L2/R3 play L3 preview □100 △82 ○70 L1 103 R1 94",
                       flush=True)
             else:
                 print("[pad] LX/LY=move(vx +1.2/-0.8, vy ±0.4)  RX=turn(wz ±0.8)  L2=fine(x0.4) | X=stop  O=stand  "
-                      "△=getup  □=walk | L1=sideflip  R1=backflip | "
+                      "△=getup  □=walk | L1=sideflip  R1=backflip | L3=视角 follow/chase/free | "
                       "D-pad: ↑jump ↓sit ←twist →shake | Select=passive Start=reset PS=stop | "
                       "Hold R2: ←/→ browse ↑/↓ family L2 or R3 play L3 preview",
                       flush=True)
@@ -3000,7 +3000,7 @@ def main():
     v = {"vx": 0.0, "vy": 0.0, "wz": 0.0}
     last_move = [0.0]
     req = {"state": None, "reset": False, "trick": None, "colors": None,
-           "log": False, "trick_cycle": False}
+           "log": False, "trick_cycle": False, "camera": False}
     trick_order = ["sit", "shake", "twist", "jump"]
 
     # ---- gamepad: auto-detect DualSense (or --gamepad-dev PATH) -----------
@@ -3012,7 +3012,7 @@ def main():
         gp = Gamepad(dev=args.gamepad_dev or None, debug=args.gamepad_debug, verbose=True, unified_pad=args.unified_pad)
         gp.start()
         if args.unified_pad:
-            print("[pad] --unified-pad: base D-pad & L1/R1 disabled; R2=AnyMotion layer (←/→ browse, ↑/↓ family, L2/R3 play, L3 preview, □100 △82 ○70 L1 103 R1 94); R3=F160, △=getup, □=v449, ○=stand, ×/PS=stop, Select=passive, Start=reset", flush=True)
+            print("[pad] --unified-pad: base D-pad & L1/R1 disabled; R2=AnyMotion layer (←/→ browse, ↑/↓ family, L2/R3 play, L3 preview, □100 △82 ○70 L1 103 R1 94); R3=F160, △=getup, □=v449, ○=stand, ×/PS=stop, Select=passive, Start=reset; single L3 = 视角 follow→chase→free", flush=True)
 
     am_digits = None
 
@@ -3073,6 +3073,8 @@ def main():
             req["state"] = "F160WALK"
         elif ch == "r":
             req["reset"] = True
+        elif ch == "x":
+            req["camera"] = True
         elif ch == "c":
             req["colors"] = True
         elif ch == "l":
@@ -3149,11 +3151,32 @@ def main():
     win = make_viewer()
     viewer_threads = [t for t in threading.enumerate()
                       if t not in before_viewer and t.daemon and "_launch_internal" in t.name]
+
+    # camera modes (2026-12-28): x / gamepad L3 cycles follow -> chase -> free
+    #   follow: old fixed az=315 third-person position-follow (default; stable for AnyMotion flips)
+    #   chase : follow robot heading (camera azimuth = robot yaw), lookat robot
+    #   free  : mouse orbit; lookat still follows robot
+    cam_state = {"mode": "follow", "yaw_s": None}
+
+    def toggle_cam():
+        nxt = {"follow": "chase", "chase": "free", "free": "follow"}[cam_state["mode"]]
+        cam_state["mode"] = nxt
+        cam_state["yaw_s"] = None
+        try:
+            if nxt == "follow":
+                win.cam.azimuth = 315.0; win.cam.elevation = -18.0; win.cam.distance = 3.2
+            elif nxt == "chase":
+                win.cam.elevation = -27.0; win.cam.distance = 3.2
+        except Exception:
+            pass
+        print("[view] camera -> %s  (x / 手柄 L3 循环: follow固定方位跟随 → chase朝向跟随 → free鼠标自由+lookat跟随)" % nxt, flush=True)
+
+    print("[view] 默认相机 follow（跟随机器人位置，az=315）；x / 手柄 L3 切换 follow→chase→free；鼠标左键拖动=旋转视角", flush=True)
     print("[AnyMotion] Y + 1..104 + Enter | R2 + □100 △82 ○70 L1 103 R1 94 | Select=PASSIVE", flush=True)
     print("[AnyMotion] Hold R2: ←/→ browse ↑/↓ family L3 preview L2 or R3 play", flush=True)
     print("[keys] 8=stand 1=getup 2=合一模型v449 v=合一模型F160(直行/上楼；8停) 3=sit 4=shake 5=twist 9=jump "
           "6=backflip t=spin f=sideflip j=jump k=back360 l=left360 b=back450 n=front450 m=front450d g=stand2handstand h=handstand2stand o=hjump u=hjump2 p=l360dr 0=passive "
-          "W/S=vx+1.2/-0.8 A/D=vy±0.4 Q/E=wz±0.8 (可组合,按 v398 能力满量程) space=stop R=reset  + 手柄DualSense(自动识别: 左摇杆走[满=+1.2/-0.8]/右摇杆转[满=±0.8]/L2慢速×0.4/X停/O站/△起身/□走/L1侧空翻/R1后空翻/方向键小动作)  鼠标左键拖动=旋转视角", flush=True)
+          "W/S=vx+1.2/-0.8 A/D=vy±0.4 Q/E=wz±0.8 (可组合,按 v398 能力满量程) space=stop R=reset x=视角(follow/chase/free)  + 手柄DualSense(自动识别: 左摇杆走[满=+1.2/-0.8]/右摇杆转[满=±0.8]/L2慢速×0.4/X停/O站/△起身/□走/L1侧空翻/R1后空翻/方向键小动作/L3视角)  鼠标左键拖动=旋转视角", flush=True)
     if sys.stdin.isatty():
         print("[keys] type in THIS terminal (no Enter); the viewer window steals WASD",
               flush=True)
@@ -3186,6 +3209,8 @@ def main():
                         req["trick_cycle"] = True
                     elif act and act.startswith("AM/"):
                         req["state"] = act
+                    elif act == "camera":
+                        req["camera"] = True
                     elif act in ("jump", "sit", "twist", "shake"):
                         req["trick"] = act
                         req["state"] = "TRICKS"
@@ -3194,6 +3219,9 @@ def main():
                                         "walk": "FLATWALK", "spin": "SPIN",
                                         "backflip": "BACKFLIP", "sideflip": "SIDEFLIP",
                                         "passive": "PASSIVE", "f160walk": "F160WALK"}.get(act)
+            if req["camera"]:
+                req["camera"] = False
+                toggle_cam()
             if req["reset"]:
                 req["reset"] = False
                 fsm.am_arm = False
@@ -3273,12 +3301,24 @@ def main():
             fsm.sim.update_colors()
             if log is not None and log.on:
                 log.write(sim.data.time, fsm, c)
-            # keep the camera centred on the robot (third-person follow)
+            # camera: all modes keep lookat on the robot; follow/chase also set az/elev/dist
             try:
                 p = fsm.sim.base_pos()
-                win.cam.lookat[0] = float(p[0])
-                win.cam.lookat[1] = float(p[1])
-                win.cam.lookat[2] = float(p[2])
+                if cam_state["mode"] == "follow":
+                    win.cam.azimuth = 315.0; win.cam.elevation = -18.0; win.cam.distance = 3.2
+                    win.cam.lookat[0] = float(p[0]); win.cam.lookat[1] = float(p[1]); win.cam.lookat[2] = float(p[2])
+                elif cam_state["mode"] == "chase":
+                    _w, _x, _y, _z = [float(v) for v in fsm.sim.data.qpos[3:7]]
+                    _yaw_d = math.degrees(math.atan2(2.0 * (_w * _z + _x * _y), 1.0 - 2.0 * (_y * _y + _z * _z)))
+                    if cam_state["yaw_s"] is None:
+                        cam_state["yaw_s"] = _yaw_d
+                    else:
+                        _d = (_yaw_d - cam_state["yaw_s"] + 180.0) % 360.0 - 180.0
+                        cam_state["yaw_s"] += _d * min(1.0, max(1e-3, dt_cam) / 0.25)
+                    win.cam.azimuth = float(cam_state["yaw_s"]); win.cam.elevation = -27.0; win.cam.distance = 3.2
+                    win.cam.lookat[0] = float(p[0]); win.cam.lookat[1] = float(p[1]); win.cam.lookat[2] = float(p[2]) + 0.15
+                else:
+                    win.cam.lookat[0] = float(p[0]); win.cam.lookat[1] = float(p[1]); win.cam.lookat[2] = float(p[2]) + 0.15
             except Exception:
                 pass
             if gp is not None:

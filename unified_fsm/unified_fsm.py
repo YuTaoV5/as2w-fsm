@@ -44,6 +44,7 @@ import json
 import math
 import os
 import select
+import subprocess
 import sys
 import threading
 import time
@@ -1279,6 +1280,18 @@ def run_script(fsm, script, cmd, lane=None, verbose=True):
     return rows
 
 
+def _find_legacy_as2w_dir():
+    """Locate old as2w_fsm (as2w_fsm.py + anymotion_fsm.py) for AnyMotion legacy window."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    cands = [os.environ.get("AS2W_LEGACY_DIR"), os.environ.get("AS2W_FSM_DIR"),
+             os.path.abspath(os.path.join(here, "..")), "/home/robot/as2w_fsm",
+             os.path.abspath(os.path.join(here, "..", "as2w_fsm")), "/home/robot/as2w_fsm"]
+    for c in cands:
+        if c and os.path.isfile(os.path.join(c, "as2w_fsm.py")) and os.path.isfile(os.path.join(c, "anymotion_fsm.py")):
+            return os.path.abspath(c)
+    return None
+
+
 def _legacy_as2w_dispatch(argv):
     """New-FSM entry → old AS2-W engine for capability that MUST run on the old 1.25 ms torque plant:
 
@@ -1316,14 +1329,7 @@ def _legacy_as2w_dispatch(argv):
         else:
             out.append(a)
         i += 1
-    here = os.path.dirname(os.path.abspath(__file__))
-    cands = [os.environ.get("AS2W_LEGACY_DIR"), os.environ.get("AS2W_FSM_DIR"),
-             os.path.abspath(os.path.join(here, "..")), "/home/robot/as2w_fsm",
-             os.path.abspath(os.path.join(here, "..", "as2w_fsm")), "/home/robot/as2w_fsm"]
-    old = None
-    for c in cands:
-        if c and os.path.isfile(os.path.join(c, "as2w_fsm.py")) and os.path.isfile(os.path.join(c, "anymotion_fsm.py")):
-            old = os.path.abspath(c); break
+    old = _find_legacy_as2w_dir()
     if old is None:
         print("[legacy] 找不到老 AS2-W as2w_fsm（需 as2w_fsm.py + anymotion_fsm.py + assets/anymotion）；请设 AS2W_LEGACY_DIR=/path/to/as2w_fsm", flush=True)
         raise SystemExit(2)
@@ -1462,7 +1468,7 @@ def main():
 
     # ------------------------------------------------------------ GUI
     import mujoco.viewer as viewer
-    vstate = {"last_key": [0.0], "stop": threading.Event(), "anymotion_switch": False}
+    vstate = {"last_key": [0.0], "stop": threading.Event(), "anymotion_switch": False, "paused": False}
     view = {"mode": args.view if args.view in VIEW_MODES else "chase", "yaw_s": None, "last_toggle": 0.0}
 
     def toggle_view(now=None):
@@ -1496,6 +1502,8 @@ def main():
 
     def key_cb(key):
         try:
+            if vstate.get("paused"):
+                return
             ch = chr(key)
             if ch in ("f", "F"):
                 if not vstate["anymotion_switch"]:
@@ -1520,6 +1528,9 @@ def main():
             try:
                 _tty.setcbreak(fd)
                 while not vstate["stop"].is_set():
+                    if vstate.get("paused"):
+                        time.sleep(0.05)
+                        continue
                     r, _, _ = select.select([sys.stdin], [], [], 0.1)
                     if r:
                         ch = sys.stdin.read(1)
@@ -1602,7 +1613,32 @@ def main():
                         pad_suppress[0] = max(pad_suppress[0], now + 0.15)
                     vstate["last_key"][0] = now
             if vstate.get("anymotion_switch"):
-                break
+                # 2026-12-28: stay in the SAME new-FSM process/session: pause new FSM (state/weight/pose/camera kept),
+                # let the old AS2-W AnyMotion child window own the gamepad+stdin, then resume exactly where we left.
+                vstate["anymotion_switch"] = False
+                vstate["paused"] = True
+                if gp is not None:
+                    try:
+                        gp.pause()
+                    except Exception:
+                        pass
+                _old = _find_legacy_as2w_dir()
+                try:
+                    if _old:
+                        print("[anymotion] 暂停新 FSM（保留当前权重/位姿/相机）→ 老 AS2-W AnyMotion 窗口；关闭 AnyMotion 窗口后恢复新 FSM 原状态", flush=True)
+                        subprocess.run(["bash", os.path.join(_old, "run.sh"), "--unified-pad"], check=False)
+                        print("[anymotion] AnyMotion 窗口关闭 → 恢复新 FSM（权重/位姿/相机保留）", flush=True)
+                    else:
+                        print("[anymotion] 找不到老 AS2-W 目录（AS2W_LEGACY_DIR）；无法打开 AnyMotion", flush=True)
+                finally:
+                    if gp is not None:
+                        try:
+                            gp.resume(); gp.take_actions()
+                        except Exception:
+                            pass
+                    vstate["paused"] = False
+                    vstate["last_key"][0] = time.time()
+                continue
             pc = gp.command() if (gp is not None and now >= pad_suppress[0]) else None
             if pc is not None:
                 fsm.stick[:] = pc

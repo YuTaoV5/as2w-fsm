@@ -1003,12 +1003,23 @@ def test_anymotion_inline_entry():
               and "--anymotion-menu --unified-pad" not in rs and "AS2W_ANYMOTION_MARKER" in rs
               and "--unified-pad" in rs and "AS2W_LEGACY_DIR" in rs and "continue" in rs)
     ok_py = ("anymotion_switch" in us and "sys.exit(42)" in us and "AS2W_ANYMOTION_MARKER" in us and "F / R2+R3" in us
-             and "R2+R3 -> anymotion" not in us and "def key_cb(" in us and "def stdin_loop(" in us)
-    ok_gp = ('self.actions.append("anymotion")' in gs and "R2+R3 -> anymotion" in gs)
+             and "R2+R3 -> anymotion" not in us and "def key_cb(" in us and "def stdin_loop(" in us
+             and "subprocess.run(" in us and "gp.pause()" in us and "gp.resume()" in us and "vstate[\"paused\"] = True" in us
+             and "_find_legacy_as2w_dir()" in us and "暂停新 FSM（保留当前权重/位姿/相机）" in us)
+    ok_gp = ('self.actions.append("anymotion")' in gs and "R2+R3 -> anymotion" in gs
+             and "def pause(self):" in gs and "def resume(self):" in gs and "self._paused = True" in gs)
     texts = U.build_hud_texts("w3l_2000", "READY", "flat")
     ok_hud = len(texts) == 5 and any("ANYMOTION" in str(x) and "F / R2+R3" in str(x) for x in texts)
-    report("AnyMotion inline entry (default ./run.sh): keyboard F / gamepad R2+R3 → old AS2-W AnyMotion window (Y+1..104+Enter; R2+arrows/L2/R3; text prompts) → close → auto back to new FSM; HUD top-center prompt; static rc42 loop + F handlers + R2+R3 action",
-           ok_run and ok_py and ok_gp and ok_hud, "run.sh=%s py=%s gamepad=%s hud=%s" % (ok_run, ok_py, ok_gp, ok_hud))
+    _old = U._find_legacy_as2w_dir()
+    ok_cam = False; cam_msg = "old FSM not found"
+    if _old:
+        osrc = (Path(_old) / "as2w_fsm.py").read_text(encoding="utf-8")
+        ok_cam = ("toggle_cam" in osrc and "cam_state" in osrc and '"follow": "chase"' in osrc and '"chase": "free"' in osrc
+                  and '"l3": "camera"' in osrc and 'elif ch == "x":' in osrc and "follow固定方位跟随" in osrc)
+        cam_msg = "old=%s cam=%s" % (_old, ok_cam)
+    report("AnyMotion inline entry (default ./run.sh): F / R2+R3 pauses new FSM (keeps weight/pose/camera) → old AS2-W AnyMotion child window (Y+1..104+Enter; R2+arrows/L2/R3; x/L3 camera follow→chase→free) → close → resume same new FSM; HUD top-center prompt; rc42/marker fallback static",
+           ok_run and ok_py and ok_gp and ok_hud and ok_cam,
+           "run.sh=%s py=%s gamepad=%s hud=%s | %s" % (ok_run, ok_py, ok_gp, ok_hud, cam_msg))
 
 
 def test_legacy_as2w_wrapper():
