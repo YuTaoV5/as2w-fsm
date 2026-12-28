@@ -6,5 +6,6 @@
 - 测试：`test_unified_fsm_98_ok_2_fail.log`（98 OK / 2 FAIL；2 为已知 F160 lab+10°/flightB 楼梯；test_gamepad 增 R2 safe-lock 报告，mapping/static/pad actions 更新：△getup READY→FS、R3 F160、L3 camera、PS stop）。
 - 旧 FSM：`old_test_gamepad_unit.log`（`ALL GAMEPAD LOGIC TESTS PASSED` + `UNIFIED PAD GUEST LOGIC PASSED`）。
 - legacy wrapper：`legacy_unified_pad_headless.log`（`--legacy-as2w --headless` 自动 `--unified-pad`，v449→FS rc0）；`legacy_unified_pad_xvfb.log`（Xvfb 启动老窗口 OK）。
-- P3：用户 GUI PID 519139（16:50:39）仍在旧映射下测试（CSV 17:08 增长）；新代码已上传，**重启窗口后生效**；未打断。旧 FSM `/home/robot/as2w_fsm/as2w_fsm.py` 已更新。
+- **默认 run.sh（2026-12-28 追加）**：老 FSM `./run.sh` 默认统一手柄层（`--unified-pad` 默认 ON；`--legacy-pad` 回退旧空翻/D-pad）；新 FSM `./run.sh` 默认即统一层；`old_viewer_default.log`（默认打印 `[pad] --unified-pad ...`）/`old_viewer_legacy.log`（`--legacy-pad` 旧映射）/`old_runsh_default_pad.log`/`old_runsh_legacy_pad.log`/`old_runsh_default_headless.log`。
+- P3：当前 GUI **PID 540523（17:27:33 启动）** 已加载统一手柄层（`gamepad.py` mtime 17:09:16 < 启动；CSV `gui_20261228_172735.csv` 活跃）；前一 PID 519139 已退出。旧 FSM `/home/robot/as2w_fsm/as2w_fsm.py` 已更新（默认 unified-pad；`--legacy-pad` 可回退）。
 - 边界：SIM_ONLY；AnyMotion/老 S8/v449/F160 未真机放行；D04 HOLD；新 FSM 正常窗口不播 AnyMotion（R2 仅安全锁定）。

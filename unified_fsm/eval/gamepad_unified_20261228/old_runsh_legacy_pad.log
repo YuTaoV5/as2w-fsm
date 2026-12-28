@@ -1,0 +1,5 @@
+[run] 启动 as2w_fsm.py --legacy-pad --gamepad-test 0.2
+[pad:test] cmd=None actions=[] connected=False R2=False
+[pad] Sony Interactive Entertainment DualSense Wireless Controller @ /dev/input/event6
+[pad] LX/LY=move(vx +1.2/-0.8, vy ±0.4)  RX=turn(wz ±0.8)  L2=fine(x0.4) | X=stop  O=stand  △=getup  □=walk | L1=sideflip  R1=backflip | D-pad: ↑jump ↓sit ←twist →shake | Select=passive Start=reset PS=stop | Hold R2: ←/→ browse ↑/↓ family L2 or R3 play L3 preview
+[pad:test] cmd=None actions=[] connected=True R2=False

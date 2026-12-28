@@ -2516,11 +2516,11 @@ class Gamepad:
       Select       : PASSIVE (motion off)     Start       : reset (R)
       PS           : stop
 
-    --unified-pad (2026-12-28; used by new-FSM legacy wrapper):
+    --unified-pad (2026-12-28; DEFAULT ON incl. ./run.sh; also used by new-FSM legacy wrapper):
       base D-pad and L1/R1 are disabled (no jump/sit/twist/shake, no sideflip/backflip);
       R2 layer stays AnyMotion (R2+←/→ browse, R2+↑/↓ family, R2+L2/R3 play, R2+L3 preview,
       R2+□100 △82 ○70 L1 103 R1 94 direct); single R3=F160, △=getup, □=v449, ○=stand, ×=stop, PS=stop.
-      Standalone old FSM (no --unified-pad) keeps the original flips/D-pad actions.
+      --legacy-pad restores the original old-FSM flips/D-pad actions when needed.
     """
 
     NAME_HINTS = ("dualsense", "sony", "playstation", "xbox", "gamepad",
@@ -2681,11 +2681,17 @@ class Gamepad:
         self._open_events += 1
         if self.verbose:
             print(f"[pad] {name} @ {path}", flush=True)
-            print("[pad] LX/LY=move(vx +1.2/-0.8, vy ±0.4)  RX=turn(wz ±0.8)  L2=fine(x0.4) | X=stop  O=stand  "
-                  "△=getup  □=walk | L1=sideflip  R1=backflip | "
-                  "D-pad: ↑jump ↓sit ←twist →shake | Select=passive Start=reset PS=stop | "
-                  "Hold R2: ←/→ browse ↑/↓ family L2 or R3 play L3 preview",
-                  flush=True)
+            if self.unified_pad:
+                print("[pad] LX/LY=move(vx +1.2/-0.8, vy ±0.4)  RX=turn(wz ±0.8)  L2=fine(x0.4) | X/PS=stop  O=stand  △=getup  □=walk(v449)  R3=F160 | "
+                      "base D-pad & L1/R1 disabled (unified-pad) | Select=passive Start=reset | "
+                      "Hold R2: ←/→ browse ↑/↓ family L2/R3 play L3 preview □100 △82 ○70 L1 103 R1 94",
+                      flush=True)
+            else:
+                print("[pad] LX/LY=move(vx +1.2/-0.8, vy ±0.4)  RX=turn(wz ±0.8)  L2=fine(x0.4) | X=stop  O=stand  "
+                      "△=getup  □=walk | L1=sideflip  R1=backflip | "
+                      "D-pad: ↑jump ↓sit ←twist →shake | Select=passive Start=reset PS=stop | "
+                      "Hold R2: ←/→ browse ↑/↓ family L2 or R3 play L3 preview",
+                      flush=True)
         return True
 
     def _run(self):
@@ -2878,8 +2884,10 @@ def main():
                     help="disable gamepad input (keyboard only)")
     ap.add_argument("--gamepad-debug", action="store_true",
                     help="print raw gamepad events")
-    ap.add_argument("--unified-pad", action="store_true",
-                    help="new-FSM legacy guest pad: base D-pad & L1/R1 disabled (no jump/sit/twist/shake or sideflip/backflip); R2 layer=AnyMotion (R2+←/→ browse, R2+↑/↓ family, R2+L2/R3 play, R2+L3 preview, R2+□100 △82 ○70 L1 103 R1 94 direct); R3=F160, △=getup, □=v449, PS=stop. Standalone old FSM without this flag keeps original mapping.")
+    ap.add_argument("--unified-pad", action="store_true", default=True,
+                    help="unified pad (DEFAULT ON since 2026-12-28, incl. ./run.sh): base D-pad & L1/R1 disabled (no jump/sit/twist/shake or sideflip/backflip); R2 layer=AnyMotion (R2+←/→ browse, R2+↑/↓ family, R2+L2/R3 play, R2+L3 preview, R2+□100 △82 ○70 L1 103 R1 94 direct); R3=F160, △=getup, □=v449, PS=stop.")
+    ap.add_argument("--legacy-pad", action="store_true",
+                    help="restore the old FSM standalone pad mapping (D-pad jump/sit/twist/shake; L1/R1 sideflip/backflip); R2 AnyMotion layer still works. Default is unified pad.")
     ap.add_argument("--gamepad-test", type=float, default=0.0, metavar="SECS",
                     help="only monitor the gamepad for SECS seconds (no MuJoCo) and exit")
     ap.add_argument("--no-f160", action="store_true",
@@ -2893,6 +2901,8 @@ def main():
     ap.add_argument("--cmd", default="0,0,0")
     ap.add_argument("--log", default="", help="motion log CSV path (optional)")
     args = ap.parse_args()
+    if args.legacy_pad:
+        args.unified_pad = False
     if args.list_anymotion:
         from anymotion_fsm import catalog
         for i, name in enumerate(catalog(args.root)["clips"], 1):

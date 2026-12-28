@@ -4,6 +4,8 @@
 #   ./run.sh                    图形界面（自动找显示器）
 #   ./run.sh --headless --script "FACTORY_STAND:2,FLATWALK:5"
 #   ./run.sh --anymotion 100,94,103
+#   ./run.sh --legacy-pad       恢复旧手柄映射（D-pad jump/sit/twist/shake + L1/R1 侧空翻/后空翻；R2 AnyMotion 层不变）
+#   ./run.sh                    默认 = 统一手柄层（2026-12-28）：D-pad/L1/R1 基础动作禁用；R2=AnyMotion 层；R3=F160、△=getup、□=v449、PS=stop
 #   DISPLAY=:1 ./run.sh         手动指定显示器
 set -e
 

@@ -10,7 +10,8 @@
 - 基础层两窗口对齐：**R3=F160 合一**（新窗口切换/站定；legacy 同旧 FSM）、**△=getup**（新窗口 V12，仅 READY/PASSIVE/FACTORY_STAND；行走忽略；legacy 老 S8）、**○=站定、×/PS=松杆(停)、Select=PASSIVE、Start=重置、L2=精细×0.4、□=平地合一（新 v454 / legacy v449）**；新窗口 **L3=切换视角**（原 PS 相机移此）；L1/R1 与 D-pad←/→=lane、D-pad↑=权重7档、D-pad↓=spawn（legacy 自动 `--unified-pad` 时这些基础 D-pad/L1/R1 无动作，避免误触旧空翻/jump；旧 FSM 单独启动默认不变）。
 - 新 FSM 正常窗口没有 getup 的旧 R2 层；AnyMotion 仍只能在 legacy 窗口播（plant 不同）；旧 FSM 自动收到 `--unified-pad`。
 - 测试 **98 OK / 2 FAIL**（2 仍为已知 F160 楼梯；新增 `gamepad R2 safe-lock` 报告，mapping/static/pad actions 更新：△getup、R3 F160、L3 camera、PS stop；旧 FSM `tests/test_gamepad_unit.py` 增 unified guest 用例通过）。详表 `../docs/gamepad-unified-20261228.md`、证据 `eval/gamepad_unified_20261228/`。
-- **注意**：P3 当前 GUI PID 519139（16:50:39 启动）为旧映射，需关窗重启 `./run.sh --lane lab` 后生效（新代码已上传；未打断用户窗口）。
+- **默认 `run.sh`**：新 FSM `./run.sh` 默认即统一手柄层（无需参数；默认权重/lane 未改：`w3l_2000`/`spawn`；D04 用 `y` 或 `--model him_p9500_d04`）；老 FSM `./run.sh` 也默认统一层（`--unified-pad` 默认 ON；`--legacy-pad` 回退旧空翻/D-pad）；legacy 入口自动 `--unified-pad`。
+- **P3 当前 GUI PID 540523（17:27:33 启动）已加载统一手柄层**（`gamepad.py` mtime 17:09:16 < 启动；CSV `gui_20261228_172735.csv` 活跃）；上一 PID 519139 已退出。
 
 ### 集成老 as2w_fsm 的 AnyMotion + 合一模型（legacy AS2-W 模式；2026-12-28）
 

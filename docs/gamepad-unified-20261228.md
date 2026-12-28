@@ -46,7 +46,7 @@
 
 - **L2 单独 = 精细 ×0.4**；AnyMotion 确认必须 **先按住 R2 再新扣 L2**（或 R2+R3）；松开 L2 后才能再次确认。
 - 无 R3 手柄：新 FSM 可用键盘 `v`（F160）/`u`（getup）作为回退；DualSense 有 R3。旧 FSM 独立启动 `--unified-pad` 不自动加，可显式传。
-- 旧 FSM 的侧空翻/后空翻/跳跃/坐/扭/摇 **只在旧 FSM 独立启动（不带 `--unified-pad`）或键盘** 保留；通过新 FSM legacy 入口（自动 `--unified-pad`）时手柄上不再误触。
+- 旧 FSM 的侧空翻/后空翻/跳跃/坐/扭/摇 **只在 `./run.sh --legacy-pad`（或直接 `Gamepad()` 默认旧映射/键盘）** 保留；默认 `./run.sh` 与通过新 FSM legacy 入口（自动 `--unified-pad`）时手柄上不再误触。
 
 ## 已实现
 
@@ -60,7 +60,11 @@
 - 新 FSM 综合 **98 OK / 2 FAIL**（2 FAIL 仍为原有 F160 lab+10°/flightB 楼梯；新增 R2 safe-lock 报告并更新 mapping/static/pad actions：△getup READY→FS OK）。`eval/gamepad_unified_20261228/test_unified_fsm_98_ok_2_fail.log`。
 - 旧 FSM `tests/test_gamepad_unit.py`：`ALL GAMEPAD LOGIC TESTS PASSED` + `UNIFIED PAD GUEST LOGIC PASSED`（R2+←/→→am_family_prev/am_next；R2+L1→AM/103；R2+R3→am_play；R3→f160walk；基础 L1/D-pad 禁用；默认旧映射 L1→sideflip 保留）。`old_test_gamepad_unit.log`。
 - legacy wrapper：`--legacy-as2w --headless` 自动带 `--unified-pad`，v449 FLATWALK→FS 通过；Xvfb `--legacy-as2w --no-gamepad` 启动老窗口 OK。`legacy_unified_pad_headless.log` / `legacy_unified_pad_xvfb.log`。
-- **P3 当前 GUI PID 519139（16:50:39 启动）仍是旧映射**（用户当时正在测试 D04，CSV 17:08 仍在增长）；新 `gamepad.py`/`unified_fsm.py` 已上传，**需关窗重启 `./run.sh --lane lab` 后生效**，本轮未打断用户窗口。旧 FSM `/home/robot/as2w_fsm/as2w_fsm.py` 已更新（`--unified-pad` 可用）。
+- **默认 `run.sh`（2026-12-28 追加）**：
+  - **老 FSM `./run.sh` 默认 = 统一手柄层**（`as2w_fsm.py` 的 `--unified-pad` 默认 ON，`./run.sh` 无需任何参数）；`./run.sh --legacy-pad` 才恢复旧映射（D-pad jump/sit/twist/shake + L1/R1 侧空翻/后空翻；R2 AnyMotion 层不变）。Xvfb 验证：`./run.sh` 打印 `[pad] --unified-pad ...`；`./run.sh --legacy-pad` 不打印且保留旧映射。老 FSM `tests/test_gamepad_unit.py` 仍 `ALL PASS + UNIFIED PAD GUEST LOGIC PASSED`。
+  - **新 FSM `./run.sh` 默认就是统一手柄层**（`gamepad.py` 无条件启用 R2 安全锁定/R3=F160/△=getup/PS=stop/L3=相机），无需额外参数；默认权重/默认 lane 未改（仍 `w3l_2000` / `spawn`；D04 用 `y` 或 `--model him_p9500_d04`）。
+  - 新 FSM legacy 入口 `--legacy-as2w` / `--anymotion-menu` 仍自动传 `--unified-pad`（现在也是老 FSM 默认；显式传 `--legacy-pad` 可恢复旧空翻/D-pad）。
+- **P3 当前 GUI PID 540523（17:27:33 启动）已加载统一手柄层**（`gamepad.py` mtime 17:09:16 < 启动；17:30 CSV `gui_20261228_172735.csv` 活跃）；上一进程 519139 已退出。旧 FSM `/home/robot/as2w_fsm/as2w_fsm.py` 已更新（默认 unified-pad；`--legacy-pad` 可回退；`./run.sh` 默认即统一层）。
 
 ## 边界
 

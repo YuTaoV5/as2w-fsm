@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # AS2-W 合一模型 FSM（F160 原生环境独立版）启动脚本
 #   ./run.sh                                             图形界面（自动找显示器）
+#   （默认手柄 = 统一手柄层 2026-12-28：R2=AnyMotion 保留层/新窗口安全锁定；R3=F160、△=getup、PS=stop、L3=相机、D-pad↑=权重7档；无须额外参数）
 #   ./run.sh --headless --script "F160WALK:4.4,FACTORY_STAND:2.6"
 #   ./run.sh --headless --lane native4 --cmd 1.2,0,0 --script "F160WALK:4.4,FACTORY_STAND:2.6"
 #   ./run.sh --legacy-as2w                              # 老 AS2-W 引擎：v449/F160 合一模型 + AnyMotion 菜单（Y+编号+Enter；R2+方向+L2/R3）

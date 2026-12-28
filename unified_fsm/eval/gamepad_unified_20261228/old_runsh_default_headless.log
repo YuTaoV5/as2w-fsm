@@ -1,0 +1,4 @@
+[run] 启动 as2w_fsm.py --headless --no-gamepad --script FLATWALK:1.0,FACTORY_STAND:0.5
+[smoke] {"state": "FLATWALK", "req": "FLATWALK", "z": 0.4539, "upright": 0.9999, "status": "v449-L28-D6 soft-gate 342/16 kp55/2 wheelkd1 mem"}
+[smoke] {"state": "FACTORY_STAND", "req": "FACTORY_STAND", "z": 0.4457, "upright": 0.9999, "status": "official stand kp200/kd4"}
+[{"state": "FLATWALK", "req": "FLATWALK", "z": 0.4539, "upright": 0.9999, "status": "v449-L28-D6 soft-gate 342/16 kp55/2 wheelkd1 mem"}, {"state": "FACTORY_STAND", "req": "FACTORY_STAND", "z": 0.4457, "upright": 0.9999, "status": "official stand kp200/kd4"}]
