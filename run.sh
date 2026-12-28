@@ -3,28 +3,30 @@
 # 用法：
 #   ./run.sh                    图形界面（自动找显示器）
 #   ./run.sh --headless --script "FACTORY_STAND:2,FLATWALK:5"
+#   ./run.sh --anymotion 100,94,103
 #   DISPLAY=:1 ./run.sh         手动指定显示器
 set -e
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PY=/home/robot/venvs/mujoco/bin/python
-
-# 1) 自动探测可用显示器（ThinkStation 上 robot 用户的图形会话通常是 :1）
-if [ -z "${DISPLAY:-}" ]; then
-  for d in :1 :0; do
-    if DISPLAY="$d" xdpyinfo >/dev/null 2>&1; then
-      export DISPLAY="$d"
-      break
-    fi
-  done
+if [ -x /home/robot/venvs/mujoco-l40match/bin/python ]; then
+  PY=/home/robot/venvs/mujoco-l40match/bin/python
 fi
 
 HEADLESS=0
 for a in "$@"; do
-  [ "$a" = "--headless" ] && HEADLESS=1
+  case "$a" in --headless|--list-anymotion|--anymotion|--anymotion=*|--gamepad-test|--gamepad-test=*) HEADLESS=1 ;; esac
 done
 
 if [ "$HEADLESS" = "0" ]; then
+  if [ -z "${DISPLAY:-}" ]; then
+    for d in :1 :0; do
+      if DISPLAY="$d" xdpyinfo >/dev/null 2>&1; then
+        export DISPLAY="$d"
+        break
+      fi
+    done
+  fi
   if [ -z "${DISPLAY:-}" ]; then
     echo "[run] 找不到可用的 X 显示器（:0 / :1）。" >&2
     echo "[run] 请在本机桌面终端运行，或先用 ssh -X 转发，或改用 --headless。" >&2

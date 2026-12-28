@@ -11,6 +11,7 @@ Layout
 Keys (type in the terminal, no Enter needed)
 -------------------------------------------
   8 FACTORY_STAND   1 GETUP   2 FLATWALK   7 TRICKS   6 BACKFLIP   0 PASSIVE
+  Y + 1..104 + Enter   AnyMotion live skill on this robot
   W/S forward/back  A/D lateral  Q/E yaw  SPACE stop  R reset
   Speed envelope = v398 capability (no extra caps): vx +1.2 / -0.8, vy ±0.4, wz ±0.8;
   keys / full stick = max; mouse drag rotates view.
@@ -21,6 +22,7 @@ Keys (type in the terminal, no Enter needed)
   X stop, O stand, Triangle getup, Square walk, L1 sideflip, R1 backflip,
   D-pad: up jump/down sit/left twist/right shake, Select passive, Start reset,
   PS stop.  R3 = 合一模型 F160.  (--gamepad-test SECS: monitor only)
+  Hold R2: D-pad left/right browse, up/down change family, then pull L2 or click R3 to play.
   2 = 合一模型 v449（默认）    v / R3 = 合一模型 F160（v453；直行/上楼）
 Single unified world map: flat/as2w_scene.xml — flat/obstacle playground + lab
 4-step stairs (17/15/15/13 cm + platform + 3 m ramp) + extra stair flights
@@ -254,6 +256,8 @@ class Sim:
 
     def display_torque(self):
         """Approximate PD torque for visualisation (CANON order)."""
+        if getattr(self, "am_active", False):
+            return self.data.actuator_force[self.act].copy()
         q = self.q16()
         dq = self.dq16()
         tau = self.kp16 * (self.target - q) - self.kd16 * dq
@@ -1908,7 +1912,43 @@ class FSM:
         self.flip_queue = []      # flip requests queued behind the running flip
         self.settle_t = 0.0
         self.stand_arm = False    # O while walking: brake first, then FACTORY_STAND
+        self.am_arm = False
+        self.am_ticks = 0
+        self.am_live_exit = False
         self.switch(start)
+
+    def request_motion(self, token):
+        from anymotion_fsm import LiveMotion
+        if (self.name not in ("FACTORY_STAND", "FLATWALK") or self.flip_arm
+                or self.flip_queue or self.am_arm or self.stand_arm):
+            raise ValueError(f"AnyMotion busy in {self.name}")
+        if "ANYMOTION" not in self.skills:
+            factory = self.skills["FACTORY_STAND"]
+            self.skills["ANYMOTION"] = LiveMotion(
+                self.sim, factory.cfg["root"], CANON, STAND, factory)
+        am = self.skills["ANYMOTION"]
+        am.prepare(token)
+        self.am_arm = True
+        self.am_ticks = 0
+        self.settle_t = 0.
+        if self.name == "FLATWALK":
+            self.stand_arm = True
+        print(f"[AnyMotion] armed {am.route}", flush=True)
+
+    def _motion_step(self):
+        am = self.skills["ANYMOTION"]
+        try:
+            nxt = am.advance()
+        except Exception:
+            am.outcome = "ERROR"
+            self.switch("PASSIVE", blend=0.)
+            raise
+        if nxt:
+            am.outcome = nxt
+            print(f"[AnyMotion] {am.requested} -> {nxt} pass={am.passed} "
+                  f"{json.dumps(am.results, allow_nan=False)}", flush=True)
+            self.switch(nxt, blend=0.)
+        return self.sim.target.copy()
 
     # -- helpers
     def _set_plant(self, name):
@@ -1951,6 +1991,20 @@ class FSM:
         * any other state request while a flip is running is ignored (except PASSIVE
           and reset); requesting another state while armed cancels the flip.
         """
+        if name.startswith("AM/"):
+            return self.request_motion(name[3:])
+        if name == "ANYMOTION":
+            raise ValueError("Select AM/<index> or AM/<name>")
+        if self.name == "ANYMOTION":
+            if name == "PASSIVE":
+                self.skills[self.name].outcome = "INTERRUPTED"
+                self.switch(name, blend=0.)
+            else:
+                print(f"[AnyMotion] busy, ignored {name}", flush=True)
+            return
+        if self.am_arm:
+            self.am_arm = self.stand_arm = False
+            self.skills["ANYMOTION"].outcome = "CANCELLED"
         # 合一模型切换：v/R3 -> F160（直接切；无场景/自动判断）。v449 由 2/□ 正常进入。
         if name == "F160WALK":
             if not self.F160_ENABLED:
@@ -2052,6 +2106,13 @@ class FSM:
             self.switch("FACTORY_STAND")
 
     def switch(self, name, blend=None, _direct=False):
+        if self.name == "ANYMOTION" and name != self.name:
+            self.sim.am_active = False
+            self.am_live_exit = name == "FACTORY_STAND"
+        if name in ("PASSIVE", "GETUP"):
+            if self.am_arm:
+                self.skills["ANYMOTION"].outcome = "INTERRUPTED"
+            self.am_arm = False
         # already in that state: never re-enter (re-entering resets the command
         # shaper to 0 and makes the motion stutter)
         if name == self.name:
@@ -2075,7 +2136,10 @@ class FSM:
             # entering a pose-based state from stand/other: normalise legs.
             # Model switch between the two walking models (v449 <-> F160) must NOT
             # teleport the legs in mid-stride (direct key switching).
-            self._reset_legs_to_stand()
+            if not (self.am_live_exit and name == "FLATWALK"):
+                self._reset_legs_to_stand()
+        if name != "FACTORY_STAND":
+            self.am_live_exit = False
         self.kp_from = np.asarray(self.kp_cur, float).copy()
         self.kd_from = np.asarray(self.kd_cur, float).copy()
         # entry_q: legs are position targets (blend from current q); wheel slots are
@@ -2154,6 +2218,23 @@ class FSM:
 
     def step(self, target_cmd):
         self.state_t += CTRL_DT
+        if self.am_arm:
+            target_cmd = np.zeros(3)
+            self.am_ticks += 1
+            ready = (self.name == "FACTORY_STAND" and self.sim.upright() > .98
+                     and np.linalg.norm(self.sim.data.qvel[:2]) < self.FLIP_REST_V
+                     and np.linalg.norm(self.sim.angvel_b()) < .3)
+            self.settle_t = self.settle_t + CTRL_DT if ready else 0.
+            if self.settle_t >= self.FLIP_SETTLE_S:
+                self.am_arm = False
+                self.switch("ANYMOTION", blend=0.)
+                self.sim.am_active = True
+            elif self.am_ticks >= 250:
+                self.am_arm = self.stand_arm = False
+                self.skills["ANYMOTION"].outcome = "REST_TIMEOUT"
+                print("[AnyMotion] rest timeout", flush=True)
+        if self.name == "ANYMOTION":
+            return self._motion_step()
         self.getup_cool = max(0.0, self.getup_cool - CTRL_DT)
         # NOTE (2026-12-21): the state machine does NOT read scene/stair geometry or
         # world position; stick -> model / keys -> model.  No approach assist, no
@@ -2426,7 +2507,7 @@ class Gamepad:
       left stick   : vx (up/down) + vy (left/right), proportional
       right stick  : wz (left/right), proportional
       full stick   = v398 capability: vx +1.2 (fwd) / -0.8 (rev), vy +-0.4, wz +-0.8
-      L2 (fine)    : all axes x0.4;   R2 / L3 : unused
+      L2 (fine)    : all axes x0.4; R2 + face/shoulder buttons: AnyMotion
       Cross (X)    : stop (zero command)      Circle (O)  : FACTORY_STAND
       Triangle     : GETUP                    Square ([]) : FLATWALK
       L1           : SIDEFLIP (侧空翻)         R1          : BACKFLIP (后空翻)
@@ -2451,6 +2532,10 @@ class Gamepad:
         "r3": "f160walk",
     }
     DPAD_ACTION = {(0, -1): "jump", (0, 1): "sit", (-1, 0): "twist", (1, 0): "shake"}
+    AM_HAT = {(-1, 0): "am_prev", (1, 0): "am_next",
+              (0, -1): "am_family_prev", (0, 1): "am_family_next"}
+    AM_BUTTON = {"square": "AM/100", "triangle": "AM/82", "circle": "AM/70",
+                 "l1": "AM/103", "r1": "AM/94", "r3": "am_play", "l3": "am_preview"}
     AX_X, AX_Y, AX_Z, AX_RX, AX_RY, AX_RZ = 0, 1, 2, 3, 4, 5
     AX_HATX, AX_HATY = 16, 17
     EV_KEY, EV_ABS = 1, 3
@@ -2472,6 +2557,12 @@ class Gamepad:
         self.axes = {}
         self.hat = (0, 0)
         self.actions = []
+        self.r2 = False
+        self._l2_ready = False
+        self._repeat_at = None
+        self._pending = []
+        self._dropped = False
+        self._neutral_required = False
         self._stop = False
         self._thread = None
         self._open_events = 0
@@ -2508,7 +2599,7 @@ class Gamepad:
     def _find(self):
         if self.dev:
             r = self._probe(self.dev)
-            return (self.dev, r[0]) if r else None
+            return (self.dev, r[0]) if r and r[1] else None
         cands = []
         for path in sorted(glob.glob("/dev/input/event*")):
             r = self._probe(path)
@@ -2527,6 +2618,39 @@ class Gamepad:
 
     def stop(self):
         self._stop = True
+        if self._thread is not None:
+            self._thread.join(timeout=2)
+
+    def _sync_axes(self, fd):
+        # evdev emits changes only. Read R2 and the hat even if already held.
+        axes = {}
+        for code in (self.AX_X, self.AX_Y, self.AX_Z, self.AX_RX, self.AX_RY,
+                     self.AX_RZ, self.AX_HATX, self.AX_HATY):
+            try:
+                info = self._ioctl(fd, 0x80184540 + code, bytes(24))  # EVIOCGABS
+                axes[code] = struct.unpack_from("<i", info)[0]
+            except OSError:
+                continue
+        with self.lock:
+            self.axes = axes
+            self.hat = (axes.get(self.AX_HATX, 0), axes.get(self.AX_HATY, 0))
+            self._repeat_at = None
+            self.r2 = axes.get(self.AX_RZ, 0) > 180
+            self._l2_ready = self.r2 and axes.get(self.AX_Z, 0) <= 25
+            self._neutral_required = True
+
+    def _disconnect(self):
+        fd, self.fd = self.fd, None
+        if fd is not None:
+            os.close(fd)
+        self._pending.clear()
+        self._dropped = False
+        with self.lock:
+            self.axes.clear()
+            self.r2 = False
+            self._repeat_at = None
+            self.hat = (0, 0)
+            self.actions[:] = ["stop"]
 
     def _open(self):
         found = self._find()
@@ -2537,13 +2661,15 @@ class Gamepad:
             fd = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
         except OSError:
             return False
+        self._sync_axes(fd)
         self.fd, self.path, self.name = fd, path, name
         self._open_events += 1
         if self.verbose:
             print(f"[pad] {name} @ {path}", flush=True)
             print("[pad] LX/LY=move(vx +1.2/-0.8, vy ±0.4)  RX=turn(wz ±0.8)  L2=fine(x0.4) | X=stop  O=stand  "
                   "△=getup  □=walk | L1=sideflip  R1=backflip | "
-                  "D-pad: ↑jump ↓sit ←twist →shake | Select=passive  Start=reset  PS=stop | R2/R3/L3 unused",
+                  "D-pad: ↑jump ↓sit ←twist →shake | Select=passive Start=reset PS=stop | "
+                  "Hold R2: ←/→ browse ↑/↓ family L2 or R3 play L3 preview",
                   flush=True)
         return True
 
@@ -2562,11 +2688,7 @@ class Gamepad:
             except OSError:
                 data = b""
             if not data:
-                try:
-                    os.close(self.fd)
-                except OSError:
-                    pass
-                self.fd = None
+                self._disconnect()
                 if self.debug:
                     print("[pad] device lost, retrying", flush=True)
                 time.sleep(0.5)
@@ -2575,31 +2697,84 @@ class Gamepad:
                 _s, _us, typ, code, val = fmt.unpack_from(data, off)
                 if self.debug:
                     print(f"[pad:raw] type={typ} code={code:#x} value={val}", flush=True)
-                if typ == self.EV_ABS:
-                    with self.lock:
-                        self.axes[code] = val
-                    if code in (self.AX_HATX, self.AX_HATY):
-                        self._hat_event()
-                elif typ == self.EV_KEY:
-                    nm = self.BTN_NAMES.get(code)
-                    if nm and val == 1:
-                        self._emit(nm, self.BTN_ACTION.get(nm))
+                self._event(typ, code, val)
+        self._disconnect()
 
-    def _hat_event(self):
+    def _event(self, typ, code, val):
+        # Decode whole SYN_REPORTs so button/axis order in one USB packet
+        # cannot turn an R2 shortcut into the original unmodified flip.
+        if typ == 0 and code == 3:  # SYN_DROPPED
+            self._pending.clear()
+            self._dropped = True
+            with self.lock:
+                self.actions[:] = ["stop"]
+                self.axes.clear()
+                self.r2 = False
+                self._repeat_at = None
+            return
+        if typ != 0 or code != 0:
+            if not self._dropped and typ in (self.EV_KEY, self.EV_ABS):
+                self._pending.append((typ, code, val))
+            return
+        if self._dropped:
+            self._dropped = False
+            if self.fd is not None:
+                self._sync_axes(self.fd)
+            return
+        events, self._pending = self._pending, []
+        with self.lock:
+            previous = self.r2
+            self.axes.update({c: v for t, c, v in events if t == self.EV_ABS})
+            trigger = self.axes.get(self.AX_RZ, 0)
+            self.r2 = trigger > (120 if previous else 180)
+            # L2 alone is fine drive. Require R2 first and a fresh L2 pull.
+            left = self.axes.get(self.AX_Z, 0)
+            play = previous and self.r2 and self._l2_ready and left > 180
+            if not self.r2 or left > 180:
+                self._l2_ready = False
+            elif left <= 25:
+                self._l2_ready = True
+            # Ignore ambiguous presses while pulling or releasing the trigger.
+            partial = not self.r2 and (trigger > 0 or previous)
+            if not self.r2:
+                self._repeat_at = None
+        self._hat_event(partial)
+        if play and not any(t == self.EV_KEY and v == 1 and c in self.BTN_NAMES
+                            for t, c, v in events):
+            self._emit("r2+l2", "am_play")
+        for t, c, v in events:
+            if t == self.EV_KEY and v == 1:
+                button = self.BTN_NAMES.get(c)
+                if button and not (partial and button in self.AM_BUTTON):
+                    self._emit(button, self.BTN_ACTION.get(button))
+
+    def _hat_event(self, partial=False):
         with self.lock:
             nx = int(self.axes.get(self.AX_HATX, 0))
             ny = int(self.axes.get(self.AX_HATY, 0))
-            if (nx, ny) == self.hat:
+            old = self.hat
+            if (nx, ny) == old:
                 return
             self.hat = (nx, ny)
-        act = self.DPAD_ACTION.get((nx, ny))
+            modified = self.r2
+            self._repeat_at = (time.monotonic() + 0.45
+                               if modified and old == (0, 0) and nx and not ny else None)
+        if partial or old != (0, 0):
+            return
+        act = (self.AM_HAT if modified else self.DPAD_ACTION).get((nx, ny))
         if act:
             self._emit("d-pad", act)
 
     def _emit(self, src, act):
-        if not act:
-            return
         with self.lock:
+            if self.r2 or self.axes.get(self.AX_RZ, 0) > 180:
+                act = self.AM_BUTTON.get(src, act)
+            if not act:
+                return
+            if src != "d-pad":
+                self._repeat_at = None
+            if act in ("stop", "reset", "passive"):
+                self._neutral_required = True
             self.actions.append(act)
         if self.verbose:
             print(f"[pad] {src} -> {act}", flush=True)
@@ -2608,12 +2783,24 @@ class Gamepad:
     def take_actions(self):
         with self.lock:
             out, self.actions = self.actions, []
+            # Only browsing repeats. A held button can never replay a skill.
+            if self._repeat_at is not None and time.monotonic() >= self._repeat_at:
+                if not out:
+                    out.append(self.AM_HAT[self.hat])
+                self._repeat_at = time.monotonic() + 0.12
         return out
 
-    def command(self):
+    def command(self, *, motion_busy=False):
         """Current stick/trigger command (vx, vy, wz) or None when centered."""
         with self.lock:
+            if motion_busy:
+                self._neutral_required = True
+                return None
             ax = dict(self.axes)
+            if self._neutral_required:
+                if any(abs(ax.get(k, 128) - 128) > 14 for k in (self.AX_X, self.AX_Y, self.AX_RX)):
+                    return None
+                self._neutral_required = False
         env = self.ENVELOPE
 
         def stick(code, center):
@@ -2650,6 +2837,8 @@ def main():
     ap = argparse.ArgumentParser(description="AS2-W MuJoCo keyboard FSM")
     ap.add_argument("--root", default=str(Path(__file__).resolve().parent))
     ap.add_argument("--headless", action="store_true")
+    ap.add_argument("--list-anymotion", action="store_true", help="list the 104 live FSM clips")
+    ap.add_argument("--anymotion", help="headless sequence, e.g. 100,Q2Q_back360,82")
     ap.add_argument("--script", default="")
     ap.add_argument("--no-auto-glide", action="store_true")
     ap.add_argument("--trick", default="sit")
@@ -2687,18 +2876,30 @@ def main():
     ap.add_argument("--cmd", default="0,0,0")
     ap.add_argument("--log", default="", help="motion log CSV path (optional)")
     args = ap.parse_args()
+    if args.list_anymotion:
+        from anymotion_fsm import catalog
+        for i, name in enumerate(catalog(args.root)["clips"], 1):
+            print(f"{i:3d} {name}")
+        return
+    if args.anymotion is not None:
+        if args.script or args.gamepad_test or not all(s.strip() for s in args.anymotion.split(",")):
+            ap.error("--anymotion needs a nonempty sequence without --script or --gamepad-test")
+        args.headless = True
 
     if args.gamepad_test > 0:
+        from anymotion_pad import MotionPicker
+        picker = MotionPicker(args.root)
         gp = Gamepad(dev=args.gamepad_dev or None, debug=args.gamepad_debug, verbose=True)
         gp.start()
         t0 = time.time()
         last = None
         while time.time() - t0 < args.gamepad_test:
             pc = gp.command()
-            acts = tuple(gp.take_actions())
-            st = (None if pc is None else tuple(round(float(x), 3) for x in pc), acts)
+            acts = tuple(picker.resolve(gp.take_actions()))
+            st = (None if pc is None else tuple(round(float(x), 3) for x in pc), acts,
+                  gp.connected(), gp.r2)
             if st != last:
-                print(f"[pad:test] cmd={st[0]} actions={list(st[1])} connected={gp.connected()}",
+                print(f"[pad:test] cmd={st[0]} actions={list(st[1])} connected={st[2]} R2={st[3]}",
                       flush=True)
                 last = st
             time.sleep(0.02)
@@ -2712,37 +2913,54 @@ def main():
     if getattr(args, "f160_plant", "native") == "fsm":
         fsm.F160_PLANT = dict(fsm.FSM_PLANT)
     cmd = np.array([float(x) for x in args.cmd.split(",")])
-    log = MotionLog(args.log, sim) if args.log else None
+    log = MotionLog(args.log, sim) if args.log and args.headless else None
 
     if args.headless:
-        plan = []
+        plan = [("AM/"+s.strip(), None) for s in args.anymotion.split(",")] if args.anymotion else []
         for part in args.script.split(","):
             if part.strip():
                 n, d = part.split(":")
                 plan.append((n.strip(), float(d)))
         out = []
+        failed = False
         for name, dur in plan:
             # go through request(): flips arm/brake first and consecutive requests
             # queue exactly like pad/key presses in the interactive mode
             fsm.request(name)
-            for _ in range(int(round(dur / CTRL_DT))):
-                _out = fsm.step(cmd)
+            am = skills["ANYMOTION"] if name.startswith("AM/") else None
+            settle = 0
+            for _ in range(1500 if dur is None else int(round(dur / CTRL_DT))):
+                _out = fsm.step(np.zeros(3) if dur is None else cmd)
                 if getattr(fsm.sim, "self_stepped", False):
                     fsm.sim.self_stepped = False
                 else:
                     fsm.sim.apply(_out)
                     fsm.sim.step()
                 if log is not None:
-                    log.write(sim.data.time, fsm, cmd)
+                    log.write(sim.data.time, fsm, np.zeros(3) if dur is None else cmd)
+                if dur is None and am.outcome:
+                    if not am.passed or fsm.name != "FACTORY_STAND" or sim.upright() <= .98:
+                        failed = True
+                        break
+                    settle += 1
+                    if settle > 50:
+                        break
             st = skills[fsm.name]
             row = {"state": fsm.name, "req": name, "z": round(float(fsm.sim.base_pos()[2]), 4),
                    "upright": round(float(fsm.sim.upright()), 4),
                    "status": st.status()}
+            if am:
+                failed |= not am.passed or (dur is None and settle <= 50)
+                row.update(outcome=am.outcome, segments=am.results, passed=not failed)
             print("[smoke]", json.dumps(row, ensure_ascii=False), flush=True)
             out.append(row)
+            if failed:
+                break
         print(json.dumps(out, ensure_ascii=False))
         if log is not None:
             log.close()
+        if failed:
+            raise SystemExit(2)
         return
 
     import mujoco.viewer as viewer
@@ -2762,11 +2980,32 @@ def main():
     gp = None
     pad_suppress = [0.0]
     if not args.no_gamepad:
+        from anymotion_pad import MotionPicker
+        picker = MotionPicker(args.root)
         gp = Gamepad(dev=args.gamepad_dev or None, debug=args.gamepad_debug, verbose=True)
         gp.start()
 
+    am_digits = None
+
     def apply_key(ch):
+        nonlocal am_digits
         ch = ch.lower()
+        if ch == "y":
+            am_digits = ""
+            print("[AnyMotion] type 1..104 then Enter, Esc cancels", flush=True)
+            return
+        if am_digits is not None:
+            if ch in "0123456789" and len(am_digits) < 3:
+                am_digits += ch
+            elif ch in ("\b","\x7f"):
+                am_digits = am_digits[:-1]
+            elif ch in ("\r","\n"):
+                if am_digits:
+                    req["state"] = "AM/"+am_digits
+                am_digits = None
+            else:
+                am_digits = None
+            return
         if ch in trick_keys:
             # dedicated key per trick
             req["trick"] = trick_keys[ch]
@@ -2812,7 +3051,7 @@ def main():
 
     def key_cb(key):
         try:
-            apply_key(chr(key))
+            apply_key({257:"\n",335:"\n",259:"\b",256:"\x1b"}.get(key, chr(key-272 if 320 <= key <= 329 else key)))
         except Exception:
             pass
 
@@ -2876,7 +3115,13 @@ def main():
             pass
         return w
 
+    # MuJoCo 3.2.3 launches a daemon render thread. close() only requests exit.
+    before_viewer = set(threading.enumerate())
     win = make_viewer()
+    viewer_threads = [t for t in threading.enumerate()
+                      if t not in before_viewer and t.daemon and "_launch_internal" in t.name]
+    print("[AnyMotion] Y + 1..104 + Enter | R2 + □100 △82 ○70 L1 103 R1 94 | Select=PASSIVE", flush=True)
+    print("[AnyMotion] Hold R2: ←/→ browse ↑/↓ family L3 preview L2 or R3 play", flush=True)
     print("[keys] 8=stand 1=getup 2=合一模型v449 v=合一模型F160(直行/上楼；8停) 3=sit 4=shake 5=twist 9=jump "
           "6=backflip t=spin f=sideflip j=jump k=back360 l=left360 b=back450 n=front450 m=front450d g=stand2handstand h=handstand2stand o=hjump u=hjump2 p=l360dr 0=passive "
           "W/S=vx+1.2/-0.8 A/D=vy±0.4 Q/E=wz±0.8 (可组合,按 v398 能力满量程) space=stop R=reset  + 手柄DualSense(自动识别: 左摇杆走[满=+1.2/-0.8]/右摇杆转[满=±0.8]/L2慢速×0.4/X停/O站/△起身/□走/L1侧空翻/R1后空翻/方向键小动作)  鼠标左键拖动=旋转视角", flush=True)
@@ -2896,15 +3141,22 @@ def main():
         while win.is_running():
             t0 = time.time()
             if gp is not None:
-                for act in gp.take_actions():
-                    if act == "stop":
+                for act in picker.resolve(gp.take_actions()):
+                    if act in ("stop", "reset", "passive"):
+                        req.update(state=None, trick=None, trick_cycle=False)
+                        am_digits = None
                         v.update(vx=0.0, vy=0.0, wz=0.0)
                         last_move[0] = 0.0
                         pad_suppress[0] = time.time() + 0.3
+                    if act == "stop":
+                        if fsm.am_arm:
+                            req["state"] = "FACTORY_STAND"
                     elif act == "reset":
                         req["reset"] = True
                     elif act == "trick_cycle":
                         req["trick_cycle"] = True
+                    elif act and act.startswith("AM/"):
+                        req["state"] = act
                     elif act in ("jump", "sit", "twist", "shake"):
                         req["trick"] = act
                         req["state"] = "TRICKS"
@@ -2915,6 +3167,10 @@ def main():
                                         "passive": "PASSIVE", "f160walk": "F160WALK"}.get(act)
             if req["reset"]:
                 req["reset"] = False
+                fsm.am_arm = False
+                fsm.am_live_exit = False
+                req["state"] = None
+                am_digits = None
                 fsm.flip_arm = None
                 fsm.flip_queue.clear()
                 fsm.settle_t = 0.0
@@ -2936,7 +3192,13 @@ def main():
                 print(f"[key] trick -> {tr}", flush=True)
             if req["state"]:
                 want, req["state"] = req["state"], None
-                fsm.request(want)
+                try:
+                    fsm.request(want)
+                except (ValueError, OSError) as exc:
+                    if not want.startswith("AM/"):
+                        raise
+                    print(f"[AnyMotion] rejected: {exc}", flush=True)
+                    continue
                 print(f"[key] -> {want} (now {fsm.name})", flush=True)
             if req["log"]:
                 req["log"] = False
@@ -2954,9 +3216,10 @@ def main():
             n_act = sum(1 for k in ("vx", "vy", "wz") if abs(v[k]) > 1e-9)
             if time.time() - last_move[0] > (0.6 if n_act >= 2 else 0.1):
                 v.update(vx=0.0, vy=0.0, wz=0.0)
-            # gamepad stick/triggers (overrides keyboard while deflected)
+            # Do not give the pad the keyboard's 0.1/0.6 s release timer.
+            c = np.array([v["vx"], v["vy"], v["wz"]])
             if gp is not None and time.time() > pad_suppress[0]:
-                pc = gp.command()
+                pc = gp.command(motion_busy=fsm.am_arm or fsm.name == "ANYMOTION")
                 if pc is not None:
                     px, py, pz = pc
                     # high-speed forward: ignore small stick lateral/yaw jitter so
@@ -2966,10 +3229,13 @@ def main():
                             py = 0.0
                         if abs(pz) < 0.12:
                             pz = 0.0
-                    v.update(vx=px, vy=py, wz=pz)
-                    last_move[0] = time.time()
-            c = np.array([v["vx"], v["vy"], v["wz"]])
-            _out = fsm.step(c)
+                    c[:] = px, py, pz
+            if fsm.am_arm or fsm.name == "ANYMOTION":
+                # Keep temporary servo settings private to the physics thread.
+                with win.lock():
+                    _out = fsm.step(c)
+            else:
+                _out = fsm.step(c)
             if getattr(fsm.sim, "self_stepped", False):
                 fsm.sim.self_stepped = False
             else:
@@ -2986,16 +3252,24 @@ def main():
                 win.cam.lookat[2] = float(p[2])
             except Exception:
                 pass
+            if gp is not None:
+                picker.draw(win, sim.base_pos(), gp.r2, fsm)
             win.sync()
             dt = time.time() - t0
             if dt < CTRL_DT:
                 time.sleep(CTRL_DT - dt)
     finally:
         stop_evt.set()
+        if gp is not None:
+            gp.stop()
+        if log is not None:
+            log.close()
         try:
             win.close()
         except Exception:
             pass
+        for thread in viewer_threads:
+            thread.join(timeout=5)
 
 
 if __name__ == "__main__":

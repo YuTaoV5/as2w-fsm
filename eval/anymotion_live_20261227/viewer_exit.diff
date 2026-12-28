@@ -1,0 +1,31 @@
+--- sweep
++++ installed
+@@ -3006,7 +3006,11 @@
+             pass
+         return w
+ 
++    # MuJoCo 3.2.3 launches a daemon render thread. close() only requests exit.
++    before_viewer = set(threading.enumerate())
+     win = make_viewer()
++    viewer_threads = [t for t in threading.enumerate()
++                      if t not in before_viewer and t.daemon and "_launch_internal" in t.name]
+     print("[AnyMotion] Y + 1..104 + Enter | R2 + □100 △82 ○70 L1 103 R1 94 | Select=PASSIVE", flush=True)
+     print("[keys] 8=stand 1=getup 2=合一模型v449 v=合一模型F160(直行/上楼；8停) 3=sit 4=shake 5=twist 9=jump "
+           "6=backflip t=spin f=sideflip j=jump k=back360 l=left360 b=back450 n=front450 m=front450d g=stand2handstand h=handstand2stand o=hjump u=hjump2 p=l360dr 0=passive "
+@@ -3140,10 +3144,16 @@
+                 time.sleep(CTRL_DT - dt)
+     finally:
+         stop_evt.set()
++        if gp is not None:
++            gp.stop()
++        if log is not None:
++            log.close()
+         try:
+             win.close()
+         except Exception:
+             pass
++        for thread in viewer_threads:
++            thread.join(timeout=5)
+ 
+ 
+ if __name__ == "__main__":

@@ -1,0 +1,18 @@
+[AnyMotion] armed ['Q2Q_jump']
+bad id, mapping, limits, gamepad and disarm OK
+[AnyMotion] armed ['Q2Q_jump']
+[AnyMotion] busy, ignored BACKFLIP
+reentry, cancellation and restore OK
+[AnyMotion] armed ['Q2Q_jump']
+substep exception restore OK
+[AnyMotion] Y + 1..104 + Enter | R2 + □100 △82 ○70 L1 103 R1 94 | Select=PASSIVE
+[keys] 8=stand 1=getup 2=合一模型v449 v=合一模型F160(直行/上楼；8停) 3=sit 4=shake 5=twist 9=jump 6=backflip t=spin f=sideflip j=jump k=back360 l=left360 b=back450 n=front450 m=front450d g=stand2handstand h=handstand2stand o=hjump u=hjump2 p=l360dr 0=passive W/S=vx+1.2/-0.8 A/D=vy±0.4 Q/E=wz±0.8 (可组合,按 v398 能力满量程) space=stop R=reset  + 手柄DualSense(自动识别: 左摇杆走[满=+1.2/-0.8]/右摇杆转[满=±0.8]/L2慢速×0.4/X停/O站/△起身/□走/L1侧空翻/R1后空翻/方向键小动作)  鼠标左键拖动=旋转视角
+[keys] scene flat/as2w_scene.xml  state FACTORY_STAND
+[flat] v449-L28-D6 soft-gate 342/16 kp55/2 wheelkd1 mem
+[f160] v453-F160 m160 342/16 kp55/2 wheelkd2 [合一模型·上楼/直行] settle_left=30 hdg=on enabled=True
+[AnyMotion] type 1..104 then Enter, Esc cancels
+[AnyMotion] armed ['Q2Q_jump']
+[key] -> AM/100 (now FACTORY_STAND)
+[AnyMotion] Q2Q_jump -> FACTORY_STAND pass=True [{"clip": "Q2Q_jump", "ref_turn": 0.00013548547228366435, "drot": 0.447092055721271, "ori_max": 1.8788326171068115, "ori_end": 0.4866631152011309, "z_max": 0.012232595763223386, "xy_end": 0.018532855291404075, "q_mean": 1.5934945802235163, "max_dz_m": 0.08736565663669044, "max_xy_m": 0.35, "full": true, "task_success": true, "failed_at": -1, "steps": 129, "clip_frames": 130, "pmsm": {"max_tau_ratio": 0.559, "max_pmsm_env": 0.5951, "pct_env_over_1": 0.0}, "env_peak": 0.5950579402140203}]
+viewer Y100 Enter idle -> ANYMOTION -> FACTORY_STAND OK
+Segmentation fault (core dumped)

@@ -1210,8 +1210,77 @@ def run_script(fsm, script, cmd, lane=None, verbose=True):
     return rows
 
 
+def _legacy_as2w_dispatch(argv):
+    """New-FSM entry → old AS2-W engine for capability that MUST run on the old 1.25 ms torque plant:
+
+      --legacy-as2w      old FSM viewer: v449 / F160 合一模型 + AnyMotion (Y+number+Enter; R2/arrows/L2/R3; 2=v449, v/R3=F160)
+      --anymotion-menu   old FSM viewer focused on AnyMotion picker (same old plant)
+      --anymotion SEQ    headless AnyMotion sequence, e.g. 100,94,82 (old FSM --anymotion)
+      --list-anymotion   list the 104 AnyMotion clips
+
+    AnyMotion release v0.1.0 requires the original AS2-W / FSM 1.25 ms Euler+pyramidal torque plant
+    (anymotion_fsm.LiveMotion asserts it); it is NOT runnable on the new FSM's F160-native
+    implicitfast/elliptic position-actuator plant.  So the new FSM exposes the old AS2-W engine as a
+    legacy mode instead of silently changing physics or faking the results.  Normal unified-FSM mode
+    (W3/A500/HIM/F160-native, V12 getup, HUD) is untouched.  Remaining args are forwarded verbatim to
+    the old FSM (e.g. --no-gamepad, --headless, --script, --duration).
+    """
+    flags = ("--legacy-as2w", "--anymotion-menu", "--anymotion", "--list-anymotion")
+    if not any((a == f) or a.startswith(f + "=") for a in argv for f in flags):
+        return False
+    out = []; mode = "legacy-viewer"; i = 0
+    while i < len(argv):
+        a = argv[i]
+        if a == "--legacy-as2w":
+            mode = "legacy-viewer"
+        elif a == "--anymotion-menu":
+            mode = "anymotion-viewer"
+        elif a == "--list-anymotion":
+            mode = "list"; out.append(a)
+        elif a == "--anymotion":
+            if i + 1 >= len(argv):
+                print("[legacy] --anymotion 需要动作序列，例如 --anymotion 100,94,82", flush=True)
+                raise SystemExit(2)
+            out += [a, argv[i + 1]]; i += 1; mode = "anymotion-headless"
+        elif a.startswith("--anymotion="):
+            out.append(a); mode = "anymotion-headless"
+        else:
+            out.append(a)
+        i += 1
+    here = os.path.dirname(os.path.abspath(__file__))
+    cands = [os.environ.get("AS2W_LEGACY_DIR"), os.environ.get("AS2W_FSM_DIR"),
+             os.path.abspath(os.path.join(here, "..")), "/home/robot/as2w_fsm",
+             os.path.abspath(os.path.join(here, "..", "as2w_fsm")), "/home/robot/as2w_fsm"]
+    old = None
+    for c in cands:
+        if c and os.path.isfile(os.path.join(c, "as2w_fsm.py")) and os.path.isfile(os.path.join(c, "anymotion_fsm.py")):
+            old = os.path.abspath(c); break
+    if old is None:
+        print("[legacy] 找不到老 AS2-W as2w_fsm（需 as2w_fsm.py + anymotion_fsm.py + assets/anymotion）；请设 AS2W_LEGACY_DIR=/path/to/as2w_fsm", flush=True)
+        raise SystemExit(2)
+    desc = {
+        "legacy-viewer": "old FSM viewer：合一模型 v449/F160 + AnyMotion (Y+编号+Enter / 手柄 R2+方向+L2 或 R3)",
+        "anymotion-viewer": "AnyMotion viewer (Y+编号+Enter / 手柄 R2+方向+L2 或 R3；回站 FACTORY_STAND)",
+        "anymotion-headless": "AnyMotion headless sequence (--anymotion)",
+        "list": "AnyMotion 104-clip list",
+    }[mode]
+    print("[legacy] new FSM → 老 AS2-W 引擎 %s：%s  [AnyMotion v0.1.0/old-plant 1.25 ms torque; 合一模型 v449/F160 old plant; 新 FSM F160-native 正常模式不受影响]" % (old, desc), flush=True)
+    runsh = os.path.join(old, "run.sh")
+    if os.path.isfile(runsh):
+        os.execv("/bin/bash", ["bash", runsh] + out)
+    os.execv(sys.executable, [sys.executable, os.path.join(old, "as2w_fsm.py")] + out)
+    return True
+
+
 def main():
+    if _legacy_as2w_dispatch(sys.argv[1:]):
+        return
     ap = argparse.ArgumentParser(description="AS2-W 合一模型 FSM — F160-native 环境 + 老 FSM 地形（独立版, SIM_ONLY）")
+    g_leg = ap.add_argument_group("legacy AS2-W（AnyMotion + 老合一模型 v449/F160；必须老 1.25ms 力矩 plant；剩余参数转发给老 as2w_fsm）")
+    g_leg.add_argument("--legacy-as2w", action="store_true", help="老 AS2-W 引擎窗口：v449/F160 合一模型 + AnyMotion 菜单（2=v449 / v=F160 / R3=F160 / Y+编号+Enter；R2+方向选动作、L2/R3 确认）")
+    g_leg.add_argument("--anymotion-menu", action="store_true", help="老 AS2-W 引擎 AnyMotion 窗口（Y+编号+Enter / 手柄 R2+方向+L2 或 R3；回站 FACTORY_STAND）")
+    g_leg.add_argument("--anymotion", default=None, metavar="SEQ", help="老 AS2-W 引擎无窗口 AnyMotion 序列，例如 100,94,82")
+    g_leg.add_argument("--list-anymotion", action="store_true", help="列出 AnyMotion 104 个动作编号")
     ap.add_argument("--lane", default=DEFAULT_LANE, choices=list(LANES))
     ap.add_argument("--model", default=DEFAULT_MODEL, choices=["v454", "v454_old", "f160", "v449", "ctrl_200", "c2_50", "soup75", "w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000", "r09a_500", "him_p9500_dag2"],
                     help="initial/current model started by W from READY: w3l_2000 (DEFAULT since 2026-12-25; W3.2-long balanced first-choice candidate, same W2 342/16 direct contract; checkpoint-only SIM_ONLY) | w3l_3500 (W3.2-long A108/B/probe strongest alternate) | w3l_4000 (W3.2-long r05 it4000 deployment candidate; wheel target +-12 rad/s contract) | w3l_7000 (W3.2-r07 w3N it7000 low-speed stair special; NO-CLAMP wheel contract) | r09a_500 (A500: W3.2-r09A w3Q_500 Stage A recovery; NO-CLAMP wheel contract) | him_p9500_dag2 (HIM-P9500-D01-dag2 distilled HIMLoco; 342->16; NO-CLAMP wheel contract) | ctrl_200 (W2.5 S1 control arm stage-200) | c2_50 (W2.4, A/B) | soup75 (W2.1, A/B) | v454 (K1012 m120 diagnostic wrapper; previous default) | v454_old (prev v454r2, up=v453 F160) | f160 (F160 direct v453) | v449 (legacy, full-speed flat + old stones)")

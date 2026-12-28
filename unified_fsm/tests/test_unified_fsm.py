@@ -840,6 +840,35 @@ def test_him_p9500_model():
                f.state, min(ups), xs[-1][0] - xs[0][0], xs[-1][1], " | ".join(det)))
 
 
+def test_legacy_as2w_wrapper():
+    """New FSM entry exposes old AS2-W engine: AnyMotion 104 clips/headless + v449/F160 合一模型 (old 1.25ms plant)."""
+    p1 = subprocess.run([sys.executable, str(ROOT / "unified_fsm.py"), "--list-anymotion"], cwd=str(ROOT),
+                        capture_output=True, text=True, timeout=120)
+    lines = [l for l in p1.stdout.splitlines() if l.strip() and l.strip().split()[0].isdigit()]
+    ok_list = (p1.returncode == 0 and len(lines) == 104 and any("Q2Q_jump" in l for l in lines)
+               and any("F2F_back360" in l for l in lines) and "[legacy]" in p1.stdout)
+    p2 = subprocess.run([sys.executable, str(ROOT / "unified_fsm.py"), "--anymotion", "100"], cwd=str(ROOT),
+                        capture_output=True, text=True, timeout=240)
+    ok_am = (p2.returncode == 0 and "[legacy]" in p2.stdout and "Q2Q_jump" in p2.stdout
+             and "-> FACTORY_STAND pass=True" in p2.stdout)
+    report("legacy wrapper AnyMotion: --list-anymotion 104 clips; --anymotion 100 → Q2Q_jump -> FACTORY_STAND pass=True (old AS2-W 1.25ms plant)",
+           ok_list and ok_am, "list n=%d rc=%d | anymotion rc=%d pass=%s" % (
+               len(lines), p1.returncode, p2.returncode, "-> FACTORY_STAND pass=True" in p2.stdout))
+    if not (ok_list and ok_am):
+        print("STDOUT tail:", (p1.stdout + p2.stdout)[-1200:]); print("STDERR tail:", (p1.stderr + p2.stderr)[-1200:])
+
+    p3 = subprocess.run([sys.executable, str(ROOT / "unified_fsm.py"), "--legacy-as2w", "--headless", "--no-gamepad",
+                         "--script", "FLATWALK:2.0,FACTORY_STAND:0.5"], cwd=str(ROOT), capture_output=True, text=True, timeout=180)
+    ok_v449 = (p3.returncode == 0 and "[legacy]" in p3.stdout and "v449-L28-D6" in p3.stdout and "FACTORY_STAND" in p3.stdout)
+    p4 = subprocess.run([sys.executable, str(ROOT / "unified_fsm.py"), "--legacy-as2w", "--headless", "--no-gamepad",
+                         "--script", "F160WALK:2.0,FACTORY_STAND:0.5"], cwd=str(ROOT), capture_output=True, text=True, timeout=180)
+    ok_f160 = (p4.returncode == 0 and "[legacy]" in p4.stdout and "v453-F160" in p4.stdout and "FACTORY_STAND" in p4.stdout)
+    report("legacy wrapper 合一模型: --legacy-as2w --headless v449 FLATWALK→FS & F160WALK→FS on old AS2-W plant (2=v449 / v=F160 / R3 / Y+编号+Enter / R2+L2 AnyMotion in viewer)",
+           ok_v449 and ok_f160, "v449 rc=%d=%s | f160 rc=%d=%s" % (p3.returncode, ok_v449, p4.returncode, ok_f160))
+    if not (ok_v449 and ok_f160):
+        print("STDOUT tail:", (p3.stdout + p4.stdout)[-1600:]); print("STDERR tail:", (p3.stderr + p4.stderr)[-1200:])
+
+
 def test_v12_getup():
     """V12 RL getup (AS2W_RL_v12_SIM rc2) on the NEW FSM F160 world; S8 fast replaced (SIM_ONLY)."""
     def run_getup(f, max_s=25.0):
@@ -1447,6 +1476,8 @@ if __name__ == "__main__":
     test_w3_models()
     print("=== A6c. HIM-P9500-D01-dag2 (P1_500 HIMLoco + P9500 distillation; SIM_ONLY) ===")
     test_him_p9500_model()
+    print("=== A6d. legacy AS2-W integration: AnyMotion + v449/F160 合一模型 wrapper (old 1.25ms plant) ===")
+    test_legacy_as2w_wrapper()
     print("=== A7. V12 RL getup on new FSM F160 world (AS2W_RL_v12_SIM rc2; replaces S8 fast; SIM_ONLY) ===")
     test_v12_getup()
     print("=== A8. V12 auto fall recovery (guard -> PASSIVE -> V12 GETUP; roll/flat/lab/wide) ===")

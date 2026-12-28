@@ -1,0 +1,9 @@
+[any] loop ON（整段队列循环；单动作队列=原地重复该动作）  queue=6
+[any] loop OFF  queue=6
+[any] queued all 104 clips (queue=104)
+[any] stop (key): robot stays at (+0.00,+0.00)
+[any] stop (test): robot stays at (+0.00,+0.00)
+sequence/keyboard/gamepad logic OK
+carry/long-horizon OK: 8-clip seq strict 8/8, anchors carry; H2Q x5 drifted +0.96 m (no reset)
+all-104 long-horizon OK: strict 104/104, agree 104/104, anchors carry, final=(+0.07,+0.03), path=50.2 m (no return-to-origin)
+ALL ANYMOTION STANDALONE LONG-HORIZON TESTS PASSED

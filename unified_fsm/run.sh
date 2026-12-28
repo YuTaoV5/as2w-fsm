@@ -3,6 +3,11 @@
 #   ./run.sh                                             图形界面（自动找显示器）
 #   ./run.sh --headless --script "F160WALK:4.4,FACTORY_STAND:2.6"
 #   ./run.sh --headless --lane native4 --cmd 1.2,0,0 --script "F160WALK:4.4,FACTORY_STAND:2.6"
+#   ./run.sh --legacy-as2w                              # 老 AS2-W 引擎：v449/F160 合一模型 + AnyMotion 菜单（Y+编号+Enter；R2+方向+L2/R3）
+#   ./run.sh --anymotion-menu                           # 老 AS2-W AnyMotion 窗口（同上）
+#   ./run.sh --anymotion 100,94,82                      # 老 AS2-W AnyMotion 无窗口序列
+#   ./run.sh --list-anymotion                           # 104 个 AnyMotion 编号
+#   （AnyMotion/老合一模型必须在老 1.25ms 力矩 plant；新 FSM 正常 F160-native 模式不受影响；其余参数转发给老 as2w_fsm）
 #   DISPLAY=:1 ./run.sh                                  手动指定显示器
 set -e
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -14,7 +19,7 @@ if [ -z "${DISPLAY:-}" ]; then
   done
 fi
 HEADLESS=0
-for a in "$@"; do [ "$a" = "--headless" ] && HEADLESS=1; done
+for a in "$@"; do case "$a" in --headless|--list-anymotion|--anymotion|--anymotion=*) HEADLESS=1 ;; esac; done
 if [ "$HEADLESS" = "0" ]; then
   if [ -z "${DISPLAY:-}" ]; then
     echo "[run] 找不到可用的 X 显示器（:0 / :1）；请在本机桌面终端运行，或 --headless。" >&2

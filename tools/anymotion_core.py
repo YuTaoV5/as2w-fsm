@@ -2,13 +2,12 @@
 
 Used by:
   * tools/anymotion_run.py  — standalone runner (official scene; viewer / --all / --compare)
-  * as2w_fsm.py             — in-FSM player: official robot inside OUR world map
-                              (flat/as2w_scene_any.xml), same viewer, queue/loop/repeat.
+  * anymotion_fsm.py        — live policy on the existing FSM robot.
 
 Contract (AnyMotion v0.1.0, official `web/policy.onnx` + `reference/*.bin`):
   obs_hist [1,10,60] + goal [1,470] -> action [1,16]
   obs = (q-q0)[16] | dq[16] | base_ang_vel_b[3] | -R[2,:] (gravity)[3]
-        | a_prev[16] | (R_ref^T R)[:, :2].reshape(6)
+        | a_prev[16] | (R^T R_ref)[:, :2].reshape(6)
   action: legs = q0 + alpha*a (position targets); wheels = clip(alpha*a, ±98.47) (velocity);
           20 ms control frame = 4 x 5 ms physics substeps, PMSM torque/speed envelope clipped
           every substep; reset = reference frame 0; terminate on height/tilt/orientation;
@@ -108,19 +107,21 @@ def load_meta(root, spec_path=None):
     for w in j["velocity_joints"]:
         vel[jn.index(w)] = True
     vlim = np.full(J, np.inf)
-    for w, lim in zip(j["velocity_joints"], a["velocity_limit"]):
+    limits = a["velocity_limit"]
+    # Release v0.1.0 stores a 16-axis array with nulls for the leg joints.
+    names = jn if len(limits) == J else j["velocity_joints"]
+    if len(names) != len(limits):
+        raise ValueError("velocity_limit dimension")
+    for w, lim in zip(names, limits):
         if lim is not None:
             vlim[jn.index(w)] = float(lim)
     # PMSM envelope speed scale = per-joint joint_velocity_limit (hip 25 / thigh 25 /
-    # calf 16.67 / wheel 98.47); action.velocity_limit only lists the wheels.
+    # calf 16.67 / wheel 98.47).
     jl = a.get("joint_velocity_limit")
     if jl:
         w_max = np.asarray(jl, np.float64)
     else:
-        w_max = np.full(J, np.inf)
-        for w, lim in zip(j["velocity_joints"], a["velocity_limit"]):
-            if lim is not None:
-                w_max[jn.index(w)] = float(lim)
+        w_max = vlim.copy()
     return dict(spec=spec, jn=jn, J=J, q0=q0, alpha=alpha, vel=vel, vlim=vlim, w_max=w_max,
                 qadr=list(j["qpos_adr"]), dadr=list(j["dof_adr"]), aidx=list(j["actuator"]),
                 rq=int(j["root_qpos_adr"]), rd=int(j["root_dof_adr"]),

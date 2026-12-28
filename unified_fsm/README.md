@@ -4,6 +4,16 @@
 
 默认 w3l_2000，所有行走分支禁止航向保持。航向只供遥测、相机和显式复位。W3 只使用手柄映射与本体反馈，松开转向杆即 wz=0。此版本的 F160 不使用仿真接触软限位，旧 F160 楼梯回归有两项失败。请阅读 [控制审计、实机差距和已知限制](eval/proprio_r1/README.md)。
 
+### 集成老 as2w_fsm 的 AnyMotion + 合一模型（legacy AS2-W 模式；2026-12-28）
+
+- **正常新 FSM 模式不变**（F160-native + W3/A500/HIM + V12 + HUD）；AnyMotion（release v010）与老 FSM 的 **v449/F160 合一模型** 必须跑在老 **AS2-W 1.25 ms 力矩 plant** 上（`anymotion_fsm.LiveMotion` 断言），故在新 FSM 入口增加 legacy 模式，直接使用老 `as2w_fsm` 引擎（同仓库/同机 `/home/robot/as2w_fsm`；`AS2W_LEGACY_DIR` 可指定）：
+  - `./run.sh --legacy-as2w`：老 AS2-W 窗口：**`2`=v449 合一模型、`v`/`R3`=F160 合一模型（`8`站定）** + AnyMotion 菜单（`Y`+编号+`Enter`；手柄 `R2`+方向选动作、`L2`/`R3` 确认；单按 R3 仍 F160；`R2+□100 △82 ○70 L1 103 R1 94`；`L3` 预览）。
+  - `./run.sh --anymotion-menu`：老窗口，直接 AnyMotion 浏览/播放；`./run.sh --anymotion 100,94,82`：无窗口连续回放；`./run.sh --list-anymotion`：104 编号。
+  - 其余参数转发老 FSM（`--no-gamepad`/`--headless`/`--script` 等）。AnyMotion 可从 FACTORY_STAND 或 v449 FLATWALK 请求（行走中会刹停→站定→播放→回 FS）；F160WALK 中先 `8` 或 `2`。老 FSM 的旧键位/旧 S8 起身/旧 plant 保持原样（不要用新 FSM 的 D-pad↑/`h`/V12 键位去套老窗口）。
+- 老 FSM 的 AnyMotion 改动与资产已随本次提交：`as2w_fsm.py`、`anymotion_fsm.py`、`anymotion_pad.py`、`tools/anymotion_core.py`、`assets/anymotion/`（release_v010.onnx 31 MB、104 reference、clip 清单/DualSense 文档）、`eval/anymotion_live_20261227/`、`eval/dualsense*_20261228/`、`tests/test_anymotion_*.py`。
+- 新增测试 `test_legacy_as2w_wrapper`：`--list-anymotion` 104；`--anymotion 100`→`Q2Q_jump -> FACTORY_STAND pass=True`；`--legacy-as2w --headless` v449 `FLATWALK→FS` 与 F160 `F160WALK→FS`；Xvfb 窗口 dispatch 烟测通过。**综合测试 95 OK / 2 FAIL**（2 仍为原有 F160 lab+10°/flightB 楼梯；新增 2 条 legacy 报告）。证据 `eval/legacy_anymotion/`；详述 `../docs/legacy-as2w-anymotion-20261228.md`。
+- 说明：新 FSM 正常窗口里的 `v449`/`f160` 是 F160-native plant 版本；legacy 窗口里是旧 AS2-W plant 版本，两套物理不同。**SIM_ONLY，未真机放行。**
+
 ### 起身 = AS2W_RL_V12（2026-12-28；替换 S8 fast，SIM_ONLY）
 
 - **GETUP 已从 S8 fast 换成用户提供的 `AS2W_RL_v12_SIM rc2`**（`selected.pt` 82→12 残差策略 + `righting.py` phases FOLD/SIDE/RIGHT1–3/RISE/SETTLE/HOLD + `compliance.npz`/`policy_v10.npz` + 800 Hz 本地环 `control12_fsm.cpp/.so`，25 Hz 策略×32×1.25 ms；20 s、retry≤2、lag=10 ms）。
@@ -41,7 +51,7 @@
 - **w3L_4000（`l`）**：r05 部署候选（±12）：flat 179、A108 105、B 99、slope 165、probe 180/480；旧门未过 strict7/gait11/long23、four_leg 0/10、fwd0.8 0/6、下台阶 8/12/16 24/24 摔；**部署仍以 4000 包为准**。
 - **HUD（MuJoCo `Handle.set_texts`）**：左上大字 `MODEL`（`W3L_2000 [default]` / `W3L_3500` / `W3L_4000 [deploy cand.]` / `W3N_7000 [r07 no-clamp]` / **`A500 [r09A w3Q no-clamp]`** / **`HIM-P9500-D01-dag2 [SIM_ONLY]`** / `v454 [K1012]` / `F160 direct`），右上 `STATE / LANE`，左下 `SWITCH j=2000 k=3500 l=4000 i=7000 p=A500 h=HIM-P9500 | D-pad up = cycle`（自动起身窗口显示 `re-attach armed -> model`），右下 `cmd/up/z/t`；切模型/状态当拍更新（实拍 `eval/w3l_7000/hud_live_20261225_lab.png` 显示 `MODEL W3L_4000 [deploy cand.]`）；测试 `test_hud_overlay` 通过。
 - 其它手柄键不变：`□`=v454、`△`=F160（F160WALK 再按=站定）、`○`=站定、`×`=松杆、`Select`=PASSIVE、`Start`=重置当前 lane、`L1/R1` 与 `D-pad ←/→`=lane、`D-pad ↓`=spawn、`PS`=视角、`L2`=精细；`D-pad ↑` 原“重置当前 lane”已并入 `Start`（重置仍可用 Start / 键盘 R）。
-- 测试：`test_w3_models` / `test_gamepad` / `test_hud_overlay` / `test_him_p9500_model` 覆盖 6 档键位、CLI（2000/3500/4000/7000/A500/HIM-P9500 flat 满 W→FS）、D-pad↑ 六档循环、轮限幅往返（HIM NO-CLAMP ±1000）、HUD 标签与 `h=HIM-P9500` 提示、HIM 指令包线/slow/pilot reset/flat+lab smoke；**综合 93 OK / 2 FAIL**（2 为已知 F160 lab+10°/flightB 楼梯，未放宽）。
+- 测试：`test_w3_models` / `test_gamepad` / `test_hud_overlay` / `test_him_p9500_model` 覆盖 6 档键位、CLI（2000/3500/4000/7000/A500/HIM-P9500 flat 满 W→FS）、D-pad↑ 六档循环、轮限幅往返（HIM NO-CLAMP ±1000）、HUD 标签与 `h=HIM-P9500` 提示、HIM 指令包线/slow/pilot reset/flat+lab smoke；**综合 95 OK / 2 FAIL**（2 为已知 F160 lab+10°/flightB 楼梯，未放宽；另 +2 legacy AnyMotion/合一模型 wrapper 测试通过）。
 - 自动起身后的 FS 窗口（`resume_after_getup`）也允许 `j/k/l/i/p` / D-pad↑ 切权重并立即重接；普通 FACTORY_STAND 仍须 R/READY。
 
 P3 原场景仍用 ./run.sh 启动。原 flat 前方约 4.2 m 有障碍柱。长距离直行请使用独立平地，下列命令生成仅含机器人与地面的副本，沿用原机器人及地面参数。

@@ -1,0 +1,10 @@
+fwd: (1.2, -0.0, -0.0)
+half: (0.5235504652827487, -0.0, -0.0)
+right: (-0.0, -0.4, -0.0)
+turn right: (-0.0, -0.0, -0.8)
+R2 unused: (1.2, -0.0, -0.0)
+fine: (0.48, -0.0, -0.0)
+deadzone: None
+actions: ['stop', 'trick_cycle']
+probe missing: None
+ALL GAMEPAD LOGIC TESTS PASSED

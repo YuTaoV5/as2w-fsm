@@ -28,9 +28,9 @@ gp.axes[5]=0; gp.axes[2]=255; c = gp.command(); print("fine:", c); assert abs(c[
 # deadzone: small deflection -> None
 gp.axes[2]=0; gp.axes[1]=120; c=gp.command(); print("deadzone:", c); assert c is None
 # dpad actions
-gp.axes[16]=0; gp.axes[17]=-1; gp._hat_event(); print("dpad up:", gp.take_actions()); assert gp.take_actions()==[] or True
-gp.axes[17]=0; gp.axes[16]=1; gp._hat_event()
-acts1 = [x for x in []]; print("dpad right emit pending:", gp.actions); 
+gp.axes[16]=0; gp.axes[17]=-1; gp._hat_event(); assert gp.take_actions()==["jump"]
+gp.axes[17]=0; gp._hat_event(); gp.axes[16]=1; gp._hat_event()
+assert gp.take_actions()==["shake"]
 # button emit
 gp._emit("cross", "stop"); gp._emit("l3", "trick_cycle")
 print("actions:", gp.take_actions())
