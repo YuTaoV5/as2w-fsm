@@ -4,6 +4,16 @@
 
 默认 w3l_2000，所有行走分支禁止航向保持。航向只供遥测、相机和显式复位。W3 只使用手柄映射与本体反馈，松开转向杆即 wz=0。此版本的 F160 不使用仿真接触软限位，旧 F160 楼梯回归有两项失败。请阅读 [控制审计、实机差距和已知限制](eval/proprio_r1/README.md)。
 
+### 起身 = AS2W_RL_V12（2026-12-28；替换 S8 fast，SIM_ONLY）
+
+- **GETUP 已从 S8 fast 换成用户提供的 `AS2W_RL_v12_SIM rc2`**（`selected.pt` 82→12 残差策略 + `righting.py` phases FOLD/SIDE/RIGHT1–3/RISE/SETTLE/HOLD + `compliance.npz`/`policy_v10.npz` + 800 Hz 本地环 `control12_fsm.cpp/.so`，25 Hz 策略×32×1.25 ms；20 s、retry≤2、lag=10 ms）。
+- **跑在 FSM 自己的 F160 世界与当前 lane 地形**（`control12_fsm.cpp` 改加载 `env/world_f160.xml`/`--world`，非 wide.xml；qpos/qvel 从当前 FSM 注入；`V12_WIDE_COMPAT=1` 仅用于对拍原 `v12_A.csv` 行0–3：6.52/6.28/14.20/15.32 s 完全一致）。
+- 成功 `stable>=50`（2 s HOLD）→ `FACTORY_STAND`；保护/耗尽/20 s → `PASSIVE`；`u`/`8` 重试。**READY 或已站立 FS 且 up>.90 按 `u` 不再折叠，直接 `FACTORY_STAND`**（V12 phase 0=FOLD 不适合站立起点）。自动起身 guard→PASSIVE→V12、FS 15 ticks、重接权重逻辑不变。
+- 新增 `v12_getup.py`、`rc2_v12/`（原包完整 zip 在 `eval/v12_getup/`）；S8 文件归档，`verify_adapt.py` → `verify_adapt_s8_legacy.py`；新增 **`verify_v12.py` 5/5 PASS**（flat roll150/180 14.32 s；ctrl_200 9.64 s；lab 6.44 s；wide A500 14.40 s；全部 FS 15 ticks + 重接，peak .771–.916、speed 2.20–4.29、wheel 5.38–7.19、over 0–.0056、retry 0）。
+- 测试 **91 OK / 2 FAIL**（2 FAIL 仍为原有 F160 lab+10°/flightB 楼梯；S8 getup 测试换成 V12：READY upright、PASSIVE→u 6.28 s、8 启动/0 取消、CLI、auto roll150 14.32 s/ctrl_200 9.64 s/lab 6.44 s、W3 重接、FS 按 k、F160 唤醒）；`eval/v12_getup/`。
+- **V12 仍 SIM_ONLY、未真机放行**：REPORT 1920 例站稳 85.26%、硬保护 217、11 cm 台阶 114/217；FSM 仅跑集成矩阵 5 例+测试，不等于全矩阵；详见 `../docs/v12-getup-20261228.md`。
+- 历史 `verify_adapt.py 27/27`、`eval/s8_*` 属旧 S8，已归档不适用于 V12。
+
 ### 自动起身后重新接入权重（2026-12-25 增量，SIM_ONLY）
 
 `proprio_r1+post_getup_reattach`：**自动起身成功 → FACTORY_STAND 后，把摔倒前的行走权重重新接入**（无需 R/lane；pilot 历史/EMA/last_action 清空；不重置位姿/lane）。
@@ -12,7 +22,7 @@
 - FS 窗口按 `j/k/2/b/m/n/v` = 直接切到所选权重并进入行走；`0`/Select 取消；手动 `u`/`8` 起身不 arm 自动重接；普通 STAND 仍须 R/READY；每次 reset 至多一次自动起身（`auto_used` 不复位）。
 - 仅对 guard 自动起身（`guard settled`）且摔倒前在行走态生效；`resume_model` 记录；自动起身失败/STOP 不 arm；R/lane 清空。
 - 保留另一个 agent 的 `proprio_r1` 基线（86 OK/2 FAIL）；未纳入本地工作区未文档化的 wheel-free r2 试改（会让 5 项旧测试回归）。
-- 测试 **91 OK / 2 FAIL**（+3 post-getup 检查 +2（轮限幅合同 / HUD）；2 FAIL 为已知 F160 lab+10°/flightB 楼梯，未放宽；A500 接入复用既有测试，不增报告行）；`verify_adapt.py` 27/27 + CANCEL OK（自动起身后重接 v454）；`tests/test_proprio.py` 仍 PASS。
+- 测试 **91 OK / 2 FAIL**（+3 post-getup 检查 +2（轮限幅合同 / HUD）；2 FAIL 为已知 F160 lab+10°/flightB 楼梯，未放宽；A500 接入复用既有测试，不增报告行）；`verify_v12.py` 5/5 PASS（V12 自动起身→FS→重接；旧 `verify_adapt.py` 27/27 属 S8 已归档）；`tests/test_proprio.py` 仍 PASS。
 - 证据：`eval/post_getup_reattach/`；详述 `../docs/post-getup-reattach-20261225.md`；P3 GUI 默认 W3 重启 log `logs/gui_20261225_103224.csv`。
 
 ### 权重切换（键盘 / 手柄 D-pad ↑；2026-12-26 更新）

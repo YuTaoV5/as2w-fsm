@@ -1,3 +1,7 @@
+"""S8 LEGACY (archived 2026-12-28): old S8 roll/pitch auto-getup verification (27 cases).
+This script targets the S8 getup removed from the FSM; current getup is V12 (see verify_v12.py).
+Kept only as historical reference; do not run against the V12 FSM.
+"""
 import unified_fsm as U,mujoco,numpy as np,multiprocessing as mp
 def check(pair):
  r,p=pair

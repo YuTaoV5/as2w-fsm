@@ -791,74 +791,78 @@ def test_w3_models():
 
 
 
-def test_s8_getup():
-    """S8 unified getup on the NEW FSM F160 plant (u / 8 from PASSIVE; getup.hpp 2c1b443e…, 800 Hz inner loop)."""
-    import json as _json
-
-    def run_getup(f, max_s=22.0):
-        phases = []; ups = []; zs = []; t0 = f.t; last = None
+def test_v12_getup():
+    """V12 RL getup (AS2W_RL_v12_SIM rc2) on the NEW FSM F160 world; S8 fast replaced (SIM_ONLY)."""
+    def run_getup(f, max_s=25.0):
+        phases = []; ups = []; zs = []; t0 = f.t; last = None; tel = None
         for _ in range(int(max_s / 0.02)):
             tel = f.step((0, 0, 0))
             ph = tel.get("getup_phase", "")
             if f.state == "GETUP" and ph and ph != last:
-                phases.append((round(tel["t"] - t0, 2), ph)); last = ph
+                phases.append(ph); last = ph
             ups.append(tel["upright"]); zs.append(tel["z"])
             if f.state != "GETUP":
                 break
-        return phases, (min(ups) if ups else -9.0), (min(zs) if zs else -9.0), f.state, f.telemetry(), f
+        return phases, min(ups), max(zs), f.state, tel, f.t - t0
 
-    # A) READY standing -> u
+    # A) READY upright: V12 fold phase must NOT fold a standing robot -> direct FACTORY_STAND (no V12)
     a = U.UnifiedFSM(lane="flat", model="v454"); a.handle_key("u")
-    pa, ua, za, sa, ta, a = run_getup(a, 12.0)
-    for _ in range(50): ta = a.step((0, 0, 0))
-    ok_a = (sa == "FACTORY_STAND" and any(p[1] == "HOLD" for p in pa) and ua > 0.95 and za > 0.40
-            and ta["upright"] > 0.95 and ta["z"] > 0.40 and abs(a.sim.model.opt.timestep - 0.005) < 1e-9)
-    report("S8 GETUP new FSM (F160 plant) from READY standing: u -> CAPTURE/CONFIRM/SOFTEN/HOLD -> 2 s -> FACTORY_STAND",
-           ok_a, "phases=%s min_up=%.2f min_z=%.3f end=%s up=%.3f z=%.3f dt=%s" % (
-               ">".join(p[1] for p in pa)[:120], ua, za, sa, ta["upright"], ta["z"], a.sim.model.opt.timestep))
+    ta = a.step((0, 0, 0))
+    ok_a = (a.state == "FACTORY_STAND" and ta["upright"] > 0.99 and a.v12 is None and a.getup_metrics.get("elapsed", -1) == 0.0)
+    report("V12 GETUP READY-upright: u -> FACTORY_STAND directly (no V12 fold on a standing robot; dt/gains intact)",
+           ok_a, "state=%s up=%.3f z=%.3f v12=%s" % (a.state, ta["upright"], ta["z"], a.v12))
 
-    # B) PASSIVE collapse -> u
+    # B) PASSIVE collapse -> u -> V12 FOLD/RISE/SETTLE/HOLD -> FACTORY_STAND; 2 s HOLD; dt restored
     b = U.UnifiedFSM(lane="flat", model="v454"); b.handle_key("0")
-    for _ in range(int(2.2 / 0.02)): b.step((0, 0, 0))
-    fall_up = b._upright(); fall_z = float(b.sim.root_xyz()[2])
+    for _ in range(int(2.2 / 0.02)):
+        b.step((0, 0, 0))
+    fall_z = b.telemetry()["z"]
     b.handle_key("u")
-    pb, ub, zb, sb, tb, b = run_getup(b, 22.0)
-    for _ in range(50): tb = b.step((0, 0, 0))
-    ok_b = (sb == "FACTORY_STAND" and any(p[1] == "FOLD" for p in pb) and any(p[1] == "RISE" for p in pb)
-            and any(p[1] == "HOLD" for p in pb) and ub > 0.95 and tb["upright"] > 0.95 and tb["z"] > 0.40
-            and abs(b.sim.model.opt.timestep - 0.005) < 1e-9)
-    report("S8 GETUP new FSM (F160 plant) from PASSIVE collapse (z %.3f): u -> CAPTURE/FOLD/RISE/CONFIRM/SOFTEN/HOLD -> FACTORY_STAND" % fall_z,
-           ok_b, "phases=%s min_up=%.2f min_z=%.3f end=%s up=%.3f z=%.3f" % (
-               ">".join(p[1] for p in pb)[:140], ub, zb, sb, tb["upright"], tb["z"]))
+    pb, ub, zb, sb, tb, dt_b = run_getup(b, 25.0)
+    mb = b.getup_metrics
+    ok_b = (sb == "FACTORY_STAND" and "FOLD" in pb and "RISE" in pb and "HOLD" in pb and ub > 0.95 and tb["upright"] > 0.96 and tb["z"] > 0.40
+            and abs(b.sim.model.opt.timestep - 0.005) < 1e-9 and float(np.max(np.abs(b.sim.data.qfrc_applied))) < 1e-9
+            and b.v12 is None and mb.get("fault", "x") == "" and mb.get("peak", 9) < 1.2 and mb.get("speed", 9) < 6.0
+            and mb.get("over", 9) < 0.010 and mb.get("retry", 9) <= 2 and mb.get("elapsed", 0) > 0.0)
+    report("V12 GETUP PASSIVE collapse (z %.3f): u -> FOLD/RISE/SETTLE/HOLD (2 s) -> FACTORY_STAND; dt 5 ms & PD restored" % fall_z,
+           ok_b, "phases=%s state=%s up=%.3f z=%.3f elapsed=%.2fs metrics=%s" % (
+               ">".join(pb), sb, tb["upright"], tb["z"], mb.get("elapsed", 0), {k: mb.get(k) for k in ("peak", "speed", "wheel_speed", "over", "retry", "fault")}))
 
-    # C) 8/O from PASSIVE also starts S8; cancel to PASSIVE restores F160 timestep/actuators
+    # C) 8/O from PASSIVE starts V12; 0 cancels mid-GETUP -> PASSIVE & restores FSM dt/actuators
     c = U.UnifiedFSM(lane="flat", model="v454"); c.handle_key("0")
-    for _ in range(int(2.2 / 0.02)): c.step((0, 0, 0))
+    for _ in range(int(2.2 / 0.02)):
+        c.step((0, 0, 0))
     c.handle_key("8")
-    seen = set()
-    for _ in range(int(1.0 / 0.02)):
-        tel = c.step((0, 0, 0)); seen.add(tel.get("getup_phase", ""))
+    seen = []
+    for _ in range(int(1.5 / 0.02)):
+        tel = c.step((0, 0, 0))
+        ph = tel.get("getup_phase", "")
+        if ph: seen.append(ph)
+        if len(seen) > 2: break
     c.handle_key("0")
     telc = c.step((0, 0, 0))
-    ok_c = (c.state == "PASSIVE" and "CAPTURE" in seen and abs(c.sim.model.opt.timestep - 0.005) < 1e-9
+    ok_c = (c.state == "PASSIVE" and len(seen) >= 1 and c.v12 is None and abs(c.sim.model.opt.timestep - 0.005) < 1e-9
             and float(np.max(np.abs(c.sim.data.qfrc_applied))) < 1e-9 and telc["state"] == "PASSIVE")
-    report("S8 GETUP key 8/O from PASSIVE starts S8; key 0 cancels to PASSIVE & restores F160 dt=5 ms / PD actuators / qfrc=0",
-           ok_c, "seen=%s state=%s dt=%s qfrc_max=%.1e" % (sorted(x for x in seen if x), c.state, c.sim.model.opt.timestep, float(np.max(np.abs(c.sim.data.qfrc_applied)))))
+    report("V12 GETUP key 8/O from PASSIVE starts V12; key 0 cancels mid-GETUP to PASSIVE & restores FSM dt=5 ms / PD / qfrc=0",
+           ok_c, "seen=%s state=%s dt=%s qfrc_max=%.1e" % (sorted(set(seen)), c.state, c.sim.model.opt.timestep, float(np.max(np.abs(c.sim.data.qfrc_applied)))))
 
-    # D) CLI smoke: GETUP from READY via --script; and PASSIVE -> GETUP
+    # D) CLI smoke: GETUP from READY; and PASSIVE -> GETUP -> FACTORY_STAND
     ok_cli = True; det = []
-    for script, name in (("GETUP:6.0,FACTORY_STAND:1.2", "GETUP-from-READY"), ("PASSIVE:2.2,GETUP:10.0,FACTORY_STAND:1.0", "PASSIVE-then-GETUP")):
+    for script, name in (("GETUP:6.0,FACTORY_STAND:1.2", "GETUP-from-READY"), ("PASSIVE:2.2,GETUP:12.0,FACTORY_STAND:1.0", "PASSIVE-then-GETUP")):
         p = subprocess.run([sys.executable, str(ROOT / "unified_fsm.py"), "--headless", "--lane", "flat", "--model", "v454",
-                            "--script", script, "--cmd", "0,0,0"], cwd=str(ROOT), capture_output=True, text=True, timeout=180)
+                            "--script", script, "--cmd", "0,0,0"], cwd=str(ROOT), capture_output=True, text=True, timeout=240)
         rows = [json.loads(l[len("[smoke] "):]) for l in p.stdout.splitlines() if l.startswith("[smoke] ")]
         good = (p.returncode == 0 and len(rows) >= 1 and rows[-1]["state"] == "FACTORY_STAND" and rows[-1]["up_min"] > 0.9)
         ok_cli = ok_cli and good
-        det.append("%s rc=%d n=%d end_state=%s z=%s up_min=%s" % (name, p.returncode, len(rows), rows[-1]["state"] if rows else "?", rows[-1].get("z") if rows else "?", rows[-1].get("up_min") if rows else "?"))
-    report("CLI smoke S8: --script GETUP (from READY) and PASSIVE -> GETUP -> FACTORY_STAND on new FSM", ok_cli, " | ".join(det))
+        det.append("%s rc=%d n=%d end_state=%s z=%s up_min=%s" % (name, p.returncode, len(rows), rows[-1]["state"] if rows else "?",
+                                                                   rows[-1].get("z") if rows else "?", rows[-1].get("up_min") if rows else "?"))
+        if not good:
+            print("STDOUT tail:", p.stdout[-1200:]); print("STDERR tail:", p.stderr[-1200:])
+    report("CLI smoke V12: --script GETUP from READY; PASSIVE -> GETUP -> FACTORY_STAND on new FSM", ok_cli, " | ".join(det))
 
 
-def test_s8_auto_fall(fsm):
-    """F160 roll/back pre-conditioning + auto getup after guard fall + post-getup weight re-attach (SIM_ONLY)."""
+def test_v12_auto_fall(fsm):
+    """V12 auto getup after guard fall (guard -> PASSIVE 60 frames -> V12) + post-getup weight re-attach."""
     def roll_fall(f, roll, pitch):
         f.request("v454")
         a, b = np.deg2rad(roll) / 2, np.deg2rad(pitch) / 2
@@ -871,9 +875,9 @@ def test_s8_auto_fall(fsm):
         f.step((0, 0, 0))
         assert f.state == "PASSIVE" and f.pending_fall is not None
 
-    def wait_auto(f, max_s=50.0, expect_resume=True):
+    def wait_auto(f, max_s=55.0, expect_resume=True):
         entry = 1 if f.state == "GETUP" else 0; first = None; hold = 0; max_hold = 0; before = f.state; phases = []; last = None
-        fs_seen = False; fs_ticks = 0; resumed = False; resumed_model = None
+        fs_seen = False; fs_ticks = 0; resumed = False; resumed_model = None; tel = None
         for k in range(int(max_s / 0.02)):
             tel = f.step((0, 0, 0))
             if before != "GETUP" and f.state == "GETUP":
@@ -893,22 +897,23 @@ def test_s8_auto_fall(fsm):
         return dict(entry=entry, first=first, hold=hold, max_hold=max_hold, fs_seen=fs_seen, fs_ticks=fs_ticks,
                     resumed=resumed, resumed_model=resumed_model, phases=phases, tel=tel)
 
-    # A) synthetic roll+pitch fall -> guard -> auto getup -> FACTORY_STAND -> auto re-attach v454 (FLATWALK)
+    # A) synthetic roll+pitch fall -> guard -> PASSIVE 60 frames -> V12 auto GETUP -> FS 15 ticks -> auto re-attach v454
     a = U.UnifiedFSM(lane="flat", model="v454")
     roll_fall(a, 150, 25)
-    ra = wait_auto(a, 50.0, expect_resume=True)
+    ra = wait_auto(a, 60.0, expect_resume=True)
     ma = a.getup_metrics
     ok_a = (ra["entry"] == 1 and ra["first"] is not None and ra["first"] >= 55 and ra["fs_seen"] and ra["max_hold"] >= 10
             and ra["resumed"] and ra["resumed_model"] == "v454" and a.state == "FLATWALK" and a.model == "v454"
             and a.resume_after_getup is False and a.resume_model == "v454" and a.auto_used
             and abs(a.sim.model.opt.timestep - 0.005) < 1e-9 and float(np.max(np.abs(a.sim.data.qfrc_applied))) < 1e-9
-            and ma.get("steps", 0) > 0 and ma.get("peak", 9) < 0.60)
-    report("auto getup (roll150+pitch25) → FACTORY_STAND → auto re-attach pre-fall weight v454 (FLATWALK; no R; pilot reset; zero stick safe)",
+            and ma.get("elapsed", 0) > 0 and ma.get("peak", 9) < 1.2 and ma.get("speed", 9) < 6.0 and ma.get("over", 9) < 0.010
+            and ma.get("fault", "x") == "")
+    report("V12 auto getup (roll150+pitch25) → FACTORY_STAND → auto re-attach pre-fall weight v454 (FLATWALK; no R; pilot reset; zero stick safe)",
            ok_a, "entry=%d first=%s FS_ticks=%d max_hold=%d resumed=%s model=%s state=%s phases=%s metrics=%s" % (
                ra["entry"], ra["first"], ra["fs_ticks"], ra["max_hold"], ra["resumed"], ra["resumed_model"], a.state,
-               ">".join(ra["phases"])[:120], ma))
+               ">".join(ra["phases"])[:150], {k: ma.get(k) for k in ("peak", "speed", "wheel_speed", "over", "retry", "elapsed", "fault")}))
 
-    # B) natural falls: ctrl_200 flat hard right turn; v454 lab full W into stairs -> auto getup -> re-attach same weight
+    # B) natural falls: ctrl_200 flat hard right turn; v454 lab full W into stairs -> V12 auto -> FS -> re-attach same weight
     det = []; ok_b = True
     for model, lane, stick, T in (("ctrl_200", "flat", (1.2, 0, 0.8), 4.0), ("v454", "lab", (1.2, 0, 0), 6.0)):
         f = U.UnifiedFSM(lane=lane, model=model); f.request(model)
@@ -920,17 +925,19 @@ def test_s8_auto_fall(fsm):
         if not fell:
             ok_b = False; det.append("%s %s NO_FALL" % (model, lane)); continue
         tfall = tel["t"]; upf = tel["upright"]; zf = tel["z"]
-        r = wait_auto(f, 50.0, expect_resume=True)
+        r = wait_auto(f, 60.0, expect_resume=True)
+        m = f.getup_metrics
         good = (r["entry"] == 1 and r["fs_seen"] and r["resumed"] and r["resumed_model"] == model
                 and f.state in ("F160WALK", "FLATWALK") and f.resume_after_getup is False and f.resume_model == model
-                and r["tel"]["upright"] > 0.95 and abs(f.sim.model.opt.timestep - 0.005) < 1e-9)
+                and r["tel"]["upright"] > 0.95 and abs(f.sim.model.opt.timestep - 0.005) < 1e-9
+                and m.get("peak", 9) < 1.2 and m.get("speed", 9) < 6.0 and m.get("over", 9) < 0.011 and m.get("fault", "x") == "")
         ok_b = ok_b and good
-        det.append("%s %s fell t=%.2f(up %.2f,z %.2f) -> auto → FS %d ticks → re-attach %s %s up %.2f z %.2f" % (
-            model, lane, tfall, upf, zf, r["fs_ticks"], r["resumed_model"], f.state, r["tel"]["upright"], r["tel"]["z"]))
-    report("auto getup natural falls → weight re-attach: ctrl_200 flat full W+turn 0.8 → F160WALK ctrl_200; v454 lab full W stairs → FLATWALK v454",
+        det.append("%s %s fell t=%.2f(up %.2f,z %.2f) -> V12 auto → FS %d ticks → re-attach %s %s up %.2f z %.2f (elapsed %.2fs peak %.2f)" % (
+            model, lane, tfall, upf, zf, r["fs_ticks"], r["resumed_model"], f.state, r["tel"]["upright"], r["tel"]["z"], m.get("elapsed", 0), m.get("peak", 0)))
+    report("V12 auto getup natural falls → weight re-attach: ctrl_200 flat full W+turn 0.8 → F160WALK ctrl_200; v454 lab full W stairs → FLATWALK v454",
            ok_b, " | ".join(det))
 
-    # C) manual 0 cancels the pending auto; manual u recovers but does NOT arm auto weight re-attach (stays FACTORY_STAND)
+    # C) manual 0 cancels the pending auto; manual u runs V12 roll180 -> FS but does NOT arm auto weight re-attach
     c = U.UnifiedFSM(lane="flat", model="v454")
     roll_fall(c, 180, 0)
     c.handle_key("0")
@@ -938,18 +945,18 @@ def test_s8_auto_fall(fsm):
         tc = c.step((0, 0, 0))
     stayed = (c.state == "PASSIVE" and c.pending_fall is None)
     c.handle_key("u")
-    rc = wait_auto(c, 50.0, expect_resume=False)
+    rc = wait_auto(c, 60.0, expect_resume=False)
+    mc = c.getup_metrics
     ok_c = (stayed and rc["entry"] == 1 and rc["hold"] >= 50 and c.state == "FACTORY_STAND"
-            and rc["tel"]["upright"] > 0.96 and rc["tel"]["z"] > 0.40 and c.resume_after_getup is False and c.getup_auto is False)
-    report("auto fall: manual 0 cancels auto (stays PASSIVE 2 s); manual u recovers roll180 → FACTORY_STAND but does NOT auto re-attach (only auto getup re-attaches)",
-           ok_c, "stayed_passive=%s entry=%d hold=%d state=%s up=%.3f z=%.3f resume_armed=%s" % (
-               stayed, rc["entry"], rc["hold"], c.state, rc["tel"]["upright"], rc["tel"]["z"], c.resume_after_getup))
+            and rc["tel"]["upright"] > 0.96 and rc["tel"]["z"] > 0.40 and c.resume_after_getup is False and c.getup_auto is False
+            and mc.get("elapsed", 0) > 0 and mc.get("fault", "x") == "")
+    report("V12 auto fall: manual 0 cancels auto (stays PASSIVE 2 s); manual u runs V12 roll180 → FACTORY_STAND but does NOT auto re-attach (only auto getup re-attaches)",
+           ok_c, "stayed_passive=%s entry=%d hold=%d state=%s up=%.3f z=%.3f elapsed=%.2fs resume_armed=%s" % (
+               stayed, rc["entry"], rc["hold"], c.state, rc["tel"]["upright"], rc["tel"]["z"], mc.get("elapsed", 0), c.resume_after_getup))
 
 
 def test_post_getup_reattach():
-    """Auto getup from a W3L_2000 walking fall: re-attach the same W3 weight (pilot reset) / switch weight in FS window."""
-    import json as _json
-
+    """Auto V12 getup from a W3L_2000 walking fall: re-attach the same W3 weight (pilot reset) / switch weight in FS window."""
     def fall_from(f, model, roll=150, pitch=25):
         f._enter_walk(model, "test")
         a, b = np.deg2rad(roll) / 2, np.deg2rad(pitch) / 2
@@ -963,19 +970,20 @@ def test_post_getup_reattach():
         assert f.state == "PASSIVE" and f.pending_fall is not None
         assert f.resume_model == model
 
-    # A) W3L_2000 was walking -> synthetic fall -> auto getup -> FACTORY_STAND -> auto re-attach w3l_2000 (F160WALK)
+    # A) W3L_2000 was walking -> synthetic fall -> V12 auto getup -> FACTORY_STAND -> auto re-attach w3l_2000 (F160WALK)
     a = U.UnifiedFSM(lane="flat", model="w3l_2000")
     fall_from(a, "w3l_2000")
-    # sentinels prove the re-attached pilot state is reset (stale pre-fall history/last action must not carry over)
     a.w3_2000.last_a[:] = 77.0
     if a.w3_2000.obs.hist is not None:
         a.w3_2000.obs.hist[:] = 77.0
-    fs_seen = False; fs_ticks = 0; resumed = False; entry = 0; before = a.state
-    for _ in range(int(60 / 0.02)):
+    fs_seen = False; fs_ticks = 0; resumed = False; entry = 0; before = a.state; last_ph = None; phases = []
+    for _ in range(int(65 / 0.02)):
         tel = a.step((0, 0, 0))
         if before != "GETUP" and a.state == "GETUP": entry += 1
         if a.state == "FACTORY_STAND":
             fs_seen = True; fs_ticks += 1
+        ph = tel.get("getup_phase", "")
+        if a.state == "GETUP" and ph and ph != last_ph: phases.append(ph); last_ph = ph
         if fs_seen and before == "FACTORY_STAND" and a.state == "F160WALK":
             resumed = True; break
         before = a.state
@@ -983,21 +991,23 @@ def test_post_getup_reattach():
     last_reset = not np.allclose(a.w3_2000.last_a, 77.0)
     x0 = float(a.sim.root_xyz()[0]); y0 = float(a.sim.root_xyz()[1])
     for _ in range(30):
-        tel = a.step((0.8, 0, 0))     # full-ish W3 command: .8 -> vx .8*(.7/1.2)=.467 m/s
+        tel = a.step((0.8, 0, 0))
     moved = float(a.sim.root_xyz()[0]) - x0
+    ma = a.getup_metrics
     ok_a = (resumed and entry == 1 and fs_ticks >= 10 and a.state == "F160WALK" and a.model == "w3l_2000"
             and a.resume_after_getup is False and a.getup_auto is False and a.resume_model == "w3l_2000"
-            and hist_reset and last_reset and moved > 0.10 and tel["upright"] > 0.95)
-    report("auto getup from W3L_2000 walking fall → auto re-attach w3l_2000 after FACTORY_STAND (F160WALK, pilot history/last_a reset, no R, no lane reset); stick .8 → moved",
-           ok_a, "entry=%d FS_ticks=%d resumed=%s state=%s model=%s hist_reset=%s last_reset=%s dx=%.3f up=%.3f" % (
-               entry, fs_ticks, resumed, a.state, a.model, hist_reset, last_reset, moved, tel["upright"]))
+            and hist_reset and last_reset and moved > 0.10 and tel["upright"] > 0.95
+            and ma.get("elapsed", 0) > 0 and ma.get("fault", "x") == "" and ma.get("peak", 9) < 1.2)
+    report("V12 auto getup from W3L_2000 walking fall → auto re-attach w3l_2000 after FACTORY_STAND (F160WALK, pilot history/last_a reset, no R, no lane reset); stick .8 → moved",
+           ok_a, "entry=%d FS_ticks=%d resumed=%s state=%s model=%s hist_reset=%s last_reset=%s dx=%.3f up=%.3f elapsed=%.2fs phases=%s" % (
+               entry, fs_ticks, resumed, a.state, a.model, hist_reset, last_reset, moved, tel["upright"], ma.get("elapsed", 0), ">".join(phases)[:120]))
 
     # B) in the post-getup FACTORY_STAND window, press k -> switch weight to w3l_3500 & resume walking immediately
     b = U.UnifiedFSM(lane="flat", model="w3l_2000")
     fall_from(b, "w3l_2000")
     b.w3_3500.last_a[:] = 88.0
     fs_armed = False
-    for _ in range(int(60 / 0.02)):
+    for _ in range(int(65 / 0.02)):
         b.step((0, 0, 0))
         if b.state == "FACTORY_STAND" and b.resume_after_getup:
             fs_armed = True; break
@@ -1008,7 +1018,7 @@ def test_post_getup_reattach():
     for _ in range(25):
         tel = b.step((0, 0, 0))
     ok_b = ok_b and b.state == "F160WALK" and b.model == "w3l_3500" and tel["upright"] > 0.95
-    report("post-getup weight switch: at FACTORY_STAND (resume armed) press k → w3l_3500 re-attached immediately (F160WALK, pilot reset, zero stick stable)",
+    report("post-V12-getup weight switch: at FACTORY_STAND (resume armed) press k → w3l_3500 re-attached immediately (F160WALK, pilot reset, zero stick stable)",
            ok_b, "fs_armed=%s state=%s model=%s resume_armed=%s up=%.3f" % (
                fs_armed, b.state, b.model, b.resume_after_getup, tel["upright"]))
 
@@ -1016,7 +1026,7 @@ def test_post_getup_reattach():
     c = U.UnifiedFSM(lane="flat", model="f160")
     fall_from(c, "f160")
     armed = False
-    for _ in range(int(60 / 0.02)):
+    for _ in range(int(65 / 0.02)):
         c.step((0, 0, 0))
         if c.state == "FACTORY_STAND" and c.resume_after_getup:
             armed = True; break
@@ -1031,10 +1041,9 @@ def test_post_getup_reattach():
         tc = c.step((0.6, 0, 0))
     moved = float(c.sim.root_xyz()[0]) - x0c
     ok_c = stayed and woke and c.state == "F160WALK" and moved > 0.08 and tc["upright"] > 0.95
-    report("post-getup F160 direct: zero stick stays FACTORY_STAND (no auto creep); forward stick wakes F160WALK f160 (pilot reset; no R)",
+    report("post-V12-getup F160 direct: zero stick stays FACTORY_STAND (no auto creep); forward stick wakes F160WALK f160 (pilot reset; no R)",
            ok_c, "armed=%s stayed=%s woke=%s state=%s model=%s dx=%.3f up=%.3f" % (
                armed, stayed, woke, c.state, c.model, moved, tc["upright"]))
-
 
 
 def test_key_switching(fsm):
@@ -1385,11 +1394,11 @@ if __name__ == "__main__":
     test_ctrl_200_model()
     print("=== A6b. W3.2-long w3L_2000 (default) / w3L_3500 models ===")
     test_w3_models()
-    print("=== A7. S8 unified getup on new FSM F160 plant (SIM_ONLY) ===")
-    test_s8_getup()
-    print("=== A8. S8 auto fall recovery (F160 roll/back pre-conditioning; guard -> PASSIVE -> auto GETUP) ===")
-    test_s8_auto_fall(fsm)
-    print("=== A9. post-getup weight re-attach (auto getup → FACTORY_STAND → resume pre-fall walking weight) ===")
+    print("=== A7. V12 RL getup on new FSM F160 world (AS2W_RL_v12_SIM rc2; replaces S8 fast; SIM_ONLY) ===")
+    test_v12_getup()
+    print("=== A8. V12 auto fall recovery (guard -> PASSIVE -> V12 GETUP; roll/flat/lab/wide) ===")
+    test_v12_auto_fall(fsm)
+    print("=== A9. post-V12-getup weight re-attach (auto getup → FACTORY_STAND → resume pre-fall walking weight) ===")
     test_post_getup_reattach()
     print("=== E. key switching / keys / tilt guard ===")
     test_key_switching(fsm)

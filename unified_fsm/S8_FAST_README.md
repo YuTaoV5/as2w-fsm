@@ -1,3 +1,5 @@
+> **ARCHIVED / 已替换（2026-12-28）**：新 FSM 起身已换成 `AS2W_RL_v12_SIM rc2`（见 `../docs/v12-getup-20261228.md`、`v12_getup.py`、`rc2_v12/`、`eval/v12_getup/`）。本文件与 `s8_getup.py`/`s8_fast_drive.py`/`getup.hpp` 仅作 S8 历史记录，不再被 FSM GETUP 调用；`verify_adapt.py` → `verify_adapt_s8_legacy.py`。
+
 # S8 fast candidate integration (S8_live_audit/fast) — SIM_ONLY, 验收未通过
 
 Replaces the getup logic of **new `unified_fsm`** (F160 plant) with the handoff `S8_live_audit/fast` candidate:

@@ -1,0 +1,20 @@
+{
+  "trial": "soft-val-.12,.69,5",
+  "front_rad": -0.19,
+  "mu_load": 0.69,
+  "yield_fraction": 0.12,
+  "knee_Nm": 5.0,
+  "sha256": {
+    "selected.pt": "b8ca3c055e2f71fe56646dc7ceb6de6c13b9f04fc5e1b18af88b747cb8d75691",
+    "compliance.npz": "3964c3c1ed5af7fa3c26dd957b4f73df80a927674ac3cd0f182a943025aa3eb9",
+    "policy_v10.npz": "c7ebee365f0815b5e682fa3467ebb3bc63116b33749f2df638493e4529cb711e",
+    "control12.cpp": "79c64880b7ee159ab2f3114867626e551bd503c9065128dd25255e53cbd87382",
+    "evaluate12.py": "a4a61a71c098bf2d42446b0eec9ae874373df55daad30f4fe12a8f86a20fcfa9",
+    "build12.sh": "247d050ec61fb7efb9395f0e132afef343e220a8ea11e4b2793836e5694683b8",
+    "landing.py": "976f236b823d7c78d9bc66489ade0b62fc3bb25331df0a6fa6d5458373f003e9",
+    "contact11.py": "5196eb210c7ee5d775a7fd8389bc0e1445142357d640b21584764e3ea96edc55",
+    "righting.py": "464812a64003175a04139aaea7b7c96f693dec99d34fbd5c7eec6ee419b7afeb",
+    "wide.xml": "e832e7c6edd6e5837e4904c19e6b8d085581c385042acb6c69acc3c7813fa5e7",
+    "bench12.sh": "0fa938958a9c286ce4e1b198f4a584e50bfdd6eac9e925777aeb91bfa0f77d6f"
+  }
+}
