@@ -4,6 +4,13 @@
 
 默认 w3l_2000，所有行走分支禁止航向保持。航向只供遥测、相机和显式复位。W3 只使用手柄映射与本体反馈，松开转向杆即 wz=0。此版本的 F160 不使用仿真接触软限位，旧 F160 楼梯回归有两项失败。请阅读 [控制审计、实机差距和已知限制](eval/proprio_r1/README.md)。
 
+### 真正单窗口/单进程：新 FSM 内建 AnyMotion 模式（2026-12-28 最终版）
+- **默认 `./run.sh` 现在只有一个 FSM 窗口/一个进程**：新 FSM 窗口 `F`/`R2+R3` → 关闭自己的 viewer → **同一进程**运行 AnyMotion 模式（旧 `as2w_fsm` 的 `Sim/FSM/LiveMotion/MotionPicker` 作为库；**老 AS2-W 1.25ms 力矩 plant**；新 FSM 风格 HUD 5 文字框 + AnyMotion 选择提示 + picker `#... [family]`；`Y+1..104+Enter` / 手柄 R2 层、`R2+L2`或`R2+R3` 播放、`R2+L3` 预览、`□100 △82 ○70 L1 103 R1 94`；相机 `C/X/L3` `follow→chase→free`）→ `F`/`Esc`/关闭 AnyMotion 窗口 → 同进程重开新 FSM viewer，**权重/位姿/lane/状态保留**（实测 D05 + Q2Q_jump pass=True 后返回仍 D05）。**不再启动老 `as2w_fsm.py` 程序/第二个窗口**；旧 exit42/run.sh 循环仅兜底。
+- 新 FSM：权重九档不变；相机 `C`/`L3` `chase ↔ free`；`PS=stop`。AnyMotion 模式 `F`/`Esc` 返回（不是老 sideflip）；`C/X/L3` 相机；`Y`+编号+Enter 选动作。
+- 换 plant 的边界：AnyMotion 仍只能跑老 AS2-W 1.25ms plant（v010 约束），所以 AnyMotion 期间新 FSM 暂停 F160-native 步进，返回后继续；不能在 AnyMotion 模式切新权重（返回后原权重保留）。老 FSM 独立窗口仍可 `--anymotion-menu`/`--legacy-as2w`（保留旧证据）。
+- 测试 **103 OK / 2 FAIL**（2 已知 F160 楼梯；`test_anymotion_inline_entry` 改为 single-window static）；Xvfb+pty：`F`→同进程 AnyMotion（`Y100`→armed→`Q2Q_jump pass=True`、`x` chase/free、`F` 返回、新 FSM 重开）；证据 `eval/single_window_anymotion_20261228/`；详述 `../docs/single-window-anymotion-20261228.md`。
+- **P3 当前 GUI PID 623222（20:21:44 启动）早于 20:25:57 上传 → 仍是上一版（暂停+老 FSM 子窗口）；关窗重启 `./run.sh` 后才是真正单窗口版**。误删的当前会话 CSV 已恢复部分到 `logs/gui_20261228_202146.recovered.csv`（611 行至 20:33；其余在 unlinked inode，重启新 CSV）。
+
 ### 一个 FSM 会话：权重 + AnyMotion 暂停/恢复 + 视角切换/跟随（2026-12-28）
 - 默认 `./run.sh` 新 FSM **同一进程/会话**兼顾三件事：**权重九档**（D-pad↑/`j k l i p h y x t`）+ **AnyMotion**（`F`/`R2+R3`）+ **相机**（新窗口 `C`/`L3`：`chase ↔ free`；AnyMotion 窗口 `x`/`L3`：`follow → chase → free`，全部跟随机器人；`chase` 跟随朝向）。
 - **`F`/`R2+R3` 不再退出重置**：新 FSM 暂停（`gp.pause()`、键盘不读、sim 不走，**权重/位姿/lane/相机保留**）→ 前台老 AS2-W AnyMotion 子窗口（`--unified-pad`；`[AnyMotion] Y + 1..104 + Enter …`、`Hold R2 …`、picker 标签；`x`/`L3` 相机 follow/chase/free）→ **关闭子窗口 → 新 FSM 原地恢复**（`gp.resume()`，无 reset；实测日志 `[anymotion] AnyMotion 窗口关闭 → 恢复新 FSM（权重/位姿/相机保留）`）。两个窗口短暂并存：新 FSM 冻结在后面、AnyMotion 在前台；一次只一个活动窗口/一个手柄读取者。

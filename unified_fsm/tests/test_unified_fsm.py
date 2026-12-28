@@ -995,31 +995,36 @@ def test_him_d05_student048():
 
 
 def test_anymotion_inline_entry():
-    """Default ./run.sh: F / R2+R3 → old AS2-W AnyMotion window with text prompts → auto back to new FSM."""
+    """Default ./run.sh: F / R2+R3 → same-process AnyMotion mode (old AS2-W plant as library; new HUD/picker/camera) → F/Esc/close → reopen new FSM with weight/pose kept."""
     rs = (ROOT / "run.sh").read_text(encoding="utf-8")
     us = (ROOT / "unified_fsm.py").read_text(encoding="utf-8")
     gs = (ROOT / "gamepad.py").read_text(encoding="utf-8")
-    ok_run = ("AnyMotion 内建入口" in rs and 'RC" = "42"' in rs and 'run.sh" --unified-pad' in rs
-              and "--anymotion-menu --unified-pad" not in rs and "AS2W_ANYMOTION_MARKER" in rs
-              and "--unified-pad" in rs and "AS2W_LEGACY_DIR" in rs and "continue" in rs)
-    ok_py = ("anymotion_switch" in us and "sys.exit(42)" in us and "AS2W_ANYMOTION_MARKER" in us and "F / R2+R3" in us
-             and "R2+R3 -> anymotion" not in us and "def key_cb(" in us and "def stdin_loop(" in us
-             and "subprocess.run(" in us and "gp.pause()" in us and "gp.resume()" in us and "vstate[\"paused\"] = True" in us
-             and "_find_legacy_as2w_dir()" in us and "暂停新 FSM（保留当前权重/位姿/相机）" in us)
-    ok_gp = ('self.actions.append("anymotion")' in gs and "R2+R3 -> anymotion" in gs
-             and "def pause(self):" in gs and "def resume(self):" in gs and "self._paused = True" in gs)
+    ss = (ROOT / "anymotion_single.py").read_text(encoding="utf-8") if (ROOT / "anymotion_single.py").exists() else ""
+    ok_run = ("AnyMotion 内建入口" in rs and 'run.sh" --unified-pad' in rs
+              and "--anymotion-menu --unified-pad" not in rs and "AS2W_LEGACY_DIR" in rs)
+    ok_py = ("anymotion_switch" in us and "from anymotion_single import run_anymotion_mode" in us
+             and "run_anymotion_mode(" in us and "F / R2+R3" in us and "同进程 AnyMotion 模式" in us
+             and "while True:" in us and "def key_cb(" in us and "def stdin_loop(" in us
+             and "subprocess.run(" not in us and "gp.pause()" not in us
+             and "_find_legacy_as2w_dir()" in us and "同窗口 AnyMotion 模式" in us
+             and "AnyMotion 结束 → 返回新 FSM（权重/位姿/相机保留）" in us)
+    ok_single = ("def run_anymotion_mode(" in ss and "old.build(ns)" in ss and "old.FSM(sim, skills" in ss
+                 and 'fsm.request("AM/"' in ss and "launch_passive" in ss and "set_texts" in ss
+                 and "def toggle_cam" in ss and '"follow": "chase"' in ss and '"chase": "free"' in ss
+                 and "picker.draw" in ss and "ANYMOTION in the SAME new-FSM process" in ss)
+    ok_gp = ('self.actions.append("anymotion")' in gs and "R2+R3 -> anymotion" in gs and "def pause(self):" in gs)
     texts = U.build_hud_texts("w3l_2000", "READY", "flat")
-    ok_hud = len(texts) == 5 and any("ANYMOTION" in str(x) and "F / R2+R3" in str(x) for x in texts)
+    ok_hud = len(texts) == 5 and any("ANYMOTION" in str(x) and "F / R2+R3" in str(x) and "同窗口 AnyMotion 模式" in str(x) for x in texts)
     _old = U._find_legacy_as2w_dir()
     ok_cam = False; cam_msg = "old FSM not found"
     if _old:
         osrc = (Path(_old) / "as2w_fsm.py").read_text(encoding="utf-8")
         ok_cam = ("toggle_cam" in osrc and "cam_state" in osrc and '"follow": "chase"' in osrc and '"chase": "free"' in osrc
                   and '"l3": "camera"' in osrc and 'elif ch == "x":' in osrc and "follow固定方位跟随" in osrc)
-        cam_msg = "old=%s cam=%s" % (_old, ok_cam)
-    report("AnyMotion inline entry (default ./run.sh): F / R2+R3 pauses new FSM (keeps weight/pose/camera) → old AS2-W AnyMotion child window (Y+1..104+Enter; R2+arrows/L2/R3; x/L3 camera follow→chase→free) → close → resume same new FSM; HUD top-center prompt; rc42/marker fallback static",
-           ok_run and ok_py and ok_gp and ok_hud and ok_cam,
-           "run.sh=%s py=%s gamepad=%s hud=%s | %s" % (ok_run, ok_py, ok_gp, ok_hud, cam_msg))
+        cam_msg = "old=%s oldcam=%s" % (_old, ok_cam)
+    report("AnyMotion single-window entry (default ./run.sh): F / R2+R3 → new FSM closes its viewer → SAME process runs AnyMotion mode (old AS2-W 1.25ms plant as library; new HUD + picker text; Y+1..104+Enter; R2+arrows/L2/R3; camera follow→chase→free) → F/Esc/close → reopen new FSM viewer with weight/pose/state kept; one window at a time; no old FSM process",
+           ok_run and ok_py and ok_single and ok_gp and ok_hud and ok_cam,
+           "run.sh=%s py=%s single=%s gamepad=%s hud=%s | %s" % (ok_run, ok_py, ok_single, ok_gp, ok_hud, cam_msg))
 
 
 def test_legacy_as2w_wrapper():

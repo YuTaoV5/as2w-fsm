@@ -71,6 +71,7 @@ import harness_mj as H  # noqa: E402
 from world import LANES, LANE_KEYS, WORLD_XML, build_world, lane_top  # noqa: E402
 from v12_getup import V12Getup
 from pp5_pilot import PP5Pilot   # AS2W_RL_v12_SIM rc2 righting controller (replaces S8 fast getup; torch/lib loaded lazily)
+from anymotion_single import run_anymotion_mode   # in-process single-window AnyMotion mode (old AS2-W plant as a library)
 
 CTRL_DT = 0.02
 DEFAULT_LANE = "spawn"
@@ -479,7 +480,7 @@ def build_hud_texts(model, state, lane, cmd=(0.0, 0.0, 0.0), upright=1.0, z=0.0,
          "cmd  %+.2f / %+.2f / %+.2f   up %.2f  z %.2f  t %.1fs" % (
              float(cmd[0]), float(cmd[1]), float(cmd[2]), float(upright), float(z), float(t)), ""),
         (FS.mjFONTSCALE_150, GP.mjGRID_TOP,
-         "ANYMOTION  F / R2+R3  →  老 AS2-W 窗口  (Y+1..104+Enter  R2+←/→ 选动作  R2+↑/↓ 家族  R2+L2/R3 播  R2+L3 预览)", ""),
+         "ANYMOTION  F / R2+R3  →  同窗口 AnyMotion 模式 [AS2-W plant]  (Y+1..104+Enter  R2+←/→ 选动作  R2+↑/↓ 家族  R2+L2/R3 播  R2+L3 预览  F/Esc 返回)", ""),
     ]
 
 
@@ -1467,303 +1468,279 @@ def main():
         return
 
     # ------------------------------------------------------------ GUI
-    import mujoco.viewer as viewer
-    vstate = {"last_key": [0.0], "stop": threading.Event(), "anymotion_switch": False, "paused": False}
-    view = {"mode": args.view if args.view in VIEW_MODES else "chase", "yaw_s": None, "last_toggle": 0.0}
+    while True:
+        import mujoco.viewer as viewer
+        vstate = {"last_key": [0.0], "stop": threading.Event(), "anymotion_switch": False, "paused": False}
+        view = {"mode": args.view if args.view in VIEW_MODES else "chase", "yaw_s": None, "last_toggle": 0.0}
 
-    def toggle_view(now=None):
-        now = time.time() if now is None else now
-        if now - view["last_toggle"] < 0.25:
-            return
-        view["last_toggle"] = now
-        view["mode"] = "free" if view["mode"] == "chase" else "chase"
-        view["yaw_s"] = None
-        if view["mode"] == "chase":
-            print("[view] -> chase 跟随狗头: 狗头底部中央, 视角方位=狗头yaw (平滑跟随); c/PS 切回自由视角", flush=True)
-        else:
-            print("[view] -> free 自由视角: 鼠标拖拽/滚轮环绕狗头 (c/PS 切回跟随); 当前 az=%.0f el=%.0f dist=%.2f" % (
-                win.cam.azimuth, win.cam.elevation, win.cam.distance), flush=True)
-    gp = None
-    if not args.no_gamepad:
-        try:
-            from gamepad import Gamepad
-            gp = Gamepad(dev=args.gamepad_dev, debug=args.gamepad_debug)
-            gp.start()
-            time.sleep(0.3)
-            if gp.connected():
-                print("[pad] connected: %s @ %s | square=v454 triangle=getup R3=F160 L3=camera circle=stand cross=zero PS=stop Select=passive L1/R1=lane D-pad_up=weight cycle(7) D-pad_down=spawn (R2 reserved/safe-lock; AnyMotion legacy only)" % (gp.name, gp.path), flush=True)
-            else:
-                print("[pad] no gamepad found (keyboard only; use --gamepad-dev PATH or --no-gamepad)", flush=True)
-                gp = None
-        except Exception as ex:
-            print("[pad] disabled (%s)" % ex, flush=True)
-            gp = None
-    pad_suppress = [0.0]
-
-    def key_cb(key):
-        try:
-            if vstate.get("paused"):
+        def toggle_view(now=None):
+            now = time.time() if now is None else now
+            if now - view["last_toggle"] < 0.25:
                 return
-            ch = chr(key)
-            if ch in ("f", "F"):
-                if not vstate["anymotion_switch"]:
-                    vstate["anymotion_switch"] = True
-                    print("[anymotion] F → 老 AS2-W AnyMotion 窗口（Y+1..104+Enter；手柄 R2+←/→ 选动作、↑/↓ 家族、R2+L2 或 R2+R3 播放、R2+L3 预览；关闭后自动回新 FSM）", flush=True)
-                return
-            if ch in ("c", "C"):
-                toggle_view()
-                return
-            # GLFW gives uppercase letters for letter keys (W/A/S/D/Q/E/G); handle_key uses lower-case.
-            if fsm.handle_key(ch.lower()):
-                vstate["last_key"][0] = time.time()
-        except Exception:
-            pass
-
-    def stdin_loop():
-        try:
-            import termios
-            import tty as _tty
-            fd = sys.stdin.fileno()
-            old = termios.tcgetattr(fd)
-            try:
-                _tty.setcbreak(fd)
-                while not vstate["stop"].is_set():
-                    if vstate.get("paused"):
-                        time.sleep(0.05)
-                        continue
-                    r, _, _ = select.select([sys.stdin], [], [], 0.1)
-                    if r:
-                        ch = sys.stdin.read(1)
-                        if ch in ("f", "F"):
-                            if not vstate["anymotion_switch"]:
-                                vstate["anymotion_switch"] = True
-                                print("[anymotion] F → 老 AS2-W AnyMotion 窗口（Y+1..104+Enter；手柄 R2+←/→ 选动作、↑/↓ 家族、R2+L2 或 R2+R3 播放、R2+L3 预览；关闭后自动回新 FSM）", flush=True)
-                            continue
-                        if ch in ("c", "C"):
-                            toggle_view()
-                            continue
-                        if ch and fsm.handle_key(ch.lower()):
-                            vstate["last_key"][0] = time.time()
-            finally:
-                termios.tcsetattr(fd, termios.TCSADRAIN, old)
-        except Exception:
-            pass
-
-    win = viewer.launch_passive(fsm.sim.model, fsm.sim.data, key_callback=key_cb)
-    try:
-        win.cam.type = mujoco.mjtCamera.mjCAMERA_FREE
-        if view["mode"] == "chase":
-            _b = fsm.sim.root_xyz()
-            _c = chase_camera_state(_b, fsm.sim.yaw(), None, 0.0)
-            view["yaw_s"] = _c["yaw_s"]
-            win.cam.azimuth = _c["azimuth"]; win.cam.elevation = _c["elevation"]; win.cam.distance = _c["distance"]
-            win.cam.lookat[:] = _c["lookat"]
-        else:
-            win.cam.distance = 4.2
-            win.cam.azimuth = 135.0
-            win.cam.elevation = -20.0
-        for fl in ("mjVIS_ACTUATOR", "mjVIS_JOINT", "mjVIS_CONTACTFORCE", "mjVIS_TENDON", "mjVIS_RANGEFINDER"):
-            if hasattr(mujoco.mjtVisFlag, fl):
-                win.opt.flags[getattr(mujoco.mjtVisFlag, fl)] = 0
-    except Exception:
-        pass
-    if hasattr(win, "set_texts"):
-        print("[hud] 界面左上角实时显示当前运行模型 MODEL（切换模型/状态每拍更新；j/k/l/i/p/h 或手柄 D-pad↑）", flush=True)
-    print("[view] mode=%s | c/C 或手柄 PS 切换 跟随狗头(chase: 狗头底部中央, 方位角=狗头yaw, lookat=狗头+前向%.2f, dist=%.1f, elev=%.0f) / 自由视角(free: 鼠标拖拽+滚轮)" % (
-        view["mode"], VIEW_CHASE["ahead"], VIEW_CHASE["dist"], VIEW_CHASE["elev"]), flush=True)
-    if sys.stdin.isatty():
-        threading.Thread(target=stdin_loop, daemon=True).start()
-        print("[keys] type in THIS terminal (no Enter); the viewer window steals WASD", flush=True)
-    print(f"[keys] scene env/world_f160.xml (legacy terrain + F160 robot)  state {fsm.state}", flush=True)
-    print("[anymotion] 内建入口：键盘 F 或手柄 R2+R3 → 老 AS2-W AnyMotion 窗口；窗口内 Y+1..104+Enter / 手柄 R2+←/→ 选动作、R2+↑/↓ 选家族、R2+L2（先R2再新扣L2）或 R2+R3 播放、R2+L3 预览、R2+□100 △82 ○70 L1 103 R1 94 直选；关闭 AnyMotion 窗口后 run.sh 自动回到新 FSM", flush=True)
-    ticklog = None
-    if not args.no_log:
-        try:
-            log_path = args.log_csv or str(ROOT / "logs" / ("gui_%s.csv" % time.strftime("%Y%m%d_%H%M%S")))
-            os.makedirs(os.path.dirname(os.path.abspath(log_path)), exist_ok=True)
-            ticklog = TickLogger(log_path)
-            print("[log] 每拍手柄+仿真 CSV（全量 %d 列, 50 Hz）-> %s" % (len(ticklog.cols), ticklog.path), flush=True)
-            print("[log] 关闭 MuJoCo 窗口后终端会显示仿真 log 的完整保存地址（--console-log %s；path=地址+摘要[默认], full=地址+全部行×37列, summary=仅摘要, none=关闭）" % args.console_log, flush=True)
-        except Exception as ex:
-            print("[log] disabled (%s)" % ex, flush=True)
-            ticklog = None
-    else:
-        print("[log] per-tick CSV disabled (--no-log): 关闭窗口后不会保存/打印仿真 log 地址", flush=True)
-    prev_state = fsm.state
-    hud_last = None
-    hud_i = 0
-    try:
-        while win.is_running():
-            t0 = time.time()
-            now = time.time()
-            actions_now = []
-            if gp is not None:
-                for act in gp.take_actions():
-                    actions_now.append(act)
-                    if act == "camera":
-                        toggle_view(now)
-                    elif act == "anymotion":
-                        if not vstate["anymotion_switch"]:
-                            vstate["anymotion_switch"] = True
-                            print("[anymotion] R2+R3 → 老 AS2-W AnyMotion 窗口（Y+1..104+Enter；R2+←/→ 选动作、↑/↓ 家族、R2+L2 或 R2+R3 播放、R2+L3 预览；关闭后自动回新 FSM）", flush=True)
-                    elif act == "stop":
-                        fsm.stick[:] = 0.0
-                        pad_suppress[0] = now + 0.35
-                    elif fsm.handle_pad_action(act):
-                        pad_suppress[0] = max(pad_suppress[0], now + 0.15)
-                    vstate["last_key"][0] = now
-            if vstate.get("anymotion_switch"):
-                # 2026-12-28: stay in the SAME new-FSM process/session: pause new FSM (state/weight/pose/camera kept),
-                # let the old AS2-W AnyMotion child window own the gamepad+stdin, then resume exactly where we left.
-                vstate["anymotion_switch"] = False
-                vstate["paused"] = True
-                if gp is not None:
-                    try:
-                        gp.pause()
-                    except Exception:
-                        pass
-                _old = _find_legacy_as2w_dir()
-                try:
-                    if _old:
-                        print("[anymotion] 暂停新 FSM（保留当前权重/位姿/相机）→ 老 AS2-W AnyMotion 窗口；关闭 AnyMotion 窗口后恢复新 FSM 原状态", flush=True)
-                        subprocess.run(["bash", os.path.join(_old, "run.sh"), "--unified-pad"], check=False)
-                        print("[anymotion] AnyMotion 窗口关闭 → 恢复新 FSM（权重/位姿/相机保留）", flush=True)
-                    else:
-                        print("[anymotion] 找不到老 AS2-W 目录（AS2W_LEGACY_DIR）；无法打开 AnyMotion", flush=True)
-                finally:
-                    if gp is not None:
-                        try:
-                            gp.resume(); gp.take_actions()
-                        except Exception:
-                            pass
-                    vstate["paused"] = False
-                    vstate["last_key"][0] = time.time()
-                continue
-            pc = gp.command() if (gp is not None and now >= pad_suppress[0]) else None
-            if pc is not None:
-                fsm.stick[:] = pc
-                vstate["last_key"][0] = now
-            elif now - vstate["last_key"][0] > 0.15 and np.abs(fsm.stick).max() > 0:
-                fsm.stick[:] = 0.0
-            tel = fsm.step()
-            p = fsm.sim.root_xyz()
-            dt_cam = max(1e-3, time.time() - t0)
+            view["last_toggle"] = now
+            view["mode"] = "free" if view["mode"] == "chase" else "chase"
+            view["yaw_s"] = None
             if view["mode"] == "chase":
-                cs = chase_camera_state(p, fsm.sim.yaw(), view["yaw_s"], dt_cam)
-                view["yaw_s"] = cs["yaw_s"]
-                win.cam.azimuth = cs["azimuth"]; win.cam.elevation = cs["elevation"]; win.cam.distance = cs["distance"]
-                win.cam.lookat[0], win.cam.lookat[1], win.cam.lookat[2] = cs["lookat"]
+                print("[view] -> chase 跟随狗头: 狗头底部中央, 视角方位=狗头yaw (平滑跟随); c/PS 切回自由视角", flush=True)
             else:
-                win.cam.lookat[0] = float(p[0]); win.cam.lookat[1] = float(p[1]); win.cam.lookat[2] = float(p[2]) + 0.15
-            hud_i += 1
-            hud_armed = fsm.resume_model if getattr(fsm, "resume_after_getup", False) else ""
-            hud_sig = (fsm.model, fsm.state, fsm.lane, tel.get("getup_phase", ""), hud_armed)
-            if hud_sig != hud_last or hud_i % 10 == 0:
-                hud_last = hud_sig
-                try:
-                    if hasattr(win, "set_texts"):
-                        win.set_texts(build_hud_texts(
-                            fsm.model, fsm.state, fsm.lane, cmd=tel.get("cmd", (0.0, 0.0, 0.0)),
-                            upright=tel.get("upright", 1.0), z=tel.get("z", 0.0), t=tel.get("t", 0.0),
-                            phase=tel.get("getup_phase", ""), armed_model=hud_armed))
-                except Exception as _hud_ex:
-                    if not vstate.get("hud_err"):
-                        vstate["hud_err"] = True
-                        print("[hud] overlay error: %s" % _hud_ex, flush=True)
-            win.sync()
-            dt = time.time() - t0
-            if ticklog is not None:
-                ax = {}
-                if gp is not None:
-                    try:
-                        with gp.lock:
-                            ax = dict(gp.axes)
-                    except Exception:
-                        ax = {}
-                router = 0
-                if fsm.state == "FLATWALK":
-                    try:
-                        _pil = fsm.v454 if fsm.model == "v454" else fsm.v449
-                        router = int(float(_pil.memory[0]) > 0.5)
-                    except Exception:
-                        router = 0
-                ticklog.write(wall_time=time.strftime("%H:%M:%S") + ".%03d" % int((time.time() % 1) * 1000),
-                              sim_t=round(fsm.t, 3), dt_loop=round(dt_cam, 4), state=fsm.state, prev_state=prev_state,
-                              model=fsm.model, lane=fsm.lane, x=tel["x"], y=tel["y"], z=tel["z"], yaw=tel["yaw"],
-                              upright=tel["upright"], tilt=tel["tilt"], vx=tel["vx"], vy=tel["vy"],
-                              cmd_vx=tel["cmd"][0], cmd_vy=tel["cmd"][1], cmd_wz=tel["cmd"][2],
-                              stick_vx=round(float(fsm.stick[0]), 3), stick_vy=round(float(fsm.stick[1]), 3), stick_wz=round(float(fsm.stick[2]), 3),
-                              pad_connected=int(gp is not None and gp.connected()),
-                              src=("pad" if pc is not None else ("stick" if float(np.abs(fsm.stick).max()) > 0 else "")),
-                              pad_vx=round(float(pc[0]), 3) if pc is not None else "",
-                              pad_vy=round(float(pc[1]), 3) if pc is not None else "",
-                              pad_wz=round(float(pc[2]), 3) if pc is not None else "",
-                              ax_lx=ax.get(0, ""), ax_ly=ax.get(1, ""), ax_rx=ax.get(3, ""), ax_l2=ax.get(2, ""),
-                              pad_actions=";".join(actions_now), view_mode=view["mode"],
-                              cam_az=round(float(win.cam.azimuth), 2), cam_el=round(float(win.cam.elevation), 2), cam_dist=round(float(win.cam.distance), 2),
-                              router_up=router, settle_left=int(fsm.settle_left))
-                prev_state = fsm.state
-            if dt < CTRL_DT:
-                time.sleep(CTRL_DT - dt)
-    finally:
-        vstate["stop"].set()
-        if ticklog is not None:
-            ticklog.close()
-            # ---- terminal display AFTER the MuJoCo window closes ----
-            # default (--console-log path): show the COMPLETE save address of the full per-tick log.
-            if args.console_log in ("path", "full"):
-                try:
-                    sz = os.path.getsize(ticklog.path)
-                except Exception:
-                    sz = -1
-                print("[log] ===== 仿真 LOG 保存地址（完整路径）=====", flush=True)
-                print("[log] 逐拍 CSV（全量，%d 行 x %d 列，%d bytes）: %s" % (ticklog.rows, len(ticklog.cols), sz, ticklog.path), flush=True)
-                print("[log] 摘要: " + ticklog.summary(), flush=True)
-                try:
-                    out_target = os.readlink("/proc/self/fd/1")
-                    if os.path.isfile(out_target):
-                        print("[log] 终端/事件 log 保存地址: %s" % os.path.abspath(out_target), flush=True)
-                    else:
-                        print("[log] 终端/事件 log: 控制台滚动输出（%s，无单独文件；逐拍全量数据见上面的 CSV）" % out_target, flush=True)
-                except Exception:
-                    pass
-                print("[log] ===========================================", flush=True)
-            elif args.console_log == "summary":
-                print("[log] session summary: " + ticklog.summary(), flush=True)
-            if args.console_log == "full":
-                try:
-                    with open(ticklog.path, "r", encoding="utf-8") as fh:
-                        body = fh.read()
-                    print("===== FULL SIM LOG BEGIN (%d rows x %d cols; CSV header = column names) =====" % (ticklog.rows, len(ticklog.cols)), flush=True)
-                    sys.stdout.write(body)
-                    if not body.endswith("\n"):
-                        sys.stdout.write("\n")
-                    sys.stdout.flush()
-                    print("===== FULL SIM LOG END (%d rows x %d cols) =====" % (ticklog.rows, len(ticklog.cols)), flush=True)
-                except Exception as ex:
-                    print("[log] console full dump failed (%s); CSV kept at %s" % (ex, ticklog.path), flush=True)
-        elif args.console_log in ("path", "full", "summary"):
-            print("[log] --no-log：未保存逐拍 log（无保存地址）；仿真数据仅本次终端输出", flush=True)
-        if gp is not None:
+                print("[view] -> free 自由视角: 鼠标拖拽/滚轮环绕狗头 (c/PS 切回跟随); 当前 az=%.0f el=%.0f dist=%.2f" % (
+                    win.cam.azimuth, win.cam.elevation, win.cam.distance), flush=True)
+        gp = None
+        if not args.no_gamepad:
             try:
-                gp.stop()
+                from gamepad import Gamepad
+                gp = Gamepad(dev=args.gamepad_dev, debug=args.gamepad_debug)
+                gp.start()
+                time.sleep(0.3)
+                if gp.connected():
+                    print("[pad] connected: %s @ %s | square=v454 triangle=getup R3=F160 L3=camera circle=stand cross=zero PS=stop Select=passive L1/R1=lane D-pad_up=weight cycle(7) D-pad_down=spawn (R2 reserved/safe-lock; AnyMotion legacy only)" % (gp.name, gp.path), flush=True)
+                else:
+                    print("[pad] no gamepad found (keyboard only; use --gamepad-dev PATH or --no-gamepad)", flush=True)
+                    gp = None
+            except Exception as ex:
+                print("[pad] disabled (%s)" % ex, flush=True)
+                gp = None
+        pad_suppress = [0.0]
+
+        def key_cb(key):
+            try:
+                if vstate.get("paused"):
+                    return
+                ch = chr(key)
+                if ch in ("f", "F"):
+                    if not vstate["anymotion_switch"]:
+                        vstate["anymotion_switch"] = True
+                        print("[anymotion] F → 同进程 AnyMotion 模式（老 AS2-W 1.25ms plant；Y+1..104+Enter；R2+←/→ 选动作、↑/↓ 家族、R2+L2/R3 播、R2+L3 预览；F/Esc 返回新 FSM，权重/位姿/相机保留）", flush=True)
+                    return
+                if ch in ("c", "C"):
+                    toggle_view()
+                    return
+                # GLFW gives uppercase letters for letter keys (W/A/S/D/Q/E/G); handle_key uses lower-case.
+                if fsm.handle_key(ch.lower()):
+                    vstate["last_key"][0] = time.time()
             except Exception:
                 pass
+
+        def stdin_loop():
+            try:
+                import termios
+                import tty as _tty
+                fd = sys.stdin.fileno()
+                old = termios.tcgetattr(fd)
+                try:
+                    _tty.setcbreak(fd)
+                    while not vstate["stop"].is_set():
+                        if vstate.get("paused"):
+                            time.sleep(0.05)
+                            continue
+                        r, _, _ = select.select([sys.stdin], [], [], 0.1)
+                        if r:
+                            ch = sys.stdin.read(1)
+                            if ch in ("f", "F"):
+                                if not vstate["anymotion_switch"]:
+                                    vstate["anymotion_switch"] = True
+                                    print("[anymotion] F → 同进程 AnyMotion 模式（老 AS2-W 1.25ms plant；Y+1..104+Enter；R2+←/→ 选动作、↑/↓ 家族、R2+L2/R3 播、R2+L3 预览；F/Esc 返回新 FSM，权重/位姿/相机保留）", flush=True)
+                                continue
+                            if ch in ("c", "C"):
+                                toggle_view()
+                                continue
+                            if ch and fsm.handle_key(ch.lower()):
+                                vstate["last_key"][0] = time.time()
+                finally:
+                    termios.tcsetattr(fd, termios.TCSADRAIN, old)
+            except Exception:
+                pass
+
+        win = viewer.launch_passive(fsm.sim.model, fsm.sim.data, key_callback=key_cb)
         try:
-            win.close()
+            win.cam.type = mujoco.mjtCamera.mjCAMERA_FREE
+            if view["mode"] == "chase":
+                _b = fsm.sim.root_xyz()
+                _c = chase_camera_state(_b, fsm.sim.yaw(), None, 0.0)
+                view["yaw_s"] = _c["yaw_s"]
+                win.cam.azimuth = _c["azimuth"]; win.cam.elevation = _c["elevation"]; win.cam.distance = _c["distance"]
+                win.cam.lookat[:] = _c["lookat"]
+            else:
+                win.cam.distance = 4.2
+                win.cam.azimuth = 135.0
+                win.cam.elevation = -20.0
+            for fl in ("mjVIS_ACTUATOR", "mjVIS_JOINT", "mjVIS_CONTACTFORCE", "mjVIS_TENDON", "mjVIS_RANGEFINDER"):
+                if hasattr(mujoco.mjtVisFlag, fl):
+                    win.opt.flags[getattr(mujoco.mjtVisFlag, fl)] = 0
         except Exception:
             pass
-    if vstate.get("anymotion_switch"):
-        # Sentinel file: robust even if MuJoCo/GLFW teardown segfaults (exit code may be 139 instead of 42).
+        if hasattr(win, "set_texts"):
+            print("[hud] 界面左上角实时显示当前运行模型 MODEL（切换模型/状态每拍更新；j/k/l/i/p/h 或手柄 D-pad↑）", flush=True)
+        print("[view] mode=%s | c/C 或手柄 PS 切换 跟随狗头(chase: 狗头底部中央, 方位角=狗头yaw, lookat=狗头+前向%.2f, dist=%.1f, elev=%.0f) / 自由视角(free: 鼠标拖拽+滚轮)" % (
+            view["mode"], VIEW_CHASE["ahead"], VIEW_CHASE["dist"], VIEW_CHASE["elev"]), flush=True)
+        if sys.stdin.isatty():
+            threading.Thread(target=stdin_loop, daemon=True).start()
+            print("[keys] type in THIS terminal (no Enter); the viewer window steals WASD", flush=True)
+        print(f"[keys] scene env/world_f160.xml (legacy terrain + F160 robot)  state {fsm.state}", flush=True)
+        print("[anymotion] 内建入口（同进程/同窗口）：键盘 F 或手柄 R2+R3 → 新 FSM 关闭 viewer → 本进程内 AnyMotion 模式（老 AS2-W 1.25ms plant；新 FSM 权重/位姿/相机保留）→ F/Esc/关窗 → 重开新 FSM viewer 原状态；AnyMotion 内 Y+1..104+Enter / 手柄 R2+←/→ 选动作、R2+↑/↓ 家族、R2+L2（先R2再新扣L2）或 R2+R3 播放、R2+L3 预览、R2+□100 △82 ○70 L1 103 R1 94 直选；xc/手柄L3 相机 follow/chase/free", flush=True)
+        ticklog = None
+        if not args.no_log:
+            try:
+                log_path = args.log_csv or str(ROOT / "logs" / ("gui_%s.csv" % time.strftime("%Y%m%d_%H%M%S")))
+                os.makedirs(os.path.dirname(os.path.abspath(log_path)), exist_ok=True)
+                ticklog = TickLogger(log_path)
+                print("[log] 每拍手柄+仿真 CSV（全量 %d 列, 50 Hz）-> %s" % (len(ticklog.cols), ticklog.path), flush=True)
+                print("[log] 关闭 MuJoCo 窗口后终端会显示仿真 log 的完整保存地址（--console-log %s；path=地址+摘要[默认], full=地址+全部行×37列, summary=仅摘要, none=关闭）" % args.console_log, flush=True)
+            except Exception as ex:
+                print("[log] disabled (%s)" % ex, flush=True)
+                ticklog = None
+        else:
+            print("[log] per-tick CSV disabled (--no-log): 关闭窗口后不会保存/打印仿真 log 地址", flush=True)
+        prev_state = fsm.state
+        hud_last = None
+        hud_i = 0
         try:
-            _mk = os.environ.get("AS2W_ANYMOTION_MARKER") or os.path.join(str(ROOT), "logs", ".anymotion_switch")
-            os.makedirs(os.path.dirname(_mk), exist_ok=True)
-            with open(_mk, "w", encoding="utf-8") as _f:
-                _f.write("1\n")
-        except Exception as _ex:
-            print("[anymotion] marker write failed (%s); rely on exit code 42" % _ex, flush=True)
-        print("[anymotion] 关闭新 FSM 窗口 → 老 AS2-W AnyMotion 窗口（关闭该窗口后自动回新 FSM；run.sh 内建切换）", flush=True)
-        sys.exit(42)
+            while win.is_running():
+                t0 = time.time()
+                now = time.time()
+                actions_now = []
+                if gp is not None:
+                    for act in gp.take_actions():
+                        actions_now.append(act)
+                        if act == "camera":
+                            toggle_view(now)
+                        elif act == "anymotion":
+                            if not vstate["anymotion_switch"]:
+                                vstate["anymotion_switch"] = True
+                                print("[anymotion] R2+R3 → 同进程 AnyMotion 模式（老 AS2-W 1.25ms plant；Y+1..104+Enter；R2+←/→ 选动作、↑/↓ 家族、R2+L2/R3 播、R2+L3 预览；F/Esc 返回新 FSM，权重/位姿/相机保留）", flush=True)
+                        elif act == "stop":
+                            fsm.stick[:] = 0.0
+                            pad_suppress[0] = now + 0.35
+                        elif fsm.handle_pad_action(act):
+                            pad_suppress[0] = max(pad_suppress[0], now + 0.15)
+                        vstate["last_key"][0] = now
+                if vstate.get("anymotion_switch"):
+                    break
+                pc = gp.command() if (gp is not None and now >= pad_suppress[0]) else None
+                if pc is not None:
+                    fsm.stick[:] = pc
+                    vstate["last_key"][0] = now
+                elif now - vstate["last_key"][0] > 0.15 and np.abs(fsm.stick).max() > 0:
+                    fsm.stick[:] = 0.0
+                tel = fsm.step()
+                p = fsm.sim.root_xyz()
+                dt_cam = max(1e-3, time.time() - t0)
+                if view["mode"] == "chase":
+                    cs = chase_camera_state(p, fsm.sim.yaw(), view["yaw_s"], dt_cam)
+                    view["yaw_s"] = cs["yaw_s"]
+                    win.cam.azimuth = cs["azimuth"]; win.cam.elevation = cs["elevation"]; win.cam.distance = cs["distance"]
+                    win.cam.lookat[0], win.cam.lookat[1], win.cam.lookat[2] = cs["lookat"]
+                else:
+                    win.cam.lookat[0] = float(p[0]); win.cam.lookat[1] = float(p[1]); win.cam.lookat[2] = float(p[2]) + 0.15
+                hud_i += 1
+                hud_armed = fsm.resume_model if getattr(fsm, "resume_after_getup", False) else ""
+                hud_sig = (fsm.model, fsm.state, fsm.lane, tel.get("getup_phase", ""), hud_armed)
+                if hud_sig != hud_last or hud_i % 10 == 0:
+                    hud_last = hud_sig
+                    try:
+                        if hasattr(win, "set_texts"):
+                            win.set_texts(build_hud_texts(
+                                fsm.model, fsm.state, fsm.lane, cmd=tel.get("cmd", (0.0, 0.0, 0.0)),
+                                upright=tel.get("upright", 1.0), z=tel.get("z", 0.0), t=tel.get("t", 0.0),
+                                phase=tel.get("getup_phase", ""), armed_model=hud_armed))
+                    except Exception as _hud_ex:
+                        if not vstate.get("hud_err"):
+                            vstate["hud_err"] = True
+                            print("[hud] overlay error: %s" % _hud_ex, flush=True)
+                win.sync()
+                dt = time.time() - t0
+                if ticklog is not None:
+                    ax = {}
+                    if gp is not None:
+                        try:
+                            with gp.lock:
+                                ax = dict(gp.axes)
+                        except Exception:
+                            ax = {}
+                    router = 0
+                    if fsm.state == "FLATWALK":
+                        try:
+                            _pil = fsm.v454 if fsm.model == "v454" else fsm.v449
+                            router = int(float(_pil.memory[0]) > 0.5)
+                        except Exception:
+                            router = 0
+                    ticklog.write(wall_time=time.strftime("%H:%M:%S") + ".%03d" % int((time.time() % 1) * 1000),
+                                  sim_t=round(fsm.t, 3), dt_loop=round(dt_cam, 4), state=fsm.state, prev_state=prev_state,
+                                  model=fsm.model, lane=fsm.lane, x=tel["x"], y=tel["y"], z=tel["z"], yaw=tel["yaw"],
+                                  upright=tel["upright"], tilt=tel["tilt"], vx=tel["vx"], vy=tel["vy"],
+                                  cmd_vx=tel["cmd"][0], cmd_vy=tel["cmd"][1], cmd_wz=tel["cmd"][2],
+                                  stick_vx=round(float(fsm.stick[0]), 3), stick_vy=round(float(fsm.stick[1]), 3), stick_wz=round(float(fsm.stick[2]), 3),
+                                  pad_connected=int(gp is not None and gp.connected()),
+                                  src=("pad" if pc is not None else ("stick" if float(np.abs(fsm.stick).max()) > 0 else "")),
+                                  pad_vx=round(float(pc[0]), 3) if pc is not None else "",
+                                  pad_vy=round(float(pc[1]), 3) if pc is not None else "",
+                                  pad_wz=round(float(pc[2]), 3) if pc is not None else "",
+                                  ax_lx=ax.get(0, ""), ax_ly=ax.get(1, ""), ax_rx=ax.get(3, ""), ax_l2=ax.get(2, ""),
+                                  pad_actions=";".join(actions_now), view_mode=view["mode"],
+                                  cam_az=round(float(win.cam.azimuth), 2), cam_el=round(float(win.cam.elevation), 2), cam_dist=round(float(win.cam.distance), 2),
+                                  router_up=router, settle_left=int(fsm.settle_left))
+                    prev_state = fsm.state
+                if dt < CTRL_DT:
+                    time.sleep(CTRL_DT - dt)
+        finally:
+            vstate["stop"].set()
+            if ticklog is not None:
+                ticklog.close()
+                # ---- terminal display AFTER the MuJoCo window closes ----
+                # default (--console-log path): show the COMPLETE save address of the full per-tick log.
+                if args.console_log in ("path", "full"):
+                    try:
+                        sz = os.path.getsize(ticklog.path)
+                    except Exception:
+                        sz = -1
+                    print("[log] ===== 仿真 LOG 保存地址（完整路径）=====", flush=True)
+                    print("[log] 逐拍 CSV（全量，%d 行 x %d 列，%d bytes）: %s" % (ticklog.rows, len(ticklog.cols), sz, ticklog.path), flush=True)
+                    print("[log] 摘要: " + ticklog.summary(), flush=True)
+                    try:
+                        out_target = os.readlink("/proc/self/fd/1")
+                        if os.path.isfile(out_target):
+                            print("[log] 终端/事件 log 保存地址: %s" % os.path.abspath(out_target), flush=True)
+                        else:
+                            print("[log] 终端/事件 log: 控制台滚动输出（%s，无单独文件；逐拍全量数据见上面的 CSV）" % out_target, flush=True)
+                    except Exception:
+                        pass
+                    print("[log] ===========================================", flush=True)
+                elif args.console_log == "summary":
+                    print("[log] session summary: " + ticklog.summary(), flush=True)
+                if args.console_log == "full":
+                    try:
+                        with open(ticklog.path, "r", encoding="utf-8") as fh:
+                            body = fh.read()
+                        print("===== FULL SIM LOG BEGIN (%d rows x %d cols; CSV header = column names) =====" % (ticklog.rows, len(ticklog.cols)), flush=True)
+                        sys.stdout.write(body)
+                        if not body.endswith("\n"):
+                            sys.stdout.write("\n")
+                        sys.stdout.flush()
+                        print("===== FULL SIM LOG END (%d rows x %d cols) =====" % (ticklog.rows, len(ticklog.cols)), flush=True)
+                    except Exception as ex:
+                        print("[log] console full dump failed (%s); CSV kept at %s" % (ex, ticklog.path), flush=True)
+            elif args.console_log in ("path", "full", "summary"):
+                print("[log] --no-log：未保存逐拍 log（无保存地址）；仿真数据仅本次终端输出", flush=True)
+            if gp is not None:
+                try:
+                    gp.stop()
+                except Exception:
+                    pass
+            try:
+                win.close()
+            except Exception:
+                pass
+        if vstate.get("anymotion_switch"):
+            print("[anymotion] 同进程切换 AnyMotion 模式（老 AS2-W 1.25ms plant；新 FSM 权重/位姿/相机保留）...", flush=True)
+            try:
+                run_anymotion_mode(_find_legacy_as2w_dir(), no_gamepad=args.no_gamepad, gamepad_dev=args.gamepad_dev, debug=args.gamepad_debug)
+            except Exception as _ex:
+                print("[anymotion] AnyMotion mode failed: %s" % _ex, flush=True)
+                import traceback as _tb
+                _tb.print_exc()
+            print("[anymotion] AnyMotion 结束 → 返回新 FSM（权重/位姿/相机保留）", flush=True)
+            continue
+        break
 
 
 if __name__ == "__main__":
