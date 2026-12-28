@@ -2515,6 +2515,12 @@ class Gamepad:
       D-pad        : up=jump down=sit left=twist right=shake
       Select       : PASSIVE (motion off)     Start       : reset (R)
       PS           : stop
+
+    --unified-pad (2026-12-28; used by new-FSM legacy wrapper):
+      base D-pad and L1/R1 are disabled (no jump/sit/twist/shake, no sideflip/backflip);
+      R2 layer stays AnyMotion (R2+←/→ browse, R2+↑/↓ family, R2+L2/R3 play, R2+L3 preview,
+      R2+□100 △82 ○70 L1 103 R1 94 direct); single R3=F160, △=getup, □=v449, ○=stand, ×=stop, PS=stop.
+      Standalone old FSM (no --unified-pad) keeps the original flips/D-pad actions.
     """
 
     NAME_HINTS = ("dualsense", "sony", "playstation", "xbox", "gamepad",
@@ -2546,8 +2552,9 @@ class Gamepad:
     ENVELOPE_REV = (0.80, 0.40, 0.80)
     FINE = 0.4
 
-    def __init__(self, dev=None, debug=False, verbose=True):
+    def __init__(self, dev=None, debug=False, verbose=True, unified_pad=False):
         self.dev = dev or None
+        self.unified_pad = bool(unified_pad)
         self.debug = debug
         self.verbose = verbose
         self.fd = None
@@ -2557,6 +2564,14 @@ class Gamepad:
         self.axes = {}
         self.hat = (0, 0)
         self.actions = []
+        self.btn_action = dict(self.BTN_ACTION)
+        self.dpad_action = dict(self.DPAD_ACTION)
+        if self.unified_pad:
+            # new-FSM legacy guest layer: no old flip/jump/sit/twist/shake on the pad;
+            # R2 layer (AM_BUTTON/AM_HAT) is applied in _emit/_hat_event and is unaffected.
+            self.btn_action["l1"] = None
+            self.btn_action["r1"] = None
+            self.dpad_action = {}
         self.r2 = False
         self._l2_ready = False
         self._repeat_at = None
@@ -2746,7 +2761,7 @@ class Gamepad:
             if t == self.EV_KEY and v == 1:
                 button = self.BTN_NAMES.get(c)
                 if button and not (partial and button in self.AM_BUTTON):
-                    self._emit(button, self.BTN_ACTION.get(button))
+                    self._emit(button, self.btn_action.get(button))
 
     def _hat_event(self, partial=False):
         with self.lock:
@@ -2761,7 +2776,7 @@ class Gamepad:
                                if modified and old == (0, 0) and nx and not ny else None)
         if partial or old != (0, 0):
             return
-        act = (self.AM_HAT if modified else self.DPAD_ACTION).get((nx, ny))
+        act = (self.AM_HAT if modified else self.dpad_action).get((nx, ny))
         if act:
             self._emit("d-pad", act)
 
@@ -2863,6 +2878,8 @@ def main():
                     help="disable gamepad input (keyboard only)")
     ap.add_argument("--gamepad-debug", action="store_true",
                     help="print raw gamepad events")
+    ap.add_argument("--unified-pad", action="store_true",
+                    help="new-FSM legacy guest pad: base D-pad & L1/R1 disabled (no jump/sit/twist/shake or sideflip/backflip); R2 layer=AnyMotion (R2+←/→ browse, R2+↑/↓ family, R2+L2/R3 play, R2+L3 preview, R2+□100 △82 ○70 L1 103 R1 94 direct); R3=F160, △=getup, □=v449, PS=stop. Standalone old FSM without this flag keeps original mapping.")
     ap.add_argument("--gamepad-test", type=float, default=0.0, metavar="SECS",
                     help="only monitor the gamepad for SECS seconds (no MuJoCo) and exit")
     ap.add_argument("--no-f160", action="store_true",
@@ -2889,7 +2906,7 @@ def main():
     if args.gamepad_test > 0:
         from anymotion_pad import MotionPicker
         picker = MotionPicker(args.root)
-        gp = Gamepad(dev=args.gamepad_dev or None, debug=args.gamepad_debug, verbose=True)
+        gp = Gamepad(dev=args.gamepad_dev or None, debug=args.gamepad_debug, verbose=True, unified_pad=args.unified_pad)
         gp.start()
         t0 = time.time()
         last = None
@@ -2982,8 +2999,10 @@ def main():
     if not args.no_gamepad:
         from anymotion_pad import MotionPicker
         picker = MotionPicker(args.root)
-        gp = Gamepad(dev=args.gamepad_dev or None, debug=args.gamepad_debug, verbose=True)
+        gp = Gamepad(dev=args.gamepad_dev or None, debug=args.gamepad_debug, verbose=True, unified_pad=args.unified_pad)
         gp.start()
+        if args.unified_pad:
+            print("[pad] --unified-pad: base D-pad & L1/R1 disabled; R2=AnyMotion layer (←/→ browse, ↑/↓ family, L2/R3 play, L3 preview, □100 △82 ○70 L1 103 R1 94); R3=F160, △=getup, □=v449, ○=stand, ×/PS=stop, Select=passive, Start=reset", flush=True)
 
     am_digits = None
 

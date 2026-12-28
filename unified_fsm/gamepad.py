@@ -1,17 +1,26 @@
-"""AS2-W 手柄读取（Linux evdev 纯 Python；从老 FSM 的 Gamepad 拆出，映射改为新合一模型 FSM）。
+"""AS2-W 手柄读取（Linux evdev 纯 Python；新 FSM 的 DualSense 映射）。
 
-新 FSM 手柄映射（无 R3！）：
-  左摇杆 : vx (上下) + vy (左右)，满量程 vx +1.2/−0.8、vy ±0.4（v449 用；F160 只取 vx≥0→×0.45）
-  右摇杆 : wz ±0.8（v449 用；F160 不送 wz）
-  L2     : 精细 ×0.4
-  □ (square)   : v454 合一模型（默认；READY 开始 / F160WALK 中切回 / FLATWALK 无操作）
-  △ (triangle) : F160 合一模型（READY 开始 / FLATWALK 中切入 / F160WALK 中→站定）
+统一手柄层（2026-12-28；与 legacy AS2-W 窗口一致；R2 = AnyMotion 保留层）：
+  左摇杆 : vx (上下) + vy (左右)，满量程 vx +1.2/−0.8、vy ±0.4
+  右摇杆 : wz ±0.8
+  L2     : 精细 ×0.4（单独按下；R2 按住时新 FSM 为安全锁定，不缩放/不动作）
+  R2     : **AnyMotion/legacy 保留层**。新 FSM 正常窗口按住 R2 = 安全锁定：松杆、忽略所有方向/按键
+           （不会再让 R2+←/→ 改 lane、R2+↑ 改权重、R2+L2 变 fine）；要播 AnyMotion 请开
+           legacy 窗口 `./run.sh --anymotion-menu` 或 `--legacy-as2w`（老 AS2-W plant）。
+  □ (square)   : 平地合一模型（新窗口 v454；legacy 窗口 v449）
+  △ (triangle) : 起身（新窗口 V12 GETUP；legacy 老 S8 GETUP；行走中忽略/按旧 FSM 规则）
+  R3           : F160 合一模型（新窗口切换/站定；legacy 老 FSM F160）
+  L3           : 切换视角 camera（新窗口；legacy 单按无，R2+L3=AnyMotion 预览）
   ○ (circle)   : FACTORY_STAND 站定
-  × (cross)    : 松杆（stick=0；v449 保持/刹停，F160 零杆仍前移 → 停车请按 ○ 或 Select）
-  L1 / R1      : 上一个 / 下一个 lane（重置到该 lane 起点 → READY）
-  D-pad ← / →  : 上一个 / 下一个 lane；D-pad ↑ = 切换 W3 权重 (w3L_2000 ↔ w3L_3500)；D-pad ↓ = spawn（重置用 Start / 键盘 R）
-  Select       : PASSIVE         Start : 重置当前 lane (READY)      PS : 切换视角
-  R3 / L3 / R2 : 不使用（本 FSM 不依赖 R3；没有 R3 的手柄也能用 △ 切 F160）
+  × (cross)    : 松杆（stick=0；F160 零杆仍前移，停车请按 ○ 或 Select）
+  PS           : 松杆 stop（与旧窗口一致；相机改到 L3）
+  L1 / R1      : 新窗口 上一/下一 lane；legacy 窗口按 --unified-pad 无动作（避免误触旧侧空翻/后空翻）
+  D-pad ← / →  : 新窗口 上一/下一 lane；legacy 按 --unified-pad 无动作（R2+←/→ = AnyMotion 上/下一动作）
+  D-pad ↑      : 新窗口 循环权重（7 档）；legacy 无动作（R2+↑/↓ = AnyMotion 上一/下一家族）
+  D-pad ↓      : 新窗口 spawn lane；legacy 无动作
+  Select       : PASSIVE         Start : 重置当前 lane (READY)
+  legacy 窗口 R2 层：R2+←/→ 选动作、R2+↑/↓ 选家族、R2+L2（先按住R2再扣L2）或 R2+R3 播放、R2+L3 预览、
+                    R2+□100 △82 ○70 L1 103 R1 94 直选；单按 R3=F160、△=getup。
 """
 
 import glob
@@ -22,19 +31,25 @@ import threading
 import time
 
 class Gamepad:
-    """PS5 DualSense / 通用 evdev 手柄读取（新合一模型 FSM；不使用 R3）。
+    """PS5 DualSense / 通用 evdev 手柄读取（新 FSM；R2 = AnyMotion 保留层 / 安全锁定）。
 
-    Mapping (new unified FSM; Xbox names in brackets):
+    Mapping (unified; DualSense names, Xbox in brackets):
       left stick : vx (up/down) + vy (left/right); full = vx +1.2/-0.8, vy +-0.4
-      right stick: wz (left/right), full = +-0.8; L2 = fine x0.4
-      square [X]    : v454 合一模型 (FLATWALK; default)
-      triangle [Y]  : F160 合一模型 (F160WALK; toggles to stand if already F160WALK)
+      right stick: wz (left/right), full = +-0.8; L2 alone = fine x0.4
+      square [X]    : v454 平地合一模型
+      triangle [Y]  : getup (V12; READY/PASSIVE/FACTORY_STAND only; ignored while walking)
+      R3             : F160 合一模型 (toggle; F160WALK -> FACTORY_STAND, else -> F160WALK)
+      L3             : camera toggle (view chase/free)
       circle [B]    : FACTORY_STAND
       cross [A]     : zero stick (NOT a brake for F160)
+      PS            : stop (zero stick; same as legacy window)
       L1 / R1       : prev / next lane (reset -> READY)
-      D-pad left/right : prev / next lane; up = reset current lane; down = spawn lane
-      Select        : PASSIVE     Start : reset current lane (READY)     PS : toggle camera (chase/free)
-      R3 / L3 / R2  : unused (F160 switch is triangle -> no R3 needed)
+      D-pad left/right : prev / next lane; up = cycle 7 weights; down = spawn lane
+      Select        : PASSIVE     Start : reset current lane (READY)
+      R2            : RESERVED AnyMotion/legacy layer. In normal new-FSM window holding R2 is a
+                      SAFE LOCK: sticks neutral + all D-pad/buttons ignored + L2 fine ignored,
+                      so R2+arrows cannot change lane/weight and R2+L2 cannot act as fine/confirm.
+                      AnyMotion itself runs only in legacy AS2-W window (--anymotion-menu/--legacy-as2w).
     """
 
     NAME_HINTS = ("dualsense", "sony", "playstation", "xbox", "gamepad",
@@ -44,12 +59,14 @@ class Gamepad:
     BTN = {
         "cross": 0x130, "circle": 0x131, "triangle": 0x133, "square": 0x134,
         "l1": 0x136, "r1": 0x137, "select": 0x13a, "start": 0x13b, "ps": 0x13c,
+        "l3": 0x13d, "r3": 0x13e,
     }
     BTN_NAMES = {v: k for k, v in BTN.items()}
     BTN_ACTION = {
-        "cross": "stop", "circle": "stand", "triangle": "f160",
+        "cross": "stop", "circle": "stand", "triangle": "getup",
         "square": "v454", "l1": "lane_prev", "r1": "lane_next",
-        "select": "passive", "start": "reset", "ps": "camera",
+        "select": "passive", "start": "reset", "ps": "stop",
+        "l3": "camera", "r3": "f160",
     }
     DPAD_ACTION = {(-1, 0): "lane_prev", (1, 0): "lane_next", (0, -1): "w3_toggle", (0, 1): "spawn"}
     AX_X, AX_Y, AX_Z, AX_RX, AX_RY, AX_RZ = 0, 1, 2, 3, 4, 5
@@ -73,6 +90,8 @@ class Gamepad:
         self.axes = {}
         self.hat = (0, 0)
         self.actions = []
+        self.r2 = False              # AnyMotion/legacy reserved layer; safe-lock in new FSM
+        self._pending = []           # EV_KEY/EV_ABS events until SYN_REPORT (R2 order-proof)
         self._stop = False
         self._thread = None
         self._open_events = 0
@@ -143,8 +162,9 @@ class Gamepad:
         if self.verbose:
             print(f"[pad] {name} @ {path}", flush=True)
             print("[pad] LX/LY=move(vx +1.2/-0.8, vy ±0.4) RX=turn(wz ±0.8) L2=fine(x0.4) | "
-                  "□=v454  △=F160(切换/站定)  ○=站定  ×=松杆 | L1/R1=上一/下一 lane  D-pad ←→=lane ↑=切换W3权重 ↓=spawn | "
-                  "Select=passive Start=重置 PS=切换视角 | R3/L3/R2 不用(无R3手柄可用△)", flush=True)
+                  "□=v454  △=getup(V12)  R3=F160(切换/站定)  ○=站定  ×=松杆  PS=stop  L3=视角 | "
+                  "L1/R1 / D-pad←→=lane  D-pad↑=权重7档循环  D-pad↓=spawn | Select=passive Start=重置 | "
+                  "R2=AnyMotion保留层/新窗口安全锁定(按住=松杆且忽略所有方向/按键；AnyMotion 用 --anymotion-menu legacy 窗口)", flush=True)
         return True
 
     def _run(self):
@@ -175,29 +195,42 @@ class Gamepad:
                 _s, _us, typ, code, val = fmt.unpack_from(data, off)
                 if self.debug:
                     print(f"[pad:raw] type={typ} code={code:#x} value={val}", flush=True)
-                if typ == self.EV_ABS:
+                if typ == 0 and code == 0:          # SYN_REPORT: decode whole packet (R2/button order-proof)
+                    if self._pending:
+                        self._process_events(self._pending); self._pending = []
+                elif typ == 0 and code == 3:        # SYN_DROPPED: resync
+                    self._pending.clear()
                     with self.lock:
-                        self.axes[code] = val
-                    if code in (self.AX_HATX, self.AX_HATY):
-                        self._hat_event()
-                elif typ == self.EV_KEY:
-                    nm = self.BTN_NAMES.get(code)
-                    if nm and val == 1:
-                        self._emit(nm, self.BTN_ACTION.get(nm))
+                        self.axes.clear(); self.r2 = False; self.hat = (0, 0)
+                elif typ in (self.EV_ABS, self.EV_KEY):
+                    self._pending.append((typ, code, val))
 
-    def _hat_event(self):
+    def _process_events(self, events):
+        """Apply one SYN_REPORT packet: axes first, then buttons/hat; R2 held => safe lock (suppress all)."""
         with self.lock:
-            nx = int(self.axes.get(self.AX_HATX, 0))
-            ny = int(self.axes.get(self.AX_HATY, 0))
-            if (nx, ny) == self.hat:
-                return
+            for t, c, v in events:
+                if t == self.EV_ABS:
+                    self.axes[c] = v
+            was_r2 = self.r2
+            self.r2 = float(self.axes.get(self.AX_RZ, 0)) > 180
+            r2 = self.r2
+            nx = int(self.axes.get(self.AX_HATX, 0)); ny = int(self.axes.get(self.AX_HATY, 0))
+            hat_changed = (nx, ny) != self.hat
             self.hat = (nx, ny)
-        act = self.DPAD_ACTION.get((nx, ny))
-        if act:
-            self._emit("d-pad", act)
+        if r2 and not was_r2 and self.verbose:
+            print("[pad] R2 保留为 AnyMotion/legacy 层：新 FSM 正常窗口按住 R2 = 安全锁定（松杆；R2+方向/按键不改 lane/权重/模型，也不触发动作）；AnyMotion 请用 --anymotion-menu / --legacy-as2w", flush=True)
+        if r2:
+            return
+        if hat_changed:
+            self._emit("d-pad", self.DPAD_ACTION.get((nx, ny)))
+        for t, c, v in events:
+            if t == self.EV_KEY and v == 1:
+                nm = self.BTN_NAMES.get(c)
+                if nm:
+                    self._emit(nm, self.BTN_ACTION.get(nm))
 
     def _emit(self, src, act):
-        if not act:
+        if not act or self.r2:
             return
         with self.lock:
             self.actions.append(act)
@@ -214,6 +247,9 @@ class Gamepad:
         """Current stick/trigger command (vx, vy, wz) or None when centered."""
         with self.lock:
             ax = dict(self.axes)
+            r2 = self.r2
+        if r2:
+            return None                 # R2 reserved AnyMotion layer: safe lock in new FSM
         env = self.ENVELOPE
 
         def stick(code, center):
@@ -233,7 +269,7 @@ class Gamepad:
         vy = env[1] * (-lx)
         wz = env[2] * (-rx)
         l2 = float(ax.get(self.AX_Z, 0)) / 255.0
-        if l2 > 0.3:
+        if l2 > 0.3 and not r2:
             vx, vy, wz = vx * self.FINE, vy * self.FINE, wz * self.FINE
         if abs(vx) < 0.02 and abs(vy) < 0.02 and abs(wz) < 0.02:
             return None

@@ -37,3 +37,24 @@ print("actions:", gp.take_actions())
 # _probe on non-linux/absent path
 print("probe missing:", gp._probe("/dev/input/event99"))
 print("ALL GAMEPAD LOGIC TESTS PASSED")
+
+# --unified-pad guest layer (new FSM legacy wrapper): base D-pad & L1/R1 disabled; R2=AnyMotion layer
+gu = A.Gamepad(verbose=False, unified_pad=True)
+gu.axes = {0:128,1:127,2:0,3:128,4:127,5:0,16:0,17:0}
+gu._hat_event(); gu.axes[17]=-1; gu._hat_event()
+assert gu.take_actions()==[], gu.take_actions()
+gu.axes[17]=0; gu._hat_event(); gu._emit("l1", gu.btn_action.get("l1")); gu._emit("r1", gu.btn_action.get("r1"))
+assert gu.take_actions()==[]
+gu.r2=True; gu.axes[5]=255; gu.axes[16]=0; gu.axes[17]=-1; gu._hat_event(); got=gu.take_actions()
+print("unified R2+dpad:", got); assert got and got[0]=="am_family_prev"
+gu.axes[17]=0; gu._hat_event(); gu.axes[16]=1; gu._hat_event(); got=gu.take_actions()
+print("unified R2+dpad right:", got); assert got and got[0]=="am_next"
+gu._emit("l1", "sideflip"); assert gu.take_actions()==["AM/103"]
+gu._emit("r3", "f160walk"); assert gu.take_actions()==["am_play"]
+gu.r2=False; gu.axes[5]=0
+gu._emit("r3", "f160walk"); assert gu.take_actions()==["f160walk"]
+gu._emit("l1", gu.btn_action.get("l1")); assert gu.take_actions()==[]
+# default (standalone old FSM) still maps L1 to sideflip and D-pad to jump
+gd = A.Gamepad(verbose=False)
+gd._emit("l1", gd.btn_action.get("l1")); assert gd.take_actions()==["sideflip"]
+print("UNIFIED PAD GUEST LOGIC PASSED")

@@ -1257,16 +1257,38 @@ def test_gamepad(fsm):
         from gamepad import Gamepad
     except Exception as ex:
         report("gamepad module importable", False, str(ex)); return
-    no_r3 = (0x13e not in Gamepad.BTN_NAMES and "r3" not in Gamepad.BTN and "r3" not in Gamepad.BTN_ACTION
-             and "l3" not in Gamepad.BTN_ACTION)
-    mapping_ok = (Gamepad.BTN_ACTION.get("triangle") == "f160" and Gamepad.BTN_ACTION.get("square") == "v454"
+    r3_ok = (Gamepad.BTN.get("r3") == 0x13e and Gamepad.BTN.get("l3") == 0x13d
+             and Gamepad.BTN_ACTION.get("r3") == "f160" and Gamepad.BTN_ACTION.get("l3") == "camera")
+    mapping_ok = (Gamepad.BTN_ACTION.get("triangle") == "getup" and Gamepad.BTN_ACTION.get("square") == "v454"
                   and Gamepad.BTN_ACTION.get("circle") == "stand" and Gamepad.BTN_ACTION.get("cross") == "stop"
                   and Gamepad.BTN_ACTION.get("select") == "passive" and Gamepad.BTN_ACTION.get("start") == "reset"
                   and Gamepad.BTN_ACTION.get("l1") == "lane_prev" and Gamepad.BTN_ACTION.get("r1") == "lane_next"
-                  and Gamepad.BTN_ACTION.get("ps") == "camera"
+                  and Gamepad.BTN_ACTION.get("ps") == "stop"
                   and Gamepad.DPAD_ACTION.get((0, -1)) == "w3_toggle")
-    report("gamepad mapping: NO R3/L3; triangle=Y=F160, square=X=v454, circle=stand, cross=zero, L1/R1=lane, PS=camera, D-pad↑=W3 toggle", no_r3 and mapping_ok,
+    report("gamepad mapping (unified): △=getup(V12), R3=F160, L3=camera, PS=stop, □=v454, ○=stand, ×=stop, L1/R1=lane, D-pad↑=W3 7-cycle; R2 reserved AnyMotion layer", r3_ok and mapping_ok,
            "BTN=%s ACTION=%s" % (sorted(Gamepad.BTN), Gamepad.BTN_ACTION))
+    # R2 safe-lock: in normal new-FSM window R2+anything must NOT trigger lane/weight/getup/F160/fine
+    gr = Gamepad(dev=None, verbose=False)
+    gr.axes = {Gamepad.AX_X: 128, Gamepad.AX_Y: 0, Gamepad.AX_Z: 255, Gamepad.AX_RX: 128,
+               Gamepad.AX_RZ: 255, Gamepad.AX_HATX: 0, Gamepad.AX_HATY: 0}
+    gr._process_events([(Gamepad.EV_ABS, Gamepad.AX_RZ, 255)])   # R2 axis event sets r2
+    ok_lock = gr.command() is None            # R2 held: sticks neutral + L2 fine ignored
+    gr._process_events([(Gamepad.EV_KEY, 0x133, 1), (Gamepad.EV_KEY, 0x134, 1), (Gamepad.EV_KEY, 0x13e, 1),
+                        (Gamepad.EV_ABS, Gamepad.AX_HATX, 1)])
+    ok_supp = gr.take_actions() == []
+    gr.axes[Gamepad.AX_RZ] = 0
+    gr._process_events([(Gamepad.EV_ABS, Gamepad.AX_RZ, 0), (Gamepad.EV_ABS, Gamepad.AX_HATX, 0), (Gamepad.EV_ABS, Gamepad.AX_HATY, -1)])
+    ok_base = gr.take_actions() == ["w3_toggle"]
+    g2 = Gamepad(dev=None, verbose=False)
+    g2.axes = {Gamepad.AX_X: 128, Gamepad.AX_Y: 127, Gamepad.AX_Z: 0, Gamepad.AX_RX: 128,
+               Gamepad.AX_RZ: 0, Gamepad.AX_HATX: 0, Gamepad.AX_HATY: 0}
+    g2._process_events([(Gamepad.EV_KEY, 0x133, 1)]); got_tri = g2.take_actions() == ["getup"]
+    g2._process_events([(Gamepad.EV_KEY, 0x13e, 1)]); got_r3 = g2.take_actions() == ["f160"]
+    g2._process_events([(Gamepad.EV_KEY, 0x13d, 1)]); got_l3 = g2.take_actions() == ["camera"]
+    g2._process_events([(Gamepad.EV_KEY, 0x13c, 1)]); got_ps = g2.take_actions() == ["stop"]
+    report("gamepad R2 safe-lock: R2 held → sticks neutral & R2+△/□/R3/D-pad suppressed (no lane/weight/getup/F160); R2 released → D-pad↑=w3_toggle, △=getup, R3=F160, L3=camera, PS=stop",
+           all([ok_lock, ok_supp, ok_base, got_tri, got_r3, got_l3, got_ps]),
+           "lock=%s suppressed=%s base_dpad=%s tri=%s r3=%s l3=%s ps=%s" % (ok_lock, ok_supp, ok_base, got_tri, got_r3, got_l3, got_ps))
     gp = Gamepad(dev=None, verbose=False)
     gp.axes = {0: 128, 1: 0, 2: 0, 3: 255}
     c = gp.command()
@@ -1307,10 +1329,12 @@ def test_gamepad(fsm):
     ok20 = fsm.state == "F160WALK" and fsm.model == "w3l_2000"
     fsm.reset_lane("flat"); fsm.handle_pad_action("v454"); fsm.handle_pad_action("w3_toggle"); fsm.step(np.zeros(3))
     ok21 = fsm.state == "F160WALK" and fsm.model == "w3l_2000"
-    report("pad actions: square v454 / triangle F160(toggle stand) / reset / Select passive / cross zero / L1 R1 lanes / D-pad ↑ 7-cycle (w3L_2000→w3L_3500→w3L_4000→w3L_7000→A500→HIM-D01→HIM-D04-032→w3L_2000; other→w3L_2000)",
-           all([ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11, ok12, ok13, ok14, ok15, ok16, ok17, ok18, ok19, ok20, ok21]),
-           "v454=%s f160=%s toggle=%s reset=%s f160=%s passive=%s v454=%s stop=%s next=%s prev=%s spawn=%s dpad=%s/%s/%s/%s/%s/%s/%s/%s/fromV454=%s" % (
-               ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11, ok13, ok14, ok15, ok16, ok17, ok18, ok19, ok20, ok21))
+    fsm.reset_lane("flat"); fsm.handle_pad_action("getup"); fsm.step(np.zeros(3))
+    ok_getup = fsm.state == "FACTORY_STAND"
+    report("pad actions: square v454 / R3 F160(toggle stand) / triangle getup(V12 READY→FS) / reset / Select passive / cross zero / L1 R1 lanes / D-pad ↑ 7-cycle (w3L_2000→w3L_3500→w3L_4000→w3L_7000→A500→HIM-D01→HIM-D04-032→w3L_2000; other→w3L_2000)",
+           all([ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11, ok12, ok13, ok14, ok15, ok16, ok17, ok18, ok19, ok20, ok21, ok_getup]),
+           "v454=%s f160=%s toggle=%s reset=%s f160=%s passive=%s v454=%s stop=%s next=%s prev=%s spawn=%s dpad=%s/%s/%s/%s/%s/%s/%s/%s/fromV454=%s/getup=%s" % (
+               ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11, ok13, ok14, ok15, ok16, ok17, ok18, ok19, ok20, ok21, ok_getup))
 
 
 def test_hud_overlay():
@@ -1431,7 +1455,7 @@ def test_static_audit():
             imps.update(a.name for a in n.names)
         elif isinstance(n, ast.ImportFrom):
             imps.add(n.module or "")
-    # NOTE: 'gamepad' here is the NEW local unified_fsm/gamepad.py (own fresh gamepad reader, no R3),
+    # NOTE: 'gamepad' here is the NEW local unified_fsm/gamepad.py (own fresh gamepad reader; unified 2026-12-28: R3=F160, triangle=getup, L3=camera, R2 reserved/safe-lock),
     # not the old FSM module; only old FSM/policy modules are forbidden.
     bad_imp = sorted(x for x in imps if x in ("as2w_fsm", "f160_stair", "reference_f160_stair") or x.startswith("as2w_fsm."))
     cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "UnifiedFSM")
@@ -1464,8 +1488,13 @@ def test_static_audit():
            "forbidden=%s bad_imp=%s ctrl_reads=%s step_reads=%s root_xyz_in=%s TOPS_in=%s" % (bad, bad_imp, bad_ctrl, step_world, sorted(rxz), sorted(tops_fns)))
     gamepad_src = (ROOT / "gamepad.py").read_text(encoding="utf-8")
     btn_block = gamepad_src.split("BTN = {")[-1].split("}")[0]
-    no_r3_src = ("0x13e" not in gamepad_src and "r3" not in btn_block)
-    report("static: gamepad has no R3 button binding; F160 switch = triangle (0x133)", no_r3_src, "0x13e in gamepad.py=%s" % ("0x13e" in gamepad_src))
+    r3_src = ('"r3": 0x13e' in btn_block and '"r3": "f160"' in gamepad_src and '"triangle": "getup"' in gamepad_src
+              and '"l3": "camera"' in gamepad_src and '"ps": "stop"' in gamepad_src)
+    r2_safe_src = ("self.r2 = float(self.axes.get(self.AX_RZ, 0)) > 180" in gamepad_src and "if r2:" in gamepad_src
+                   and "self.r2 = False              # AnyMotion/legacy reserved layer" in gamepad_src)
+    report("static: gamepad unified layer: R3=0x13e→F160, △=getup, L3=camera, PS=stop; R2=AnyMotion reserved/safe-lock (no old R3-less restriction)",
+           r3_src and r2_safe_src,
+           "r3=%s triangle_getup=%s l3=%s ps=%s r2_safe=%s" % ('"r3": 0x13e' in btn_block, '"triangle": "getup"' in gamepad_src, '"l3": "camera"' in gamepad_src, '"ps": "stop"' in gamepad_src, r2_safe_src))
     loaded = sorted(k for k in sys.modules if k in ("as2w_fsm", "f160_stair"))
     report("new runtime does not import old as2w_fsm / f160_stair", not loaded, "loaded=%s" % loaded)
 
@@ -1542,7 +1571,7 @@ if __name__ == "__main__":
     test_key_switching(fsm)
     test_keys_and_reset(fsm)
     test_tilt_guard(fsm)
-    print("=== E2. gamepad mapping (no R3) ===")
+    print("=== E2. gamepad mapping (unified: R2 layer, R3=F160, △=getup, L3=camera) ===")
     test_gamepad(fsm)
     print("=== E2b. on-screen HUD overlay (current model) ===")
     test_hud_overlay()

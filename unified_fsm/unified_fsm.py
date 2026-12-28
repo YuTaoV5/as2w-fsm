@@ -967,9 +967,12 @@ class UnifiedFSM:
                 self._enter_walk(act, "pad square" if act == "v454" else "pad legacy")
         elif act == "f160":
             if self.state == "F160WALK":
-                self._enter_stand("pad triangle")
+                self._enter_stand("pad R3 F160")
             else:
-                self._enter_walk("f160", "pad triangle")
+                self._enter_walk("f160", "pad R3 F160")
+        elif act == "getup":
+            if self.state in ("PASSIVE", "READY", "FACTORY_STAND"):
+                self._enter_getup("pad triangle")
         elif act == "w3_toggle":
             # gamepad D-pad up: cycle W3 weights 2000 -> 3500 -> 4000 -> 2000; from any other model -> w3L_2000 (default W3)
             nxt = W3_WEIGHT_CYCLE[(W3_WEIGHT_CYCLE.index(self.model) + 1) % len(W3_WEIGHT_CYCLE)] if self.model in W3_WEIGHT_CYCLE else "w3l_2000"
@@ -1281,7 +1284,9 @@ def _legacy_as2w_dispatch(argv):
         "anymotion-headless": "AnyMotion headless sequence (--anymotion)",
         "list": "AnyMotion 104-clip list",
     }[mode]
-    print("[legacy] new FSM → 老 AS2-W 引擎 %s：%s  [AnyMotion v0.1.0/old-plant 1.25 ms torque; 合一模型 v449/F160 old plant; 新 FSM F160-native 正常模式不受影响]" % (old, desc), flush=True)
+    if mode in ("legacy-viewer", "anymotion-viewer") and "--unified-pad" not in out:
+        out.append("--unified-pad")          # old FSM guest pad: base D-pad/L1/R1 disabled; R2=AnyMotion layer; R3=F160/△=getup
+    print("[legacy] new FSM → 老 AS2-W 引擎 %s：%s  [AnyMotion v0.1.0/old-plant 1.25 ms torque; 合一模型 v449/F160 old plant; 统一手柄层: R2=AnyMotion, R3=F160, △=getup; 新 FSM F160-native 正常模式不受影响]" % (old, desc), flush=True)
     runsh = os.path.join(old, "run.sh")
     if os.path.isfile(runsh):
         os.execv("/bin/bash", ["bash", runsh] + out)
@@ -1386,7 +1391,7 @@ def main():
     print("[w2] soup75 (n / --model soup75; A/B 保留): W2.1 unified student; 同 W2 合同; SHA 90402542…; W2.1 eval flat 6/6 all dirs + lab/long 6/6 .45–1.2; SIM_ONLY 非候选", flush=True)
     print("[getup] u (或 PASSIVE 时按 8/O，或 guard 摔倒 1.2s 自动) = V12 RL 统一起身 (AS2W_RL_v12_SIM rc2: selected.pt 82->12 + righting phases FOLD/SIDE/RIGHT1-3/RISE/SETTLE/HOLD + control12_fsm 800Hz local loop; 25Hz policy x 32x1.25ms; 20s, retry<=2; replaces S8 fast; SIM_ONLY, 未放行真机)" % (), flush=True)
     print("[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | W/默认=w3L_2000 j=w3L_2000 k=w3L_3500 l=w3L_4000 i=w3L_7000 p=A500 h=HIM-D01 y=D04-032 2/□=v454 v/△=F160 b=ctrl_200 m=c2_50 n=soup75 u=起身(S8) 8/O/○=站定(被动时=起身S8) 0/Select=被动 | W/S/A/D/Q/E stick (v454 满W→vx%.2f 平地不限速; F160只取vx≥0→%.2f; ctrl_200/c2_50/soup75 满W→vx%.2f) space/×=松杆(v454保持/F160不停) | z=慢速×0.5(上梯: vx→%.2f) | c=切换视角" % (args.fwd_max, args.f160_fwd_max, args.w2_fwd_max, args.fwd_max * SLOW_SCALE), flush=True)
-    print("[pad] 手柄(自动识别,无R3): □=v454 △=F160 ○=站定 ×=松杆 Select=被动 Start=重置 L1/R1/D-pad←→=上/下一lane D-pad↑=循环权重(w3L_2000→w3L_3500→w3L_4000→w3L_7000→A500→HIM-D01→HIM-D04-032→w3L_2000) PS=切换视角 | L2=精细×0.4(上梯请按住 L2: vx→%.2f) | 权重切换: 手柄 D-pad↑ / 键盘 j=w3L_2000 k=w3L_3500 l=w3L_4000 i=w3L_7000 p=A500 h=HIM-D01 y=HIM-D04-032 / --model w3l_2000|w3l_3500|w3l_4000|w3l_7000|r09a_500|him_p9500_dag2|him_p9500_d04 | --no-gamepad 关闭; --gamepad-dev 指定" % (args.fwd_max * 0.4), flush=True)
+    print("[pad] 手柄(自动识别; 统一手柄层 2026-12-28): □=v454 △=getup(V12) R3=F160 ○=站定 ×=松杆 PS=stop L3=视角 Select=被动 Start=重置 | L1/R1 & D-pad←→=上/下一lane D-pad↑=循环权重(w3L_2000→w3L_3500→w3L_4000→w3L_7000→A500→HIM-D01→HIM-D04-032→w3L_2000) D-pad↓=spawn | L2=精细×0.4(上梯请按住 L2: vx→%.2f) | **R2=AnyMotion 保留层: 新窗口按住=安全锁定(松杆+忽略所有方向/按键；不改 lane/权重)；AnyMotion 用 --anymotion-menu / --legacy-as2w legacy 窗口** | 权重切换: 手柄 D-pad↑ / 键盘 j=w3L_2000 k=w3L_3500 l=w3L_4000 i=w3L_7000 p=A500 h=HIM-D01 y=HIM-D04-032 / --model w3l_2000|w3l_3500|w3l_4000|w3l_7000|r09a_500|him_p9500_dag2|him_p9500_d04 | --no-gamepad 关闭; --gamepad-dev 指定" % (args.fwd_max * 0.4), flush=True)
     print("[lane] %s start=(%.2f,%.2f) yaw=%+.0f state=%s | READY=冻结reset姿态; 无场景自动逻辑: 无人为键则不切换/不对正/不停顶" % (
         args.lane, LANES[args.lane]["x0"], LANES[args.lane]["y0"], LANES[args.lane].get("yaw", 0.0), fsm.state), flush=True)
 
@@ -1426,7 +1431,7 @@ def main():
             gp.start()
             time.sleep(0.3)
             if gp.connected():
-                print("[pad] connected: %s @ %s | square=v454 triangle=F160 circle=stand cross=zero Select=passive L1/R1=lane dpad_up=weight cycle W3x4+A500 (R3 unused)" % (gp.name, gp.path), flush=True)
+                print("[pad] connected: %s @ %s | square=v454 triangle=getup R3=F160 L3=camera circle=stand cross=zero PS=stop Select=passive L1/R1=lane D-pad_up=weight cycle(7) D-pad_down=spawn (R2 reserved/safe-lock; AnyMotion legacy only)" % (gp.name, gp.path), flush=True)
             else:
                 print("[pad] no gamepad found (keyboard only; use --gamepad-dev PATH or --no-gamepad)", flush=True)
                 gp = None
