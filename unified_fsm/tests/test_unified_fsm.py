@@ -995,50 +995,59 @@ def test_him_d05_student048():
 
 
 def test_anymotion_inline_entry():
-    """Default ./run.sh: F / R2+R3 → same-process AnyMotion mode (old AS2-W plant as library; new HUD/picker/camera) → F/Esc/close → reopen new FSM with weight/pose kept."""
-    rs = (ROOT / "run.sh").read_text(encoding="utf-8")
-    us = (ROOT / "unified_fsm.py").read_text(encoding="utf-8")
-    gs = (ROOT / "gamepad.py").read_text(encoding="utf-8")
-    ss = (ROOT / "anymotion_single.py").read_text(encoding="utf-8") if (ROOT / "anymotion_single.py").exists() else ""
-    ok_run = ("AnyMotion 内建入口" in rs and 'run.sh" --unified-pad' in rs
-              and "--anymotion-menu --unified-pad" not in rs and "AS2W_LEGACY_DIR" in rs)
-    ok_py = ("anymotion_switch" in us and "from anymotion_single import run_anymotion_mode" in us
-             and "run_anymotion_mode(" in us and "F / R2+R3" in us and "同进程 AnyMotion 模式" in us
-             and "while True:" in us and "def key_cb(" in us and "def stdin_loop(" in us
-             and "subprocess.run(" not in us and "gp.pause()" not in us
-             and "_find_legacy_as2w_dir()" in us and "同窗口 AnyMotion 模式" in us
-             and "AnyMotion 结束 → 返回新 FSM（权重/位姿/相机保留）" in us)
-    ok_single = ("def run_anymotion_mode(" in ss and "old.build(ns)" in ss and "old.FSM(sim, skills" in ss
-                 and 'fsm.request("AM/"' in ss and "launch_passive" in ss and "set_texts" in ss
-                 and "def toggle_cam" in ss and '"follow": "chase"' in ss and '"chase": "free"' in ss
-                 and "picker.draw" in ss and "ANYMOTION in the SAME new-FSM process" in ss)
-    ok_gp = ('self.actions.append("anymotion")' in gs and "R2+R3 -> anymotion" in gs and "def pause(self):" in gs)
+    """Single viewer and controller on the existing F160 scene."""
+    from anymotion_single import MotionMenu
+    from gamepad import Gamepad
+    from fsm_camera import Camera
+    pad = Gamepad(verbose=False)
+    def packet(*events):
+        pad._process_events(events)
+        return pad.take_actions()
+    def button(name):
+        return (1, pad.BTN[name], 1)
+    r2, l2 = (3, 5, 255), (3, 2, 255)
+    enter = packet(button("r3"), r2, l2)
+    pad.set_motion(True)
+    held = packet(l2)
+    packet((3, 2, 0))
+    play = packet(l2)
+    repeat = packet(l2)
+    shortcuts = [packet(button(k)) for k in ("l1", "r1", "l3", "r3")]
+    ambiguous = packet(button("l1"), (3, 5, 0))
+    base = [packet(button(k)) for k in ("l1", "r1", "l3", "start")]
+    actions = packet((3, 17, -1))
+    pad.set_motion(False)
+    import types
+    menu = MotionMenu()
+    motion_hud = menu.hud(types.SimpleNamespace(state="READY", lane="flat", model="test"), Camera("follow"))
+    keys = [menu.key(k) for k in "y100\n"]
     texts = U.build_hud_texts("w3l_2000", "READY", "flat")
-    ok_hud = len(texts) == 5 and any("ANYMOTION" in str(x) and "F / R2+R3" in str(x) and "同窗口 AnyMotion 模式" in str(x) for x in texts)
-    _old = U._find_legacy_as2w_dir()
-    ok_cam = False; cam_msg = "old FSM not found"
-    if _old:
-        osrc = (Path(_old) / "as2w_fsm.py").read_text(encoding="utf-8")
-        ok_cam = ("toggle_cam" in osrc and "cam_state" in osrc and '"follow": "chase"' in osrc and '"chase": "free"' in osrc
-                  and '"l3": "camera"' in osrc and 'elif ch == "x":' in osrc and "follow固定方位跟随" in osrc)
-        cam_msg = "old=%s oldcam=%s" % (_old, ok_cam)
-    report("AnyMotion single-window entry (default ./run.sh): F / R2+R3 → new FSM closes its viewer → SAME process runs AnyMotion mode (old AS2-W 1.25ms plant as library; new HUD + picker text; Y+1..104+Enter; R2+arrows/L2/R3; camera follow→chase→free) → F/Esc/close → reopen new FSM viewer with weight/pose/state kept; one window at a time; no old FSM process",
-           ok_run and ok_py and ok_single and ok_gp and ok_hud and ok_cam,
-           "run.sh=%s py=%s single=%s gamepad=%s hud=%s | %s" % (ok_run, ok_py, ok_single, ok_gp, ok_hud, cam_msg))
+    cam = Camera("follow")
+    modes = []
+    for _ in range(3):
+        cam.toggle()
+        modes.append(cam.mode)
+    report("AnyMotion layer: fresh L2, R2 shortcuts, base lanes, camera, Start return, HUD",
+           enter == ["anymotion"] and not held and play == ["am_play"] and not repeat
+           and shortcuts == [["AM/103"], ["AM/94"], ["am_preview"], ["am_play"]]
+           and not ambiguous and base == [["lane_prev"], ["lane_next"], ["camera"], ["return"]]
+           and actions == ["weight_prev"] and modes == ["chase", "free", "follow"]
+           and "#100" in str(motion_hud) and "F / R2+R3" in str(texts)
+           and keys[-1] == "AM/100", str((enter, shortcuts, base, actions, modes)))
 
 
 def test_legacy_as2w_wrapper():
-    """New FSM entry exposes old AS2-W engine: AnyMotion 104 clips/headless + v449/F160 合一模型 (old 1.25ms plant)."""
+    """Every CLI route uses the same F160 world."""
     p1 = subprocess.run([sys.executable, str(ROOT / "unified_fsm.py"), "--list-anymotion"], cwd=str(ROOT),
                         capture_output=True, text=True, timeout=120)
     lines = [l for l in p1.stdout.splitlines() if l.strip() and l.strip().split()[0].isdigit()]
     ok_list = (p1.returncode == 0 and len(lines) == 104 and any("Q2Q_jump" in l for l in lines)
-               and any("F2F_back360" in l for l in lines) and "[legacy]" in p1.stdout)
+               and any("F2F_back360" in l for l in lines) and "[legacy]" not in p1.stdout)
     p2 = subprocess.run([sys.executable, str(ROOT / "unified_fsm.py"), "--anymotion", "100"], cwd=str(ROOT),
                         capture_output=True, text=True, timeout=240)
-    ok_am = (p2.returncode == 0 and "[legacy]" in p2.stdout and "Q2Q_jump" in p2.stdout
+    ok_am = (p2.returncode == 0 and "as2w-am-v010-f160-shared" in p2.stdout and "Q2Q_jump" in p2.stdout
              and "-> FACTORY_STAND pass=True" in p2.stdout)
-    report("legacy wrapper AnyMotion: --list-anymotion 104 clips; --anymotion 100 → Q2Q_jump -> FACTORY_STAND pass=True (old AS2-W 1.25ms plant)",
+    report("Shared world AnyMotion: --list-anymotion 104 clips; --anymotion 100 → Q2Q_jump -> FACTORY_STAND pass=True (host F160 world)",
            ok_list and ok_am, "list n=%d rc=%d | anymotion rc=%d pass=%s" % (
                len(lines), p1.returncode, p2.returncode, "-> FACTORY_STAND pass=True" in p2.stdout))
     if not (ok_list and ok_am):
@@ -1046,11 +1055,11 @@ def test_legacy_as2w_wrapper():
 
     p3 = subprocess.run([sys.executable, str(ROOT / "unified_fsm.py"), "--legacy-as2w", "--headless", "--no-gamepad",
                          "--script", "FLATWALK:2.0,FACTORY_STAND:0.5"], cwd=str(ROOT), capture_output=True, text=True, timeout=180)
-    ok_v449 = (p3.returncode == 0 and "[legacy]" in p3.stdout and "v449-L28-D6" in p3.stdout and "FACTORY_STAND" in p3.stdout)
+    ok_v449 = (p3.returncode == 0 and "[unified]" in p3.stdout and "v449" in p3.stdout and "FACTORY_STAND" in p3.stdout)
     p4 = subprocess.run([sys.executable, str(ROOT / "unified_fsm.py"), "--legacy-as2w", "--headless", "--no-gamepad",
                          "--script", "F160WALK:2.0,FACTORY_STAND:0.5"], cwd=str(ROOT), capture_output=True, text=True, timeout=180)
-    ok_f160 = (p4.returncode == 0 and "[legacy]" in p4.stdout and "v453-F160" in p4.stdout and "FACTORY_STAND" in p4.stdout)
-    report("legacy wrapper 合一模型: --legacy-as2w --headless v449 FLATWALK→FS & F160WALK→FS on old AS2-W plant (2=v449 / v=F160 / R3 / Y+编号+Enter / R2+L2 AnyMotion in viewer)",
+    ok_f160 = (p4.returncode == 0 and "[unified]" in p4.stdout and "F160WALK" in p4.stdout and "FACTORY_STAND" in p4.stdout)
+    report("compat CLI uses the same F160 host for v449 and F160",
            ok_v449 and ok_f160, "v449 rc=%d=%s | f160 rc=%d=%s" % (p3.returncode, ok_v449, p4.returncode, ok_f160))
     if not (ok_v449 and ok_f160):
         print("STDOUT tail:", (p3.stdout + p4.stdout)[-1600:]); print("STDERR tail:", (p3.stderr + p4.stderr)[-1200:])
@@ -1402,7 +1411,7 @@ def test_gamepad(fsm):
                   and Gamepad.BTN_ACTION.get("l1") == "lane_prev" and Gamepad.BTN_ACTION.get("r1") == "lane_next"
                   and Gamepad.BTN_ACTION.get("ps") == "stop"
                   and Gamepad.DPAD_ACTION.get((0, -1)) == "w3_toggle")
-    report("gamepad mapping (unified): △=getup(V12), R3=F160, L3=camera, PS=stop, □=v454, ○=stand, ×=stop, L1/R1=lane, D-pad↑=W3 7-cycle; R2 reserved AnyMotion layer", r3_ok and mapping_ok,
+    report("gamepad mapping (unified): △=getup(V12), R3=F160, L3=camera, PS=stop, □=v454, ○=stand, ×=stop, L1/R1=lane, D-pad↑=9 weights; R2 reserved AnyMotion layer", r3_ok and mapping_ok,
            "BTN=%s ACTION=%s" % (sorted(Gamepad.BTN), Gamepad.BTN_ACTION))
     # R2 safe-lock: in normal new-FSM window R2+anything must NOT trigger lane/weight/getup/F160/fine
     gr = Gamepad(dev=None, verbose=False)
@@ -1414,7 +1423,7 @@ def test_gamepad(fsm):
     ok_supp = gr.take_actions() == []
     gr._process_events([(Gamepad.EV_KEY, 0x13e, 1)])
     got_anymotion = gr.take_actions() == ["anymotion"]
-    gr.axes[Gamepad.AX_RZ] = 0
+    gr._process_events([(3, 5, 0), (3, 2, 0), (3, 16, 0)])  # release before a fresh press
     gr._process_events([(Gamepad.EV_ABS, Gamepad.AX_RZ, 0), (Gamepad.EV_ABS, Gamepad.AX_HATX, 0), (Gamepad.EV_ABS, Gamepad.AX_HATY, -1)])
     ok_base = gr.take_actions() == ["w3_toggle"]
     g2 = Gamepad(dev=None, verbose=False)
@@ -1424,7 +1433,7 @@ def test_gamepad(fsm):
     g2._process_events([(Gamepad.EV_KEY, 0x13e, 1)]); got_r3 = g2.take_actions() == ["f160"]
     g2._process_events([(Gamepad.EV_KEY, 0x13d, 1)]); got_l3 = g2.take_actions() == ["camera"]
     g2._process_events([(Gamepad.EV_KEY, 0x13c, 1)]); got_ps = g2.take_actions() == ["stop"]
-    report("gamepad R2 safe-lock: R2 held → sticks neutral & R2+△/□/D-pad suppressed (no lane/weight/getup/F160); R2+R3 → anymotion (switch to legacy AnyMotion window); R2 released → D-pad↑=w3_toggle, △=getup, R3=F160, L3=camera, PS=stop",
+    report("gamepad R2 safe-lock: R2 held → sticks neutral & R2+△/□/D-pad suppressed (no lane/weight/getup/F160); R2+R3 → anymotion (enter AnyMotion); R2 released → D-pad↑=w3_toggle, △=getup, R3=F160, L3=camera, PS=stop",
            all([ok_lock, ok_supp, got_anymotion, ok_base, got_tri, got_r3, got_l3, got_ps]),
            "lock=%s suppressed=%s anymotion=%s base_dpad=%s tri=%s r3=%s l3=%s ps=%s" % (ok_lock, ok_supp, got_anymotion, ok_base, got_tri, got_r3, got_l3, got_ps))
     gp = Gamepad(dev=None, verbose=False)
@@ -1448,7 +1457,7 @@ def test_gamepad(fsm):
     fsm.handle_pad_action("lane_prev"); ok10 = fsm.lane == "flat" and fsm.state == "READY"
     fsm.handle_pad_action("spawn"); ok11 = fsm.lane == "spawn" and fsm.state == "READY"
     ok12 = fsm.handle_pad_action("camera") is False   # camera is handled by the GUI loop (not the FSM)
-    # D-pad up = cycle weights: READY → w3l_2000 → w3l_3500 → w3l_4000 → w3l_7000 → r09a_500 → him_p9500_dag2 → him_p9500_d04 → him_p9500_d05 → him_d04_pp5 → w3l_2000; from v454 → w3l_2000
+    # D-pad up = cycle weights: READY → w3l_2000 → w3l_3500 → w3l_4000 → w3l_7000 → r09a_500 → him_p9500_dag2 → him_p9500_d04 → him_p9500_d05 → him_d04_pp5 → h3d_2250 → w3l_2000; from v454 → w3l_2000
     fsm.reset_lane("flat"); fsm.handle_pad_action("w3_toggle"); fsm.step(np.zeros(3))
     ok13 = fsm.state == "F160WALK" and fsm.model == "w3l_2000"
     fsm.handle_pad_action("w3_toggle"); fsm.step(np.zeros(3))
@@ -1468,13 +1477,33 @@ def test_gamepad(fsm):
     fsm.handle_pad_action("w3_toggle"); fsm.step(np.zeros(3))
     ok21 = fsm.state == "F160WALK" and fsm.model == "him_d04_pp5"
     fsm.handle_pad_action("w3_toggle"); fsm.step(np.zeros(3))
+    ok_h3d = fsm.state == "F160WALK" and fsm.model == "h3d_2250"
+    fsm.handle_pad_action("w3_toggle"); fsm.step(np.zeros(3))
     ok22 = fsm.state == "F160WALK" and fsm.model == "w3l_2000"
     fsm.reset_lane("flat"); fsm.handle_pad_action("v454"); fsm.handle_pad_action("w3_toggle"); fsm.step(np.zeros(3))
     ok23 = fsm.state == "F160WALK" and fsm.model == "w3l_2000"
+    reverse = []
+    for _ in U.W3_WEIGHT_CYCLE:
+        fsm.handle_pad_action("weight_prev")
+        fsm.step(np.zeros(3))
+        reverse.append(fsm.model)
+    report("L2+up traverses all ten weights backwards and wraps", reverse == list(reversed(U.W3_WEIGHT_CYCLE)), str(reverse))
+    lanes = list(U.LANES)
+    fsm.reset_lane(lanes[0])
+    original = fsm.model
+    positions = []
+    for action, direction in (("lane_next", 1), ("lane_prev", -1)):
+        for index in range(1, len(lanes) + 1):
+            fsm.handle_pad_action(action)
+            expected = lanes[(direction * index) % len(lanes)]
+            pose = U.LANES[expected]
+            positions.append(fsm.model == original and fsm.state == "READY" and fsm.lane == expected
+                             and np.allclose(fsm.sim.root_xyz()[:2], (pose["x0"], pose["y0"])))
+    report("L1/R1 cycle all lane positions both ways, retain model and READY", all(positions), str(positions))
     fsm.reset_lane("flat"); fsm.handle_pad_action("getup"); fsm.step(np.zeros(3))
     ok_getup = fsm.state == "FACTORY_STAND"
-    report("pad actions: square v454 / R3 F160(toggle stand) / triangle getup(V12 READY→FS) / reset / Select passive / cross zero / L1 R1 lanes / D-pad ↑ 9-cycle (w3L_2000→w3L_3500→w3L_4000→w3L_7000→A500→HIM-D01→HIM-D04-032→HIM-D05-048→PP5→w3L_2000; other→w3L_2000)",
-           all([ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11, ok12, ok13, ok14, ok15, ok16, ok17, ok18, ok19, ok20, ok21, ok22, ok23, ok_getup]),
+    report("pad actions: square v454 / R3 F160(toggle stand) / triangle getup(V12 READY→FS) / reset / Select passive / cross zero / L1 R1 lanes / D-pad ↑ 10-cycle (w3L_2000→w3L_3500→w3L_4000→w3L_7000→A500→HIM-D01→HIM-D04-032→HIM-D05-048→PP5→H3D→w3L_2000; other→w3L_2000)",
+           all([ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11, ok12, ok13, ok14, ok15, ok16, ok17, ok18, ok19, ok20, ok21, ok_h3d, ok22, ok23, ok_getup]),
            "v454=%s f160=%s toggle=%s reset=%s f160=%s passive=%s v454=%s stop=%s next=%s prev=%s spawn=%s dpad=%s/%s/%s/%s/%s/%s/%s/%s/%s/%s/fromV454=%s/getup=%s" % (
                ok1, ok2, ok3, ok4, ok5, ok6, ok7, ok8, ok9, ok10, ok11, ok13, ok14, ok15, ok16, ok17, ok18, ok19, ok20, ok21, ok22, ok23, ok_getup))
 
@@ -1488,10 +1517,10 @@ def test_hud_overlay():
     top = {m: texts[m][0] for m in models}
     ok = (len(set(labels.values())) == len(models)
           and all(labels[m] in top[m][2] and top[m][2].startswith("MODEL  ") for m in models)
-          and all(top[m][0] == mujoco.mjtFontScale.mjFONTSCALE_250 and top[m][1] == mujoco.mjtGridPos.mjGRID_TOPLEFT for m in models)
+          and all(top[m][0] == mujoco.mjtFontScale.mjFONTSCALE_150 and top[m][1] == mujoco.mjtGridPos.mjGRID_TOPLEFT for m in models)
           and len(set(top[m][2] for m in models)) == len(models)     # HUD label changes with model
           and all("STATE  F160WALK" in texts[m][1][2] and "LANE lab" in texts[m][1][2] for m in models)
-          and all("j=2000" in texts[m][2][2] and "k=3500" in texts[m][2][2] and "l=4000" in texts[m][2][2] and "i=7000" in texts[m][2][2] and "p=A500" in texts[m][2][2] and "h=HIM-D01" in texts[m][2][2] and "y=D04-032" in texts[m][2][2] and "x=D05-048" in texts[m][2][2] and "t=PP5" in texts[m][2][2] and "D-pad up" in texts[m][2][2] for m in models)
+          and all("D-pad up" in texts[m][2][2] and "L2+up" in texts[m][2][2] and "L1/R1" in texts[m][2][2] for m in models)
           and all("cmd  +0.70 / +0.10 / +0.20" in texts[m][3][2] and "up 0.99" in texts[m][3][2] for m in models))
     ts_re = U.build_hud_texts("w3l_4000", "FACTORY_STAND", "lab", armed_model="w3l_4000")
     ok = ok and ("re-attach armed -> w3l_4000" in ts_re[2][2])
@@ -1502,17 +1531,17 @@ def test_hud_overlay():
     ok = ok and any_ok
     default_ok = ("[default" in labels["him_p9500_d05"] and "[default" not in labels["w3l_2000"])
     ok = ok and default_ok
-    report("on-screen HUD (MuJoCo Handle.set_texts): top-left large MODEL label (**D05-048 default** / W3L_2000 / W3L_3500 / W3L_4000 deploy / W3N_7000 r07 no-clamp / A500 r09A no-clamp / HIM-P9500-D01-dag2 / HIM-P9500-D04 student_032 / HIM-P9500-D05 student_048 / HIM-D04-032-PP5 / v454 / F160), state+lane top-right, switch hint bottom-left (j/k/l/i/p/h/y/x/t), cmd+pose bottom-right, **top-center ANYMOTION F / R2+R3 prompt**; changes on model switch; shows auto-getup re-attach",
+    report("on-screen HUD (MuJoCo Handle.set_texts): top-left large MODEL label (**D05-048 default** / W3L_2000 / W3L_3500 / W3L_4000 deploy / W3N_7000 r07 no-clamp / A500 r09A no-clamp / HIM-P9500-D01-dag2 / HIM-P9500-D04 student_032 / HIM-P9500-D05 student_048 / HIM-D04-032-PP5 / v454 / F160), state+lane top-right, weight and lane hint bottom-left, cmd+pose bottom-right, **top-center ANYMOTION F / R2+R3 prompt**; changes on model switch; shows auto-getup re-attach",
            ok, "labels=%s | D05 label=%r | ANYMOTION_line=%s" % (labels, labels["him_p9500_d05"], any_ok))
 
 
 # ---------------------------------------------------------------- E3. camera views (chase/free)
 def test_camera():
     base = (1.0, 2.0, 0.46)
-    # yaw=0: azimuth 0 = camera behind at -x looking +x; lookat ahead of robot (+x .75, +z .42) -> robot bottom-center
+    # yaw=0: azimuth 0 = camera behind at -x looking +x; lookat ahead of robot (+x .75, +z .10) -> robot bottom-center
     c0 = U.chase_camera_state(base, 0.0, None, 0.02)
     ok0 = (abs(c0["azimuth"]) < 1e-9 and abs(c0["lookat"][0] - (1.0 + 0.75)) < 1e-9 and abs(c0["lookat"][1] - 2.0) < 1e-9
-           and abs(c0["lookat"][2] - (0.46 + 0.42)) < 1e-9 and c0["distance"] == 3.2 and c0["elevation"] == -27.0)
+           and abs(c0["lookat"][2] - (0.46 + 0.10)) < 1e-9 and c0["distance"] == 3.6 and c0["elevation"] == -27.0)
     # yaw=+90deg: azimuth 90 (camera behind at -y looking +y), lookat ahead +y
     c90 = U.chase_camera_state(base, math.pi / 2, None, 0.02)
     ok90 = abs(c90["azimuth"] - 90.0) < 1e-6 and abs(c90["lookat"][0] - 1.0) < 1e-6 and abs(c90["lookat"][1] - (2.0 + 0.75)) < 1e-6
@@ -1629,15 +1658,17 @@ def test_static_audit():
             attrs, names, strs = _fn_attrs(fn)
             if "TOPS" in (attrs | names):
                 tops_fns.add(fn.name)
-    ok = (not bad) and (not bad_imp) and (not bad_ctrl) and (not step_world) and rxz <= {"telemetry", "main"} and tops_fns <= {"lane_top", "main"}
+    ok = (not bad) and (not bad_imp) and (not bad_ctrl) and (not step_world) and rxz <= {"telemetry", "main", "_gui_session"} and tops_fns <= {"lane_top", "main"}
     report("static audit: no scene/auto logic; control tick reads no world pos/lane table", ok,
            "forbidden=%s bad_imp=%s ctrl_reads=%s step_reads=%s root_xyz_in=%s TOPS_in=%s" % (bad, bad_imp, bad_ctrl, step_world, sorted(rxz), sorted(tops_fns)))
     gamepad_src = (ROOT / "gamepad.py").read_text(encoding="utf-8")
     btn_block = gamepad_src.split("BTN = {")[-1].split("}")[0]
     r3_src = ('"r3": 0x13e' in btn_block and '"r3": "f160"' in gamepad_src and '"triangle": "getup"' in gamepad_src
               and '"l3": "camera"' in gamepad_src and '"ps": "stop"' in gamepad_src)
-    r2_safe_src = ("self.r2 = float(self.axes.get(self.AX_RZ, 0)) > 180" in gamepad_src and "if r2:" in gamepad_src
-                   and "self.r2 = False              # AnyMotion/legacy reserved layer" in gamepad_src)
+    from gamepad import Gamepad
+    pad = Gamepad(verbose=False)
+    pad._process_events([(3, 1, 0), (3, 5, 200), (1, 0x137, 1)])
+    r2_safe_src = pad.command() is None and pad.take_actions() == []
     report("static: gamepad unified layer: R3=0x13e→F160, △=getup, L3=camera, PS=stop; R2=AnyMotion reserved/safe-lock (no old R3-less restriction)",
            r3_src and r2_safe_src,
            "r3=%s triangle_getup=%s l3=%s ps=%s r2_safe=%s" % ('"r3": 0x13e' in btn_block, '"triangle": "getup"' in gamepad_src, '"l3": "camera"' in gamepad_src, '"ps": "stop"' in gamepad_src, r2_safe_src))

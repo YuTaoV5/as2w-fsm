@@ -1,258 +1,334 @@
-"""In-process single-window AnyMotion mode for the unified FSM (SIM_ONLY).
+"""AnyMotion v0.1.0 policy on the active UnifiedFSM robot. SIM_ONLY.
 
-Why: AnyMotion v0.1.0 (release_v010) is only valid on the old AS2-W 1.25 ms Euler+pyramidal
-torque plant.  Instead of launching the old `as2w_fsm.py` program in a separate window, this
-module reuses the old FSM simulation + AnyMotion adapter **as a library inside the new FSM
-process**.  The new FSM closes its F160-native viewer, this mode opens a viewer on the old
-AS2-W plant (same process, one window at a time), and when the user returns (F / Esc / close
-window) the new FSM viewer is reopened with its weight/pose/state preserved.
-
-Controls in AnyMotion mode:
-  Y + 1..104 + Enter       select a clip (also 100/94/82 direct keys via gamepad R2 layer)
-  gamepad R2+←/→           browse clips; R2+↑/↓ family; R2+L2 (fresh L2) or R2+R3 play;
-                            R2+L3 preview; R2+□100 △82 ○70 L1 103 R1 94 direct
-  x / c / gamepad L3       camera: follow → chase → free
-  F / Esc / close window   return to new FSM (weight/pose/state preserved)
+Port of the release route/transition logic in ../anymotion_fsm.py. Only load
+the observation, reference, ONNX and metric helpers, never an external scene.
+The host owns model, data, physics options, viewer, camera and clock.
 """
-
-import math
+import hashlib
+import importlib.util
 import os
-import select
-import sys
-import threading
-import time
 from pathlib import Path
 
+import mujoco
 import numpy as np
 
-
-def _find_old_dir(old_dir=None):
-    if old_dir and os.path.isfile(os.path.join(str(old_dir), "as2w_fsm.py")):
-        return os.path.abspath(str(old_dir))
-    here = os.path.dirname(os.path.abspath(__file__))
-    for c in (os.environ.get("AS2W_LEGACY_DIR"), os.environ.get("AS2W_FSM_DIR"),
-              os.path.abspath(os.path.join(here, "..")), "/home/robot/as2w_fsm",
-              os.path.abspath(os.path.join(here, "..", "as2w_fsm")), "/home/robot/as2w_fsm"):
-        if c and os.path.isfile(os.path.join(c, "as2w_fsm.py")) and os.path.isfile(os.path.join(c, "anymotion_fsm.py")):
-            return os.path.abspath(c)
-    return None
+POLICY_ID = "as2w-am-v010-f160-shared-r2"
+FILES = {
+    "release_v010.onnx": "6dd593acf9028d9e390d266f5d801d7cc5ccddc3a5dd65d886efa930fe4390a5",
+    "release_v010.json": "12f3f64113794c141e89e2d13709e96291090abfdeaccbdc59c9753a321921bd",
+    "reference_v010.sha256": "0f28e2824bed1643475987c368e20f66e3238bc93a49e6e7fb8e030ac30ce70f",
+}
 
 
-def _build_hud(title, state, clip, cam_mode, z, up, t, am_arm, digits, hint):
-    import mujoco
-    FS = mujoco.mjtFontScale
-    GP = mujoco.mjtGridPos
-    return [
-        (FS.mjFONTSCALE_250, GP.mjGRID_TOPLEFT, "MODE  ANYMOTION  [AS2-W 1.25ms plant]", ""),
-        (FS.mjFONTSCALE_150, GP.mjGRID_TOPRIGHT, "STATE  %s   %s   cam %s" % (state, clip, cam_mode), ""),
-        (FS.mjFONTSCALE_150, GP.mjGRID_BOTTOMLEFT, hint, ""),
-        (FS.mjFONTSCALE_150, GP.mjGRID_BOTTOMRIGHT,
-         "z %.2f  up %.2f  t %.1fs  arm=%s  digits=%s" % (float(z), float(up), float(t), am_arm, digits or "", ""), ""),
-        (FS.mjFONTSCALE_150, GP.mjGRID_TOP,
-         "ANYMOTION in the SAME new-FSM process — F / Esc (or close window) returns to new FSM with weight/pose kept", ""),
-    ]
+def checked(path, expected):
+    if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
+        raise ValueError(f"AnyMotion SHA256 mismatch: {path}")
+    return path
 
 
-def run_anymotion_mode(old_dir=None, no_gamepad=False, gamepad_dev=None, debug=False):
-    """Run AnyMotion on the old AS2-W plant in this process (one window; returns on F/Esc/close)."""
-    old_dir = _find_old_dir(old_dir)
-    if old_dir is None:
-        print("[anymotion] 找不到老 AS2-W 目录（需 as2w_fsm.py/anymotion_fsm.py/assets）；设 AS2W_LEGACY_DIR", flush=True)
-        return False
-    if old_dir not in sys.path:
-        sys.path.insert(0, old_dir)
-    os.chdir(old_dir)          # old modules/assets use relative paths (assets/anymotion, policies, flat/)
-    import types
-    import as2w_fsm as old
-    from anymotion_pad import MotionPicker
-    import mujoco
-    import mujoco.viewer as viewer
 
-    ns = types.SimpleNamespace(root=old_dir, model="flat/as2w_scene.xml", no_auto_glide=False, trick="sit",
-                               flat_policy="v449", no_lateral_feedback=False, heading_assist=False,
-                               no_heading_assist=False, no_f160_heading_hold=False)
-    sim, skills = old.build(ns)
-    fsm = old.FSM(sim, skills, "FACTORY_STAND")
-    picker = MotionPicker(old_dir)
-    CTRL_DT = float(getattr(old, "CTRL_DT", 0.02))
-    print("[anymotion] 同进程 AnyMotion 模式（老 AS2-W 1.25ms plant）；F/Esc 或关窗返回新 FSM（权重/位姿/相机保留）", flush=True)
-    print("[AnyMotion] Y + 1..104 + Enter | R2 + □100 △82 ○70 L1 103 R1 94 | Select=PASSIVE", flush=True)
-    print("[AnyMotion] Hold R2: ←/→ browse ↑/↓ family L3 preview L2 or R3 play", flush=True)
-    print("[view] camera: x / c / 手柄 L3 → follow(默认 az315 位置跟随) → chase(朝向跟随) → free(鼠标 + lookat 跟随)", flush=True)
+def _release():
+    for folder in (os.getenv("AS2W_ANYMOTION_DIR"), os.getenv("AS2W_LEGACY_DIR"),
+                   os.getenv("AS2W_FSM_DIR"), Path(__file__).resolve().parents[1],
+                   "/home/robot/as2w_fsm"):
+        if not folder:
+            continue
+        root = Path(folder).resolve()
+        if (root / "assets/anymotion/release_v010.json").is_file():
+            path = checked(root / "tools/anymotion_core.py",
+                           "ff6fc1b841a43358b4c975b9ccb585f529624d470ce88d88357320cb3d5481c2")
+            spec = importlib.util.spec_from_file_location("as2w_motion_core", path)
+            core = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(core)
+            return root, core
+    raise FileNotFoundError("Set AS2W_ANYMOTION_DIR to the folder containing assets/anymotion and tools")
 
-    gp = None
-    if not no_gamepad:
+
+ROOT, core = _release()
+
+
+def catalog(root=ROOT):
+    base = Path(root) / "assets" / "anymotion"
+    path = checked(base / "release_v010.json", FILES["release_v010.json"])
+    meta = core.load_meta(root, path)
+    # The human-readable spec rounds init_height_m. Use the unrounded
+    # clip_metrics threshold from the same release for strict comparisons.
+    strict = meta["spec"]["golden"]["clips"]["Q2Q_jump"]["strict"]
+    meta["init_height"] = 4 * strict["max_dz_m"]
+    return meta
+
+
+def smooth(x):
+    t = min(1.0, max(0.0, x))
+    return t * t * (3 - 2 * t)
+
+
+class SharedMotion(core.OfficialAnyMotion):
+    """Reuse observation, history, ONNX and strict metrics, never place or park a robot."""
+
+    name = "ANYMOTION"
+    policy_id = POLICY_ID
+
+    def __init__(self, sim, order, stand, period):
+        self.sim, self.m, self.d = sim, sim.model, sim.data
+        self.root = ROOT
+        self.base = ROOT / "assets" / "anymotion"
+        self.meta = meta = catalog()
+        self.policy_path = checked(self.base / "release_v010.onnx", FILES["release_v010.onnx"])
+        self.refs_dir = self.base / "reference"
+        manifest = checked(self.base / "reference_v010.sha256", FILES["reference_v010.sha256"])
+        self.hashes = {name: sha for sha, name in map(str.split, manifest.read_text().splitlines())}
+        self.clips = list(meta["clips"])
+        if len(self.clips) != 104 or set(self.hashes) != {f"reference/{n}.bin" for n in self.clips}:
+            raise ValueError("AnyMotion clip manifest")
+        self._sess, self._refs = None, {}
+        self.rq, self.rd = meta["rq"], meta["rd"]
+        names = [j.removesuffix("_joint") for j in meta["jn"]]
+        if len(names) != 16 or set(names) != set(order):
+            raise ValueError("AnyMotion axis names do not match the active world")
+        idx = np.array([order.index(n) for n in names])
+        self.qadr = np.array([sim.joint_qadr[n] for n in names])
+        self.dadr = np.array([sim.joint_dadr[n] for n in names])
+        self.aidx = a = np.array([sim.aid[n] for n in names])
+        self.legs = np.flatnonzero(~meta["vel"])
+        self.hips = np.array([n.endswith("_hip") for n in names])
+        action = meta["spec"]["action"]
+        self.K, self.D, self.tau_max = (np.array(action[k]) for k in ("kp", "kd", "effort_limit"))
+        self.stand = stand[idx].copy()
+        self.to_canon = np.argsort(idx)
+        m = self.m
+        if not (m.nq == 23 and m.nv == 22 and m.nu == 16 and self.rq == self.rd == 0
+                and m.jnt_type[0] == mujoco.mjtJoint.mjJNT_FREE
+                and np.array_equal(meta["vel"], idx >= 12)
+                and np.all(a >= 0) and len(set(a)) == 16
+                and np.array_equal(m.actuator_trnid[a, 0], [sim.jid[n] for n in names])
+                and np.all(m.actuator_biastype[a] == mujoco.mjtBias.mjBIAS_AFFINE)
+                and np.all(m.jnt_actfrclimited[m.actuator_trnid[a, 0]])
+                and np.array_equal(m.jnt_actfrcrange[m.actuator_trnid[a, 0]], np.c_[-self.tau_max, self.tau_max])
+                and np.array_equal(m.actuator_forcerange[a], np.c_[-self.tau_max, self.tau_max])
+                and meta["pmsm_clip"] and m.opt.timestep == meta["dt"]
+                and meta["dec"] * meta["dt"] == period
+                and m.opt.integrator == mujoco.mjtIntegrator.mjINT_IMPLICITFAST):
+            raise ValueError("Active model cannot run AnyMotion on its existing actuators/timestep")
+        self.reset_state()
+        self.phase = "idle"
+        self.results = []
+        self.outcome = None
+
+    def prepare(self, token):
+        name = str(token)
+        if name.isdecimal() and 1 <= int(name) <= len(self.clips):
+            name = self.clips[int(name) - 1]
+        if name not in self.clips:
+            raise ValueError(f"Unknown AnyMotion clip: {token}")
+        # Enter and exit upright via actual Q/H/F transitions, including for H/F starts.
+        route = ([] if name[0] == "Q" else ["Q2" + name[0]]) + [name]
+        if name[2] != "Q":
+            route.append(name[2] + "2Q")
+        for n in route:
+            if n not in self._refs:
+                filename = f"reference/{n}.bin"
+                checked(self.base / filename, self.hashes[filename])
+                ref = self._reference(self.clips.index(n) + 1)
+                if len(ref["rp"]) != self.meta["clips"][n]["frames"] or not all(
+                    np.isfinite(x).all() for x in ref.values()
+                ):
+                    self._refs.pop(n, None)
+                    raise ValueError(f"Invalid trajectory {n}")
+        self._session()
+        self.reset_state()
+        self.requested, self.route = name, route
+        self.results, self.outcome = [], None
+
+    @property
+    def passed(self):
+        return (
+            self.outcome == "FACTORY_STAND"
+            and not self.route
+            and any(r["clip"] == self.requested for r in self.results)
+            and all(
+                r["task_success"]
+                and r["pmsm"]["max_pmsm_env"] <= 1.0
+                and r["pmsm"]["pct_env_over_1"] == 0.0
+                for r in self.results
+            )
+        )
+
+    def enter(self):
+        # Read the host's current stand gains; no second stand profile.
+        self.fk = -self.m.actuator_biasprm[self.aidx, 1].copy()
+        self.fd = -self.m.actuator_biasprm[self.aidx, 2].copy()
+        self.reset_state()
+        self.phase, self.tick = "prepare", 0
+        self.start = self.d.qpos[self.qadr].copy()
+        self.start[self.meta["vel"]] = 0
+        self.q_init = self._refs[self.route[0]]["rq"][0].copy()
+        self.q_init[self.meta["vel"]] = 0
+
+    def _start_segment(self):
+        self.reset_state()
+        name = self.route.pop(0)
+        self.cur = self.clips.index(name) + 1
+        source = self._refs[name]
+        self.L = len(source["rp"])
+        # Rotate only the comparison/reference frame. Relative goals are body-local.
+        delta = core.quat_to_mat(self.d.qpos[3:7]) @ source["rR"][0].T
+        psi = np.arctan2(delta[1, 0] - delta[0, 1], delta[0, 0] + delta[1, 1])
+        c, s = np.cos(psi), np.sin(psi)
+        R = np.array([[c, -s, 0], [s, c, 0], [0, 0, 1.0]])
+        p = source["rp"] @ R.T
+        self.pad = self.d.qpos[:2] - p[0, :2]
+        self.ref = dict(source, rp=p, rR=R @ source["rR"])
+        self.phase = "track"
+
+    def _drive(self, u, blend=0.0):
+        """Apply release PD and PMSM clipping; never change world physics or reset state."""
+        if not np.isfinite(u).all():
+            raise FloatingPointError("non-finite AnyMotion target")
+        self.u_des = u
+        m, d, a = self.m, self.d, self.aidx
+        self.kp = self.K + blend * (self.fk - self.K)
+        self.kd = self.D + blend * (self.fd - self.D)
+        gain = m.actuator_gainprm[a, 0].copy()
+        bias = m.actuator_biasprm[a, 1:3].copy()
+        limited = m.actuator_ctrllimited[a].copy()
+        force = m.actuator_forcelimited[a].copy()
         try:
-            gp = old.Gamepad(dev=gamepad_dev or None, debug=debug, verbose=True, unified_pad=True)
-            gp.start()
-        except Exception as ex:
-            print("[pad] AnyMotion gamepad unavailable (%s)" % ex, flush=True)
-            gp = None
+            m.actuator_gainprm[a, 0] = np.where(self.meta["vel"], self.kd, self.kp)
+            m.actuator_biasprm[a, 1] = -self.kp
+            m.actuator_biasprm[a, 2] = -self.kd
+            m.actuator_forcelimited[a] = True
+            m.actuator_ctrllimited[a] = False  # release clips each target in pre_step
+            for _ in range(self.meta["dec"]):
+                self.pre_step()
+                self.sim.step(1)
+                self.post_step()
+        finally:
+            m.actuator_gainprm[a, 0] = gain
+            m.actuator_biasprm[a, 1:3] = bias
+            m.actuator_ctrllimited[a] = limited
+            m.actuator_forcelimited[a] = force
+        if not np.isfinite(d.qpos).all() or not np.isfinite(d.qvel).all():
+            raise FloatingPointError("non-finite AnyMotion state")
 
-    vstate = {"exit": False, "digits": None, "token": None, "lock": threading.Lock()}
-    cam_state = {"mode": "follow", "yaw_s": None}
-
-    def toggle_cam():
-        nxt = {"follow": "chase", "chase": "free", "free": "follow"}[cam_state["mode"]]
-        cam_state["mode"] = nxt
-        cam_state["yaw_s"] = None
-        try:
-            if nxt == "follow":
-                win.cam.azimuth = 315.0; win.cam.elevation = -18.0; win.cam.distance = 3.2
-            elif nxt == "chase":
-                win.cam.elevation = -27.0; win.cam.distance = 3.2
-        except Exception:
-            pass
-        print("[view] camera -> %s  (follow固定方位跟随 → chase朝向跟随 → free鼠标自由+lookat跟随)" % nxt, flush=True)
-
-    def handle_key(ch):
-        if not ch:
-            return
-        low = ch.lower()
-        if low in ("f", "\x1b"):
-            vstate["exit"] = True
-            print("[AnyMotion] return to new FSM", flush=True)
-            return
-        if low in ("x", "c"):
-            toggle_cam()
-            return
-        if low == "y":
-            vstate["digits"] = ""
-            print("[AnyMotion] type 1..104 then Enter, Esc cancels", flush=True)
-            return
-        d = vstate["digits"]
-        if d is not None:
-            if low in "0123456789" and len(d) < 3:
-                vstate["digits"] = d + low
-            elif ch in ("\b", "\x7f"):
-                vstate["digits"] = d[:-1]
-            elif ch in ("\r", "\n"):
-                vstate["digits"] = None
-                if d:
-                    vstate["token"] = d
-            else:
-                vstate["digits"] = None
-
-    def key_cb(key):
-        try:
-            handle_key({257: "\n", 335: "\n", 259: "\b", 256: "\x1b"}.get(key, chr(key - 272 if 320 <= key <= 329 else key)))
-        except Exception:
-            pass
-
-    def stdin_loop():
-        try:
-            import termios
-            import tty as _tty
-            fd = sys.stdin.fileno()
-            old_attr = termios.tcgetattr(fd)
-            try:
-                _tty.setcbreak(fd)
-                while not vstate["exit"]:
-                    r, _, _ = select.select([sys.stdin], [], [], 0.1)
-                    if r:
-                        handle_key(sys.stdin.read(1))
-            finally:
-                termios.tcsetattr(fd, termios.TCSADRAIN, old_attr)
-        except Exception:
-            pass
-
-    win = viewer.launch_passive(sim.model, sim.data, key_callback=key_cb)
-    try:
-        win.cam.type = mujoco.mjtCamera.mjCAMERA_FREE
-        win.cam.distance = 3.2; win.cam.azimuth = 315.0; win.cam.elevation = -18.0
-        for fl in ("mjVIS_ACTUATOR", "mjVIS_JOINT", "mjVIS_CONTACTFORCE", "mjVIS_TENDON", "mjVIS_RANGEFINDER"):
-            if hasattr(mujoco.mjtVisFlag, fl):
-                win.opt.flags[getattr(mujoco.mjtVisFlag, fl)] = 0
-    except Exception:
-        pass
-    if sys.stdin.isatty():
-        threading.Thread(target=stdin_loop, daemon=True).start()
-
-    t_start = time.time()
-    try:
-        while win.is_running() and not vstate["exit"]:
-            t0 = time.time()
-            req_token = vstate["token"]; vstate["token"] = None
-            if gp is not None:
-                try:
-                    acts = picker.resolve(gp.take_actions())
-                except Exception as ex:
-                    print("[pad] resolve error: %s" % ex, flush=True); acts = []
-                for act in acts:
-                    if act and act.startswith("AM/"):
-                        req_token = act[3:]
-                    elif act == "camera":
-                        toggle_cam()
-                    elif act in ("stop", "reset", "passive"):
-                        print("[AnyMotion] %s ignored in single-window mode (F/Esc returns to new FSM)" % act, flush=True)
-                    elif act:
-                        print("[AnyMotion] action %r ignored (use R2 layer or Y+number+Enter)" % (act,), flush=True)
-            if req_token:
-                try:
-                    fsm.request("AM/" + str(req_token))
-                except Exception as ex:
-                    print("[AnyMotion] request %s ignored: %s" % (req_token, ex), flush=True)
-            try:
-                out = fsm.step(np.zeros(3))
-                if getattr(sim, "self_stepped", False):
-                    sim.self_stepped = False
+    def advance(self):
+        self.tick += 1
+        if self.phase == "prepare":
+            t = smooth(self.tick / 45)
+            self._drive(self.start + t * (self.q_init - self.start), min(1.0, (55 - self.tick) / 30))
+            if (-self.sim.parts()[1][2]) < 0.90:
+                return "PASSIVE"
+            if self.tick >= 55:
+                self._start_segment()
+        elif self.phase == "track":
+            self.begin_frame()
+            self._drive(self.u_des)
+            if self.end_frame():
+                # Retain the unrounded value as well as the official rounded audit.
+                env = (1 - self.meta["knee"]) * np.asarray(self.sub_tau) / self.tau_max
+                env += np.asarray(self.sub_qd) / self.meta["w_max"]
+                self.metrics["env_peak"] = float(np.abs(env).max())
+                self.results.append(dict(clip=self.clip_name(self.cur), **self.metrics))
+                # Hard termination interrupts playback. An offline score miss
+                # alone must not drop an upright robot into zero torque.
+                if not self.metrics["full"]:
+                    return "PASSIVE"
+                if self.route:
+                    self._start_segment()
                 else:
-                    sim.apply(out)
-                    sim.step()
-                sim.update_colors()
-            except Exception as ex:
-                print("[AnyMotion] step error: %s" % ex, flush=True)
-                import traceback; traceback.print_exc()
-                break
+                    self.phase, self.tick = "stand", 0
+                    self.last = self.u_des.copy()
+        elif self.phase == "stand":
+            t = smooth(self.tick / 60)
+            u = self.last + t * (self.stand - self.last)
+            w = self.meta["vel"]
+            u[w] = self.last[w] * max(0.0, 1 - self.tick / 5)
+            # Only after the final policy frame. Loaded wheels can resist the
+            # lateral change from release stance to the host's narrower stand.
+            # Use half the measured offset for one smooth pulse, then command
+            # the unmodified host stand for the original 40-tick stability test.
+            if self.tick == 60:
+                error = self.stand[self.hips] - self.d.qpos[self.qadr[self.hips]]
+                limit = np.abs(self.stand[self.hips])
+                self.return_offset = .5 * np.clip(error, -limit, limit)
+            if 60 <= self.tick < 100:
+                u[self.hips] += self.return_offset * np.sin(np.pi * (self.tick - 60) / 40) ** 2
+            self._drive(u, min(1.0, self.tick / 20))
+            if (-self.sim.parts()[1][2]) < 0.80:
+                return "PASSIVE"
+            if self.tick >= 140:
+                stable = (
+                    (-self.sim.parts()[1][2]) > 0.98
+                    and np.linalg.norm(self.sim.parts()[0]) < 0.3
+                    and np.linalg.norm(self.d.qvel[:2]) < 0.08
+                    and np.max(np.abs(self.sim.get_q()[:12] - self.stand[self.to_canon][:12])) < 0.15
+                )
+                return "FACTORY_STAND" if stable else "PASSIVE"
+        else:
+            raise RuntimeError("AnyMotion not prepared")
+
+    def status(self):
+        if self.phase != "track":
+            return f"{self.requested}  {self.phase}"
+        return f"{self.clip_name(self.cur)}  {self.f}/{self.L}"
+
+
+class MotionMenu:
+    """Input and HUD only. The main loop remains the sole simulation owner."""
+
+    def __init__(self):
+        clips = catalog()["clips"]
+        self.names = list(clips)
+        self.families = [c["family"] for c in clips.values()]
+        self.groups = list(dict.fromkeys(self.families))
+        self.index = 99
+        self.digits = None
+        self.message = ""
+
+    def key(self, key):
+        if key == "y":
+            self.digits = ""
+        elif self.digits is not None:
+            if key in ("\n", "\r"):
+                token, self.digits = self.digits, None
+                if token:
+                    return "AM/" + token
+            elif key in ("\b", "\x7f"):
+                self.digits = self.digits[:-1]
+            elif key.isdecimal() and len(self.digits) < 3:
+                self.digits += key
+        return None
+
+    def action(self, act, fsm):
+        self.message = ""
+        if act in ("am_prev", "am_next"):
+            self.index = (self.index + (1 if act == "am_next" else -1)) % len(self.names)
+        elif act in ("am_family_prev", "am_family_next"):
+            pos = self.groups.index(self.families[self.index])
+            step = 1 if act == "am_family_next" else -1
+            self.index = self.families.index(self.groups[(pos + step) % len(self.groups)])
+        elif act == "am_play" or act.startswith("AM/"):
+            token = act[3:] if act.startswith("AM/") else str(self.index + 1)
             try:
-                p = sim.base_pos()
-                dt_cam = max(1e-3, time.time() - t0)
-                if cam_state["mode"] == "follow":
-                    win.cam.azimuth = 315.0; win.cam.elevation = -18.0; win.cam.distance = 3.2
-                    win.cam.lookat[0] = float(p[0]); win.cam.lookat[1] = float(p[1]); win.cam.lookat[2] = float(p[2])
-                elif cam_state["mode"] == "chase":
-                    _w, _x, _y, _z = [float(v) for v in sim.data.qpos[3:7]]
-                    _yaw_d = math.degrees(math.atan2(2.0 * (_w * _z + _x * _y), 1.0 - 2.0 * (_y * _y + _z * _z)))
-                    if cam_state["yaw_s"] is None:
-                        cam_state["yaw_s"] = _yaw_d
-                    else:
-                        _d = (_yaw_d - cam_state["yaw_s"] + 180.0) % 360.0 - 180.0
-                        cam_state["yaw_s"] += _d * min(1.0, dt_cam / 0.25)
-                    win.cam.azimuth = float(cam_state["yaw_s"]); win.cam.elevation = -27.0; win.cam.distance = 3.2
-                    win.cam.lookat[0] = float(p[0]); win.cam.lookat[1] = float(p[1]); win.cam.lookat[2] = float(p[2]) + 0.15
-                else:
-                    win.cam.lookat[0] = float(p[0]); win.cam.lookat[1] = float(p[1]); win.cam.lookat[2] = float(p[2]) + 0.15
-            except Exception:
-                pass
-            try:
-                if gp is not None:
-                    picker.draw(win, sim.base_pos(), gp.r2, fsm)
-            except Exception:
-                pass
-            try:
-                if hasattr(win, "set_texts"):
-                    clip = picker.title() if picker.names else "?"
-                    txt = _build_hud("ANYMOTION", fsm.name, clip, cam_state["mode"], sim.base_pos()[2], sim.upright(),
-                                     sim.data.time, fsm.am_arm, vstate["digits"],
-                                     "SELECT  Y+1..104+Enter | R2+←/→ · ↑/↓ family · L2/R3 play · L3 preview · □100 △82 ○70 L1 103 R1 94 | cam x/c/L3 | F/Esc → new FSM")
-                    win.set_texts(txt)
-            except Exception as ex:
-                if int(time.time() - t_start) < 3:
-                    print("[hud] AnyMotion overlay warning: %s" % ex, flush=True)
-            win.sync()
-            dt = time.time() - t0
-            if dt < CTRL_DT:
-                time.sleep(CTRL_DT - dt)
-    finally:
-        vstate["exit"] = True
-        if gp is not None:
-            try:
-                gp.stop()
-            except Exception:
-                pass
-        try:
-            win.close()
-        except Exception:
-            pass
-        print("[AnyMotion] mode exited -> returning to new FSM (weight/pose state kept)", flush=True)
-    return True
+                fsm.start_motion(token)
+                self.index = self.names.index(fsm.motion.requested)
+            except Exception as exc:
+                self.message = str(exc)[:65]
+                print(f"[AnyMotion] rejected: {exc}", flush=True)
+
+    def hud(self, fsm, view):
+        scale, pos = mujoco.mjtFontScale.mjFONTSCALE_150, mujoco.mjtGridPos
+        name = self.names[self.index]
+        status = fsm.motion.status() if fsm.state == "ANYMOTION" else fsm.state
+        if fsm.state == "FACTORY_STAND" and fsm.motion_ready:
+            result = "PASS" if fsm.motion.passed else "CHECK FAILED"
+            status = f"{fsm.motion.requested}   {result}   {fsm.state}"
+        if self.digits is not None:
+            status = f"ID: {self.digits}_"
+        return [
+            (scale, pos.mjGRID_TOPLEFT, f"ANYMOTION   #{self.index + 1:03d}  {name}  [{self.families[self.index]}]\n"
+             + (self.message or status), ""),
+            (scale, pos.mjGRID_TOPRIGHT, f"{fsm.lane}   {fsm.model}\nL3: {view.mode}", ""),
+            (scale, pos.mjGRID_BOTTOMLEFT, "R2 + arrows: clip / family   L2 or R3: play\nY + ID + Enter    L1/R1: lane", ""),
+            (scale, pos.mjGRID_BOTTOMRIGHT, "Auto return on success", ""),
+        ]

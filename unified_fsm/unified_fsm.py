@@ -26,19 +26,16 @@ F160 保留图内 EMA 和轮速上限，移除图外接触限位。独立评估�
   W/S/A/D/Q/E = stick vx+1.2/−0.8, vy±0.4, wz±0.8（v449 原能力；F160 只取 vx≥0→×0.45，vy/wz 不送）
   space = 松杆（v454/v449 零杆保持/刹停；F160 直连零杆仍前移 ~0.47 m/s，不是停车）
   2 / □ = v454 合一模型（READY 开始 / F160WALK 中切回 / FLATWALK 中无操作）
-  v / 手柄 △ = F160 直连模型（READY 开始 / FLATWALK 中切入 / F160WALK 中→FACTORY_STAND）
-  手柄（evdev，自动识别 DualSense/通用；**不使用 R3**）：□=v454  △=F160  ○=站定  ×=松杆  Select=PASSIVE
-  Start=重置当前 lane  L1/R1=上一/下一 lane  D-pad ←/→=lane，↑=循环权重(w3L_2000→w3L_3500→w3L_4000→w3L_7000→A500)，↓=spawn  L2=精细×0.4
-  （R3/L3/R2 不使用；没有 R3 的手柄也能用 △ 切 F160；--no-gamepad / --gamepad-dev / --gamepad-debug）
-  `c` / `C`（手柄 `PS`/Guide）= 切换视角：**跟随狗头（默认）**：狗头在画面底部中央、镜头在狗后、
-  方位角=狗头 yaw（平滑跟随转向）；**自由视角**：鼠标拖拽/滚轮环绕（原 overview，lookat 跟狗头）。
-  `--view chase|free` 设初始视角。仅 GUI 生效（headless/script 无相机）。
+  v / R3 = F160，△ = 起身，○ = 站定，× / PS = 松杆，Select = PASSIVE，Start = 重置
+  L1/R1 或 ←/→ = 场景位置，↑ = 下一权重，L2+↑ = 上一权重，↓ = spawn，L2 = 精细
+  F / R2+R3 = AnyMotion，Start 返回。C / L3 = 相机，--view chase|free|follow
   8/O = FACTORY_STAND；0/Select = PASSIVE；R = 重置当前 lane → READY
   1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones（用户显式选起点重置，不是自动对正）
   无场景自动逻辑：无 approach 对正/居中、无楼梯/地形识别、无自动接管、无自动停顶、无世界坐标门控；
   `step()` 只读按键/摇杆、upright、时间与策略自身 obs；lane 表只在显式 reset_lane/--list-lanes 使用。
 """
 import argparse
+from h3d_pilot import H3D, H3DPilot, POLICY_ID as H3D_ID
 import csv
 import json
 import math
@@ -71,31 +68,10 @@ import harness_mj as H  # noqa: E402
 from world import LANES, LANE_KEYS, WORLD_XML, build_world, lane_top  # noqa: E402
 from v12_getup import V12Getup
 from pp5_pilot import PP5Pilot   # AS2W_RL_v12_SIM rc2 righting controller (replaces S8 fast getup; torch/lib loaded lazily)
-from anymotion_single import run_anymotion_mode   # in-process single-window AnyMotion mode (old AS2-W plant as a library)
-
 CTRL_DT = 0.02
 DEFAULT_LANE = "spawn"
-# ---- camera (GUI): chase (default) keeps the robot at bottom-center and camera azimuth = robot yaw;
-#      free = old orbit view (mouse drag/scroll; lookat follows robot).  Toggle with key C / gamepad PS.
-VIEW_CHASE = dict(ahead=0.75, zoff=0.42, dist=3.2, elev=-27.0, tau=0.09)
-VIEW_MODES = ("chase", "free")
 
-
-def chase_camera_state(base, yaw, yaw_s=None, dt=0.02):
-    """Pure helper (no sim/world state): chase-camera params for robot base (x,y,z) & body yaw (rad).
-    MuJoCo free-camera azimuth: az=0 puts the camera at -x looking +x (behind a yaw=0 robot),
-    so azimuth = degrees(robot yaw) == camera sits behind the robot and looks along its heading.
-    yaw_s is smoothed on the circle (shortest angle) with time constant tau; lookat is placed
-    ahead of the robot (+forward*ahead, +zoff) so the robot body sits at the bottom-center (~80% down)."""
-    if yaw_s is None:
-        yaw_s = float(yaw)
-    dy = math.atan2(math.sin(yaw - yaw_s), math.cos(yaw - yaw_s))
-    yaw_s = float(yaw_s + dy * min(1.0, max(0.0, float(dt)) / VIEW_CHASE["tau"]))
-    look = (float(base[0]) + VIEW_CHASE["ahead"] * math.cos(yaw_s),
-            float(base[1]) + VIEW_CHASE["ahead"] * math.sin(yaw_s),
-            float(base[2]) + VIEW_CHASE["zoff"])
-    return dict(azimuth=math.degrees(yaw_s), elevation=VIEW_CHASE["elev"], distance=VIEW_CHASE["dist"],
-                lookat=look, yaw_s=yaw_s)
+from fsm_camera import Camera, VIEW_MODES, VIEW_CHASE, chase_camera_state
 
 
 class TickLogger:
@@ -109,7 +85,8 @@ class TickLogger:
             "cmd_vx", "cmd_vy", "cmd_wz", "stick_vx", "stick_vy", "stick_wz",
             "pad_connected", "src", "pad_vx", "pad_vy", "pad_wz",
             "ax_lx", "ax_ly", "ax_rx", "ax_l2", "pad_actions",
-            "view_mode", "cam_az", "cam_el", "cam_dist", "router_up", "settle_left"]
+            "view_mode", "cam_az", "cam_el", "cam_dist", "router_up", "settle_left",
+            "policy_id", "motion_clip", "motion_phase", "motion_menu"]
 
     def __init__(self, path):
         self.path = os.path.abspath(str(path))
@@ -207,7 +184,7 @@ HIM_FWD_MAX = 0.80          # HIMLoco command envelope: flat 27 endpoints vx in 
 HIM_REV_MAX = 0.80
 HIM_VY_MAX = 0.40           # vy in {-0.4,0,+0.4}
 HIM_WZ_MAX = 1.00           # wz in {-1,0,+1} (actual yaw response lower; see 0.62 vs target 0.90)
-W3_WEIGHT_CYCLE = ("w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000", "r09a_500", "him_p9500_dag2", "him_p9500_d04", "him_p9500_d05", "him_d04_pp5")   # gamepad D-pad up cycles this order (W3 x4 + A500 + HIM-D01 + HIM-D04 + HIM-D05 + PP5)
+W3_WEIGHT_CYCLE = ("w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000", "r09a_500", "him_p9500_dag2", "him_p9500_d04", "him_p9500_d05", "him_d04_pp5", H3D)   # gamepad D-pad up cycles this order (W3 x4 + A500 + HIM-D01 + HIM-D04 + HIM-D05 + PP5 + H3D)
 WHEEL_CTRL_LIMIT = 12.0       # r05 W3L 2000/3500/4000 + legacy: wheel target clamp +-12 rad/s
 WHEEL_CTRL_NOCLAMP = 1000.0   # r07 W3N_7000 + r09A w3Q_500: no-clamp (== max |10*clip(a,+/-100)|); ctrllimited=False
 W3_FWD_MAX = 0.70          # W3.2 trained flat envelope: vx +-0.70 (full W -> +0.70); W3_REV_MAX=0.70 (full S -> -0.70)
@@ -358,6 +335,8 @@ class V449Pilot:
 def _norm_model(m):
     """Normalize model aliases. W3.2-long shares the W2 342/16 direct contract (no memory)."""
     m = str(m).lower()
+    if m in (H3D, "h3d", "2250", "]"):
+        return H3D
     if m in ("f160", "v", "f160walk"):
         return "f160"
     if m in ("v449", "v449walk"):
@@ -440,6 +419,7 @@ class W2Pilot:
 
 
 HUD_MODEL_LABELS = {
+    H3D: "H3D 2250  [flat + stairs / SIM_ONLY]",
     "w3l_2000": "W3L_2000",
     "w3l_3500": "W3L_3500",
     "w3l_4000": "W3L_4000  [deploy cand.]",
@@ -464,23 +444,27 @@ def hud_model_label(model):
     return HUD_MODEL_LABELS.get(str(model), str(model))
 
 
-def build_hud_texts(model, state, lane, cmd=(0.0, 0.0, 0.0), upright=1.0, z=0.0, t=0.0, phase="", armed_model=""):
+def build_hud_texts(model, state, lane, cmd=(0.0, 0.0, 0.0), upright=1.0, z=0.0, t=0.0, phase="", armed_model="", view_mode="chase", motion_ready=False):
     """On-screen viewer overlay text boxes (MuJoCo Handle.set_texts): current MODEL top-left (large),
     STATE/LANE top-right, switch hint or post-getup re-attach info bottom-left, cmd/pose bottom-right."""
     FS = mujoco.mjtFontScale
     GP = mujoco.mjtGridPos
     st = str(state) + ((" / " + str(phase)) if phase else "") + "   LANE " + str(lane)
     hint = ("AUTO-GETUP  re-attach armed -> %s   (0/Select cancels)" % armed_model) if armed_model else \
-           "SWITCH  j=2000  k=3500  l=4000  i=7000  p=A500  h=HIM-D01  y=D04-032  x=D05-048  t=PP5   |   D-pad up = cycle"
+           "D-pad up: next weight   L2+up: prev   L1/R1: lane"
+    if not motion_ready and not armed_model and state in ("PASSIVE", "FACTORY_STAND"):
+        hint = "Start: reset to READY before walking / switching weights   L1/R1: lane"
+    if model in W3_WEIGHT_CYCLE:
+        st += "   %d/%d" % (W3_WEIGHT_CYCLE.index(model) + 1, len(W3_WEIGHT_CYCLE))
     return [
-        (FS.mjFONTSCALE_250, GP.mjGRID_TOPLEFT, "MODEL  %s" % hud_model_label(model), ""),
+        (FS.mjFONTSCALE_150, GP.mjGRID_TOPLEFT, "MODEL  %s" % hud_model_label(model), ""),
         (FS.mjFONTSCALE_150, GP.mjGRID_TOPRIGHT, "STATE  %s" % st, ""),
         (FS.mjFONTSCALE_150, GP.mjGRID_BOTTOMLEFT, hint, ""),
         (FS.mjFONTSCALE_150, GP.mjGRID_BOTTOMRIGHT,
          "cmd  %+.2f / %+.2f / %+.2f   up %.2f  z %.2f  t %.1fs" % (
              float(cmd[0]), float(cmd[1]), float(cmd[2]), float(upright), float(z), float(t)), ""),
         (FS.mjFONTSCALE_150, GP.mjGRID_TOP,
-         "ANYMOTION  F / R2+R3  →  同窗口 AnyMotion 模式 [AS2-W plant]  (Y+1..104+Enter  R2+←/→ 选动作  R2+↑/↓ 家族  R2+L2/R3 播  R2+L3 预览  F/Esc 返回)", ""),
+         "\nANYMOTION  F / R2+R3   R2+L2 play   |   C / L3  %s" % view_mode, ""),
     ]
 
 
@@ -509,6 +493,7 @@ class UnifiedFSM:
         build_world()
         self.sim = H.StrictRunner(str(world_path or WORLD_XML), H.CONTRACTS[CONTRACT])
         self.sim.contact_scan = contact_scan_all_terrain(self.sim)   # terrain is in static child bodies
+        self.h3d = H3DPilot(self.sim)
         self.f160 = F160DirectPilot(self.sim, str(f160_policy or F160_POLICY), self.sim.contract)
         self.v449 = V449Pilot(self.sim, load_mem_policy(str(v449_policy or V449_POLICY)))
         # v454 (K1012 m120 diagnostic wrapper): same v449 interface/graph/wrapper; flat/down branch = v449 unchanged,
@@ -535,9 +520,8 @@ class UnifiedFSM:
         self.him_fwd_max = float(him_fwd_max)
         self.w3_fwd_max = float(w3_fwd_max)
         # V12 RL getup (AS2W_RL_v12_SIM rc2; replaces S8 fast in GETUP).  V12Getup is created lazily on the first
-        # getup (imports torch + selected.pt + builds/loads control12_fsm.so on the FSM F160 world).
+        # getup (imports torch + selected.pt + builds/loads control12_shared.so on the FSM F160 world).
         self.v12 = None
-        self._getup_saved_dt = None
         self.getup_hold_ok = 0.0
         self.getup_hold_t = 0.0
         self.getup_stop_printed = False
@@ -549,8 +533,9 @@ class UnifiedFSM:
         self.f160_fwd_max = float(f160_fwd_max)
         self.stand_kp = float(stand_kp)
         self.stand_kd = float(stand_kd)
-        m = str(model).lower()
         self.model = _norm_model(model)
+        # Direct F160 advances on zero input. Keep the last flat selection.
+        self.flat_model = DEFAULT_MODEL if self.model == "f160" else self.model
         self.stick = np.zeros(3)
         self.slow = False                 # keyboard z / --slow: x0.5 for v454/v454_old/v449 (stairs). F160 direct ignores it.
         self.last_cmd = (0.0, 0.0, 0.0)   # last command sent to the policy (logging only)
@@ -566,6 +551,8 @@ class UnifiedFSM:
         self.falls = 0
         self.n_passive_guard = 0
         self._last_hint = -9.0
+        self.motion = None
+        self.motion_ready = False
         self.reset_lane(lane, quiet=True)
 
     # ------------------------------------------------------------ body-observable helpers
@@ -577,6 +564,12 @@ class UnifiedFSM:
 
     def _set_gains(self, kind):
         """kind: 'stand' | 'v449' | 'f160'.  Legs: contract 55/2 (or 200/4 for stand); wheels: kd1 v449 / kd2 F160."""
+        self.gain_kind = kind
+        self.post_motion_gains = None
+        if kind == H3D:
+            self.h3d.activate()
+            return
+        self.h3d.release()
         leg_kp, leg_kd = (self.stand_kp, self.stand_kd) if kind == "stand" else (WALK_KP, WALK_KD)
         for n in H.LEGS:
             aid = self.sim.aid[n]
@@ -604,6 +597,10 @@ class UnifiedFSM:
     # ------------------------------------------------------------ explicit user reset / state transitions
     def reset_lane(self, name, yaw_deg=None, quiet=False):
         """Explicit user reset to a lane start (NOT automatic alignment/detection). READY = frozen reset pose."""
+        self.motion_ready = False
+        self.post_motion_gains = None
+        if self.state == "ANYMOTION":
+            self.motion.outcome = "RESET"
         self.pending_fall=None
         self.manual_pending=False
         self.auto_used=False
@@ -615,6 +612,7 @@ class UnifiedFSM:
             raise KeyError("unknown lane %r (lanes: %s)" % (name, ",".join(LANES)))
         if self.state == "GETUP":
             self._leave_getup()
+        self.h3d.release()
         g = LANES[name]
         yaw = float(g.get("yaw", 0.0)) if yaw_deg is None else float(yaw_deg)
         self.sim.reset(x=float(g["x0"]), y=float(g["y0"]), z=H.RESET_Z, yaw=math.radians(yaw))
@@ -661,7 +659,7 @@ class UnifiedFSM:
 
         Replaces S8 fast.  V12 = selected.pt residual policy (82->12, gated off in fixed righting phases 1..4)
         + righting Controller (FOLD/SIDE/RIGHT1-3/RISE/SETTLE/HOLD, retry<=2) + compliance.npz + policy_v10.npz
-        Landing + 800 Hz local loop (control12_fsm.so on the FSM's own world_f160.xml/--world and current lane
+        Landing + 800 Hz local loop (control12_shared.so on the FSM's own world_f160.xml/--world and current lane
         terrain; qfrc_applied; 30/30/40/4 Nm, 6/15 rad/s, 0.010 rad guards).  Policy 25 Hz / 40 ms; FSM GETUP
         ticks 20 ms and V12 advances every other tick.  Success = V12 50x40 ms stable (phase 7 HOLD, up>.96,
         z>.365, joint dev<.3, qd<1, wheel<1) -> FACTORY_STAND; hard protect / exhausted / 20 s -> PASSIVE.
@@ -684,6 +682,8 @@ class UnifiedFSM:
             else:
                 print("[getup] already in FACTORY_STAND (up=%.2f); V12 getup not needed" % up0, flush=True)
             return
+        self.post_motion_gains = None
+        self.h3d.release()
         was_getup = (self.state == "GETUP")
         self.getup_auto = (why == "guard settled")
         self.resume_after_getup = False
@@ -693,12 +693,10 @@ class UnifiedFSM:
                                   retry=0, phase='', elapsed=0.0, hold=0.0, stable=0, remaining=20.0,
                                   wheel_peak=0.0, hold_disp=0.0, xy_speed=0.0, body_rate=0.0, first_stable=0.0)
         self.getup_hold_ok = 0.0; self.getup_hold_t = 0.0; self.last_getup = {}
-        if self._getup_saved_dt is None:
-            self._getup_saved_dt = float(self.sim.model.opt.timestep)
         if self.v12 is None:
             self.v12 = V12Getup(H=500, lag=8)      # V12 main: 20 s horizon, 10 ms command lag (C/D10 validated)
         try:
-            self.v12.reset(self.sim)               # full qpos(23)/qvel(22) + FSM world xml + lane terrain
+            self.v12.reset(self.sim)               # bind the current model/data
         except Exception as ex:
             print("[getup] V12 init failed: %s -> PASSIVE" % ex, flush=True)
             try:
@@ -716,14 +714,11 @@ class UnifiedFSM:
         if was_getup:
             print("[getup] V12 restart (%s)" % why, flush=True)
         else:
-            print("[model] -> V12 RL getup GETUP (%s)  [AS2W_RL_v12_SIM rc2: selected.pt 82->12 residual + righting phases FOLD/SIDE/RIGHT1-3/RISE/SETTLE/HOLD + control12_fsm 800Hz local loop (qfrc; 30/30/40/4 Nm, 6/15 rad/s, 0.010 rad guards) + compliance V12 (.12/.69/5 Nm); policy 25Hz/40ms x 32x1.25ms; FSM F160 world & actual lane terrain; 20s, retry<=2; replaces S8 fast; SIM_ONLY, not real-robot cleared]" % why, flush=True)
+            print("[model] -> V12 RL getup GETUP (%s)  [AS2W_RL_v12_SIM rc2: selected.pt 82->12 residual + righting phases FOLD/SIDE/RIGHT1-3/RISE/SETTLE/HOLD + control12_shared 800Hz local loop (qfrc; 30/30/40/4 Nm, 6/15 rad/s, 0.010 rad guards) + compliance V12 (.12/.69/5 Nm); policy 25Hz/40ms x 32x1.25ms; FSM F160 world & actual lane terrain; 20s, retry<=2; replaces S8 fast; SIM_ONLY, not real-robot cleared]" % why, flush=True)
 
     def _leave_getup(self):
-        """Restore FSM dt/gains after V12 GETUP; keep the last mirrored qpos/qvel (stand continues from there)."""
+        """Restore FSM dt/gains after V12 GETUP; keep the current qpos/qvel (stand continues from there)."""
         print("[V12_METRICS]", self.getup_metrics, flush=True)
-        if self._getup_saved_dt is not None:
-            self.sim.model.opt.timestep = float(self._getup_saved_dt)
-            self._getup_saved_dt = None
         self.sim.data.ctrl[:] = 0.0
         self.sim.data.qfrc_applied[:] = 0.0
         self.sim.data.qacc_warmstart[:] = 0.0
@@ -742,18 +737,11 @@ class UnifiedFSM:
             pass
 
     def _step_getup(self):
-        """V12 RL getup tick.  V12 runs its own 800 Hz local loop on the FSM world; we mirror qpos/qvel into the
-        FSM sim for display/telemetry.  Success/fault come from the V12 protocol (stable 50x40 ms / s[0] guards)."""
+        """Advance the shared model in place with the V12 torque controller."""
         if self.v12 is None:
             self._enter_passive("V12 unavailable")
             return
         info = self.v12.tick()
-        self.sim.data.qpos[:] = info["qpos"]
-        self.sim.data.qvel[:] = info["qvel"]
-        try:
-            mujoco.mj_forward(self.sim.model, self.sim.data)
-        except Exception:
-            pass
         self.getup_metrics = dict(info["metrics"])
         self.last_getup = dict(phase=info["phase"], phase_name=info["phase_name"], kp=0.0, kd=0.0, retry=info["retry"])
         if info["success"]:
@@ -786,7 +774,7 @@ class UnifiedFSM:
         if self.state in ("FLATWALK", "F160WALK"):
             if model == self.model:
                 return True
-        elif self.state == "FACTORY_STAND" and (allow_stand or self.resume_after_getup):
+        elif self.state == "FACTORY_STAND" and (allow_stand or self.resume_after_getup or self.motion_ready):
             pass   # post-getup weight re-attach (only after auto getup; normal STAND still requires R/READY)
         elif self.state not in ("READY", "GETUP"):
             if self.t - self._last_hint > 1.0:
@@ -802,9 +790,18 @@ class UnifiedFSM:
         self.resume_ready_ticks = 0
         self.getup_auto = False
         self.model = model
+        if model != "f160":
+            self.flat_model = model
+        self.motion_ready = False
+        self.h3d.release()
         self._set_wheel_limit(model)
         self.settle_left = 0
-        if model == "v454":
+        if model == H3D:
+            self._set_gains(H3D)
+            self.h3d.reset()
+            self.state = "F160WALK"
+            print(f"[model] -> H3D 2250 ({why}) {H3D_ID} 560/16 50 Hz", flush=True)
+        elif model == "v454":
             self._set_gains("v454")
             self.v454.reset()
             self.state = "FLATWALK"
@@ -890,7 +887,7 @@ class UnifiedFSM:
             print("[model] -> F160 直连合一模型 F160WALK (%s)  [上楼/直行; 342/16; settle=%d; 满W vx=%.2f; 仅前进，wz=0]" % (
                 why, SETTLE_TICKS, self.f160_fwd_max), flush=True)
         if from_stand:
-            print("[getup] weight re-attached after auto getup: -> %s (%s; pilot history/EMA reset; no lane reset; stick=(%+.2f,%+.2f,%+.2f); FSM %s)" % (
+            print("[model] re-attached from stand: -> %s (%s; pilot history/EMA reset; no lane reset; stick=(%+.2f,%+.2f,%+.2f); FSM %s)" % (
                 model, "saved weight" if (was_armed and saved == model) else "operator-selected weight",
                 float(self.stick[0]), float(self.stick[1]), float(self.stick[2]), self.state), flush=True)
         return True
@@ -918,6 +915,11 @@ class UnifiedFSM:
         print("[model] -> FACTORY_STAND (%s)  [hold DEFAULT_POS kp%.0f/kd%.0f]" % (why, self.stand_kp, self.stand_kd), flush=True)
 
     def _enter_passive(self, why="key"):
+        self.h3d.release()
+        self.motion_ready = False
+        self.post_motion_gains = None
+        if self.state == "ANYMOTION":
+            self.motion.outcome = "PASSIVE"
         self.pending_fall=None
         self.manual_pending=False
         if self.state == "PASSIVE":
@@ -937,12 +939,71 @@ class UnifiedFSM:
         self.settle_left = 0
         print("[model] -> PASSIVE (%s)  [zero-torque damping; R/lane=reset, 8=stand]" % why, flush=True)
 
+    def start_motion(self, token):
+        """Prepare in place, then settle and play on this runner only."""
+        if self.state not in ("READY", "FACTORY_STAND", "FLATWALK", "F160WALK"):
+            raise ValueError(f"Cannot play in {self.state}")
+        if self.motion is None:
+            from anymotion_single import SharedMotion
+            self.motion = SharedMotion(self.sim, H.ACTION_ORDER, H.DEFAULT_POS, CTRL_DT)
+        am = self.motion
+        am.prepare(token)
+        self.stick[:] = 0
+        self.resume_after_getup = self.getup_auto = self.motion_ready = False
+        self.settle_left = 0
+        self._set_gains("stand")
+        self.state = "ANYMOTION"
+        am.phase = "settle"
+        self.rest_ticks = self.rest_wait = 0
+        print(f"[AnyMotion] {am.requested} armed on {self.lane} ({am.policy_id})", flush=True)
+
+    def _step_motion(self):
+        am = self.motion
+        try:
+            if am.phase == "settle":
+                self._apply_stand()
+                self.rest_wait += 1
+                stable = (self._upright() > .98 and np.linalg.norm(self.sim.parts()[0]) < .3
+                          and np.max(np.abs(self.sim.get_dq()[:12])) < 1.0
+                          and np.max(np.abs(self.sim.get_dq()[12:])) < 1.0)
+                self.rest_ticks = self.rest_ticks + 1 if stable else 0
+                if self.rest_ticks >= 15:
+                    am.enter()
+                elif self.rest_wait >= 250 or self._upright() < .8:
+                    self._enter_passive("AnyMotion settle failed")
+                return
+            result = am.advance()
+        except Exception:
+            self._enter_passive("AnyMotion error")
+            raise
+        if result:
+            am.outcome = result
+            if result == "FACTORY_STAND":
+                self._enter_stand("AnyMotion finished")
+                self.motion_ready = True
+            else:
+                self._enter_passive("AnyMotion interrupted")
+            print(f"[AnyMotion] {am.requested} -> {self.state} pass={am.passed} "
+                  + json.dumps(am.results, allow_nan=False), flush=True)
+            if am.passed:
+                # advance() already held the final stand for 40 ticks. Reset
+                # policy history here, with no extra physics step or pose reset.
+                self.stick[:] = 0
+                if self._enter_walk(self.flat_model, "AnyMotion complete", allow_stand=True):
+                    # Zero-command pilots can creep. Keep the final stand until
+                    # fresh input, then restore exactly the selected pilot's PD.
+                    selected = self.gain_kind
+                    self._set_gains("stand")
+                    self.post_motion_gains = selected
+
     def request(self, name):
         if name is None:
             return self.state
         n = str(name).strip()
         u = n.upper()
-        if u in ("RESET", "R"):
+        if u.startswith("AM/"):
+            self.start_motion(n[3:])
+        elif u in ("RESET", "R"):
             self.reset_lane(self.lane)
         elif n.startswith("LANE:"):
             self.reset_lane(n.split(":", 1)[1])
@@ -950,9 +1011,11 @@ class UnifiedFSM:
             self.reset_lane(n)
         elif u in ("F160", "F160WALK", "V"):
             self._enter_walk("f160", "request")
+        elif u in ("H3D", "H3D_2250", "2250"):
+            self._enter_walk(H3D, "request")
         elif u in ("FLATWALK",):
             # FLATWALK = current flat-walk model (default w3L_2000; also v454 / v454_old / v449 / c2_50 / soup75 / w3L_3500)
-            self._enter_walk(self.model if self.model in ("v454", "v454_old", "v449", "ctrl_200", "c2_50", "soup75", "w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000", "r09a_500", "him_p9500_dag2", "him_p9500_d04", "him_p9500_d05", "him_d04_pp5") else "w3l_2000", "request")
+            self._enter_walk(self.model if self.model in ("v454", "v454_old", "v449", "ctrl_200", "c2_50", "soup75", "w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000", "r09a_500", "him_p9500_dag2", "him_p9500_d04", "him_p9500_d05", "him_d04_pp5", H3D) else "w3l_2000", "request")
         elif u in ("V454", "V454WALK", "2"):
             self._enter_walk("v454", "request")
         elif u in ("V454OLD", "V454_OLD", "V454R2_OLD"):
@@ -1001,8 +1064,7 @@ class UnifiedFSM:
         return self.lane
 
     def handle_pad_action(self, act):
-        """Gamepad button action -> same semantics as keyboard.  There is NO R3 binding;
-        triangle (0x133, Xbox Y) switches to F160, square (0x134, Xbox X) switches to v449."""
+        """Apply a decoded pad action using the existing model and reset paths."""
         if not act:
             return False
         if act in ("v454", "v449"):
@@ -1016,11 +1078,12 @@ class UnifiedFSM:
         elif act == "getup":
             if self.state in ("PASSIVE", "READY", "FACTORY_STAND"):
                 self._enter_getup("pad triangle")
-        elif act == "w3_toggle":
-            # gamepad D-pad up: cycle W3 weights 2000 -> 3500 -> 4000 -> 2000; from any other model -> w3L_2000 (default W3)
-            nxt = W3_WEIGHT_CYCLE[(W3_WEIGHT_CYCLE.index(self.model) + 1) % len(W3_WEIGHT_CYCLE)] if self.model in W3_WEIGHT_CYCLE else "w3l_2000"
-            if not (self.state == "F160WALK" and self.model == nxt):
-                self._enter_walk(nxt, "pad D-pad up w3_cycle")
+        elif act in ("w3_toggle", "weight_prev"):
+            step = 1 if act == "w3_toggle" else -1
+            cycle = W3_WEIGHT_CYCLE
+            index = cycle.index(self.model) if self.model in cycle else (-1 if step == 1 else 0)
+            nxt = cycle[(index + step) % len(cycle)]
+            return self._enter_walk(nxt, "pad " + act)
         elif act == "stand":
             self._enter_stand("pad circle")
         elif act == "stop":
@@ -1097,6 +1160,8 @@ class UnifiedFSM:
         elif ch in ("x", "X"):
             if not (self.state == "F160WALK" and self.model == "him_p9500_d05"):
                 self._enter_walk("him_p9500_d05", "key x")
+        elif ch == "]":
+            self._enter_walk(H3D, "key ]")
         elif ch == "z":
             self.slow = not self.slow
             print("[slow] %s  [v454/v454_old/v449 stick ×%.1f -> full W vx %.2f；上梯用；F160 直连不受影响；键盘 z 切换 / 手柄按住 L2 ×0.4]" % (
@@ -1128,6 +1193,12 @@ class UnifiedFSM:
         self.last_cmd = (0.0, 0.0, 0.0)
         if stick is not None:
             self.stick = np.asarray(stick, dtype=float)
+        if self.state == "ANYMOTION":
+            self.stick[:] = 0
+            self._step_motion()
+            return self.telemetry()
+        if self.motion_ready and self.stick[0] > 0.02:
+            self._enter_walk(self.model, "post-motion stick")
         up = self._upright()
         if self.state not in ("PASSIVE", "READY", "GETUP") and up < TILT_PASSIVE:
             self.n_passive_guard += 1
@@ -1141,6 +1212,11 @@ class UnifiedFSM:
         if self.state == "GETUP":
             self._step_getup()
             return self.telemetry()
+        if self.post_motion_gains is not None:
+            if not np.any(self.stick):
+                self._apply_stand()
+                return self.telemetry()
+            self._set_gains(self.post_motion_gains)
         if self.state == "FLATWALK":
             eff = self.stick * (SLOW_SCALE if self.slow else 1.0)   # z / --slow (stairs); default flat = unlimited
             if self.model in ("v454", "v454_old"):
@@ -1153,6 +1229,8 @@ class UnifiedFSM:
                 cmd = np.clip(eff, V449_LIMITS_LO, V449_LIMITS)
                 self.last_cmd = (float(cmd[0]), float(cmd[1]), float(cmd[2]))
                 self.v449.step(cmd)
+        elif self.state == "F160WALK" and self.model == H3D:
+            self.last_cmd = self.h3d.step(self.stick * (SLOW_SCALE if self.slow else 1.0))
         elif self.state == "F160WALK":
             if self.model in ("soup75", "c2_50", "ctrl_200", "w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000", "r09a_500", "him_p9500_dag2", "him_p9500_d04", "him_p9500_d05", "him_d04_pp5"):
                 eff = self.stick * (SLOW_SCALE if self.slow else 1.0)
@@ -1221,7 +1299,7 @@ class UnifiedFSM:
             self._apply_stand()
             if self.state == "FACTORY_STAND" and self.resume_after_getup:
                 self.resume_ready_ticks += 1
-                target_model = self.resume_model if self.resume_model in ("f160", "v454", "v454_old", "v449", "ctrl_200", "c2_50", "soup75", "w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000", "r09a_500", "him_p9500_dag2", "him_p9500_d04", "him_p9500_d05", "him_d04_pp5") else self.model
+                target_model = self.resume_model if self.resume_model in ("f160", "v454", "v454_old", "v449", "ctrl_200", "c2_50", "soup75", "w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000", "r09a_500", "him_p9500_dag2", "him_p9500_d04", "him_p9500_d05", "him_d04_pp5", H3D) else self.model
                 if target_model == "f160":
                     # F160 zero command creeps forward (~0.47 m/s): do NOT auto-enter on zero stick; wait for forward command.
                     wake = float(self.stick[0]) > 0.02
@@ -1237,7 +1315,16 @@ class UnifiedFSM:
         """Logging/UI only (never used for control decisions)."""
         p = self.sim.root_xyz()
         vb = self.sim.vel_body()
-        return dict(state=self.state, model=self.model, policy_id=f"{self.model}@{CONTROL_REVISION}", lane=self.lane, t=round(self.t, 3),
+        policy = f"{self.model}@{CONTROL_REVISION}"
+        if self.state == "ANYMOTION":
+            policy = self.motion.policy_id
+        elif self.post_motion_gains is not None:
+            policy = "factory-stand-post-motion-r1"
+        elif self.model == H3D:
+            policy = H3D_ID if self.state == "F160WALK" else self.state.lower()
+        elif self.state == "GETUP":
+            policy = "as2w-v12-f160-shared-r1"
+        return dict(state=self.state, model=self.model, policy_id=policy, lane=self.lane, t=round(self.t, 3),
                     x=round(float(p[0]), 4), y=round(float(p[1]), 4), z=round(float(p[2]), 4),
                     yaw=round(self._yaw(), 4), upright=round(self._upright(), 4), tilt=round(float(self.sim.tilt_deg()), 2),
                     vx=round(float(vb[0]), 3), vy=round(float(vb[1]), 3), settle_left=int(self.settle_left),
@@ -1281,91 +1368,19 @@ def run_script(fsm, script, cmd, lane=None, verbose=True):
     return rows
 
 
-def _find_legacy_as2w_dir():
-    """Locate old as2w_fsm (as2w_fsm.py + anymotion_fsm.py) for AnyMotion legacy window."""
-    here = os.path.dirname(os.path.abspath(__file__))
-    cands = [os.environ.get("AS2W_LEGACY_DIR"), os.environ.get("AS2W_FSM_DIR"),
-             os.path.abspath(os.path.join(here, "..")), "/home/robot/as2w_fsm",
-             os.path.abspath(os.path.join(here, "..", "as2w_fsm")), "/home/robot/as2w_fsm"]
-    for c in cands:
-        if c and os.path.isfile(os.path.join(c, "as2w_fsm.py")) and os.path.isfile(os.path.join(c, "anymotion_fsm.py")):
-            return os.path.abspath(c)
-    return None
-
-
-def _legacy_as2w_dispatch(argv):
-    """New-FSM entry → old AS2-W engine for capability that MUST run on the old 1.25 ms torque plant:
-
-      --legacy-as2w      old FSM viewer: v449 / F160 合一模型 + AnyMotion (Y+number+Enter; R2/arrows/L2/R3; 2=v449, v/R3=F160)
-      --anymotion-menu   old FSM viewer focused on AnyMotion picker (same old plant)
-      --anymotion SEQ    headless AnyMotion sequence, e.g. 100,94,82 (old FSM --anymotion)
-      --list-anymotion   list the 104 AnyMotion clips
-
-    AnyMotion release v0.1.0 requires the original AS2-W / FSM 1.25 ms Euler+pyramidal torque plant
-    (anymotion_fsm.LiveMotion asserts it); it is NOT runnable on the new FSM's F160-native
-    implicitfast/elliptic position-actuator plant.  So the new FSM exposes the old AS2-W engine as a
-    legacy mode instead of silently changing physics or faking the results.  Normal unified-FSM mode
-    (W3/A500/HIM/F160-native, V12 getup, HUD) is untouched.  Remaining args are forwarded verbatim to
-    the old FSM (e.g. --no-gamepad, --headless, --script, --duration).
-    """
-    flags = ("--legacy-as2w", "--anymotion-menu", "--anymotion", "--list-anymotion")
-    if not any((a == f) or a.startswith(f + "=") for a in argv for f in flags):
-        return False
-    out = []; mode = "legacy-viewer"; i = 0
-    while i < len(argv):
-        a = argv[i]
-        if a == "--legacy-as2w":
-            mode = "legacy-viewer"
-        elif a == "--anymotion-menu":
-            mode = "anymotion-viewer"
-        elif a == "--list-anymotion":
-            mode = "list"; out.append(a)
-        elif a == "--anymotion":
-            if i + 1 >= len(argv):
-                print("[legacy] --anymotion 需要动作序列，例如 --anymotion 100,94,82", flush=True)
-                raise SystemExit(2)
-            out += [a, argv[i + 1]]; i += 1; mode = "anymotion-headless"
-        elif a.startswith("--anymotion="):
-            out.append(a); mode = "anymotion-headless"
-        else:
-            out.append(a)
-        i += 1
-    old = _find_legacy_as2w_dir()
-    if old is None:
-        print("[legacy] 找不到老 AS2-W as2w_fsm（需 as2w_fsm.py + anymotion_fsm.py + assets/anymotion）；请设 AS2W_LEGACY_DIR=/path/to/as2w_fsm", flush=True)
-        raise SystemExit(2)
-    desc = {
-        "legacy-viewer": "old FSM viewer：合一模型 v449/F160 + AnyMotion (Y+编号+Enter / 手柄 R2+方向+L2 或 R3)",
-        "anymotion-viewer": "AnyMotion viewer (Y+编号+Enter / 手柄 R2+方向+L2 或 R3；回站 FACTORY_STAND)",
-        "anymotion-headless": "AnyMotion headless sequence (--anymotion)",
-        "list": "AnyMotion 104-clip list",
-    }[mode]
-    if mode in ("legacy-viewer", "anymotion-viewer") and "--unified-pad" not in out:
-        out.append("--unified-pad")          # old FSM guest pad: base D-pad/L1/R1 disabled; R2=AnyMotion layer; R3=F160/△=getup
-    print("[legacy] new FSM → 老 AS2-W 引擎 %s：%s  [AnyMotion v0.1.0/old-plant 1.25 ms torque; 合一模型 v449/F160 old plant; 统一手柄层: R2=AnyMotion, R3=F160, △=getup; 新 FSM F160-native 正常模式不受影响]" % (old, desc), flush=True)
-    runsh = os.path.join(old, "run.sh")
-    if os.path.isfile(runsh):
-        os.execv("/bin/bash", ["bash", runsh] + out)
-    os.execv(sys.executable, [sys.executable, os.path.join(old, "as2w_fsm.py")] + out)
-    return True
-
-
 def main():
-    if _legacy_as2w_dispatch(sys.argv[1:]):
-        return
-    ap = argparse.ArgumentParser(description="AS2-W 合一模型 FSM — F160-native 环境 + 老 FSM 地形（独立版, SIM_ONLY）")
-    g_leg = ap.add_argument_group("legacy AS2-W（AnyMotion + 老合一模型 v449/F160；必须老 1.25ms 力矩 plant；剩余参数转发给老 as2w_fsm）")
-    g_leg.add_argument("--legacy-as2w", action="store_true", help="老 AS2-W 引擎窗口：v449/F160 合一模型 + AnyMotion 菜单（2=v449 / v=F160 / R3=F160 / Y+编号+Enter；R2+方向选动作、L2/R3 确认）")
-    g_leg.add_argument("--anymotion-menu", action="store_true", help="老 AS2-W 引擎 AnyMotion 窗口（Y+编号+Enter / 手柄 R2+方向+L2 或 R3；回站 FACTORY_STAND）")
-    g_leg.add_argument("--anymotion", default=None, metavar="SEQ", help="老 AS2-W 引擎无窗口 AnyMotion 序列，例如 100,94,82")
-    g_leg.add_argument("--list-anymotion", action="store_true", help="列出 AnyMotion 104 个动作编号")
+    ap = argparse.ArgumentParser(description="AS2-W unified FSM (SIM_ONLY)")
+    ap.add_argument("--legacy-as2w", action="store_true", help="兼容旧命令行，仍在当前世界使用 v449")
+    ap.add_argument("--anymotion-menu", action="store_true", help="直接显示当前场景的动作菜单")
+    ap.add_argument("--anymotion", metavar="SEQ", help="在当前场景无窗口播放，例如 100,94,82")
+    ap.add_argument("--list-anymotion", action="store_true", help="列出 AnyMotion 编号")
     ap.add_argument("--lane", default=DEFAULT_LANE, choices=list(LANES))
-    ap.add_argument("--model", default=DEFAULT_MODEL, choices=["v454", "v454_old", "f160", "v449", "ctrl_200", "c2_50", "soup75", "w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000", "r09a_500", "him_p9500_dag2", "him_p9500_d04", "him_p9500_d05", "him_d04_pp5"],
-                    help="initial/current model started by W from READY: him_p9500_d05 (DEFAULT since 2026-12-28; HIM-P9500-D05 r01 joint01 student_048; HIM342; HOLD/SIM_ONLY) | w3l_2000 (old default 2026-12-25; W3.2-long balanced first-choice candidate, same W2 342/16 direct contract; checkpoint-only SIM_ONLY) | w3l_3500 (W3.2-long A108/B/probe strongest alternate) | w3l_4000 (W3.2-long r05 it4000 deployment candidate; wheel target +-12 rad/s contract) | w3l_7000 (W3.2-r07 w3N it7000 low-speed stair special; NO-CLAMP wheel contract) | r09a_500 (A500: W3.2-r09A w3Q_500 Stage A recovery; NO-CLAMP wheel contract) | him_p9500_dag2 (HIM-P9500-D01-dag2 distilled HIMLoco; 342->16; NO-CLAMP wheel contract) | him_p9500_d04 (HIM-P9500-D04 student_032 raw, round32; 342->16; NO-CLAMP; HOLD/SIM_ONLY) | him_p9500_d05 (HIM-P9500-D05 r01 joint01 student_048 round48; D04+下坡转向课程; NO-CLAMP; HOLD/SIM_ONLY) | him_d04_pp5 (HIM-D04-032-PP5 composite: s032 + D01 dag2 + D03 ppo_0100; exact pp5.py transition; shared history; NO-CLAMP; HOLD/SIM_ONLY) | ctrl_200 (W2.5 S1 control arm stage-200) | c2_50 (W2.4, A/B) | soup75 (W2.1, A/B) | v454 (K1012 m120 diagnostic wrapper; previous default) | v454_old (prev v454r2, up=v453 F160) | f160 (F160 direct v453) | v449 (legacy, full-speed flat + old stones)")
+    ap.add_argument("--model", default=DEFAULT_MODEL, choices=["v454", "v454_old", "f160", "v449", "ctrl_200", "c2_50", "soup75", "w3l_2000", "w3l_3500", "w3l_4000", "w3l_7000", "r09a_500", "him_p9500_dag2", "him_p9500_d04", "him_p9500_d05", "him_d04_pp5", H3D, "h3d"],
+                    help="W starts the selected model. Root run.sh uses h3d (H3D 2250), standalone uses him_p9500_d05 ( HIM-P9500-D05 r01 joint01 student_048; HIM342; HOLD/SIM_ONLY) | w3l_2000 (old default 2026-12-25; W3.2-long balanced first-choice candidate, same W2 342/16 direct contract; checkpoint-only SIM_ONLY) | w3l_3500 (W3.2-long A108/B/probe strongest alternate) | w3l_4000 (W3.2-long r05 it4000 deployment candidate; wheel target +-12 rad/s contract) | w3l_7000 (W3.2-r07 w3N it7000 low-speed stair special; NO-CLAMP wheel contract) | r09a_500 (A500: W3.2-r09A w3Q_500 Stage A recovery; NO-CLAMP wheel contract) | him_p9500_dag2 (HIM-P9500-D01-dag2 distilled HIMLoco; 342->16; NO-CLAMP wheel contract) | him_p9500_d04 (HIM-P9500-D04 student_032 raw, round32; 342->16; NO-CLAMP; HOLD/SIM_ONLY) | him_p9500_d05 (HIM-P9500-D05 r01 joint01 student_048 round48; D04+下坡转向课程; NO-CLAMP; HOLD/SIM_ONLY) | him_d04_pp5 (HIM-D04-032-PP5 composite: s032 + D01 dag2 + D03 ppo_0100; exact pp5.py transition; shared history; NO-CLAMP; HOLD/SIM_ONLY) | ctrl_200 (W2.5 S1 control arm stage-200) | c2_50 (W2.4, A/B) | soup75 (W2.1, A/B) | v454 (K1012 m120 diagnostic wrapper; previous default) | v454_old (prev v454r2, up=v453 F160) | f160 (F160 direct v453) | v449 (legacy, full-speed flat + old stones)")
     ap.add_argument("--yaw", type=float, default=None, help="initial yaw offset override (deg); default = lane preset yaw")
     ap.add_argument("--headless", action="store_true")
     ap.add_argument("--view", default="chase", choices=list(VIEW_MODES),
-                    help="GUI camera mode: chase = follow robot heading, robot bottom-center (default); free = old orbit view (mouse)")
+                    help="GUI camera mode: chase = follow robot heading, robot bottom-center (default); free = mouse orbit; follow = fixed azimuth, track position")
     ap.add_argument("--log-csv", default=None, help="GUI per-tick gamepad+sim CSV path (default: auto logs/gui_YYYYmmdd_HHMMSS.csv)")
     ap.add_argument("--no-log", action="store_true", help="disable GUI per-tick CSV log (also disables console full dump)")
     ap.add_argument("--console-log", default="path", choices=["path", "full", "summary", "none"],
@@ -1406,6 +1421,15 @@ def main():
     ap.add_argument("--world", default=str(WORLD_XML))
     ap.add_argument("--list-lanes", action="store_true")
     args = ap.parse_args()
+    if args.list_anymotion:
+        from anymotion_single import catalog
+        for i, clip in enumerate(catalog()["clips"], 1):
+            print(i, clip)
+        return
+    if args.legacy_as2w:
+        if "--model" not in sys.argv and not any(a.startswith("--model=") for a in sys.argv):
+            args.model = "v449"
+        print("[unified] --legacy-as2w uses the same world, no external simulator", flush=True)
     if args.list_lanes:
         for nm, g in LANES.items():
             t = lane_top(nm)
@@ -1432,17 +1456,18 @@ def main():
         fsm.slow = True
     print("[unified] 合一模型 FSM · F160-native 环境 + 老 FSM 地形 · 独立版 (SIM_ONLY) | world=%s" % os.path.relpath(str(args.world or WORLD_XML), str(ROOT)), flush=True)
     print("[plant] F160 env: 27.512 kg · 5 ms implicitfast/elliptic/impratio10 · armature .01 · frictionloss .5/.15 · cyl+mesh wheel | 地形=老 FSM(沙泥水/圆锥/障碍/石阶/全部楼梯/斜坡)", flush=True)
-    print("[default] --model 默认 = HIM-P9500-D05 r01 joint01 student_048 (D05-048; HIM342; SHA 66fcab56…; HOLD/SIM_ONLY; W 从 READY 用当前模型; j=w3L_2000 k=w3L_3500 l=w3L_4000 i=w3L_7000 p=A500 h=HIM-D01 y=HIM-D04 student_032 x=HIM-D05 student_048 t=PP5 / 手柄 D-pad↑ 循环; 其它 b=ctrl_200 2/□=v454; u/自动=V12 RL 起身; S8 已替换) [D05-048=round48 中间点; D05 r01 最终 student_064 未纳入; 研究非候选, 不可真机验收, 不可真机]", flush=True)
+    print(f"[model] {fsm.model} · {hud_model_label(fsm.model)} · READY · W / left stick to start", flush=True)
     print("[w3] w3L_2000 (j / --model w3l_2000; 均衡首选; 旧默认): W3.2-long 4096x6000 it2000; SHA 2a3d1023…; flat 179/210, A108 105, B108 103, slope 167/0/41, stairs 12, probe weighted .2350, current critic lane_min .722; 旧门 formal 失败 strict,gait; 四腿 9/10 未达; SIM_ONLY 非最终/不可真机", flush=True)
     print("[w3] w3L_3500 (k / --model w3l_3500; 性能备选): W3.2-long it3500; SHA bc5edeed…; A108 107, B108 106, probe .2254, flat 179, stairs 12; 代价 gait 8 / long 23 / strict 7 / slope 160 / outside 16 / current rough_stones .271; SIM_ONLY 非最终/不可真机", flush=True)
     print("[w3] w3L_4000 (l / --model w3l_4000 / 手柄 D-pad↑ 第3档; 部署候选): W3.2-long r05 it4000; SHA fa9a9491…; flat 179, A108 105, B 99, slope 165, probe 180/480; 旧门 **未过 formal** strict7/gait11/long23; 四腿 0/10; fwd0.8 0/6; 下楼梯 8/12/16 级 24/24 摔; stones value .358; **轮目标±12 rad/s 合同**（FSM 已设 ±12）；SIM_ONLY 非最终/不可真机", flush=True)
     print("[w3] w3L_7000 (i / --model w3l_7000 / 手柄 D-pad↑ 第4档; w3_r07 arm w3N_7000 低速楼梯专项, 研究权重非候选): SHA e0a94a81…; A108 108/108, B 108/108, stairs12, lab/long 24/24, slope 171, flat 177, probe .2084; 旧门 **未过 formal** strict 6/gait 6; 下台阶 8/12/16 级 24/24 摔, fwd0.8 0/6, 四腿 0/10, 左转弱; **NO-CLAMP 轮合同**（ctrllimited=False, ctrlrange±1000；与 2000/3500/4000 的 ±12 不同）；SIM_ONLY 非最终/不可真机", flush=True)
     print("[r09a] A500 (p / --model r09a_500 / 手柄 D-pad↑ 第5档; w3_r09A arm w3Q_500 恢复 Stage A, 研究非候选): SHA ae525a6f…; A108 108/108 (n10 .32 12/12), B 108/108, flat 179, stairs 12, lab/long 24/24, slope fwd173/rev2/iso47; 旧门 **未过 formal** strict 6/gait 7; four_leg 1/10; probe up .2368; down_08/12/16 24/24 摔, down_fwd 0; **Stage B 门禁未过**; **NO-CLAMP 轮合同**（ctrllimited=False, ctrlrange±1000）；SIM_ONLY 非最终/不可真机", flush=True)
-    print("[d05] HIM-P9500-D05 r01 joint01 student_048 (x / --model him_p9500_d05 / **默认** / 手柄 D-pad↑ 第8档; D05=在 D04 配方上加下坡转向课程; r01 已完成 64 轮(END 19:08)，此权重=round48 中间点，非最终 student_064; HOLD/SIM_ONLY 研究非候选/不可真机): SHA 66fcab56…; PT 8f971b6e…; runtime b4a9dc36…; policy_id HIM-P9500-D05-joint01-student_048; parent D03 efef337a…/019d7961…; HIM342 合同同 D04（NO-CLAMP 轮±1000; leg .25/wheel 10/alpha1.0; 实测轮 dq; 无 heading/gait/teacher）; 满W→vx .80, z×.5→.40, vy±.40, wz±1.00; P3 audits/STATUS: 高姿态160/160, 早停0/160, 跟踪88/160, 平地综合88/160, 短上95/96, 长上40/48, 短下96/96, 长下48/48, 上坡72/72, 下坡71/72, 推扰40/48, 初倾24/24; round48 summary: push 40/48; critic stale; 未做最终放行; 064 最终点指标未优于 048", flush=True)
-    print("[pp5] HIM-D04-032-PP5 (t / --model him_d04_pp5 / 手柄 D-pad↑ 第8档; PP5 稳定优先高度过渡; composite: high=D04 s032 0a7eb835… + stable=D01 dag2 a3d905fe… + slow=D03 019d7961…; exact pp5.py SHA 19d95955…; 三模型共享342历史/实际动作回填; HIM342 合同+NO-CLAMP; 满W→vx .80/z→.40/vy±.40/wz±1.0; 下坡转向×.78+平滑, 抬头×.40, 高姿态恢复/零杆 coast .90/腿.08轮3.5 平滑; 源矩阵 mesh 340/360、GUI 349/360(原版212/209); 跌倒 0/15/5(mesh); 短梯轮速连续越线 78/360、腿目标越界未解决; 上梯仍低/坡上让高/转向变柔; 旧四级111→110/112; 仅离线仿真, HOLD/SIM_ONLY 非候选/不可真机)", flush=True)
+    print("[d05] HIM-P9500-D05 r01 joint01 student_048 (x / --model him_p9500_d05 / 子目录默认 / 手柄 D-pad↑ 第8档; D05=在 D04 配方上加下坡转向课程; r01 已完成 64 轮(END 19:08)，此权重=round48 中间点，非最终 student_064; HOLD/SIM_ONLY 研究非候选/不可真机): SHA 66fcab56…; PT 8f971b6e…; runtime b4a9dc36…; policy_id HIM-P9500-D05-joint01-student_048; parent D03 efef337a…/019d7961…; HIM342 合同同 D04（NO-CLAMP 轮±1000; leg .25/wheel 10/alpha1.0; 实测轮 dq; 无 heading/gait/teacher）; 满W→vx .80, z×.5→.40, vy±.40, wz±1.00; P3 audits/STATUS: 高姿态160/160, 早停0/160, 跟踪88/160, 平地综合88/160, 短上95/96, 长上40/48, 短下96/96, 长下48/48, 上坡72/72, 下坡71/72, 推扰40/48, 初倾24/24; round48 summary: push 40/48; critic stale; 未做最终放行; 064 最终点指标未优于 048", flush=True)
+    print("[h3d] H3D 2250 flat + stairs, key ], --model h3d, D-pad 10/10, SIM_ONLY", flush=True)
+    print("[pp5] HIM-D04-032-PP5 (t / --model him_d04_pp5 / 手柄 D-pad↑ 第9档; PP5 稳定优先高度过渡; composite: high=D04 s032 0a7eb835… + stable=D01 dag2 a3d905fe… + slow=D03 019d7961…; exact pp5.py SHA 19d95955…; 三模型共享342历史/实际动作回填; HIM342 合同+NO-CLAMP; 满W→vx .80/z→.40/vy±.40/wz±1.0; 下坡转向×.78+平滑, 抬头×.40, 高姿态恢复/零杆 coast .90/腿.08轮3.5 平滑; 源矩阵 mesh 340/360、GUI 349/360(原版212/209); 跌倒 0/15/5(mesh); 短梯轮速连续越线 78/360、腿目标越界未解决; 上梯仍低/坡上让高/转向变柔; 旧四级111→110/112; 仅离线仿真, HOLD/SIM_ONLY 非候选/不可真机)", flush=True)
     print("[d04] HIM-P9500-D04 student_032 (y / --model him_p9500_d04 / 手柄 D-pad↑ 第7档; 原始 round32 非 avg; 联合蒸馏 D04 joint01; HOLD/SIM_ONLY 研究非候选/不可真机): SHA 0a7eb835…; HIM342 342→16 同 D01 合同（NO-CLAMP 轮±1000; leg .25/wheel 10; 实测轮 dq; 无航向/步态时钟）; 满W→vx 0.80, z×0.5→0.40, vy±0.40, wz±1.00; 核对: 平地高度160/160, 髋160/160, 跟踪88/160, 固定平地早停2, 短楼梯96/96, 长楼梯40/48, 实景48/48, 新起点63/64, 楼梯PD估峰46.23 Nm, 下坡66/72, 推扰32/48; 已知: 高速平地2次早停, 推扰32/48, 过渡姿态门未过, critic陈旧未拟合; **暂不建议真机**, 部署前须 HIM342 合同逐拍对齐, 勿沿用 P9500 控制配置; 长训中 (40轮已完/40+进行中, 最新完整验收32)", flush=True)
     print("[him] HIM-P9500-D01-dag2 (h / --model him_p9500_dag2 / 手柄 D-pad↑ 第6档; HIMLoco P1_500 蒸馏, 研究非候选): SHA a3d905fe…; HIM342 估计器+actor+Head24 342→16; 无航向/步态时钟; 满W→vx 0.80, z×0.5→0.40, vy±0.40, wz±1.00; NO-CLAMP 轮±1000; flat 3/162 早停; 楼 上32/下32; 坡 上7/下24; 0.40 楼61/64, 0.75 楼64/64; 0.40 坡40/48, 0.75 坡44/48; 已知: 0.8 实测≈0.60, wz .9→≈.62, 15/20°上坡未按时, 上楼根高≈.352/下楼≈.311(深蹲), 下楼胫接触峰≈2317N待定位; **SIM_ONLY, 未真机放行**", flush=True)
-    print("[models] 2/□ = v454 合一模型 (k1012_m120 deploy 主模型 policy.onnx SHA f4e580e7… = 源 v454r2 同字节; 平地不限速 满W→vx%.2f; 上楼梯=K1012 native b8258567…; 342+mem4; 轮 kd1 diagnostic; 用 z 慢速/L2 上梯) | v/△ = F160 直连 v453 (342/16; wheel kd2; 满W→vx%.2f; settle=%d) | --model v454_old 旧 v454r2(v453 up) | --model v449 legacy" % (args.fwd_max, args.f160_fwd_max, SETTLE_TICKS), flush=True)
+    print("[models] 2/□ = v454 合一模型 (k1012_m120 deploy 主模型 policy.onnx SHA f4e580e7… = 源 v454r2 同字节; 平地不限速 满W→vx%.2f; 上楼梯=K1012 native b8258567…; 342+mem4; 轮 kd1 diagnostic; 用 z 慢速/L2 上梯) | v/R3 = F160 直连 v453 (342/16; wheel kd2; 满W→vx%.2f; settle=%d) | --model v454_old 旧 v454r2(v453 up) | --model v449 legacy" % (args.fwd_max, args.f160_fwd_max, SETTLE_TICKS), flush=True)
     print(f"[control] {fsm.model}@{CONTROL_REVISION} SIM_ONLY | MuJoCo {mujoco.__version__} | no yaw or terrain feedback", flush=True)
     print("[v454] k1012_m120 deploy 包: manifest changed_actions_per_256 flat=0 down=0 up=256; parent=v449 1bda23a2…; up=K1012 native b8258567…; wheel kd1 DIAGNOSTIC (training kd2 -> NOT training-equivalent); 不按 router/memory 自动降速（保留 m120 原始包线 vx[-0.8,+1.2]）", flush=True)
     print("[deploy] 包 deploy_k1012_m120_20261222_DRY_RUN_ONLY: package_status=DRY_RUN_ONLY; source SIM_ONLY; motion_gate=CLOSED; hardware_enabled=false; hardware_runtime_certified=false; hardware_motion_clearance=NOT_CLEARED; sim2sim.status=missing; x86 offline only (CTest 2/2, audit PASS, C++/oracle parity 378 rows/5 scenarios); 未做 CPRO 构建/dry-run/真机，禁止申请运动", flush=True)
@@ -1450,13 +1475,26 @@ def main():
     print("[w2] ctrl_200 (b / --model ctrl_200; 前默认 W2 试测权重): W2.5 S1 对照臂 stage-200; W2 contract cmd×[2,2,.25], leg .25, wheel 10, alpha 1.0, no cap/soft limits, clip100; legs 55/2 wheels kd2; settle=0; wz 直通; SHA 6526562a…; W2.5 eval: flat 6/6 all dirs, lab 6/6 .45–1.2, long 5/6 .45 & 6/6 .6–1.2, wide 6/6, stones 6/6, flightB 1–2/6, flightC 1/6 (check full), stairs10/20 6/6; strict 8/9 (knee_x 未过), gait 11/15, second-sim flat/vy/wz/rough/obst 2/2, stairs/down 0/2; S1 判负: 未达抬幅差/无阶段过研究门, promotable=false/continue_training=false; SIM_ONLY 研究权重, 不可上真机/部署", flush=True)
     print("[w2] c2_50 (m / --model c2_50; A/B): W2.4 C2_50; SHA bac33a72…; flat 6/6 all dirs, lab 6/6, long 5/6 .45 & 6/6 .6+, wide/stones 6/6; strict 8/9 knee_x, gait 11/15; 非候选/SIM_ONLY", flush=True)
     print("[w2] soup75 (n / --model soup75; A/B 保留): W2.1 unified student; 同 W2 合同; SHA 90402542…; W2.1 eval flat 6/6 all dirs + lab/long 6/6 .45–1.2; SIM_ONLY 非候选", flush=True)
-    print("[getup] u (或 PASSIVE 时按 8/O，或 guard 摔倒 1.2s 自动) = V12 RL 统一起身 (AS2W_RL_v12_SIM rc2: selected.pt 82->12 + righting phases FOLD/SIDE/RIGHT1-3/RISE/SETTLE/HOLD + control12_fsm 800Hz local loop; 25Hz policy x 32x1.25ms; 20s, retry<=2; replaces S8 fast; SIM_ONLY, 未放行真机)" % (), flush=True)
-    print("[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | W/默认=D05-048 j=w3L_2000 k=w3L_3500 l=w3L_4000 i=w3L_7000 p=A500 h=HIM-D01 y=D04-032 x=D05-048 t=PP5 f=AnyMotion 2/□=v454 v/△=F160 b=ctrl_200 m=c2_50 n=soup75 u=起身(S8) 8/O/○=站定(被动时=起身S8) 0/Select=被动 | W/S/A/D/Q/E stick (v454 满W→vx%.2f 平地不限速; F160只取vx≥0→%.2f; ctrl_200/c2_50/soup75 满W→vx%.2f) space/×=松杆(v454保持/F160不停) | z=慢速×0.5(上梯: vx→%.2f) | c=切换视角" % (args.fwd_max, args.f160_fwd_max, args.w2_fwd_max, args.fwd_max * SLOW_SCALE), flush=True)
-    print("[pad] 手柄(自动识别; 统一手柄层 2026-12-28): □=v454 △=getup(V12) R3=F160 ○=站定 ×=松杆 PS=stop L3=视角 Select=被动 Start=重置 | L1/R1 & D-pad←→=上/下一lane D-pad↑=循环权重(w3L_2000→w3L_3500→w3L_4000→w3L_7000→A500→HIM-D01→HIM-D04-032→HIM-D05-048→PP5→w3L_2000) D-pad↓=spawn | L2=精细×0.4(上梯请按住 L2: vx→%.2f) | **R2=AnyMotion 保留层: 新窗口按住=安全锁定(松杆+忽略所有方向/按键；不改 lane/权重)；**R2+R3 或键盘 F → 老 AS2-W AnyMotion 窗口（关闭后自动回新 FSM；run.sh 默认内建）** | 权重切换: 手柄 D-pad↑ / 键盘 j=w3L_2000 k=w3L_3500 l=w3L_4000 i=w3L_7000 p=A500 h=HIM-D01 y=HIM-D04-032 x=HIM-D05-048 t=PP5 / --model w3l_2000|w3l_3500|w3l_4000|w3l_7000|r09a_500|him_p9500_dag2|him_p9500_d04|him_p9500_d05|him_d04_pp5 | --no-gamepad 关闭; --gamepad-dev 指定" % (args.fwd_max * 0.4), flush=True)
+    print("[getup] u (或 PASSIVE 时按 8/O，或 guard 摔倒 1.2s 自动) = V12 RL 统一起身 (AS2W_RL_v12_SIM rc2: selected.pt 82->12 + righting phases FOLD/SIDE/RIGHT1-3/RISE/SETTLE/HOLD + control12_shared 800Hz local loop; 25Hz policy x 32x1.25ms; 20s, retry<=2; replaces S8 fast; SIM_ONLY, 未放行真机)" % (), flush=True)
+    print("[keys] 1=spawn 3=flat 4=lab 5=wide 6=long 7=flightB 9=flightC g=stones R=重置当前lane(READY) | W=启动当前权重 ]=H3D-2250 j=w3L_2000 k=w3L_3500 l=w3L_4000 i=w3L_7000 p=A500 h=HIM-D01 y=D04-032 x=D05-048 t=PP5 f=AnyMotion 2/□=v454 v/R3=F160 b=ctrl_200 m=c2_50 n=soup75 u/△=起身(V12) 8/O/○=站定(被动时=起身V12) 0/Select=被动 | W/S/A/D/Q/E stick (v454 满W→vx%.2f 平地不限速; F160只取vx≥0→%.2f; ctrl_200/c2_50/soup75 满W→vx%.2f) space/×=松杆(v454保持/F160不停) | z=慢速×0.5(上梯: vx→%.2f) | c=切换视角" % (args.fwd_max, args.f160_fwd_max, args.w2_fwd_max, args.fwd_max * SLOW_SCALE), flush=True)
+    print("[pad] L1/R1 或 ←/→ 切位置，↑ 下一权重，L2+↑ 上一权重，↓ spawn，L3/C 视角 chase/free/follow。"
+          "按住 R2，方向键选动作，再扣 L2 播放，成功后自动恢复平地策略。L2 精细，□ v454，△ 起身，R3 F160，○ 站定，"
+          "×/PS 松杆（F160 零杆仍前进），Select 被动，Start 重置", flush=True)
     print("[lane] %s start=(%.2f,%.2f) yaw=%+.0f state=%s | READY=冻结reset姿态; 无场景自动逻辑: 无人为键则不切换/不对正/不停顶" % (
         args.lane, LANES[args.lane]["x0"], LANES[args.lane]["y0"], LANES[args.lane].get("yaw", 0.0), fsm.state), flush=True)
 
     cmd = np.array([float(x) for x in args.cmd.split(",")], float)
+    if args.anymotion is not None:
+        tokens = [token.strip() for token in args.anymotion.split(",")]
+        if args.script or not all(tokens):
+            ap.error("--anymotion requires a nonempty sequence without --script")
+        for token in tokens:
+            fsm.start_motion(token)
+            while fsm.state == "ANYMOTION":
+                fsm.step()
+            if not fsm.motion.passed:
+                raise SystemExit(1)
+        return
     if args.script:
         run_script(fsm, args.script, cmd, lane=None)
         return
@@ -1468,279 +1506,283 @@ def main():
         return
 
     # ------------------------------------------------------------ GUI
-    while True:
-        import mujoco.viewer as viewer
-        vstate = {"last_key": [0.0], "stop": threading.Event(), "anymotion_switch": False, "paused": False}
-        view = {"mode": args.view if args.view in VIEW_MODES else "chase", "yaw_s": None, "last_toggle": 0.0}
+    from gamepad import Gamepad
+    gp = None if args.no_gamepad else Gamepad(dev=args.gamepad_dev, debug=args.gamepad_debug)
+    if gp is not None:
+        gp.start()
+    try:
+        _gui_session(fsm, args, gp)
+    finally:
+        if gp is not None:
+            gp.stop()
+        if fsm.v12 is not None:
+            fsm.v12.close()
 
-        def toggle_view(now=None):
-            now = time.time() if now is None else now
-            if now - view["last_toggle"] < 0.25:
+
+def _gui_session(fsm, args, gp):
+    import mujoco.viewer as viewer
+    from queue import SimpleQueue
+    view = Camera(args.view)
+    menu = None
+    last_menu = None
+
+    def set_menu(active):
+        nonlocal menu, last_menu
+        if active:
+            try:
+                from anymotion_single import MotionMenu
+                if last_menu is None:
+                    last_menu = MotionMenu()
+                menu = last_menu
+                menu.digits = None
+                menu.message = ""
+            except Exception as exc:
+                print(f"[AnyMotion] menu unavailable: {exc}", flush=True)
                 return
-            view["last_toggle"] = now
-            view["mode"] = "free" if view["mode"] == "chase" else "chase"
-            view["yaw_s"] = None
-            if view["mode"] == "chase":
-                print("[view] -> chase 跟随狗头: 狗头底部中央, 视角方位=狗头yaw (平滑跟随); c/PS 切回自由视角", flush=True)
-            else:
-                print("[view] -> free 自由视角: 鼠标拖拽/滚轮环绕狗头 (c/PS 切回跟随); 当前 az=%.0f el=%.0f dist=%.2f" % (
-                    win.cam.azimuth, win.cam.elevation, win.cam.distance), flush=True)
-        gp = None
-        if not args.no_gamepad:
-            try:
-                from gamepad import Gamepad
-                gp = Gamepad(dev=args.gamepad_dev, debug=args.gamepad_debug)
-                gp.start()
-                time.sleep(0.3)
-                if gp.connected():
-                    print("[pad] connected: %s @ %s | square=v454 triangle=getup R3=F160 L3=camera circle=stand cross=zero PS=stop Select=passive L1/R1=lane D-pad_up=weight cycle(7) D-pad_down=spawn (R2 reserved/safe-lock; AnyMotion legacy only)" % (gp.name, gp.path), flush=True)
-                else:
-                    print("[pad] no gamepad found (keyboard only; use --gamepad-dev PATH or --no-gamepad)", flush=True)
-                    gp = None
-            except Exception as ex:
-                print("[pad] disabled (%s)" % ex, flush=True)
-                gp = None
-        pad_suppress = [0.0]
+        else:
+            menu = None
+        if gp is not None:
+            gp.set_motion(active)
+        fsm.stick[:] = 0
+        print(f"[AnyMotion] menu={active} lane={fsm.lane} view={view.mode}", flush=True)
 
-        def key_cb(key):
-            try:
-                if vstate.get("paused"):
-                    return
-                ch = chr(key)
-                if ch in ("f", "F"):
-                    if not vstate["anymotion_switch"]:
-                        vstate["anymotion_switch"] = True
-                        print("[anymotion] F → 同进程 AnyMotion 模式（老 AS2-W 1.25ms plant；Y+1..104+Enter；R2+←/→ 选动作、↑/↓ 家族、R2+L2/R3 播、R2+L3 预览；F/Esc 返回新 FSM，权重/位姿/相机保留）", flush=True)
-                    return
-                if ch in ("c", "C"):
-                    toggle_view()
-                    return
-                # GLFW gives uppercase letters for letter keys (W/A/S/D/Q/E/G); handle_key uses lower-case.
-                if fsm.handle_key(ch.lower()):
-                    vstate["last_key"][0] = time.time()
-            except Exception:
-                pass
+    keys = SimpleQueue()
+    vstate = {"last_key": 0.0, "stop": threading.Event()}
+    pad_suppress = 0.0
+    stdin_thread = None
 
-        def stdin_loop():
-            try:
-                import termios
-                import tty as _tty
-                fd = sys.stdin.fileno()
-                old = termios.tcgetattr(fd)
-                try:
-                    _tty.setcbreak(fd)
-                    while not vstate["stop"].is_set():
-                        if vstate.get("paused"):
-                            time.sleep(0.05)
-                            continue
-                        r, _, _ = select.select([sys.stdin], [], [], 0.1)
-                        if r:
-                            ch = sys.stdin.read(1)
-                            if ch in ("f", "F"):
-                                if not vstate["anymotion_switch"]:
-                                    vstate["anymotion_switch"] = True
-                                    print("[anymotion] F → 同进程 AnyMotion 模式（老 AS2-W 1.25ms plant；Y+1..104+Enter；R2+←/→ 选动作、↑/↓ 家族、R2+L2/R3 播、R2+L3 预览；F/Esc 返回新 FSM，权重/位姿/相机保留）", flush=True)
-                                continue
-                            if ch in ("c", "C"):
-                                toggle_view()
-                                continue
-                            if ch and fsm.handle_key(ch.lower()):
-                                vstate["last_key"][0] = time.time()
-                finally:
-                    termios.tcsetattr(fd, termios.TCSADRAIN, old)
-            except Exception:
-                pass
+    def key_cb(key):
+        special = {257: "\n", 335: "\n", 259: "\b", 256: "\x1b"}
+        if key in special:
+            keys.put(special[key])
+        elif 320 <= key <= 329:
+            keys.put(str(key - 320))
+        elif 0 < key < 128:
+            keys.put(chr(key).lower())
 
-        win = viewer.launch_passive(fsm.sim.model, fsm.sim.data, key_callback=key_cb)
+    def stdin_loop():
         try:
-            win.cam.type = mujoco.mjtCamera.mjCAMERA_FREE
-            if view["mode"] == "chase":
-                _b = fsm.sim.root_xyz()
-                _c = chase_camera_state(_b, fsm.sim.yaw(), None, 0.0)
-                view["yaw_s"] = _c["yaw_s"]
-                win.cam.azimuth = _c["azimuth"]; win.cam.elevation = _c["elevation"]; win.cam.distance = _c["distance"]
-                win.cam.lookat[:] = _c["lookat"]
-            else:
-                win.cam.distance = 4.2
-                win.cam.azimuth = 135.0
-                win.cam.elevation = -20.0
-            for fl in ("mjVIS_ACTUATOR", "mjVIS_JOINT", "mjVIS_CONTACTFORCE", "mjVIS_TENDON", "mjVIS_RANGEFINDER"):
-                if hasattr(mujoco.mjtVisFlag, fl):
-                    win.opt.flags[getattr(mujoco.mjtVisFlag, fl)] = 0
+            import termios
+            import tty as _tty
+            fd = sys.stdin.fileno()
+            old = termios.tcgetattr(fd)
+            try:
+                _tty.setcbreak(fd)
+                while not vstate["stop"].is_set():
+                    r, _, _ = select.select([sys.stdin], [], [], 0.1)
+                    if r:
+                        keys.put(sys.stdin.read(1).lower())
+            finally:
+                termios.tcsetattr(fd, termios.TCSADRAIN, old)
         except Exception:
             pass
-        if hasattr(win, "set_texts"):
-            print("[hud] 界面左上角实时显示当前运行模型 MODEL（切换模型/状态每拍更新；j/k/l/i/p/h 或手柄 D-pad↑）", flush=True)
-        print("[view] mode=%s | c/C 或手柄 PS 切换 跟随狗头(chase: 狗头底部中央, 方位角=狗头yaw, lookat=狗头+前向%.2f, dist=%.1f, elev=%.0f) / 自由视角(free: 鼠标拖拽+滚轮)" % (
-            view["mode"], VIEW_CHASE["ahead"], VIEW_CHASE["dist"], VIEW_CHASE["elev"]), flush=True)
-        if sys.stdin.isatty():
-            threading.Thread(target=stdin_loop, daemon=True).start()
-            print("[keys] type in THIS terminal (no Enter); the viewer window steals WASD", flush=True)
-        print(f"[keys] scene env/world_f160.xml (legacy terrain + F160 robot)  state {fsm.state}", flush=True)
-        print("[anymotion] 内建入口（同进程/同窗口）：键盘 F 或手柄 R2+R3 → 新 FSM 关闭 viewer → 本进程内 AnyMotion 模式（老 AS2-W 1.25ms plant；新 FSM 权重/位姿/相机保留）→ F/Esc/关窗 → 重开新 FSM viewer 原状态；AnyMotion 内 Y+1..104+Enter / 手柄 R2+←/→ 选动作、R2+↑/↓ 家族、R2+L2（先R2再新扣L2）或 R2+R3 播放、R2+L3 预览、R2+□100 △82 ○70 L1 103 R1 94 直选；xc/手柄L3 相机 follow/chase/free", flush=True)
-        ticklog = None
-        if not args.no_log:
-            try:
-                log_path = args.log_csv or str(ROOT / "logs" / ("gui_%s.csv" % time.strftime("%Y%m%d_%H%M%S")))
-                os.makedirs(os.path.dirname(os.path.abspath(log_path)), exist_ok=True)
-                ticklog = TickLogger(log_path)
-                print("[log] 每拍手柄+仿真 CSV（全量 %d 列, 50 Hz）-> %s" % (len(ticklog.cols), ticklog.path), flush=True)
-                print("[log] 关闭 MuJoCo 窗口后终端会显示仿真 log 的完整保存地址（--console-log %s；path=地址+摘要[默认], full=地址+全部行×37列, summary=仅摘要, none=关闭）" % args.console_log, flush=True)
-            except Exception as ex:
-                print("[log] disabled (%s)" % ex, flush=True)
-                ticklog = None
-        else:
-            print("[log] per-tick CSV disabled (--no-log): 关闭窗口后不会保存/打印仿真 log 地址", flush=True)
-        prev_state = fsm.state
-        hud_last = None
-        hud_i = 0
+
+    win = viewer.launch_passive(fsm.sim.model, fsm.sim.data, key_callback=key_cb,
+                                show_left_ui=False, show_right_ui=False)
+    try:
+        win.cam.type = mujoco.mjtCamera.mjCAMERA_FREE
+        view.update(win.cam, fsm.sim.root_xyz(), fsm.sim.yaw())
+        for fl in ("mjVIS_ACTUATOR", "mjVIS_JOINT", "mjVIS_CONTACTFORCE", "mjVIS_TENDON", "mjVIS_RANGEFINDER"):
+            if hasattr(mujoco.mjtVisFlag, fl):
+                win.opt.flags[getattr(mujoco.mjtVisFlag, fl)] = 0
+    except Exception:
+        pass
+    if hasattr(win, "set_texts"):
+        print("[hud] 左上显示权重，右上显示状态、场景和权重序号", flush=True)
+    if sys.stdin.isatty():
+        stdin_thread = threading.Thread(target=stdin_loop, daemon=True)
+        stdin_thread.start()
+    set_menu(args.anymotion_menu)
+    print(f"[gui] ready model={fsm.model} state={fsm.state} lane={fsm.lane} view={view.mode}", flush=True)
+    ticklog = None
+    if not args.no_log:
         try:
-            while win.is_running():
-                t0 = time.time()
-                now = time.time()
-                actions_now = []
-                if gp is not None:
-                    for act in gp.take_actions():
-                        actions_now.append(act)
-                        if act == "camera":
-                            toggle_view(now)
-                        elif act == "anymotion":
-                            if not vstate["anymotion_switch"]:
-                                vstate["anymotion_switch"] = True
-                                print("[anymotion] R2+R3 → 同进程 AnyMotion 模式（老 AS2-W 1.25ms plant；Y+1..104+Enter；R2+←/→ 选动作、↑/↓ 家族、R2+L2/R3 播、R2+L3 预览；F/Esc 返回新 FSM，权重/位姿/相机保留）", flush=True)
-                        elif act == "stop":
-                            fsm.stick[:] = 0.0
-                            pad_suppress[0] = now + 0.35
-                        elif fsm.handle_pad_action(act):
-                            pad_suppress[0] = max(pad_suppress[0], now + 0.15)
-                        vstate["last_key"][0] = now
-                if vstate.get("anymotion_switch"):
-                    break
-                pc = gp.command() if (gp is not None and now >= pad_suppress[0]) else None
-                if pc is not None:
-                    fsm.stick[:] = pc
-                    vstate["last_key"][0] = now
-                elif now - vstate["last_key"][0] > 0.15 and np.abs(fsm.stick).max() > 0:
+            log_path = args.log_csv or str(ROOT / "logs" / ("gui_%s.csv" % time.strftime("%Y%m%d_%H%M%S")))
+            os.makedirs(os.path.dirname(os.path.abspath(log_path)), exist_ok=True)
+            ticklog = TickLogger(log_path)
+            print("[log] 每拍手柄+仿真 CSV（全量 %d 列, 50 Hz）-> %s" % (len(ticklog.cols), ticklog.path), flush=True)
+            print("[log] 关闭 MuJoCo 窗口后终端会显示仿真 log 的完整保存地址（--console-log %s；path=地址+摘要[默认], full=地址+全部行, summary=仅摘要, none=关闭）" % args.console_log, flush=True)
+        except Exception as ex:
+            print("[log] disabled (%s)" % ex, flush=True)
+            ticklog = None
+    else:
+        print("[log] per-tick CSV disabled (--no-log): 关闭窗口后不会保存/打印仿真 log 地址", flush=True)
+    prev_state = fsm.state
+    hud_last = None
+    hud_i = 0
+    try:
+        while win.is_running():
+            t0 = time.time()
+            now = time.time()
+            actions_now = gp.take_actions() if gp is not None else []
+            while not keys.empty():
+                ch = keys.get()
+                if ch == "f" or (ch == "\x1b" and menu):
+                    set_menu(not menu)
+                elif ch == "c" or (menu and ch == "x"):
+                    view.toggle()
+                elif menu:
+                    if ch == "0" and menu.digits is None:
+                        actions_now.append("passive")
+                    else:
+                        action = menu.key(ch)
+                        if action:
+                            actions_now.append(action)
+                elif fsm.state == "ANYMOTION":
+                    if ch in ("r", "0"):
+                        actions_now.append("reset" if ch == "r" else "passive")
+                elif fsm.handle_key(ch):
+                    vstate["last_key"] = now
+            if "passive" in actions_now:
+                actions_now = ["passive"]
+            for act in actions_now:
+                if act == "camera":
+                    view.toggle()
+                elif act in ("anymotion", "return"):
+                    set_menu(act == "anymotion")
+                elif act in ("reset", "lane_prev", "lane_next", "spawn", "passive"):
+                    if menu:
+                        set_menu(False)
+                    fsm.handle_pad_action(act)
+                    view.reset()
+                    pad_suppress = now + 0.15
+                elif act == "stop":
                     fsm.stick[:] = 0.0
+                    pad_suppress = now + 0.35
+                elif act.startswith(("am_", "AM/")) and fsm.state != "ANYMOTION":
+                    if not menu:
+                        set_menu(True)
+                    if menu:
+                        menu.action(act, fsm)
+                elif fsm.state != "ANYMOTION":
+                    if menu and act in ("w3_toggle", "weight_prev"):
+                        set_menu(False)
+                    if not menu and fsm.handle_pad_action(act):
+                        pad_suppress = max(pad_suppress, now + 0.15)
+            pc = (gp.command() if gp is not None and not menu and fsm.state != "ANYMOTION"
+                  and now >= pad_suppress else None)
+            if pc is not None:
+                fsm.stick[:] = pc
+                vstate["last_key"] = 0.0
+            elif now - vstate["last_key"] > 0.15:
+                fsm.stick[:] = 0.0
+            active = fsm.state == "ANYMOTION"
+            try:
                 tel = fsm.step()
-                p = fsm.sim.root_xyz()
-                dt_cam = max(1e-3, time.time() - t0)
-                if view["mode"] == "chase":
-                    cs = chase_camera_state(p, fsm.sim.yaw(), view["yaw_s"], dt_cam)
-                    view["yaw_s"] = cs["yaw_s"]
-                    win.cam.azimuth = cs["azimuth"]; win.cam.elevation = cs["elevation"]; win.cam.distance = cs["distance"]
-                    win.cam.lookat[0], win.cam.lookat[1], win.cam.lookat[2] = cs["lookat"]
-                else:
-                    win.cam.lookat[0] = float(p[0]); win.cam.lookat[1] = float(p[1]); win.cam.lookat[2] = float(p[2]) + 0.15
-                hud_i += 1
-                hud_armed = fsm.resume_model if getattr(fsm, "resume_after_getup", False) else ""
-                hud_sig = (fsm.model, fsm.state, fsm.lane, tel.get("getup_phase", ""), hud_armed)
-                if hud_sig != hud_last or hud_i % 10 == 0:
-                    hud_last = hud_sig
-                    try:
-                        if hasattr(win, "set_texts"):
-                            win.set_texts(build_hud_texts(
-                                fsm.model, fsm.state, fsm.lane, cmd=tel.get("cmd", (0.0, 0.0, 0.0)),
-                                upright=tel.get("upright", 1.0), z=tel.get("z", 0.0), t=tel.get("t", 0.0),
-                                phase=tel.get("getup_phase", ""), armed_model=hud_armed))
-                    except Exception as _hud_ex:
-                        if not vstate.get("hud_err"):
-                            vstate["hud_err"] = True
-                            print("[hud] overlay error: %s" % _hud_ex, flush=True)
-                win.sync()
-                dt = time.time() - t0
-                if ticklog is not None:
-                    ax = {}
-                    if gp is not None:
-                        try:
-                            with gp.lock:
-                                ax = dict(gp.axes)
-                        except Exception:
-                            ax = {}
-                    router = 0
-                    if fsm.state == "FLATWALK":
-                        try:
-                            _pil = fsm.v454 if fsm.model == "v454" else fsm.v449
-                            router = int(float(_pil.memory[0]) > 0.5)
-                        except Exception:
-                            router = 0
-                    ticklog.write(wall_time=time.strftime("%H:%M:%S") + ".%03d" % int((time.time() % 1) * 1000),
-                                  sim_t=round(fsm.t, 3), dt_loop=round(dt_cam, 4), state=fsm.state, prev_state=prev_state,
-                                  model=fsm.model, lane=fsm.lane, x=tel["x"], y=tel["y"], z=tel["z"], yaw=tel["yaw"],
-                                  upright=tel["upright"], tilt=tel["tilt"], vx=tel["vx"], vy=tel["vy"],
-                                  cmd_vx=tel["cmd"][0], cmd_vy=tel["cmd"][1], cmd_wz=tel["cmd"][2],
-                                  stick_vx=round(float(fsm.stick[0]), 3), stick_vy=round(float(fsm.stick[1]), 3), stick_wz=round(float(fsm.stick[2]), 3),
-                                  pad_connected=int(gp is not None and gp.connected()),
-                                  src=("pad" if pc is not None else ("stick" if float(np.abs(fsm.stick).max()) > 0 else "")),
-                                  pad_vx=round(float(pc[0]), 3) if pc is not None else "",
-                                  pad_vy=round(float(pc[1]), 3) if pc is not None else "",
-                                  pad_wz=round(float(pc[2]), 3) if pc is not None else "",
-                                  ax_lx=ax.get(0, ""), ax_ly=ax.get(1, ""), ax_rx=ax.get(3, ""), ax_l2=ax.get(2, ""),
-                                  pad_actions=";".join(actions_now), view_mode=view["mode"],
-                                  cam_az=round(float(win.cam.azimuth), 2), cam_el=round(float(win.cam.elevation), 2), cam_dist=round(float(win.cam.distance), 2),
-                                  router_up=router, settle_left=int(fsm.settle_left))
-                    prev_state = fsm.state
-                if dt < CTRL_DT:
-                    time.sleep(CTRL_DT - dt)
-        finally:
-            vstate["stop"].set()
-            if ticklog is not None:
-                ticklog.close()
-                # ---- terminal display AFTER the MuJoCo window closes ----
-                # default (--console-log path): show the COMPLETE save address of the full per-tick log.
-                if args.console_log in ("path", "full"):
-                    try:
-                        sz = os.path.getsize(ticklog.path)
-                    except Exception:
-                        sz = -1
-                    print("[log] ===== 仿真 LOG 保存地址（完整路径）=====", flush=True)
-                    print("[log] 逐拍 CSV（全量，%d 行 x %d 列，%d bytes）: %s" % (ticklog.rows, len(ticklog.cols), sz, ticklog.path), flush=True)
-                    print("[log] 摘要: " + ticklog.summary(), flush=True)
-                    try:
-                        out_target = os.readlink("/proc/self/fd/1")
-                        if os.path.isfile(out_target):
-                            print("[log] 终端/事件 log 保存地址: %s" % os.path.abspath(out_target), flush=True)
-                        else:
-                            print("[log] 终端/事件 log: 控制台滚动输出（%s，无单独文件；逐拍全量数据见上面的 CSV）" % out_target, flush=True)
-                    except Exception:
-                        pass
-                    print("[log] ===========================================", flush=True)
-                elif args.console_log == "summary":
-                    print("[log] session summary: " + ticklog.summary(), flush=True)
-                if args.console_log == "full":
-                    try:
-                        with open(ticklog.path, "r", encoding="utf-8") as fh:
-                            body = fh.read()
-                        print("===== FULL SIM LOG BEGIN (%d rows x %d cols; CSV header = column names) =====" % (ticklog.rows, len(ticklog.cols)), flush=True)
-                        sys.stdout.write(body)
-                        if not body.endswith("\n"):
-                            sys.stdout.write("\n")
-                        sys.stdout.flush()
-                        print("===== FULL SIM LOG END (%d rows x %d cols) =====" % (ticklog.rows, len(ticklog.cols)), flush=True)
-                    except Exception as ex:
-                        print("[log] console full dump failed (%s); CSV kept at %s" % (ex, ticklog.path), flush=True)
-            elif args.console_log in ("path", "full", "summary"):
-                print("[log] --no-log：未保存逐拍 log（无保存地址）；仿真数据仅本次终端输出", flush=True)
-            if gp is not None:
+            except Exception as exc:
+                if not active or fsm.state != "PASSIVE":
+                    raise
+                print(f"[AnyMotion] aborted: {exc}", flush=True)
+                tel = fsm.telemetry()
+            if active and fsm.state != "ANYMOTION":
+                # Re-arm even when the user hid the overlay during playback.
+                if fsm.state in ("FLATWALK", "F160WALK", "PASSIVE"):
+                    set_menu(False)
+                elif gp is not None:
+                    gp.set_motion(bool(menu))
+            p = fsm.sim.root_xyz()
+            dt_cam = max(1e-3, time.time() - t0)
+            view.update(win.cam, p, fsm.sim.yaw())
+            hud_i += 1
+            hud_armed = fsm.resume_model if getattr(fsm, "resume_after_getup", False) else ""
+            hud_sig = (fsm.model, fsm.state, fsm.lane, tel.get("getup_phase", ""), hud_armed, view.mode)
+            hud_sig += (bool(menu), fsm.post_motion_gains)
+            if menu or hud_sig != hud_last or hud_i % 10 == 0:
+                hud_last = hud_sig
                 try:
-                    gp.stop()
+                    if hasattr(win, "set_texts"):
+                        win.set_texts(menu.hud(fsm, view) if menu else build_hud_texts(
+                            fsm.model, fsm.state, fsm.lane, cmd=tel.get("cmd", (0.0, 0.0, 0.0)),
+                            upright=tel.get("upright", 1.0), z=tel.get("z", 0.0), t=tel.get("t", 0.0),
+                            phase=("HOLD" if fsm.post_motion_gains else fsm.motion.phase if fsm.state == "ANYMOTION" else tel.get("getup_phase", "")),
+                            armed_model=hud_armed, view_mode=view.mode, motion_ready=fsm.motion_ready))
+                except Exception as _hud_ex:
+                    if not vstate.get("hud_err"):
+                        vstate["hud_err"] = True
+                        print("[hud] overlay error: %s" % _hud_ex, flush=True)
+            win.sync()
+            dt = time.time() - t0
+            if ticklog is not None:
+                ax = {}
+                if gp is not None:
+                    try:
+                        with gp.lock:
+                            ax = dict(gp.axes)
+                    except Exception:
+                        ax = {}
+                router = 0
+                if fsm.state == "FLATWALK":
+                    try:
+                        _pil = fsm.v454 if fsm.model == "v454" else fsm.v449
+                        router = int(float(_pil.memory[0]) > 0.5)
+                    except Exception:
+                        router = 0
+                ticklog.write(wall_time=time.strftime("%H:%M:%S") + ".%03d" % int((time.time() % 1) * 1000),
+                              sim_t=round(fsm.t, 3), dt_loop=round(dt_cam, 4), state=fsm.state, prev_state=prev_state,
+                              model=fsm.model, lane=fsm.lane, x=tel["x"], y=tel["y"], z=tel["z"], yaw=tel["yaw"],
+                              upright=tel["upright"], tilt=tel["tilt"], vx=tel["vx"], vy=tel["vy"],
+                              cmd_vx=tel["cmd"][0], cmd_vy=tel["cmd"][1], cmd_wz=tel["cmd"][2],
+                              stick_vx=round(float(fsm.stick[0]), 3), stick_vy=round(float(fsm.stick[1]), 3), stick_wz=round(float(fsm.stick[2]), 3),
+                              pad_connected=int(gp is not None and gp.connected()),
+                              src=("pad" if pc is not None else ("stick" if float(np.abs(fsm.stick).max()) > 0 else "")),
+                              pad_vx=round(float(pc[0]), 3) if pc is not None else "",
+                              pad_vy=round(float(pc[1]), 3) if pc is not None else "",
+                              pad_wz=round(float(pc[2]), 3) if pc is not None else "",
+                              ax_lx=ax.get(0, ""), ax_ly=ax.get(1, ""), ax_rx=ax.get(3, ""), ax_l2=ax.get(2, ""),
+                              pad_actions=";".join(actions_now), view_mode=view.mode,
+                              cam_az=round(float(win.cam.azimuth), 2), cam_el=round(float(win.cam.elevation), 2), cam_dist=round(float(win.cam.distance), 2),
+                              router_up=router, settle_left=int(fsm.settle_left),
+                              policy_id=fsm.motion.policy_id if active else tel["policy_id"], motion_menu=int(bool(menu)),
+                              motion_clip=fsm.motion.requested if active else "",
+                              motion_phase=fsm.motion.phase if active else "")
+                prev_state = fsm.state
+            if dt < CTRL_DT:
+                time.sleep(CTRL_DT - dt)
+    finally:
+        vstate["stop"].set()
+        if stdin_thread is not None:
+            stdin_thread.join()
+        if ticklog is not None:
+            ticklog.close()
+            # ---- terminal display AFTER the MuJoCo window closes ----
+            # default (--console-log path): show the COMPLETE save address of the full per-tick log.
+            if args.console_log in ("path", "full"):
+                try:
+                    sz = os.path.getsize(ticklog.path)
+                except Exception:
+                    sz = -1
+                print("[log] ===== 仿真 LOG 保存地址（完整路径）=====", flush=True)
+                print("[log] 逐拍 CSV（全量，%d 行 x %d 列，%d bytes）: %s" % (ticklog.rows, len(ticklog.cols), sz, ticklog.path), flush=True)
+                print("[log] 摘要: " + ticklog.summary(), flush=True)
+                try:
+                    out_target = os.readlink("/proc/self/fd/1")
+                    if os.path.isfile(out_target):
+                        print("[log] 终端/事件 log 保存地址: %s" % os.path.abspath(out_target), flush=True)
+                    else:
+                        print("[log] 终端/事件 log: 控制台滚动输出（%s，无单独文件；逐拍全量数据见上面的 CSV）" % out_target, flush=True)
                 except Exception:
                     pass
-            try:
-                win.close()
-            except Exception:
-                pass
-        if vstate.get("anymotion_switch"):
-            print("[anymotion] 同进程切换 AnyMotion 模式（老 AS2-W 1.25ms plant；新 FSM 权重/位姿/相机保留）...", flush=True)
-            try:
-                run_anymotion_mode(_find_legacy_as2w_dir(), no_gamepad=args.no_gamepad, gamepad_dev=args.gamepad_dev, debug=args.gamepad_debug)
-            except Exception as _ex:
-                print("[anymotion] AnyMotion mode failed: %s" % _ex, flush=True)
-                import traceback as _tb
-                _tb.print_exc()
-            print("[anymotion] AnyMotion 结束 → 返回新 FSM（权重/位姿/相机保留）", flush=True)
-            continue
-        break
+                print("[log] ===========================================", flush=True)
+            elif args.console_log == "summary":
+                print("[log] session summary: " + ticklog.summary(), flush=True)
+            if args.console_log == "full":
+                try:
+                    with open(ticklog.path, "r", encoding="utf-8") as fh:
+                        body = fh.read()
+                    print("===== FULL SIM LOG BEGIN (%d rows x %d cols; CSV header = column names) =====" % (ticklog.rows, len(ticklog.cols)), flush=True)
+                    sys.stdout.write(body)
+                    if not body.endswith("\n"):
+                        sys.stdout.write("\n")
+                    sys.stdout.flush()
+                    print("===== FULL SIM LOG END (%d rows x %d cols) =====" % (ticklog.rows, len(ticklog.cols)), flush=True)
+                except Exception as ex:
+                    print("[log] console full dump failed (%s); CSV kept at %s" % (ex, ticklog.path), flush=True)
+        elif args.console_log in ("path", "full", "summary"):
+            print("[log] --no-log：未保存逐拍 log（无保存地址）；仿真数据仅本次终端输出", flush=True)
+        try:
+            win.close()
+        except Exception:
+            pass
 
 
 if __name__ == "__main__":

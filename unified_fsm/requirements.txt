@@ -1,0 +1,7 @@
+# Linux / Python 3.12. Versions used for the P3 shared-world tests.
+mujoco==3.12.0
+numpy==2.5.5
+onnxruntime==1.26.0
+PyYAML==6.0.3
+# V12 get-up uses PyTorch on CPU. No Isaac Lab installation needed.
+torch==2.11.0

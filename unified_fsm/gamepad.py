@@ -1,26 +1,8 @@
-"""AS2-W 手柄读取（Linux evdev 纯 Python；新 FSM 的 DualSense 映射）。
+"""DualSense evdev input for the single MuJoCo viewer. SIM_ONLY.
 
-统一手柄层（2026-12-28；与 legacy AS2-W 窗口一致；R2 = AnyMotion 保留层）：
-  左摇杆 : vx (上下) + vy (左右)，满量程 vx +1.2/−0.8、vy ±0.4
-  右摇杆 : wz ±0.8
-  L2     : 精细 ×0.4（单独按下；R2 按住时新 FSM 为安全锁定，不缩放/不动作）
-  R2     : **AnyMotion/legacy 保留层**。新 FSM 正常窗口按住 R2 = 安全锁定：松杆、忽略所有方向/按键
-           （不会再让 R2+←/→ 改 lane、R2+↑ 改权重、R2+L2 变 fine）；**R2+R3 = 切到老 AS2-W AnyMotion 窗口**
-           （`./run.sh` 默认内建：新 FSM 窗口关闭→老 AnyMotion 窗口；关闭它自动回新 FSM；也可 `--anymotion-menu`）。
-  □ (square)   : 平地合一模型（新窗口 v454；legacy 窗口 v449）
-  △ (triangle) : 起身（新窗口 V12 GETUP；legacy 老 S8 GETUP；行走中忽略/按旧 FSM 规则）
-  R3           : F160 合一模型（新窗口切换/站定；legacy 老 FSM F160）
-  L3           : 切换视角 camera（新窗口；legacy 单按无，R2+L3=AnyMotion 预览）
-  ○ (circle)   : FACTORY_STAND 站定
-  × (cross)    : 松杆（stick=0；F160 零杆仍前移，停车请按 ○ 或 Select）
-  PS           : 松杆 stop（与旧窗口一致；相机改到 L3）
-  L1 / R1      : 新窗口 上一/下一 lane；legacy 窗口按 --unified-pad 无动作（避免误触旧侧空翻/后空翻）
-  D-pad ← / →  : 新窗口 上一/下一 lane；legacy 按 --unified-pad 无动作（R2+←/→ = AnyMotion 上/下一动作）
-  D-pad ↑      : 新窗口 循环权重（7 档）；legacy 无动作（R2+↑/↓ = AnyMotion 上一/下一家族）
-  D-pad ↓      : 新窗口 spawn lane；legacy 无动作
-  Select       : PASSIVE         Start : 重置当前 lane (READY)
-  legacy 窗口 R2 层：R2+←/→ 选动作、R2+↑/↓ 选家族、R2+L2（先按住R2再扣L2）或 R2+R3 播放、R2+L3 预览、
-                    R2+□100 △82 ○70 L1 103 R1 94 直选；单按 R3=F160、△=getup。
+L1/R1 change lane, D-pad up cycles weights (L2 reverses), L3 cycles cameras.
+Hold R2, browse with arrows, then pull L2. R2+R3 opens the picker. There R2 modifies the D-pad, shortcuts and play buttons.
+Start returns from AnyMotion. No legacy flip bindings are used.
 """
 
 import glob
@@ -31,32 +13,8 @@ import threading
 import time
 
 class Gamepad:
-    """PS5 DualSense / 通用 evdev 手柄读取（新 FSM；R2 = AnyMotion 保留层 / 安全锁定）。
-
-    Mapping (unified; DualSense names, Xbox in brackets):
-      left stick : vx (up/down) + vy (left/right); full = vx +1.2/-0.8, vy +-0.4
-      right stick: wz (left/right), full = +-0.8; L2 alone = fine x0.4
-      square [X]    : v454 平地合一模型
-      triangle [Y]  : getup (V12; READY/PASSIVE/FACTORY_STAND only; ignored while walking)
-      R3             : F160 合一模型 (toggle; F160WALK -> FACTORY_STAND, else -> F160WALK)
-      L3             : camera toggle (view chase/free)
-      circle [B]    : FACTORY_STAND
-      cross [A]     : zero stick (NOT a brake for F160)
-      PS            : stop (zero stick; same as legacy window)
-      L1 / R1       : prev / next lane (reset -> READY)
-      D-pad left/right : prev / next lane; up = cycle 7 weights; down = spawn lane
-      Select        : PASSIVE     Start : reset current lane (READY)
-      R2            : RESERVED AnyMotion/legacy layer. In normal new-FSM window holding R2 is a
-                      SAFE LOCK: sticks neutral + all D-pad/buttons ignored + L2 fine ignored,
-                      so R2+arrows cannot change lane/weight and R2+L2 cannot act as fine/confirm.
-                      **R2+R3 = switch to old AS2-W AnyMotion window** (default ./run.sh built-in;
-                      close that window to return to new FSM; or --anymotion-menu/--legacy-as2w).
-    """
-
     NAME_HINTS = ("dualsense", "sony", "playstation", "xbox", "gamepad",
                   "joystick", "8bitdo", "pad")
-    # NOTE: intentionally NO "l3"/"r3" entries -> stick-click buttons are ignored; the F160
-    # unified model is switched with triangle (0x133, Xbox Y), so pads without R3 work.
     BTN = {
         "cross": 0x130, "circle": 0x131, "triangle": 0x133, "square": 0x134,
         "l1": 0x136, "r1": 0x137, "select": 0x13a, "start": 0x13b, "ps": 0x13c,
@@ -70,6 +28,10 @@ class Gamepad:
         "l3": "camera", "r3": "f160",
     }
     DPAD_ACTION = {(-1, 0): "lane_prev", (1, 0): "lane_next", (0, -1): "w3_toggle", (0, 1): "spawn"}
+    AM_HAT = {(-1, 0): "am_prev", (1, 0): "am_next",
+              (0, -1): "am_family_prev", (0, 1): "am_family_next"}
+    AM_BUTTON = {"square": "AM/100", "triangle": "AM/82", "circle": "AM/70",
+                 "l1": "AM/103", "r1": "AM/94", "r3": "am_play", "l3": "am_preview"}
     AX_X, AX_Y, AX_Z, AX_RX, AX_RY, AX_RZ = 0, 1, 2, 3, 4, 5
     AX_HATX, AX_HATY = 16, 17
     EV_KEY, EV_ABS = 1, 3
@@ -93,8 +55,11 @@ class Gamepad:
         self.actions = []
         self.r2 = False              # AnyMotion/legacy reserved layer; safe-lock in new FSM
         self._pending = []           # EV_KEY/EV_ABS events until SYN_REPORT (R2 order-proof)
-        self._paused = False         # pause while old AS2-W AnyMotion child window owns the pad
-        self._stop = False
+        self.motion = False
+        self._neutral_required = False
+        self._l2_ready = False
+        self._repeat_at = None
+        self._stop = threading.Event()
         self._thread = None
         self._open_events = 0
 
@@ -148,7 +113,35 @@ class Gamepad:
             self._thread.start()
 
     def stop(self):
-        self._stop = True
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join()
+
+    def _sync_axes(self, fd):
+        # evdev only reports changes. Sample buttons' modifiers on open/reconnect.
+        axes = {}
+        for code in (0, 1, 2, 3, 4, 5, 16, 17):
+            try:
+                axes[code] = struct.unpack_from("<i", self._ioctl(fd, 0x80184540 + code, bytes(24)))[0]
+            except OSError:
+                continue
+        with self.lock:
+            self.axes = axes
+            self.hat = (axes.get(self.AX_HATX, 0), axes.get(self.AX_HATY, 0))
+            self.r2 = axes.get(self.AX_RZ, 0) > 180
+            self._rearm()
+
+    def _rearm(self):
+        self.actions.clear()
+        self._l2_ready = self.r2 and self.axes.get(self.AX_Z, 0) <= 25
+        self._repeat_at = None
+        self._neutral_required = True
+
+    def set_motion(self, active):
+        """Keep one live evdev stream. Drop queued inputs when switching the motion menu."""
+        with self.lock:
+            self.motion = active
+            self._rearm()
 
     def _open(self):
         found = self._find()
@@ -159,25 +152,28 @@ class Gamepad:
             fd = os.open(path, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
         except OSError:
             return False
+        self._sync_axes(fd)
         self.fd, self.path, self.name = fd, path, name
         self._open_events += 1
         if self.verbose:
             print(f"[pad] {name} @ {path}", flush=True)
-            print("[pad] LX/LY=move(vx +1.2/-0.8, vy ±0.4) RX=turn(wz ±0.8) L2=fine(x0.4) | "
-                  "□=v454  △=getup(V12)  R3=F160(切换/站定)  ○=站定  ×=松杆  PS=stop  L3=视角 | "
-                  "L1/R1 / D-pad←→=lane  D-pad↑=权重7档循环  D-pad↓=spawn | Select=passive Start=重置 | "
-                  "R2=AnyMotion保留层/新窗口安全锁定(按住=松杆且忽略所有方向/按键)；R2+R3 或键盘 F → 老 AS2-W AnyMotion 窗口（关闭后回新 FSM）", flush=True)
         return True
 
     def _run(self):
-        fmt = struct.Struct("<qqHHi")     # Linux 64-bit struct input_event (24 B)
-        while not self._stop:
-            if self._paused:
-                time.sleep(0.05)
-                continue
+        try:
+            self._read_events()
+        finally:
+            if self.fd is not None:
+                os.close(self.fd)
+                self.fd = None
+
+    def _read_events(self):
+        fmt = struct.Struct("<qqHHi")
+        dropped = False
+        while not self._stop.is_set():
             if self.fd is None:
                 if not self._open():
-                    time.sleep(1.5)
+                    self._stop.wait(1.5)
                     continue
             try:
                 r, _, _ = select.select([self.fd], [], [], 0.1)
@@ -192,108 +188,107 @@ class Gamepad:
                 except OSError:
                     pass
                 self.fd = None
+                dropped = False
+                self._pending.clear()
+                with self.lock:
+                    self.axes.clear()
+                    self.hat = (0, 0)
+                    self.r2 = False
+                    self._rearm()
+                    self.actions.append("stop")
                 if self.debug:
                     print("[pad] device lost, retrying", flush=True)
-                time.sleep(0.5)
+                self._stop.wait(0.5)
                 continue
             for off in range(0, len(data) - 23, 24):
                 _s, _us, typ, code, val = fmt.unpack_from(data, off)
                 if self.debug:
                     print(f"[pad:raw] type={typ} code={code:#x} value={val}", flush=True)
-                if typ == 0 and code == 0:          # SYN_REPORT: decode whole packet (R2/button order-proof)
-                    if self._pending:
-                        self._process_events(self._pending); self._pending = []
-                elif typ == 0 and code == 3:        # SYN_DROPPED: resync
+                if typ == 0 and code == 3:  # SYN_DROPPED
+                    dropped = True
                     self._pending.clear()
                     with self.lock:
-                        self.axes.clear(); self.r2 = False; self.hat = (0, 0)
-                elif typ in (self.EV_ABS, self.EV_KEY):
+                        self.axes.clear()
+                        self.r2 = False
+                        self._rearm()
+                        self.actions.append("stop")
+                elif typ == 0 and code == 0:  # SYN_REPORT
+                    if dropped:
+                        self._sync_axes(self.fd)
+                        dropped = False
+                    elif self._pending:
+                        self._process_events(self._pending)
+                    self._pending.clear()
+                elif not dropped and typ in (self.EV_ABS, self.EV_KEY):
                     self._pending.append((typ, code, val))
 
     def _process_events(self, events):
-        """Apply one SYN_REPORT packet: axes first, then buttons/hat; R2 held => safe lock (suppress all)."""
+        """Decode a whole USB report before interpreting a chord."""
         with self.lock:
-            for t, c, v in events:
-                if t == self.EV_ABS:
-                    self.axes[c] = v
-            was_r2 = self.r2
-            self.r2 = float(self.axes.get(self.AX_RZ, 0)) > 180
-            r2 = self.r2
-            nx = int(self.axes.get(self.AX_HATX, 0)); ny = int(self.axes.get(self.AX_HATY, 0))
-            hat_changed = (nx, ny) != self.hat
-            self.hat = (nx, ny)
-        if r2 and not was_r2 and self.verbose:
-            print("[pad] R2 保留为 AnyMotion/legacy 层：新 FSM 正常窗口按住 R2 = 安全锁定（松杆；R2+方向/按键不改 lane/权重/模型，也不触发动作）；R2+R3 → 老 AS2-W AnyMotion 窗口（或 F 键；关闭后回新 FSM）", flush=True)
-        if r2:
-            for t, c, v in events:
-                if t == self.EV_KEY and v == 1 and c == self.BTN["r3"]:
-                    with self.lock:
-                        self.actions.append("anymotion")
-                    if self.verbose:
-                        print("[pad] R2+R3 -> anymotion (switch to legacy AS2-W AnyMotion window)", flush=True)
-            return
-        if hat_changed:
-            self._emit("d-pad", self.DPAD_ACTION.get((nx, ny)))
-        for t, c, v in events:
-            if t == self.EV_KEY and v == 1:
-                nm = self.BTN_NAMES.get(c)
-                if nm:
-                    self._emit(nm, self.BTN_ACTION.get(nm))
-
-    def _emit(self, src, act):
-        if not act or self.r2:
-            return
-        with self.lock:
-            self.actions.append(act)
-        if self.verbose:
-            print(f"[pad] {src} -> {act}", flush=True)
-
-    # ---- state for the main loop ----------------------------------------
-    def pause(self):
-        """Pause reading & clear state while old AS2-W AnyMotion child owns the gamepad."""
-        self._paused = True
-        with self.lock:
-            self.actions = []; self._pending = []; self.axes.clear(); self.hat = (0, 0); self.r2 = False
-        try:
-            if self.fd is not None:
-                while True:
-                    d = os.read(self.fd, 24 * 64)
-                    if not d:
-                        break
-        except Exception:
-            pass
-
-    def resume(self):
-        """Drain events generated during pause, clear stale state, resume reading."""
-        try:
-            if self.fd is not None:
-                while True:
-                    d = os.read(self.fd, 24 * 64)
-                    if not d:
-                        break
-        except Exception:
-            pass
-        with self.lock:
-            self.actions = []; self._pending = []; self.axes.clear(); self.hat = (0, 0); self.r2 = False
-        self._paused = False
+            self.axes.update({c: v for t, c, v in events if t == self.EV_ABS})
+            pressed = [self.BTN_NAMES[c] for t, c, v in events
+                       if t == self.EV_KEY and v == 1 and c in self.BTN_NAMES]
+            previous = self.r2
+            trigger = self.axes.get(self.AX_RZ, 0)
+            self.r2 = trigger > (120 if previous else 180)
+            left = self.axes.get(self.AX_Z, 0)
+            play = previous and self.r2 and self._l2_ready and left > 180
+            if not self.r2 or left > 180:
+                self._l2_ready = False
+            elif left <= 25:
+                self._l2_ready = True
+            old = self.hat
+            self.hat = (self.axes.get(self.AX_HATX, 0), self.axes.get(self.AX_HATY, 0))
+            if self.hat != old or pressed or not self.r2:
+                self._repeat_at = None
+            for key in ("select", "start", "ps", "cross"):
+                if key in pressed:
+                    self._rearm()
+                    self.actions.append("return" if self.motion and key == "start" else self.BTN_ACTION[key])
+                    return
+            if not self.r2 and (trigger > 0 or previous):
+                return  # ambiguous partial trigger/release: never leak into base layer
+            if self.r2 and not self.motion and pressed:
+                if "r3" in pressed:
+                    self.actions.append("anymotion")
+                return
+            if self.hat != old and old == (0, 0):
+                act = (self.AM_HAT if self.r2 else self.DPAD_ACTION).get(self.hat)
+                if act == "w3_toggle" and left > 180:
+                    act = "weight_prev"
+                if act:
+                    self.actions.append(act)
+                    if act in ("am_prev", "am_next"):
+                        self._repeat_at = time.monotonic() + 0.45
+            if play and not pressed:
+                self.actions.append("am_play")
+            mapping = self.AM_BUTTON if self.r2 else self.BTN_ACTION
+            for key in pressed:
+                act = mapping.get(key)
+                if act:
+                    self.actions.append(act)
 
     def take_actions(self):
         with self.lock:
-            if self._paused:
-                self.actions = []
-                return []
+            if self._repeat_at is not None and time.monotonic() >= self._repeat_at:
+                self.actions.append(self.AM_HAT[self.hat])
+                self._repeat_at = time.monotonic() + 0.14
             out, self.actions = self.actions, []
+        if out and self.verbose:
+            print("[pad] " + " ".join(out), flush=True)
         return out
 
     def command(self):
-        """Current stick/trigger command (vx, vy, wz) or None when centered."""
-        if self._paused:
-            return None
+        """Ignore stale deflections on hot-plug, mode return and explicit stop."""
         with self.lock:
             ax = dict(self.axes)
-            r2 = self.r2
-        if r2:
-            return None                 # R2 reserved AnyMotion layer: safe lock in new FSM
+            if self.motion or self.r2 or ax.get(self.AX_RZ, 0) > 0:
+                return None
+            if self._neutral_required:
+                if any(abs(ax.get(c, mid) - mid) >= self.DEADZONE * 127
+                       for c, mid in ((self.AX_X, 128), (self.AX_Y, 127), (self.AX_RX, 128))):
+                    return None
+                self._neutral_required = False
         env = self.ENVELOPE
 
         def stick(code, center):
@@ -313,7 +308,7 @@ class Gamepad:
         vy = env[1] * (-lx)
         wz = env[2] * (-rx)
         l2 = float(ax.get(self.AX_Z, 0)) / 255.0
-        if l2 > 0.3 and not r2:
+        if l2 > 0.3:
             vx, vy, wz = vx * self.FINE, vy * self.FINE, wz * self.FINE
         if abs(vx) < 0.02 and abs(vy) < 0.02 and abs(wz) < 0.02:
             return None

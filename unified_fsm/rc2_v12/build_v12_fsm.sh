@@ -4,4 +4,4 @@ set -eu
 py=${py:-python}
 cd "$(dirname "$0")"
 MJ=$("$py" -c 'import pathlib,mujoco;print(pathlib.Path(mujoco.__file__).parent)')
-g++ -O3 -shared -fPIC -std=c++17 -fopenmp control12_fsm.cpp -I"$MJ/include" "$MJ"/libmujoco.so.* -Wl,-rpath,"$MJ" -o control12_fsm.so
+g++ -O3 -shared -fPIC -std=c++17 control12_fsm.cpp -I"$MJ/include" "$MJ"/libmujoco.so.* -Wl,-rpath,"$MJ" -o control12_shared.so

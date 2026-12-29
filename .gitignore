@@ -8,3 +8,6 @@ gui.log
 pad_sim.log
 motion-*.csv
 MUJOCO_LOG.TXT
+.venv/
+unified_fsm/rc2_v12/control12_shared.so
+unified_fsm/logs/*.csv

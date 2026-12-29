@@ -2,66 +2,52 @@
 #include <mujoco/mujoco.h>
 #include <algorithm>
 #include <cmath>
-#include <omp.h>
-#include <vector>
-#include <cstdio>
-#include <cstdlib>
+#include <new>
 using namespace std;
-struct World{
+// Per-controller history only. Never own a model, a data buffer or a scene.
+struct Memory {
  double speeds[64][12]{};
- double measured_q[23]{},measured_v[22]{};
- mjData* d=nullptr;
  double qbuf[16][12]{},vbuf[16][12]{},prev[12]{};
- double wind[4]{},gate=0.;int tick=0;
+ double wind[4]{},gate=0.;
+ int tick=0;
+ int J[12],V[12],W[4];
+ double lo[12],hi[12];
 };
-static vector<World> world;
-static vector<mjModel*> models;
-static int J[12],V[12],W[4];
-static int wide_compat_flag(){static int v=-1;if(v<0){const char* e=getenv("V12_WIDE_COMPAT");v=(e&&e[0]=='1');}return v;}
-static double lo[12],hi[12];
-extern "C" int init(int n,int nth,double* q,double* v,const char* xml_path){
- char err[1024]={};
- auto m=mj_loadXML(xml_path?xml_path:"env/world_f160.xml",nullptr,err,1024);
- if(!m){fprintf(stderr,"[v12] mj_loadXML(%s): %s\\n",xml_path?xml_path:"(null)",err);return 1;}
- // FSM F160 world: same 23 qpos / 22 qvel / 16 actuators as wide.xml; terrain is the FSM lane itself.
- if(m->nq!=23||m->nv!=22||m->nu!=16)return 2;
- m->opt.timestep=.00125;
- mju_zero(m->actuator_gainprm,16*mjNGAIN);mju_zero(m->actuator_biasprm,16*mjNBIAS);
- for(int j=0;j<16;++j){
+
+extern "C" Memory* bind_v12(int version, const mjModel* m, const mjData* d) {
+ if (version != mjVERSION_HEADER || version != mj_version() || !m || !d ||
+     m->nq != 23 || m->nv != 22 || m->nu != 16) return nullptr;
+ auto h = new(std::nothrow) Memory{};
+ if (!h) return nullptr;
+ for (int j=0; j<16; ++j) {
   int a=m->actuator_trnid[2*j];
-  if(j<12){J[j]=m->jnt_qposadr[a];V[j]=m->jnt_dofadr[a];lo[j]=m->jnt_range[2*a];hi[j]=m->jnt_range[2*a+1];}
-  else W[j-12]=m->jnt_dofadr[a];
- }
- for(int k=0;k<nth;k++)models.push_back(k?mj_copyModel(nullptr,m):m);
- world.resize(n);
- for(int i=0;i<n;i++){
-  auto& h=world[i];auto d=h.d=mj_makeData(m);
-  mju_copy(h.measured_q,q+23*i,23);mju_copy(h.measured_v,v+22*i,22);
-  mju_copy(d->qpos,q+23*i,23);mju_copy(d->qvel,v+22*i,22);
-  for(int j=0;j<12;j++)for(int t=0;t<16;t++){
-   h.qbuf[t][j]=d->qpos[J[j]];h.vbuf[t][j]=d->qvel[V[j]];
+  if(a<=0 || a>=m->njnt || m->jnt_type[a]!=mjJNT_HINGE) {
+   delete h;
+   return nullptr;
+  }
+  if (j>=12) {
+   h->W[j-12]=m->jnt_dofadr[a];
+   continue;
+  }
+  h->J[j]=m->jnt_qposadr[a]; h->V[j]=m->jnt_dofadr[a];
+  h->lo[j]=m->jnt_range[2*a]; h->hi[j]=m->jnt_range[2*a+1];
+  for (int t=0;t<16;++t) {
+   h->qbuf[t][j]=d->qpos[h->J[j]];
+   h->vbuf[t][j]=d->qvel[h->V[j]];
   }
  }
- return 0;
+ return h;
 }
-extern "C" void advance(double* q,double* v,double* ref,double* delta,double* control,double* stats,double* diag){
- const int n=world.size();
- #pragma omp parallel for schedule(dynamic,3) num_threads(models.size())
- for(int i=0;i<n;i++){
-  auto s=stats+12*i;auto r=ref+12*i;auto a=delta+12*i;auto c=control+25*i;
-  if(s[0])continue;
-  auto rec=diag+24*i;auto& h=world[i];auto d=h.d;auto m=models[omp_get_thread_num()];
+
+extern "C" void release_v12(Memory* memory) { delete memory; }
+
+extern "C" void advance_v12(Memory* memory, const mjModel* m, mjData* d,
+                             double* r, double* a, double* c, double* s, double* rec) {
+  if(s[0])return;
+  auto& h=*memory;
+  auto& J=h.J; auto& V=h.V; auto& W=h.W;
+  auto& lo=h.lo; auto& hi=h.hi;
   int lag=c[2];double kp=c[3],kd=c[4],bound=c[6];
-  // FSM integration: no wide.xml terrain-mode overrides by default.  The FSM world (env/world_f160.xml or --world)
-  // is loaded verbatim and the robot state is injected at its current lane position; terrain is the real lane.
-  // V12_WIDE_COMPAT=1 (validation only) restores evaluate12.py's wide.xml mode/mu handling.
-  if(wide_compat_flag()){
-   int mode=c[0];double mu=c[1];
-   m->geom_pos[2]=mode==3?-.015:mode==4?.04:-1.;
-   double angle=(mode==1?5.:mode==2?-6.:0.)*mjPI/180;
-   m->opt.gravity[0]=9.81*sin(angle);m->opt.gravity[2]=-9.81*cos(angle);
-   for(int j=0;j<m->ngeom;j++)m->geom_friction[j*3]=mu;
-  }
   d->qfrc_applied[1]=c[5];
   s[6]=0;s[7]=1;
   for(int z=0;z<32;z++){
@@ -71,8 +57,6 @@ extern "C" void advance(double* q,double* v,double* ref,double* delta,double* co
    h.gate+=clamp(latch-h.gate,-.0125,.005);
    int now=h.tick%16,old=(h.tick+16-lag)%16;
    auto x=d->qpos;auto y=d->qvel;
-   // State timestamp exactly 8 physics steps before the next policy invocation.
-   if(z==24){mju_copy(h.measured_q,x,23);mju_copy(h.measured_v,y,22);}
    for(int j=0;j<12;j++){
     double b=j%3==2?40:30;
     double p=x[J[j]],w=y[V[j]];
@@ -219,19 +203,6 @@ extern "C" void advance(double* q,double* v,double* ref,double* delta,double* co
    rec[22]=d->qfrc_applied[V[j]];
    rec[23]=d->qfrc_constraint[V[j]];
   }
-  mju_copy(h.prev,a,12);mju_copy(q+23*i,d->qpos,23);mju_copy(v+22*i,d->qvel,22);
+  mju_copy(h.prev,a,12);
   if(c[8]&&!s[0])s[0]=7;
- }
-}
-
-extern "C" void release_all(){
- for(auto& h:world)mj_deleteData(h.d);
- for(auto m:models)mj_deleteModel(m);
- world.clear();models.clear();
-}
-
-extern "C" void observe_lagged(double* q, double* v){
- for(size_t k=0;k<world.size();++k){
-  mju_copy(q+23*k,world[k].measured_q,23);mju_copy(v+22*k,world[k].measured_v,22);
- }
 }

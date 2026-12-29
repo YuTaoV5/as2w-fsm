@@ -1,0 +1,14 @@
+*.sh text eol=lf
+# These files are checked byte-for-byte by the simulator or its audit scripts.
+unified_fsm/env/world_f160.xml -text whitespace=cr-at-eol,-blank-at-eol
+tools/anymotion_core.py text eol=lf
+assets/anymotion/release_v010.json text eol=lf
+assets/anymotion/reference_v010.sha256 text eol=lf
+unified_fsm/*.py text eol=lf
+unified_fsm/tests/*.py text eol=lf
+unified_fsm/rc2_v12/control12_fsm.cpp text eol=lf
+unified_fsm/eval/*20261229/*.json text eol=lf
+unified_fsm/eval/*20261229/*.sha256 text eol=lf
+unified_fsm/eval/*20261229/*.log text eol=lf
+unified_fsm/README.md text eol=lf
+unified_fsm/requirements.txt text eol=lf

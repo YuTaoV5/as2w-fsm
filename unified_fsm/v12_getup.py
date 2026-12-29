@@ -3,10 +3,8 @@
 Ported from AS2W_RL_v12_SIM/evaluate12.py (V12 main, `ck='local'`, no push):
   * selected.pt residual policy (82 -> 12) + righting.py Controller (phases 0..7)
   * compliance.npz (V12 load-yield onset .69 / 12% / knee 5 Nm), policy_v10.npz (Landing + flags)
-  * control12_fsm.so = control12.cpp local 800 Hz torque loop, modified to run on the FSM's own
-    F160 MuJoCo world (env/world_f160.xml or --world) instead of wide.xml, with NO wide.xml
-    terrain/mode overrides.  The FSM qpos/qvel are injected at the current lane position; physics
-    during GETUP is the FSM lane's terrain.  This is what replaces S8 fast in _enter_getup/_step_getup.
+  * control12_shared.so uses the host MjModel and MjData directly. The V12 800 Hz
+    torque loop subdivides each host step; there is no second scene or terrain.
 
 Policy runs at 25 Hz (40 ms; 32 x 1.25 ms physics steps).  FSM GETUP ticks are 20 ms, so the driver
 advances every other tick.  Success follows the V12 protocol: 50 consecutive 40 ms blocks with
@@ -21,6 +19,7 @@ import subprocess
 import sys
 
 import numpy as np
+import mujoco
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _RC = os.path.join(_HERE, "rc2_v12")
@@ -38,11 +37,11 @@ _NET_CACHE = {}
 
 
 def _ensure_lib():
-    so = os.path.join(_RC, "control12_fsm.so")
+    so = os.path.join(_RC, "control12_shared.so")
     cpp = os.path.join(_RC, "control12_fsm.cpp")
     if (not os.path.isfile(so)) or os.path.getmtime(cpp) > os.path.getmtime(so):
         if not os.path.isfile(cpp):
-            raise RuntimeError("control12_fsm.so missing and control12_fsm.cpp not found in " + _RC)
+            raise RuntimeError("control12_shared.so missing and control12_fsm.cpp not found in " + _RC)
         env = dict(os.environ)
         env["py"] = sys.executable
         subprocess.check_call(["bash", "build_v12_fsm.sh"], cwd=_RC, env=env)
@@ -72,45 +71,38 @@ class V12Getup:
         self.H = int(H)
         self.lag = int(lag)
         self._lib = _ensure_lib()
-        self._lib.init.argtypes = [ctypes.c_int, ctypes.c_int,
-                                   ctypes.POINTER(ctypes.c_double), ctypes.POINTER(ctypes.c_double), ctypes.c_char_p]
-        self._lib.init.restype = ctypes.c_int
-        ptr = ctypes.POINTER(ctypes.c_double)
-        self._lib.advance.argtypes = [ptr] * 7
-        self._lib.advance.restype = None
-        self._lib.release_all.argtypes = []
-        self._lib.release_all.restype = None
-        self._inited = False
+        void = ctypes.c_void_p
+        self._lib.bind_v12.argtypes = [ctypes.c_int, void, void]
+        self._lib.bind_v12.restype = void
+        self._lib.advance_v12.argtypes = [void, void, void] + [ctypes.POINTER(ctypes.c_double)] * 5
+        self._lib.advance_v12.restype = None
+        self._lib.release_v12.argtypes = [void]
+        self._lib.release_v12.restype = None
+        self.memory = None
         self.sim = None
         self.snap = {}
 
     # ---------------------------------------------------------------- lifecycle
-    def reset(self, sim, qpos=None, qvel=None, mode=0, mu=0.55, lag=None):
-        """Initialise a V12 world from the FSM's current full qpos(23)/qvel(22) (lane/terrain preserved).
-        mode/mu are only used under V12_WIDE_COMPAT=1 (validation against rc2 wide.xml); FSM leaves them 0/0.55."""
+    def reset(self, sim, lag=None):
+        """Bind controller history to the live host. Never create a second simulation."""
         if lag is not None:
             self.lag = int(lag)
         T, pi = _load_torch_and_net()
         from righting import Controller
         from contact11 import Adapt
         from landing import Landing
-        if self._inited:
-            try:
-                self._lib.release_all()
-            except Exception:
-                pass
-            self._inited = False
+        self.close()
         self.sim = sim
         m = sim.model
-        self._q = np.ascontiguousarray(sim.data.qpos if qpos is None else qpos, dtype=np.float64).reshape(23).copy()
-        self._v = np.ascontiguousarray(sim.data.qvel if qvel is None else qvel, dtype=np.float64).reshape(22).copy()
-        xml = getattr(sim, "xml", None) or getattr(sim, "xml_path", None) or os.path.join(_HERE, "env", "world_f160.xml")
-        xml = os.path.abspath(str(xml))
-        rc = self._lib.init(1, 1, self._q.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
-                            self._v.ctypes.data_as(ctypes.POINTER(ctypes.c_double)), xml.encode())
-        if rc != 0:
-            raise RuntimeError("V12 init failed rc=%s xml=%s" % (rc, xml))
-        self._inited = True
+        self._q = sim.data.qpos.copy()
+        self._v = sim.data.qvel.copy()
+        if not 0 <= self.lag < 16 or m.opt.timestep != .005:
+            raise ValueError("V12 requires the 5 ms host and a valid command lag")
+        names = [f"{leg}_{part}" for leg in ("FL", "FR", "RL", "RR")
+                 for part in ("hip", "thigh", "calf")]
+        names.extend(f"{leg}_foot" for leg in ("FL", "FR", "RL", "RR"))
+        if not np.array_equal(m.actuator_trnid[:, 0], [sim.jid[n] for n in names]):
+            raise ValueError("Invalid V12 actuator order")
         o = m.actuator_trnid[:, 0]
         self.J = T.as_tensor(m.jnt_qposadr[o[:12]], dtype=T.long)
         self.V = T.as_tensor(m.jnt_dofadr[o[:12]], dtype=T.long)
@@ -132,8 +124,6 @@ class V12Getup:
         self.patch = Landing(cfg["coef"], self.r)
         self.trained = Adapt(pol["coef"], self.r, self.c)
         u = np.zeros((1, 25), dtype=np.float64)
-        u[0, 0] = float(mode)                # terrain mode: unused by control12_fsm unless V12_WIDE_COMPAT=1
-        u[0, 1] = float(mu)                  # friction: unused by control12_fsm unless V12_WIDE_COMPAT=1
         u[0, 2] = self.lag
         u[0, 6] = 0.77
         u[0, 7] = 0.35
@@ -162,16 +152,16 @@ class V12Getup:
                             fault="", unload=False, retry=0, phase=PHASES[self.phase],
                             elapsed=0.0, hold=0.0, stable=0, remaining=0.0,
                             wheel_peak=0.0, hold_disp=0.0, xy_speed=0.0, body_rate=0.0)
+        self.memory = self._lib.bind_v12(mujoco.mj_version(), m._address, sim.data._address)
+        if not self.memory:
+            raise RuntimeError("Unable to bind the active V12 controller (MuJoCo ABI/model)")
         self._snap()
         return self.snap
 
     def close(self):
-        if self._inited:
-            try:
-                self._lib.release_all()
-            except Exception:
-                pass
-            self._inited = False
+        if self.memory:
+            self._lib.release_v12(self.memory)
+            self.memory = None
         self.sim = None
 
     # ---------------------------------------------------------------- V12 policy / local loop
@@ -221,13 +211,28 @@ class V12Getup:
         self.last_delta = delta.detach().cpu().numpy().copy()
         self.last_pdq = (p.detach().cpu().numpy().copy(), d.detach().cpu().numpy().copy())
         self.last_u = self.u.copy()
-        self._lib.advance(self._q.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
-                          self._v.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
-                          self.ref_np.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
-                          np.ascontiguousarray(delta.double().numpy()).ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
-                          self.u.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
-                          self.s.ctypes.data_as(ctypes.POINTER(ctypes.c_double)),
-                          self.diag.ctypes.data_as(ctypes.POINTER(ctypes.c_double)))
+        m, data = self.sim.model, self.sim.data
+        dt = m.opt.timestep
+        gains, biases = m.actuator_gainprm.copy(), m.actuator_biasprm.copy()
+        forces = data.qfrc_applied.copy()
+        step_delta = np.ascontiguousarray(delta.double().numpy())
+        ptr = ctypes.POINTER(ctypes.c_double)
+        try:
+            # The local 800 Hz torque contract requires four microsteps per
+            # 5 ms world step. Keep the exact controller cadence and guards.
+            m.opt.timestep = dt / 4
+            m.actuator_gainprm[:] = 0
+            m.actuator_biasprm[:] = 0
+            self._lib.advance_v12(self.memory, m._address, data._address,
+                                  *(arr.ctypes.data_as(ptr) for arr in
+                                    (self.ref_np, step_delta, self.u, self.s, self.diag)))
+        finally:
+            m.opt.timestep = dt
+            m.actuator_gainprm[:] = gains
+            m.actuator_biasprm[:] = biases
+            data.qfrc_applied[:] = forces
+        self._q[:] = data.qpos
+        self._v[:] = data.qvel
         self.k += 1
         s = self.s[0]
         self.phase = phase
