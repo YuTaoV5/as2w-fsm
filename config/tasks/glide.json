@@ -1,0 +1,13 @@
+{
+  "id": "glide_d",
+  "driver": "glide",
+  "label": "双足滑行",
+  "weights": "weights/glide_d.onnx",
+  "config": "config/policies/mode2glide5000/deploy.yaml",
+  "input": "observation[1,50], history[1,10,50], command[1,3]",
+  "output": "issued",
+  "auxiliary_outputs": ["raw", "cenet"],
+  "entry": "RISE",
+  "state": "GLIDE",
+  "button": "auto"
+}

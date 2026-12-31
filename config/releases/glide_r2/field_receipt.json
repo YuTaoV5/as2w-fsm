@@ -1,0 +1,10 @@
+{
+  "policy_id": "H3D-2251-R08-FSM03-GLIDE-R2",
+  "scope": "fsm",
+  "result": "PASS",
+  "orin_release_sha256": "2ce956f880174d12b0324b798b96fc1317c701730f557364e2cc911c5117d8f1",
+  "contract_sha256": "d10d5ab54d92869c0d84f497011f74aa209d8bd1ce8c490092a6ff998da9066f",
+  "kind": "hardware_candidate_deployment_preflight",
+  "date": "2026-12-31",
+  "note": "PASS = GLIDE-R2 hardware-candidate field build + exact SHA pinning + offline evidence (glide_return_v2/*.json, regression.log). Not a real-robot motion acceptance for auto-handoff / Y-return / FLIP."
+}

@@ -1,7 +1,0 @@
-[AnyMotion] armed ['Q2Q_jump']
-bad id, mapping, limits, gamepad and disarm OK
-[AnyMotion] armed ['Q2Q_jump']
-[AnyMotion] busy, ignored BACKFLIP
-reentry, cancellation and restore OK
-[AnyMotion] armed ['Q2Q_jump']
-substep exception restore OK

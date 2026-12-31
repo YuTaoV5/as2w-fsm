@@ -1,0 +1,13 @@
+{
+  "id": "am104",
+  "driver": "anymotion",
+  "clip": 104,
+  "label": "右侧翻",
+  "weights": "weights/anymotion10/models/104/policy.onnx",
+  "config": "weights/anymotion10/contract.json",
+  "input": "obs_hist[1,10,60], goal[1,470]",
+  "output": "action",
+  "entry": "STAND",
+  "state": "AM_ENTRY",
+  "button": "L1+Right"
+}

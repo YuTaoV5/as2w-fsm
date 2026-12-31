@@ -1,0 +1,27 @@
+{
+  "name": "原始 70% 包络",
+  "model": "model_2250",
+  "deadzone": 5,
+  "forward": 70,
+  "reverse": 70,
+  "side": 70,
+  "yaw": 70,
+  "wheel": 100,
+  "boost": true,
+  "bindings": {
+    "getup": "A",
+    "flat": "B",
+    "return": "Y",
+    "boost": "R1",
+    "rear": "L1+B",
+    "flip": "L1+R1+Y",
+    "stop": "X",
+    "am094": "L1+Down",
+    "am096": "R1+Down",
+    "am097": "L1+Up",
+    "am100": "R1+Up",
+    "am101": "R1+Right",
+    "am103": "L1+Left",
+    "am104": "L1+Right"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "policy_id": "H3D-2251-R08-FSM03",
+  "release_kind": "offline_replay",
+  "runtime": {
+    "field_session.py": "be8ae52af686362e26722d43f17a1e798a2231a9d10d0b8f239df04a04e0297f",
+    "fsm.py": "f598def0aa27dfca066a654724dbef1fe93d760928e8e23e1be53c8da566b30e",
+    "handover.py": "447bae19209f8a6cc07051ee8ef445919e0682b21766ce8d08c3d0cd740a4434",
+    "policy.py": "edf441909ffc1ff7d5739f61efaab9593ead418ee7a041b1bb403b8caaa80a67",
+    "pose.py": "6bcbb78c5795a76edd2788f2185c6fb9d672419a910e4692088dcdb93c464bf1",
+    "damping.py": "b4e7233d3aba1d535b9add4d4e5daa4d5c1d3532d55ac55e47407a590955aa67",
+    "cadence.py": "73c99d784f7ed61586dd53b9fa96b0736824bf5ee59b275585bbb9da8eccbc8d",
+    "sdk_read.py": "bff084c66cef01f04efc2881cb904841a4a746c78faf76ec97bff2a2c99dbb4b",
+    "hg_command.py": "6307f58396041fe7952d4c3bb1e4b7feddcba713597bee8c86b3f8109adb9ae1",
+    "stream.py": "58b90de691c22744a6c1850de84130621c270bde792e8d03e0a8c5cf6f97614e",
+    "net.py": "863feb8846818d089a93d3c8521dc34208ada3af402c906a7d345f7ea4e5f085",
+    "check_dds.py": "b8255a6679581b5cc455b18e28aeb0aa6eb7ee68d7251e14764d916bb4bef3b3",
+    "release_check.py": "fed973f6b1839fe144fc0901674ec6ca082e16d395e28b73934e801598ae7e96",
+    "env.sh": "9619df29cbd27dff91c061bf169686c7a9e339107ebf00d626bdb9de8be5937a",
+    "down_raw.txt": "30a41b13a0bb247db2bab08f7751a66e2a41a5207044283d50a3d14d02faf89f",
+    "glide_d.onnx": "bce541f1d7e2cc0bd5692625a1f0cf90075fb3701fe0a1c61b53e941cfffb35d",
+    "assets.json": "b2111e81670838616e10af2d9ba17cd093924d686f9cc8978a4d7791ad9be455"
+  },
+  "accepted_scopes": [],
+  "entry": "field_session.py",
+  "orin_dir": "/home/unitree/as2w_r08_fsm03_20261230",
+  "contract_sha256": "fc205dbc7b4c0ff661a316df25822afe21a0f34f8aaf48dfb6e28be672a10458",
+  "assets_sha256": "b2111e81670838616e10af2d9ba17cd093924d686f9cc8978a4d7791ad9be455",
+  "field_transport_sha256": "be8ae52af686362e26722d43f17a1e798a2231a9d10d0b8f239df04a04e0297f",
+  "base_sim_contract_sha256": "242d17a05a3bddc4ef920a08c9dae579ff4fc7431c8b85160b2d04e29f9e9806",
+  "base_model_2250_sha256": "86072186e56beaeb964f182f3492f741b4ddad2e09608400c17f4a53272234d0",
+  "map_sha256": "f33fcae4d72e353efdb3d9b727b131fa72965890b9c5f97be14b1d58c3de598c"
+}

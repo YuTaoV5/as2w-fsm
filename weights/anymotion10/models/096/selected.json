@@ -1,0 +1,11 @@
+{
+ "clip": 96,
+ "name": "Q2Q_back720",
+ "policy_id": "am-dr-96-r9-e3",
+ "sha": "6dff6381bdb21561a33026048d31483be7f8ff2286ca12b33605c102115e11d1",
+ "epoch": 3,
+ "parent": "6dd593acf9028d9e390d266f5d801d7cc5ccddc3a5dd65d886efa930fe4390a5",
+ "reference": "0cf4230a737133f9e320c6086a395298a8a4a0672602e09d52349bf738ed58d9",
+ "promotable": false,
+ "sim_only": true
+}

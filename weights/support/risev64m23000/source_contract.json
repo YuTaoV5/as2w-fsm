@@ -1,0 +1,168 @@
+{
+  "training": {
+    "schema": 1,
+    "model_id": "Mode2-v64-3000",
+    "source": "/home/chenzihao/projects/as2w-rise-start2end-mode2/logs/192.168.10.35-GPU0-AS2W-Mode2-v6.4-lowpd-from1200to5000-4096env_20261215-020257/source",
+    "source_fingerprint": {
+      "sha256": "6a7a3431370d312ec2c168a3d935684627de451fbe7c87322d3094eadc0d07f0",
+      "file_count": 93
+    },
+    "checkpoint": "/home/chenzihao/projects/as2w-rise-start2end-mode2/logs/192.168.10.35-GPU0-AS2W-Mode2-v6.4-lowpd-from1200to5000-4096env_20261215-020257/formal/train/model_3000.pt",
+    "checkpoint_sha256": "82bed8cb25dd43426c71629b5c00921569d1b123567f03d191c9cbf065fa218c",
+    "actual_updates": 3001,
+    "profile": "v66-mode2",
+    "suite": "mode2-v61-payload-v1",
+    "mask_front_wheels": true,
+    "protocol_id": "AS2W-rise-handoff5-v1",
+    "protocol_sha256": "5ea40b153a9a4d62f95cad216b57f64a17a84de392e1da41c3cf22d43773c163",
+    "evaluator_sha256": "17db95124253c82083432ab889c77f81514d9cb930ddc133d9789a774085484e",
+    "task_version": "Mode2-v6.4-lowpd",
+    "payload": {
+      "fraction": 0.3,
+      "mass_uniform_kg": [
+        1.5,
+        3.0
+      ],
+      "box_size_m": [
+        0.24,
+        0.16,
+        0.07
+      ],
+      "center_in_base_link_m": [
+        0.015,
+        0.0,
+        0.148
+      ],
+      "seed_offset": 111,
+      "sampling": "nearest count without replacement, fixed per environment",
+      "seed": 1,
+      "environments": 4096,
+      "count": 1229
+    },
+    "nominal_pd": {
+      "joint_order": [
+        "FR_hip",
+        "FR_thigh",
+        "FR_calf",
+        "FL_hip",
+        "FL_thigh",
+        "FL_calf",
+        "RR_hip",
+        "RR_thigh",
+        "RR_calf",
+        "RL_hip",
+        "RL_thigh",
+        "RL_calf",
+        "FR_foot",
+        "FL_foot",
+        "RR_foot",
+        "RL_foot"
+      ],
+      "kp": [
+        25.0,
+        25.0,
+        25.0,
+        25.0,
+        25.0,
+        25.0,
+        25.0,
+        25.0,
+        25.0,
+        25.0,
+        25.0,
+        25.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "kd": [
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        0.8,
+        0.5,
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "delivery": "zero command rear-wheel rise",
+  "model_version": "AS2W-Mode2-v6.4-lowpd-3000-20261215",
+  "onnx_sha256": "17fcd5a46c0a1933f623cf5cc51a32bddc97fbe27ba773681aba6393a48fd6f2",
+  "baseline_inner_tar_sha256": "7c567329cfd575499bb18fae0412f3ed5348b9e7718d49bf0aed90f9bc9e8017",
+  "training_scope": "rise/glide/stop; delivery audit tests zero command only",
+  "goal_sha256": "c375ed35aeeb6e9a814bf33a6d671d313fcbc7b6005a04cf94839b2c4eb97197",
+  "opset": 17,
+  "io": {
+    "observation": "float32[1,53]",
+    "action": "float32[1,16]"
+  },
+  "policy_step_s": 0.02,
+  "physics_reference_step_s": 0.002,
+  "policy_order": [
+    "FR_hip",
+    "FR_thigh",
+    "FR_calf",
+    "FL_hip",
+    "FL_thigh",
+    "FL_calf",
+    "RR_hip",
+    "RR_thigh",
+    "RR_calf",
+    "RL_hip",
+    "RL_thigh",
+    "RL_calf",
+    "FR_foot",
+    "FL_foot",
+    "RR_foot",
+    "RL_foot"
+  ],
+  "observation_groups": [
+    "gyro_body_rad_s*0.25",
+    "unit_gravity_in_body",
+    "zero_vx_vy_wz",
+    "q_leg_minus_reset",
+    "dq_all_rad_s*0.05",
+    "previous_clipped_masked_action"
+  ],
+  "motor_output": [
+    "leg_position_rad",
+    "wheel_velocity_rad_s"
+  ],
+  "control": {
+    "leg_kp_kd": [
+      25,
+      0.8
+    ],
+    "wheel_kp_kd": [
+      0,
+      0.5
+    ],
+    "masked_action_indices": [
+      12,
+      13
+    ],
+    "leg_scale": 0.25,
+    "wheel_scale": 5.0,
+    "observation_and_action_clip_abs": 100.0,
+    "wheel_target_clip_abs_rad_s": 98.47,
+    "command": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "compiled_motion_enabled": false
+  },
+  "checkpoint_sha256": "82bed8cb25dd43426c71629b5c00921569d1b123567f03d191c9cbf065fa218c",
+  "actual_updates": 3001
+}

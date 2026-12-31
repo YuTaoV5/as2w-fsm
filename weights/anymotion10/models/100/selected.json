@@ -1,0 +1,11 @@
+{
+ "clip": 100,
+ "name": "Q2Q_jump",
+ "policy_id": "am-dr-100-r6-e3",
+ "sha": "ecc9eb0c88346c21d68c0acb9bef5ad2334a08b778ac37efcb5cd1391c40c445",
+ "epoch": 3,
+ "parent": "6dd593acf9028d9e390d266f5d801d7cc5ccddc3a5dd65d886efa930fe4390a5",
+ "reference": "327260ef6a70367f1673b04c0865d92c44c8be4a4bcd0009e23554e16b60caa5",
+ "promotable": false,
+ "sim_only": true
+}

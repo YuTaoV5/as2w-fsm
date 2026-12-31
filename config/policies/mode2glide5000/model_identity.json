@@ -1,0 +1,20 @@
+{
+  "actual_updates": 5000,
+  "checkpoint_sha256": "94d61021dd6b2b765a57ddfd7a9815efffb70803fa38a4ef48739f623949e1e9",
+  "onnx_sha256": "4881dd5e977572d66dbb866882ecab1b6bf06dfea35e0de0b44d31d2c3991fc7",
+  "training_source_commit": "7e532821fb79bfa974362b7f569b77ea852c61f7",
+  "random_single_sample_pass": true,
+  "mismatches": {
+    "issued": 0,
+    "raw": 0,
+    "cenet": 0
+  },
+  "usage": "Existing Mode2 host component / x86 offline validation",
+  "parity_frames": 256,
+  "parity_batch_size": 1,
+  "max_abs_error": {
+    "issued": 3.0994415283203125e-05,
+    "raw": 4.9591064453125e-05,
+    "cenet": 4.291534423828125e-06
+  }
+}

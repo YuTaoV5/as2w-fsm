@@ -1,0 +1,11 @@
+{
+ "clip": 104,
+ "name": "Q2Q_right360",
+ "policy_id": "am-dr-104-r2-e6",
+ "sha": "809a3565820e1d42cb626bd45c88c704170dd5b4b38d1f292247155bd3ed7a15",
+ "epoch": 6,
+ "parent": "6dd593acf9028d9e390d266f5d801d7cc5ccddc3a5dd65d886efa930fe4390a5",
+ "reference": "493a4d9a829f9fcdd9ce771937d74980fbb5108e9ac9103c346285e0b876bf9c",
+ "promotable": false,
+ "sim_only": true
+}

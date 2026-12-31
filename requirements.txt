@@ -1,6 +1,9 @@
-# Unified FSM runtime and legacy analysis tools
--r unified_fsm/requirements.txt
-# graph surgery / package verification (make448.py, make449.py, verify_package.py)
-onnx>=1.15
-# optional: video export (make_*videos.py)
-# imageio[ffmpeg]>=2.30
+# Workstation only. Tested on Windows x64 with CPython 3.13.2.
+# Offline inventory and checksum verification use the standard library.
+numpy==2.4.2
+PyYAML==6.0.3
+onnx==1.23.2
+onnxruntime==1.32.0
+mujoco==4.0.1
+# Only the optional Orin workstation tools need SSH key verification.
+paramiko==5.0.0

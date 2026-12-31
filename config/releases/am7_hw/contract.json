@@ -1,0 +1,459 @@
+{
+  "sim_only": false,
+  "hardware_enabled": true,
+  "promotable": true,
+  "task": "Unitree-As2W-Blind-Polish",
+  "versions": {
+    "torch": "2.12.1",
+    "mujoco": "3.5.0",
+    "numpy": "2.2.6",
+    "mujoco-warp": "3.5.0",
+    "warp-lang": "1.12.0",
+    "mjlab": "1.2.0",
+    "rsl-rl-lib": "5.0.1",
+    "onnx": "1.23.2",
+    "onnxruntime": "1.32.0"
+  },
+  "steps": 6100,
+  "critic_only": 100,
+  "actor_lr": 1e-05,
+  "critic_lr": 0.00025,
+  "seed": 7,
+  "envs": 4096,
+  "clip_actions": null,
+  "wheel_action_cap": null,
+  "leg_target_cap": null,
+  "actual_runtime_flags": {
+    "joint_ids_map": [
+      3,
+      4,
+      5,
+      0,
+      1,
+      2,
+      9,
+      10,
+      11,
+      6,
+      7,
+      8,
+      13,
+      12,
+      15,
+      14
+    ],
+    "step_dt": 0.02,
+    "stiffness": [
+      40.0,
+      40.0,
+      60.0,
+      40.0,
+      40.0,
+      60.0,
+      40.0,
+      40.0,
+      60.0,
+      40.0,
+      40.0,
+      60.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "damping": [
+      2.0,
+      2.0,
+      3.0,
+      2.0,
+      2.0,
+      3.0,
+      2.0,
+      2.0,
+      3.0,
+      2.0,
+      2.0,
+      3.0,
+      1.0,
+      1.0,
+      1.0,
+      1.0
+    ],
+    "default_joint_pos": [
+      -0.1365,
+      0.653,
+      -1.285,
+      0.1365,
+      0.653,
+      -1.285,
+      -0.1616,
+      0.664,
+      -1.326,
+      0.1616,
+      0.664,
+      -1.326,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "commands": {
+      "base_velocity": {
+        "scale_to_range": true,
+        "zero_threshold": 0.1,
+        "ranges": {
+          "lin_vel_x": [
+            -1.0,
+            3.0
+          ],
+          "lin_vel_y": [
+            -0.6,
+            0.6
+          ],
+          "ang_vel_z": [
+            -1.5,
+            1.5
+          ],
+          "heading": null
+        }
+      }
+    },
+    "actions": {
+      "JointPositionAction": {
+        "clip": null,
+        "joint_names": [
+          "FL_hip_joint",
+          "FL_thigh_joint",
+          "FL_calf_joint",
+          "FR_hip_joint",
+          "FR_thigh_joint",
+          "FR_calf_joint",
+          "RL_hip_joint",
+          "RL_thigh_joint",
+          "RL_calf_joint",
+          "RR_hip_joint",
+          "RR_thigh_joint",
+          "RR_calf_joint"
+        ],
+        "scale": [
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ],
+        "offset": [
+          -0.1365,
+          0.653,
+          -1.285,
+          0.1365,
+          0.653,
+          -1.285,
+          -0.1616,
+          0.664,
+          -1.326,
+          0.1616,
+          0.664,
+          -1.326
+        ],
+        "joint_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      },
+      "JointVelocityAction": {
+        "clip": null,
+        "joint_names": [
+          "FL_wheel_joint",
+          "FR_wheel_joint",
+          "RL_wheel_joint",
+          "RR_wheel_joint"
+        ],
+        "scale": [
+          8.0,
+          8.0,
+          8.0,
+          8.0
+        ],
+        "offset": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "joint_ids": [
+          12,
+          13,
+          14,
+          15
+        ],
+        "zero_when_command_zero": true,
+        "brake_below_speed": 1.162791,
+        "brake_hold_kp": 20.0,
+        "brake_max_forward": 0.05,
+        "brake_after_s": 1.0,
+        "brake_release_ratio": 3.0
+      }
+    },
+    "observations": {
+      "base_ang_vel": {
+        "params": {},
+        "clip": null,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "history_length": 10
+      },
+      "projected_gravity": {
+        "params": {},
+        "clip": null,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "history_length": 10
+      },
+      "velocity_commands": {
+        "params": {
+          "command_name": "base_velocity"
+        },
+        "clip": null,
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "history_length": 10
+      },
+      "joint_pos_rel": {
+        "params": {
+          "asset_cfg": {
+            "joint_ids": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11
+            ]
+          }
+        },
+        "clip": null,
+        "scale": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "history_length": 10
+      },
+      "joint_vel_rel": {
+        "params": {},
+        "clip": null,
+        "scale": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "history_length": 10
+      },
+      "last_action": {
+        "params": {},
+        "clip": null,
+        "scale": [
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "history_length": 10
+      },
+      "heading_error": {
+        "params": {
+          "max_error": 0.5
+        },
+        "clip": null,
+        "scale": [
+          1.0
+        ],
+        "history_length": 10
+      },
+      "gait_phase": {
+        "params": {
+          "period": 0.6,
+          "ref_speed": 0.798533,
+          "foot_xy": [
+            [
+              0.20833579311653302,
+              0.17232249361159843
+            ],
+            [
+              0.20833579311653302,
+              -0.17232249361159843
+            ],
+            [
+              -0.21223417525968905,
+              0.16414740984524628
+            ],
+            [
+              -0.21223417525968905,
+              -0.16414740984524628
+            ]
+          ],
+          "drivable_max_lin_vel_y": 0.1,
+          "drivable_max_ang_vel_z": 0.03
+        },
+        "clip": null,
+        "scale": [
+          1.0,
+          1.0
+        ],
+        "history_length": 10
+      }
+    },
+    "gait_march": true,
+    "policy_id": "H3D-2251-R08-FSM03-AM7-HW01",
+    "hardware_enabled": true,
+    "sim_only": false,
+    "state_sign": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "target_sign": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "spawn_z": 0.450050722125814,
+    "flat_flip_v1": {
+      "hold_frames": 50,
+      "stopped_frames": 15,
+      "return_frames": 20,
+      "stand_frames": 15,
+      "timeout_s": 2.0,
+      "require_held": true,
+      "allow_direct": false,
+      "stand_leg_kp": 200.0,
+      "stand_leg_kd": 4.0,
+      "stand_wheel_kp": 0.0,
+      "stand_wheel_kd": 0.5
+    },
+    "glide_return_v2": {
+      "stance_s": 0.5,
+      "stance_frames": 25,
+      "return_timeout_s": 10.0,
+      "stop_frames": 25,
+      "park_delay_frames": 100,
+      "park": "U-longitudinal"
+    }
+  },
+  "actor": "E17 avg8",
+  "critic_init": "P9500",
+  "sources": {
+    "run_h3.py": "4c291030f54270273c48dd58467b867da77b20ef47fc69c8cf2e92d50ffdc8f1",
+    "config_h3.py": "3725e6d840d1c5c6f142366c063e32aeb171ff2a4fb9bf070b26ebe1b31d89b0",
+    "h3terms.py": "09a020931c53ff681798938dc3f832c22f14f94835750a9f519b0ecd87223235",
+    "recover.py": "ba8f344a2ab41d1ef75bd60980346a077fb00c0cdeed7acf0c63ce9f6bef7e98",
+    "replay.py": "53bec0b04043c2f57016d4f9ad610c120a56184d311c65862171c351c38df41c",
+    "repro/controller.py": "fc2321097592844c551fdf9cf588e56be35bf3e8e3db7faff010394fbe4b9d14",
+    "inputs/b31b.json": "a228f73915336afc1685293ffb24090116e8b363e64c0b97e0758e043a156a93",
+    "inputs/e17.onnx": "ba51b0746002c1ddf4badcde1b11fb4ab06e99223247b8623977054b778247b1",
+    "inputs/e17_init.pt": "c355fe352c0bf2341e2bfb6efeb8d12af1decd0b0e7eb26f6f44058a9ff8e2be",
+    "inputs/k9500/avg/model_9500.pt": "14c0dc228ff93a47d7c938a69326f7d9c8d566433a53e803184b6aa2b0d8d365",
+    "upstream/src/tasks/velocity/mdp/velocity_command.py": "993f1cd06855338f53d661d374ad5b3cc8235a595c8860d34a46c52d6ea01d1e"
+  },
+  "field_transport_sha256": "c1e24abd85b152f9f44648e0a4ca10aea22ba0a1606abc5c6ba9c8b417971419",
+  "release_status": "FIELD_CANDIDATE",
+  "field_release": {
+    "policy_id": "H3D-2251-R08-FSM03-AM7-HW01",
+    "scope": "factory_remote_fsm03_am7_hw",
+    "source_sim_contract_sha256": "0a312e295a86cc221f87a5b3e67ff3591092820db06be16fa0b59a3bd78ef820",
+    "note": "AM7 hardware candidate on FSM03 GLIDE-R2. Seven AnyMotion actions (94,96,97,100,101,103,104) using the original HOLD package unmodified. User decision 2026-12-31: base-height input and the height guard are removed. All other AM7 guards stay. Not a real-robot motion acceptance."
+  }
+}

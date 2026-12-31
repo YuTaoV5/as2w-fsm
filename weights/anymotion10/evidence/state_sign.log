@@ -1,0 +1,6 @@
+== AS2-W state-sign audit (expect all +1) ==
+[PASS] runtime.py: runtime.py STATE_SIGN=np.ones(16)
+[PASS] contract.json: contract.json dds_state_sign=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+[PASS] cpro_policy.hpp: cpro_policy.hpp dds_state_sign=[1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+[PASS] official capture LowCmd/LowState: cmd/state stance raw: max|diff|=0.040, corr=1.000, hips={'FR': 0.121, 'FL': -0.128, 'RR': 0.128, 'RL': -0.12}
+AUDIT PASS

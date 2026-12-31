@@ -1,0 +1,31 @@
+{
+  "interface": {
+    "obs_dim": 53,
+    "act_dim": 16,
+    "period_s": 0.02
+  },
+  "observation_clip_abs": 100.0,
+  "action_clip_abs": 100.0,
+  "policy_step_s": 0.02,
+  "reference_simulation_pd_step_s": 0.002,
+  "command": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "enabled_features": {
+    "front_wheel_action_mask": true,
+    "previous_action_clipped_masked": true,
+    "obs_noise": false,
+    "domain_randomization": false,
+    "glide": false,
+    "motion_publisher_enabled": false,
+    "factorystand_motion_enabled": false
+  },
+  "deployment_only_guard": {
+    "posture_guard_delay_s": 1.2,
+    "reared_gravity_x": -0.5,
+    "max_roll_gravity_y": 0.6
+  },
+  "source_contract": "../source_contract.json"
+}

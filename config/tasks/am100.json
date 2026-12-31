@@ -1,0 +1,13 @@
+{
+  "id": "am100",
+  "driver": "anymotion",
+  "clip": 100,
+  "label": "原地跳跃",
+  "weights": "weights/anymotion10/models/100/policy.onnx",
+  "config": "weights/anymotion10/contract.json",
+  "input": "obs_hist[1,10,60], goal[1,470]",
+  "output": "action",
+  "entry": "STAND",
+  "state": "AM_ENTRY",
+  "button": "R1+Up"
+}

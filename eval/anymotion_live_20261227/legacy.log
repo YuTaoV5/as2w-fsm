@@ -1,6 +1,0 @@
-static audit: no scene/geometry/auto identifiers in state machine OK   forbidden_in_file=[] FSM_geo=[] F160_geo=[] F160_worldxy=False
-v449 raw (no assist) lab W=1.2                   OK   xmax=+7.61 zmax=1.02 up_min=0.93 state=FLATWALK
-v449 raw (no assist) wide W=1.2                  OK   xmax=+9.20 zmax=1.26 up_min=0.94 state=FLATWALK
-v449 raw (no assist) long W=1.2                  OK   xmax=+3.44 zmax=1.80 up_min=0.92 state=FLATWALK
-v449 raw (no assist) flightB W=1.2               OK   xmax=-0.72 zmax=0.69 up_min=0.98 state=FLATWALK
-[f160] GOLDEN PARITY PASS 120 frames; max abs err: {'obs': 0.0, 'raw': 0.0, 'applied': 0.0, 'q_target': 0.0, 'wheel_target': 0.0}
