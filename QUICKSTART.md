@@ -55,3 +55,18 @@ python -B manage.py console
 2. [fsm.py](src/runtime/fsm.py) 看 `Machine.tick` 与 `Machine.enter`。沿同名状态查 [policy.py](src/runtime/policy.py) 和 [net.py](src/runtime/net.py)。
 3. [cadence.py](src/runtime/cadence.py) 和 [field_session.py](src/runtime/field_session.py) 解释接收、推理、发送和退出。AM7 另读 [增量文件](src/overrides/am7_hw/field_session.py)。
 4. [Orin 目录和版本差异](orin/README.md) 解释同名策略为什么还要核对清单和入口文件哈希。
+
+## 5. 给 Codex 安装部署技能
+
+仓库内可直接阅读 [技能入口](skills/as2w-orin-wifi-deploy/SKILL.md)，不必安装。新工作站若要通过 `$as2w-orin-wifi-deploy` 调用，可在仓库根目录执行以下命令，再打开新会话。已有同名技能时先对比本地修订，不覆盖。
+
+```powershell
+$homeDir = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $HOME '.codex' }
+$parent = Join-Path $homeDir 'skills'
+[void][IO.Directory]::CreateDirectory($parent)
+$target = Join-Path $parent 'as2w-orin-wifi-deploy'
+if (Test-Path -LiteralPath $target) { throw '请先核对已安装的版本' }
+Copy-Item -LiteralPath skills/as2w-orin-wifi-deploy -Destination $target -Recurse
+```
+
+本机复盘和快照核对只需要 Python 标准库。装好 requirements.txt 后运行 `python -B tests/test_deploy_skill.py`，可离线测试两个 AM7 版本识别、网络身份与日志异常处理。无线连接另需 [私有站点配置](skills/as2w-orin-wifi-deploy/references/network.md)。原始 r06 启动器固定读取用户主目录下的 .codex/skills，应先确认安装位置。

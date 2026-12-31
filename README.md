@@ -22,6 +22,7 @@ python -B manage.py check
 | 查 DDS、发包节拍、状态校验 | [field_session.py](src/runtime/field_session.py) · [cadence.py](src/runtime/cadence.py) · [handover.py](src/runtime/handover.py) |
 | 查看 Orin 的目录、依赖、部署与版本差异 | [机载说明](orin/README.md) · [目录锁](config/layout.lock.json) · [依赖锁](orin/dependencies.lock.json) |
 | 给 agent 派任务 | [AGENTS.md](AGENTS.md) · [验收记录](docs/VERIFICATION.md) |
+| 让 agent 核对部署版本、无线 SSH 或分析现场故障 | [as2w-orin-wifi-deploy 技能](skills/as2w-orin-wifi-deploy/SKILL.md) · [现场问题与日志判据](skills/as2w-orin-wifi-deploy/references/incidents.md) |
 
 ## 版本选择
 

@@ -4,6 +4,8 @@
 
 ## 改动从哪开始
 
+涉及无线部署、版本核验或现场日志时，先读 [as2w-orin-wifi-deploy](skills/as2w-orin-wifi-deploy/SKILL.md)。只查历史会话时直接用 `python -B skills/as2w-orin-wifi-deploy/scripts/trace_r08.py <本机JSONL路径>`，无需连接机器人。不要把日志中的动作回站与整场正常退出混为一项。
+
 1. **查任务**。用 `python -B manage.py show <id>` 查活动模型和入口。任务登记在 [config/tasks](config/tasks/)，[registry](src/registry.py) 还会核对机载模型定义和菜单。新增同合同平地模型有 [可执行示例](docs/TASKS.md)。
 2. **查版本**。先选 `glide_r2`、`sim03`、`am7_board` 或 `am7_hw`。[layout.lock.json](config/layout.lock.json) 中的 `profiles.<版本>.files` 将机载相对路径映射到仓库源文件。共享代码在 [runtime](src/runtime/)，不同文件在 [overrides](src/overrides/)。七动作两版同名且机载路径相同，必须核对 [清单哈希](orin/README.md)。
 3. **查程序入口**。工作站 [field.py](workstation/field.py) 选择版本和核对主机。机载从 `field_session.py` 进入，沿 `cadence → handover → fsm → policy → net` 看代码。控制台与运动进程分离。修改 [debug.json](config/debug.json) 不会改变机载命令。
