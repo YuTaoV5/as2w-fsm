@@ -1,0 +1,4123 @@
+{
+  "profile": "FSM03-AM7-SIM01",
+  "hardware_enabled": false,
+  "pins": {
+    "field\\am7.py": "13576091fd10d6e213f6e1de0e0cae6c6b09ba20dfc0360d090622a794076c10",
+    "field\\anymotion_preview.py": "946c6e88f82a51e78dd16b5e1f0a16677477c2f398f3009f94f492bcd44faffc",
+    "field\\orin_release.json": "7c10d9a6e6cb3c3e6bc4d460d4cc191d879e5125fb64916f5b8ba116d54dd65c",
+    "tests\\am7_run.py": "9f5b5bd52dd81a7894faa4d8e5ddee1ce912d3a2bc42911a8a324515d2eab11b"
+  },
+  "scope": "wide",
+  "bank_sha": "e445e92ae8f580b07327176677af5cc63c9780ec0432a72fbfc1809954f2f4bd",
+  "wide_sha": "e832e7c6edd6e5837e4904c19e6b8d085581c385042acb6c69acc3c7813fa5e7",
+  "f160_sha": "60649aff20f5a0b2dfcad1dd78798e82561bf82c9b13a3c70d1e9a04f187f1ee",
+  "sim_sha": "c2127b8366aeab50eec1592bc9e12fb83f0a0b8c95857dc5658cfda689dcb281",
+  "rx_sha": "476e3fe404133f1970985227e0d951a935a28981bcddb4e4200301d37e020f8a",
+  "completed": 36,
+  "runs": [
+    {
+      "clip": 94,
+      "seed": 101,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1400,
+      "frames": 155,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          620
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          94
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          94
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          94
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          94
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          94
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          94
+        ],
+        [
+          14280000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.152374000594233,
+      "final_up": 0.9999999443434329,
+      "final_z": 0.44940404641144016
+    },
+    {
+      "clip": 94,
+      "seed": 102,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1400,
+      "frames": 155,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          620
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          94
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          94
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          94
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          94
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          94
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          94
+        ],
+        [
+          14280000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.152373974905055,
+      "final_up": 0.9999999443445292,
+      "final_z": 0.44940404630791764
+    },
+    {
+      "clip": 94,
+      "seed": 103,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1400,
+      "frames": 155,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          620
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          94
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          94
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          94
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          94
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          94
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          94
+        ],
+        [
+          14280000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.1523738678300448,
+      "final_up": 0.9999999443455236,
+      "final_z": 0.449404046261261
+    },
+    {
+      "clip": 94,
+      "seed": 104,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1400,
+      "frames": 155,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          620
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          94
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          94
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          94
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          94
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          94
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          94
+        ],
+        [
+          14280000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.1523738767444034,
+      "final_up": 0.9999999443444212,
+      "final_z": 0.4494040462256766
+    },
+    {
+      "clip": 94,
+      "seed": 105,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1400,
+      "frames": 155,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          620
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          94
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          94
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          94
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          94
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          94
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          94
+        ],
+        [
+          14280000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.1523738711671228,
+      "final_up": 0.9999999443459398,
+      "final_z": 0.44940404638123
+    },
+    {
+      "clip": 94,
+      "seed": 106,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1400,
+      "frames": 155,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          620
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          94
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          94
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          94
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          94
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          94
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          94
+        ],
+        [
+          14280000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.1523739171112397,
+      "final_up": 0.9999999443472701,
+      "final_z": 0.44940404588675387
+    },
+    {
+      "clip": 96,
+      "seed": 101,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1428,
+      "frames": 162,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          648
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          96
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          96
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          96
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          96
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          96
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          96
+        ],
+        [
+          14420000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.261880344103111,
+      "final_up": 0.9999993154090722,
+      "final_z": 0.44932659814641396
+    },
+    {
+      "clip": 96,
+      "seed": 102,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1428,
+      "frames": 162,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          648
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          96
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          96
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          96
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          96
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          96
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          96
+        ],
+        [
+          14420000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.261767980671277,
+      "final_up": 0.9999993064373993,
+      "final_z": 0.44932598072404845
+    },
+    {
+      "clip": 96,
+      "seed": 103,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1428,
+      "frames": 162,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          648
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          96
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          96
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          96
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          96
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          96
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          96
+        ],
+        [
+          14420000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.2617680732485694,
+      "final_up": 0.9999993064339754,
+      "final_z": 0.4493259806986657
+    },
+    {
+      "clip": 96,
+      "seed": 104,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1428,
+      "frames": 162,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          648
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          96
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          96
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          96
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          96
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          96
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          96
+        ],
+        [
+          14420000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.2618736280626295,
+      "final_up": 0.9999992959013634,
+      "final_z": 0.449326242492309
+    },
+    {
+      "clip": 96,
+      "seed": 105,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1428,
+      "frames": 162,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          648
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          96
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          96
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          96
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          96
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          96
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          96
+        ],
+        [
+          14420000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.2618787388691883,
+      "final_up": 0.9999993154213784,
+      "final_z": 0.44932659799105323
+    },
+    {
+      "clip": 96,
+      "seed": 106,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1428,
+      "frames": 162,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          648
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          96
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          96
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          96
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          96
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          96
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          96
+        ],
+        [
+          14420000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.261872156358644,
+      "final_up": 0.9999993039519894,
+      "final_z": 0.4493265637196873
+    },
+    {
+      "clip": 97,
+      "seed": 101,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1412,
+      "frames": 158,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          632
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          97
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          97
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          97
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          97
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          97
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          97
+        ],
+        [
+          14340000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.3117375478951807,
+      "final_up": 0.9999992619367998,
+      "final_z": 0.44934288000835887
+    },
+    {
+      "clip": 97,
+      "seed": 102,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1412,
+      "frames": 158,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          632
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          97
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          97
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          97
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          97
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          97
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          97
+        ],
+        [
+          14340000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.3117380044215108,
+      "final_up": 0.9999992619395054,
+      "final_z": 0.4493428802770192
+    },
+    {
+      "clip": 97,
+      "seed": 103,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1412,
+      "frames": 158,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          632
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          97
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          97
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          97
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          97
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          97
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          97
+        ],
+        [
+          14340000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.3117365415306634,
+      "final_up": 0.9999992619333689,
+      "final_z": 0.4493428799423989
+    },
+    {
+      "clip": 97,
+      "seed": 104,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1412,
+      "frames": 158,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          632
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          97
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          97
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          97
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          97
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          97
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          97
+        ],
+        [
+          14340000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.3117373793717155,
+      "final_up": 0.9999992619389243,
+      "final_z": 0.4493428802866396
+    },
+    {
+      "clip": 97,
+      "seed": 105,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1412,
+      "frames": 158,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          632
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          97
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          97
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          97
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          97
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          97
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          97
+        ],
+        [
+          14340000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.3117376745731275,
+      "final_up": 0.9999992619434177,
+      "final_z": 0.4493428803590071
+    },
+    {
+      "clip": 97,
+      "seed": 106,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1412,
+      "frames": 158,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          632
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          97
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          97
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          97
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          97
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          97
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          97
+        ],
+        [
+          14340000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.3117375835566127,
+      "final_up": 0.9999992619345774,
+      "final_z": 0.44934288016215795
+    },
+    {
+      "clip": 100,
+      "seed": 101,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1296,
+      "frames": 129,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          516
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          100
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          100
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          100
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          100
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          100
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          100
+        ],
+        [
+          13760000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 0.5434980664936422,
+      "final_up": 0.9999998207647567,
+      "final_z": 0.4493647557581906
+    },
+    {
+      "clip": 100,
+      "seed": 102,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1296,
+      "frames": 129,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          516
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          100
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          100
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          100
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          100
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          100
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          100
+        ],
+        [
+          13760000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 0.5434978281031533,
+      "final_up": 0.9999998207596376,
+      "final_z": 0.4493647555666974
+    },
+    {
+      "clip": 100,
+      "seed": 103,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1296,
+      "frames": 129,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          516
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          100
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          100
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          100
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          100
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          100
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          100
+        ],
+        [
+          13760000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 0.5434983793710758,
+      "final_up": 0.9999998207622557,
+      "final_z": 0.4493647556247988
+    },
+    {
+      "clip": 100,
+      "seed": 104,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1296,
+      "frames": 129,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          516
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          100
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          100
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          100
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          100
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          100
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          100
+        ],
+        [
+          13760000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 0.5434984219970493,
+      "final_up": 0.9999998207627296,
+      "final_z": 0.4493647557719507
+    },
+    {
+      "clip": 100,
+      "seed": 105,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1296,
+      "frames": 129,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          516
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          100
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          100
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          100
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          100
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          100
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          100
+        ],
+        [
+          13760000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 0.5434984098937261,
+      "final_up": 0.999999820762879,
+      "final_z": 0.4493647557122072
+    },
+    {
+      "clip": 100,
+      "seed": 106,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1296,
+      "frames": 129,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          516
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          100
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          100
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          100
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          100
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          100
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          100
+        ],
+        [
+          13760000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 0.5434985027922051,
+      "final_up": 0.9999998207622989,
+      "final_z": 0.4493647556664045
+    },
+    {
+      "clip": 101,
+      "seed": 101,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1344,
+      "frames": 141,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          564
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          101
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          101
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          101
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          101
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          101
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          101
+        ],
+        [
+          14000000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.130360558607641,
+      "final_up": 0.9999999317865973,
+      "final_z": 0.4493948845543712
+    },
+    {
+      "clip": 101,
+      "seed": 102,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1344,
+      "frames": 141,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          564
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          101
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          101
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          101
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          101
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          101
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          101
+        ],
+        [
+          14000000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.152324197815904,
+      "final_up": 0.9999999422999162,
+      "final_z": 0.44939495674285473
+    },
+    {
+      "clip": 101,
+      "seed": 103,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1344,
+      "frames": 141,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          564
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          101
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          101
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          101
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          101
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          101
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          101
+        ],
+        [
+          14000000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.152317988858918,
+      "final_up": 0.999999927587691,
+      "final_z": 0.44939565033674966
+    },
+    {
+      "clip": 101,
+      "seed": 104,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1344,
+      "frames": 141,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          564
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          101
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          101
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          101
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          101
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          101
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          101
+        ],
+        [
+          14000000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.1523178220814443,
+      "final_up": 0.9999999275904374,
+      "final_z": 0.4493956503358269
+    },
+    {
+      "clip": 101,
+      "seed": 105,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1344,
+      "frames": 141,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          564
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          101
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          101
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          101
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          101
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          101
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          101
+        ],
+        [
+          14000000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.1523179390472882,
+      "final_up": 0.9999999275899554,
+      "final_z": 0.4493956504013063
+    },
+    {
+      "clip": 101,
+      "seed": 106,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1344,
+      "frames": 141,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          564
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          101
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          101
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          101
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          101
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          101
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          101
+        ],
+        [
+          14000000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.1523242191981242,
+      "final_up": 0.9999999422984776,
+      "final_z": 0.44939495677688096
+    },
+    {
+      "clip": 103,
+      "seed": 101,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1368,
+      "frames": 147,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          588
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          103
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          103
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          103
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          103
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          103
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          103
+        ],
+        [
+          14120000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.1645856287355003,
+      "final_up": 0.9999992149626576,
+      "final_z": 0.44945215439283537
+    },
+    {
+      "clip": 103,
+      "seed": 102,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1368,
+      "frames": 147,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          588
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          103
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          103
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          103
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          103
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          103
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          103
+        ],
+        [
+          14120000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.1645890545754882,
+      "final_up": 0.9999992148420317,
+      "final_z": 0.44945215800262767
+    },
+    {
+      "clip": 103,
+      "seed": 103,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1368,
+      "frames": 147,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          588
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          103
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          103
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          103
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          103
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          103
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          103
+        ],
+        [
+          14120000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.1645868818882648,
+      "final_up": 0.9999992149350272,
+      "final_z": 0.44945215513233155
+    },
+    {
+      "clip": 103,
+      "seed": 104,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1368,
+      "frames": 147,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          588
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          103
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          103
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          103
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          103
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          103
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          103
+        ],
+        [
+          14120000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.1645867664538614,
+      "final_up": 0.9999992149162453,
+      "final_z": 0.44945215561349033
+    },
+    {
+      "clip": 103,
+      "seed": 105,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1368,
+      "frames": 147,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          588
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          103
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          103
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          103
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          103
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          103
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          103
+        ],
+        [
+          14120000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.1645853885549458,
+      "final_up": 0.9999992149872634,
+      "final_z": 0.4494521535373841
+    },
+    {
+      "clip": 103,
+      "seed": 106,
+      "plant": "wide",
+      "ok": true,
+      "start": "STAND",
+      "steps": 1368,
+      "frames": 147,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "AM_RETURN",
+          588
+        ],
+        [
+          "AM_RETURN",
+          "AM_RECOVER",
+          560
+        ],
+        [
+          "AM_RECOVER",
+          "SETTLE",
+          20
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          15
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          103
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          103
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          103
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          103
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          103
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          103
+        ],
+        [
+          14120000000,
+          "IDLE",
+          null
+        ]
+      ],
+      "peak_request_ratio": 1.16458714581633,
+      "final_up": 0.9999992149184583,
+      "final_z": 0.44945215560420804
+    },
+    {
+      "clip": 104,
+      "plant": "wide",
+      "seed": 101,
+      "ok": false,
+      "reason": "ValueError('Height guard')",
+      "steps": 512,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "STOP",
+          292
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          104
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          104
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          104
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          104
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          104
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          104
+        ]
+      ],
+      "peak_request_ratio": 1.232680748104044
+    },
+    {
+      "clip": 104,
+      "plant": "wide",
+      "seed": 102,
+      "ok": false,
+      "reason": "ValueError('Height guard')",
+      "steps": 512,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "STOP",
+          292
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          104
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          104
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          104
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          104
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          104
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          104
+        ]
+      ],
+      "peak_request_ratio": 1.2326804725829315
+    },
+    {
+      "clip": 104,
+      "plant": "wide",
+      "seed": 103,
+      "ok": false,
+      "reason": "ValueError('Height guard')",
+      "steps": 512,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "STOP",
+          292
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          104
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          104
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          104
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          104
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          104
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          104
+        ]
+      ],
+      "peak_request_ratio": 1.2326788478348116
+    },
+    {
+      "clip": 104,
+      "plant": "wide",
+      "seed": 104,
+      "ok": false,
+      "reason": "ValueError('Height guard')",
+      "steps": 512,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "STOP",
+          292
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          104
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          104
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          104
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          104
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          104
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          104
+        ]
+      ],
+      "peak_request_ratio": 1.232678648256264
+    },
+    {
+      "clip": 104,
+      "plant": "wide",
+      "seed": 105,
+      "ok": false,
+      "reason": "ValueError('Height guard')",
+      "steps": 512,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "STOP",
+          292
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          104
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          104
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          104
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          104
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          104
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          104
+        ]
+      ],
+      "peak_request_ratio": 1.2326781480034046
+    },
+    {
+      "clip": 104,
+      "plant": "wide",
+      "seed": 106,
+      "ok": false,
+      "reason": "ValueError('Height guard')",
+      "steps": 512,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "AM_ENTRY",
+          144
+        ],
+        [
+          "AM_ENTRY",
+          "AM_PREPARE",
+          20
+        ],
+        [
+          "AM_PREPARE",
+          "AM_TRACK",
+          220
+        ],
+        [
+          "AM_TRACK",
+          "STOP",
+          292
+        ]
+      ],
+      "menu": [
+        [
+          4580000000,
+          "PICK",
+          104
+        ],
+        [
+          5560000000,
+          "WAIT_STAND",
+          104
+        ],
+        [
+          5860000000,
+          "CONFIRM",
+          104
+        ],
+        [
+          5880000000,
+          "RELEASE_A",
+          104
+        ],
+        [
+          5900000000,
+          "NEUTRAL",
+          104
+        ],
+        [
+          6180000000,
+          "COMMITTED",
+          104
+        ]
+      ],
+      "peak_request_ratio": 1.2326789838071988
+    }
+  ]
+}

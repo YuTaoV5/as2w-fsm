@@ -15,10 +15,21 @@
 | 工作站指纹核对 | GLIDE-R2 57 项，AM7 两个版本各 59 项 | 这是工作站 validate 的检查项数，机载清单总文件数另计 |
 | 控制台含仿真 | 9/9 | 六条路线为平地、全速、双足、DR199、AM100、停止，另有参数、历史回退、服务权限等测试 |
 | 内存 IDL 回归 | 9/9 | 平地 608 帧，编码 588 帧，最大误差 7.33e-6 以内。DR199 527 帧，编码 507 帧，最大误差 7.48e-6 以内 |
-| [GLIDE-R2 闭环](evidence/closed_loop_6.json) | 36/36 | 静止、前进、后退、左转、右转、弧线各 6 个种子。检查进入误差、方向、落地、无故障和最终 STAND |
+| GLIDE-R2 闭环 | [3.5.0](evidence/closed_loop_6_mj350.json) 和 [4.0.1](evidence/closed_loop_6.json) 各 36/36 | 静止、前进、后退、左转、右转、弧线各 6 个种子。检查进入误差、方向、落地、无故障和最终 STAND |
 | [sim03 七动作](evidence/am7_recorded.json) | 7/7 | 原包固定输入回放，检查观测、动作、原始目标、增益和回站。未在 Orin 上重放 |
 
 GLIDE-R2 对应 `orin_release.json` 的 SHA256 为 `2ce956f880174d12b0324b798b96fc1317c701730f557364e2cc911c5117d8f1`，wide.xml 为 `e832e7c6edd6e5837e4904c19e6b8d085581c385042acb6c69acc3c7813fa5e7`。AM7 的动作索引为 `e445e92ae8f580b07327176677af5cc63c9780ec0432a72fbfc1809954f2f4bd`。每个结果 JSON 内保留本次工况和基线指纹。可选 f160 矩阵另需 `local/f160/world_f160.xml` 和 meshes，不属于此次验证。
+
+## 哪个 MuJoCo 版本用于七动作
+
+在同一个 sim03 上运行 `python -B build/releases/sim03/tests/am7_run.py --matrix wide`。固定 wide.xml、脚本、动作库和种子 101–106。原 FSM03 回放入口优先从工作站 `H3D2251-AB-Windows-runtime` 加载 MuJoCo 3.5.0。此分支用依赖文件显式指定该版本。
+
+| 引擎和本次记录 | 094、096、097、100、101、103 | 104 右侧翻 | 合计 |
+|---|---:|---:|---:|
+| [3.5.0](evidence/am7_wide_mj350.json) | 36/36 | 6/6 | 42/42 |
+| [4.0.1](evidence/am7_wide_mj401.json) | 36/36 | 0/6 | 36/42 |
+
+4.0.1 的六次失败都在子步 512 触发 `Height guard`，从 AM_TRACK 进入 STOP。没有更换权重、选择种子或放宽门限。这里只测试指定场景下从站姿进入动作。行进后回站、不同等待时间和板端硬件候选都需要独立验证。
 
 ## 不可沿用的结论
 

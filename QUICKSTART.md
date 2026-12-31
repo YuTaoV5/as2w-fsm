@@ -21,6 +21,7 @@ python -B manage.py check
 py -3.13 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+python -c "import mujoco; print(mujoco.__version__)"  # 预期 3.5.0
 python -B manage.py console
 ```
 
@@ -42,10 +43,11 @@ python -B manage.py console
 | `python -B build/releases/glide_r2/replay.py 6` | 准备后跑六种工况 × 六个种子，报告在同目录 `closed_loop_6.json` |
 | `python -B manage.py prepare sim03` | 组装离线 AM7 入口和完整十模型库 |
 | `python -B build/releases/sim03/tests/am7_run.py --matrix recorded` | 七个原包固定回放，对比观测、动作和目标 |
+| `python -B build/releases/sim03/tests/am7_run.py --matrix wide` | 七动作站姿闭环，各 6 个种子。先确认 3.5.0，其他版本请单独记录 |
 | `python -B manage.py bundle glide_r2` | 仅本机生成 Orin 归档，不联网、不解包、不启动 |
 | `python -B workstation/field.py am7_board validate` | 离线检查对应现场版本。明确写出版本名 |
 
-生成目录在 `build/`。可选 IDL 测试另将 SDK2 Python 复制到 `local/windows-sdk/`，网页按任务生成 `console/catalog.json`。如果旧输出与新输入不一致，先把旧目录另存到仓库外以便追溯，再重新准备。现场程序与 Console 有单独的启动入口，不要双击带有 `START_FSM_R08_FSM03` 的硬件脚本做离线验证。
+生成目录在 `build/`。可选 IDL 测试需要先在工作站虚拟环境运行 `python -m pip install cyclonedds==11.1.1`，测试会将 SDK2 Python 复制到 `local/windows-sdk/`。网页按任务生成 `console/catalog.json`。如果旧输出与新输入不一致，先把旧目录另存到仓库外以便追溯，再重新准备。现场程序与 Console 有单独的启动入口，不要双击带有 `START_FSM_R08_FSM03` 的硬件脚本做离线验证。
 
 ## 4. 不熟悉代码时的阅读顺序
 

@@ -4,6 +4,7 @@ numpy==2.4.2
 PyYAML==6.0.3
 onnx==1.23.2
 onnxruntime==1.32.0
-mujoco==4.0.1
+# The original FSM03 Windows runtime. Clip 104 differs on MuJoCo 4.0.1.
+mujoco==3.5.0
 # Only the optional Orin workstation tools need SSH key verification.
 paramiko==5.0.0

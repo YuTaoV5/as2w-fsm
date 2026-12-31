@@ -2,7 +2,7 @@
 
 本分支管理 Windows 工作站、Orin 机载状态机、原厂遥控器、模型和离线验证。底层使用 Python FSM、Unitree SDK2 Python 与 Cyclone DDS，Orin 通过原生 ONNX Runtime 适配器推理。仿真主项目仍在 [main](https://github.com/YuTaoV5/as2w-fsm/tree/main)。
 
-**第一次接手请看 [入门指南](QUICKSTART.md)**。先运行下面三条命令，均只读本机文件，不连接设备。需要 Python 3.10 或更新版本，使用普通 Git 克隆即可取得模型。
+**第一次接手请看 [入门指南](QUICKSTART.md)**。先运行下面三条命令，均只读本机文件，不连接设备。清单工具需要 Python 3.10 或更新版本，完整回归环境使用 Python 3.13。使用普通 Git 克隆即可取得模型。
 
 ```bash
 python -B manage.py list
@@ -40,6 +40,6 @@ FLAT ─ 翻转请求 → 自动回站 → 确认稳定 → FLIP → STAND
 STAND ─ AM7 菜单 → AM_ENTRY → PREPARE → TRACK → RETURN → RECOVER → SETTLE → STAND
 ```
 
-AM7 集成的是旧包 094、096、097、100、101、103、104。新 landing 十动作需要分段路由适配，尚未注册。AM7 候选沿用原有的高度检查差异、陀螺阈值和动作中按键处理，见 [版本说明](orin/README.md)。不把任何候选回执当作实机动作验收。
+AM7 集成的是旧包 094、096、097、100、101、103、104。新 landing 十动作需要分段路由适配，尚未注册。请按 [requirements.txt](requirements.txt) 使用 MuJoCo 3.5.0 复现站姿七动作。4.0.1 下右侧翻 104 的 6 次回放都触发高度保护，见 [分版本记录](docs/VERIFICATION.md)。AM7 机载候选没有这项高度保护，另见 [板端差异](orin/README.md)。候选回执不能作为实机动作验收。
 
 此仓库不携带登录凭据、私人 SSH 信任文件、现场日志或自动接管服务。硬件会话与普通调试彻底分开。涉及实际运动必须先说明具体动作并取得现场当次同意。原始依赖许可见 [licenses](licenses/) 和 [orin/vendor](orin/vendor/)。

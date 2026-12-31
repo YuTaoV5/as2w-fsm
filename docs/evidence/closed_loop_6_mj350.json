@@ -1,0 +1,2454 @@
+{
+  "sha": "2ce956f880174d12b0324b798b96fc1317c701730f557364e2cc911c5117d8f1",
+  "plant": "e832e7c6edd6e5837e4904c19e6b8d085581c385042acb6c69acc3c7813fa5e7",
+  "rows": [
+    {
+      "case": "idle",
+      "seed": 0,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15659613113145826,
+      "held_ticks": 300,
+      "peak": 0.03217650280889407,
+      "along": 0.0072042616631102395,
+      "yaw": -0.04039274690514936,
+      "delta": 0.00778268590959995,
+      "entry": [
+        0.008395626848673279,
+        0.006857720260859537
+      ],
+      "delay_s": 0.02,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          301
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999843695643574,
+      "pass": true
+    },
+    {
+      "case": "forward",
+      "seed": 0,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15659613113145826,
+      "held_ticks": 100,
+      "peak": 0.9083373206179909,
+      "along": 0.9078412774539051,
+      "yaw": 0.01295395191136621,
+      "delta": 0.9083373206179909,
+      "entry": [
+        0.0050148316309371185,
+        0.004974485537489566
+      ],
+      "delay_s": 4.22,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          311
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999839121682287,
+      "pass": true
+    },
+    {
+      "case": "reverse",
+      "seed": 0,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15659613113145826,
+      "held_ticks": 100,
+      "peak": 0.7545427746188714,
+      "along": -0.7541169309117065,
+      "yaw": 0.01213320035122193,
+      "delta": 0.7545427746188714,
+      "entry": [
+        0.006931263313382303,
+        0.0057314932412149714
+      ],
+      "delay_s": 4.28,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          314
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999850144976042,
+      "pass": true
+    },
+    {
+      "case": "left",
+      "seed": 0,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15659613113145826,
+      "held_ticks": 100,
+      "peak": 0.046726163814143594,
+      "along": 0.034403266376801384,
+      "yaw": 1.0493435735147454,
+      "delta": 0.046726163814143594,
+      "entry": [
+        0.0045017213123645945,
+        0.00393773750233486
+      ],
+      "delay_s": 2.22,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          211
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.999984750673831,
+      "pass": true
+    },
+    {
+      "case": "right",
+      "seed": 0,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15659613113145826,
+      "held_ticks": 100,
+      "peak": 0.047846944697091734,
+      "along": 0.038219931513956626,
+      "yaw": -1.0405301760173837,
+      "delta": 0.04291751931048791,
+      "entry": [
+        0.004689314320235788,
+        0.005990228623391008
+      ],
+      "delay_s": 2.18,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          209
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999844678595625,
+      "pass": true
+    },
+    {
+      "case": "arc",
+      "seed": 0,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15659613113145826,
+      "held_ticks": 100,
+      "peak": 0.6547439770726412,
+      "along": 0.6024437609086946,
+      "yaw": -0.743688519748671,
+      "delta": 0.6547439770726412,
+      "entry": [
+        0.006085962043396208,
+        0.004782713175890602
+      ],
+      "delay_s": 4.12,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          306
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999847592692346,
+      "pass": true
+    },
+    {
+      "case": "idle",
+      "seed": 1,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.1565961147357214,
+      "held_ticks": 300,
+      "peak": 0.032176512797992086,
+      "along": 0.007204291784654043,
+      "yaw": -0.04039273127909251,
+      "delta": 0.0077827169035624396,
+      "entry": [
+        0.008395624730083918,
+        0.006857720382066649
+      ],
+      "delay_s": 0.02,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          301
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999843695537598,
+      "pass": true
+    },
+    {
+      "case": "forward",
+      "seed": 1,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.1565961147357214,
+      "held_ticks": 20,
+      "peak": 0.11338699401749126,
+      "along": 0.11330102933100394,
+      "yaw": 0.0015269877512633866,
+      "delta": 0.11338699401749126,
+      "entry": [
+        0.003681246420364165,
+        0.005534920135412721
+      ],
+      "delay_s": 3.68,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          204
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999849046546426,
+      "pass": true
+    },
+    {
+      "case": "reverse",
+      "seed": 1,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.1565961147357214,
+      "held_ticks": 20,
+      "peak": 0.019032719038758278,
+      "along": -0.008944566956270937,
+      "yaw": -0.00309876325000045,
+      "delta": 0.00934217482701493,
+      "entry": [
+        0.005397122927380501,
+        0.005300100652487547
+      ],
+      "delay_s": 3.7,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          205
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999843106826853,
+      "pass": true
+    },
+    {
+      "case": "left",
+      "seed": 1,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.1565961147357214,
+      "held_ticks": 20,
+      "peak": 0.042491618570667515,
+      "along": 0.04237713646784655,
+      "yaw": 0.1948835819532399,
+      "delta": 0.042491618570667515,
+      "entry": [
+        0.00524000691730978,
+        0.004643829850422227
+      ],
+      "delay_s": 3.14,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          177
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.999984555888421,
+      "pass": true
+    },
+    {
+      "case": "right",
+      "seed": 1,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.1565961147357214,
+      "held_ticks": 20,
+      "peak": 0.044953235048952905,
+      "along": 0.04471625259337733,
+      "yaw": -0.203719920730266,
+      "delta": 0.044953235048952905,
+      "entry": [
+        0.004850378928127507,
+        0.0057070804642740825
+      ],
+      "delay_s": 3.24,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          182
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999848750552764,
+      "pass": true
+    },
+    {
+      "case": "arc",
+      "seed": 1,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.1565961147357214,
+      "held_ticks": 20,
+      "peak": 0.09094571880875865,
+      "along": 0.08981973673993252,
+      "yaw": -0.13599579526581015,
+      "delta": 0.09094571880875865,
+      "entry": [
+        0.004106652760561652,
+        0.00510159512480178
+      ],
+      "delay_s": 3.58,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          199
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.999984327058275,
+      "pass": true
+    },
+    {
+      "case": "idle",
+      "seed": 2,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15676150850896461,
+      "held_ticks": 300,
+      "peak": 0.032169097975468415,
+      "along": 0.0071939156958738745,
+      "yaw": -0.04038112043346895,
+      "delta": 0.00776145175495206,
+      "entry": [
+        0.00840384586906654,
+        0.006853471764510199
+      ],
+      "delay_s": 0.02,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          301
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999845087810847,
+      "pass": true
+    },
+    {
+      "case": "forward",
+      "seed": 2,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15676150850896461,
+      "held_ticks": 49,
+      "peak": 0.41650224075861414,
+      "along": 0.4162714372084806,
+      "yaw": 0.007663461297550938,
+      "delta": 0.41650224075861414,
+      "entry": [
+        0.005478293319438899,
+        0.0049524116098976865
+      ],
+      "delay_s": 4.18,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          258
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999847827349065,
+      "pass": true
+    },
+    {
+      "case": "reverse",
+      "seed": 2,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15676150850896461,
+      "held_ticks": 49,
+      "peak": 0.28451512343362984,
+      "along": -0.2843516051719319,
+      "yaw": 0.00012065807206323493,
+      "delta": 0.28451512343362984,
+      "entry": [
+        0.004359188522066359,
+        0.005662084603245918
+      ],
+      "delay_s": 4.28,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          263
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999849173637773,
+      "pass": true
+    },
+    {
+      "case": "left",
+      "seed": 2,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15676150850896461,
+      "held_ticks": 49,
+      "peak": 0.04364909244533951,
+      "along": 0.021780811338107983,
+      "yaw": 0.49646116111661565,
+      "delta": 0.02179322025683959,
+      "entry": [
+        0.0041571720949283315,
+        0.00472484394167908
+      ],
+      "delay_s": 2.86,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          192
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999842850056733,
+      "pass": true
+    },
+    {
+      "case": "right",
+      "seed": 2,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15676150850896461,
+      "held_ticks": 49,
+      "peak": 0.04779977844141851,
+      "along": 0.03380649643989705,
+      "yaw": -0.5058663014463644,
+      "delta": 0.033825089211235865,
+      "entry": [
+        0.003721536754260578,
+        0.005581669564069522
+      ],
+      "delay_s": 2.86,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          192
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999843556904466,
+      "pass": true
+    },
+    {
+      "case": "arc",
+      "seed": 2,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15676150850896461,
+      "held_ticks": 49,
+      "peak": 0.31917828177848445,
+      "along": 0.31108851416944905,
+      "yaw": -0.3583648211653421,
+      "delta": 0.31917828177848445,
+      "entry": [
+        0.006595665981898535,
+        0.0047559810645691775
+      ],
+      "delay_s": 4.08,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          253
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999842563676442,
+      "pass": true
+    },
+    {
+      "case": "idle",
+      "seed": 3,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15659618085882854,
+      "held_ticks": 300,
+      "peak": 0.03217652653793887,
+      "along": 0.007204267625081369,
+      "yaw": -0.040392745697908634,
+      "delta": 0.007782693563677007,
+      "entry": [
+        0.008395625842216625,
+        0.006857720882068006
+      ],
+      "delay_s": 0.02,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          301
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.999984369556715,
+      "pass": true
+    },
+    {
+      "case": "forward",
+      "seed": 3,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15659618085882854,
+      "held_ticks": 77,
+      "peak": 0.6817770838062672,
+      "along": 0.681405532797708,
+      "yaw": 0.010439185605405885,
+      "delta": 0.6817770838062672,
+      "entry": [
+        0.00516051325545413,
+        0.004977803860278315
+      ],
+      "delay_s": 4.22,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          288
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999847100998015,
+      "pass": true
+    },
+    {
+      "case": "reverse",
+      "seed": 3,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15659618085882854,
+      "held_ticks": 77,
+      "peak": 0.5452726243166154,
+      "along": -0.5449672001840219,
+      "yaw": 0.0069193572625757755,
+      "delta": 0.5452726243166154,
+      "entry": [
+        0.006850963974172551,
+        0.005673185485316498
+      ],
+      "delay_s": 4.26,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          290
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999849245297273,
+      "pass": true
+    },
+    {
+      "case": "left",
+      "seed": 3,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15659618085882854,
+      "held_ticks": 77,
+      "peak": 0.04367245319057703,
+      "along": 0.02314438777975375,
+      "yaw": 0.8015246244278192,
+      "delta": 0.02528566303096133,
+      "entry": [
+        0.005135751821967765,
+        0.004165069578510388
+      ],
+      "delay_s": 2.46,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          200
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999843128765424,
+      "pass": true
+    },
+    {
+      "case": "right",
+      "seed": 3,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15659618085882854,
+      "held_ticks": 77,
+      "peak": 0.04784696752845016,
+      "along": 0.031057098600310015,
+      "yaw": -0.7927358184463307,
+      "delta": 0.031421013644598185,
+      "entry": [
+        0.003639701858219099,
+        0.006017942473183464
+      ],
+      "delay_s": 2.4,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          197
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999847513842908,
+      "pass": true
+    },
+    {
+      "case": "arc",
+      "seed": 3,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15659618085882854,
+      "held_ticks": 77,
+      "peak": 0.49963877271481194,
+      "along": 0.4747943523183877,
+      "yaw": -0.571131208591575,
+      "delta": 0.49963877271481194,
+      "entry": [
+        0.006270412034401035,
+        0.004800827394871337
+      ],
+      "delay_s": 4.14,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          284
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999842212631418,
+      "pass": true
+    },
+    {
+      "case": "idle",
+      "seed": 4,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15659620265370017,
+      "held_ticks": 300,
+      "peak": 0.03217648646622613,
+      "along": 0.0072042179603866476,
+      "yaw": -0.04039273654966063,
+      "delta": 0.007782648330674917,
+      "entry": [
+        0.008395629204436808,
+        0.006857717161767326
+      ],
+      "delay_s": 0.02,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          301
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999843695774759,
+      "pass": true
+    },
+    {
+      "case": "forward",
+      "seed": 4,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15659620265370017,
+      "held_ticks": 117,
+      "peak": 1.0751300134743438,
+      "along": 1.0745353754889686,
+      "yaw": 0.014466553324421478,
+      "delta": 1.0751300134743438,
+      "entry": [
+        0.005028996308996353,
+        0.004974933269358274
+      ],
+      "delay_s": 4.22,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          328
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999842704783579,
+      "pass": true
+    },
+    {
+      "case": "reverse",
+      "seed": 4,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15659620265370017,
+      "held_ticks": 117,
+      "peak": 0.9138567730599322,
+      "along": -0.913336121206887,
+      "yaw": 0.015186176013849613,
+      "delta": 0.9138567730599322,
+      "entry": [
+        0.006870201701259994,
+        0.005757432536823941
+      ],
+      "delay_s": 4.28,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          331
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999848592188152,
+      "pass": true
+    },
+    {
+      "case": "left",
+      "seed": 4,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15659620265370017,
+      "held_ticks": 117,
+      "peak": 0.052610480390437135,
+      "along": 0.03479749062833619,
+      "yaw": 1.232777845778163,
+      "delta": 0.052610480390437135,
+      "entry": [
+        0.004252431548128124,
+        0.005850642244905199
+      ],
+      "delay_s": 1.2,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          177
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999848792247524,
+      "pass": true
+    },
+    {
+      "case": "right",
+      "seed": 4,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15659620265370017,
+      "held_ticks": 117,
+      "peak": 0.04784687703543167,
+      "along": 0.03808016420779639,
+      "yaw": -1.2226679379894638,
+      "delta": 0.04530298106424,
+      "entry": [
+        0.004795821827428382,
+        0.005835120574301893
+      ],
+      "delay_s": 1.94,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          214
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999843722987074,
+      "pass": true
+    },
+    {
+      "case": "arc",
+      "seed": 4,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15659620265370017,
+      "held_ticks": 117,
+      "peak": 0.7675173293954014,
+      "along": 0.6856874224251674,
+      "yaw": -0.877242521817688,
+      "delta": 0.7675173293954014,
+      "entry": [
+        0.006444246117918679,
+        0.004790958254236931
+      ],
+      "delay_s": 4.12,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          323
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999841694871731,
+      "pass": true
+    },
+    {
+      "case": "idle",
+      "seed": 5,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15676284245653624,
+      "held_ticks": 300,
+      "peak": 0.03216940250342098,
+      "along": 0.007194010176824445,
+      "yaw": -0.040381342583354025,
+      "delta": 0.007761552663636379,
+      "entry": [
+        0.008403863024919344,
+        0.006853494198685101
+      ],
+      "delay_s": 0.02,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          301
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999845087696129,
+      "pass": true
+    },
+    {
+      "case": "forward",
+      "seed": 5,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15676284245653624,
+      "held_ticks": 153,
+      "peak": 1.4272868521258666,
+      "along": 1.4264781657436634,
+      "yaw": 0.018383662853167764,
+      "delta": 1.4272868521258666,
+      "entry": [
+        0.005050382705636623,
+        0.0049764353769507635
+      ],
+      "delay_s": 4.22,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          364
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999841641062748,
+      "pass": true
+    },
+    {
+      "case": "reverse",
+      "seed": 5,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15676284245653624,
+      "held_ticks": 153,
+      "peak": 1.2481810061442948,
+      "along": -1.2474435881840866,
+      "yaw": 0.02198380373574458,
+      "delta": 1.2481810061442948,
+      "entry": [
+        0.006883958964511351,
+        0.0057608116251448675
+      ],
+      "delay_s": 4.28,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          367
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999848188178321,
+      "pass": true
+    },
+    {
+      "case": "left",
+      "seed": 5,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15676284245653624,
+      "held_ticks": 153,
+      "peak": 0.05919214304970839,
+      "along": 0.029116719843849212,
+      "yaw": 1.6189490836229403,
+      "delta": 0.05919214304970839,
+      "entry": [
+        0.006649035446331415,
+        0.004229994919631847
+      ],
+      "delay_s": 2.44,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          275
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999845850060027,
+      "pass": true
+    },
+    {
+      "case": "right",
+      "seed": 5,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15676284245653624,
+      "held_ticks": 153,
+      "peak": 0.04780017923946732,
+      "along": 0.03186945731249369,
+      "yaw": -1.605216576735754,
+      "delta": 0.03895937229202979,
+      "entry": [
+        0.009750023515829754,
+        0.0035356394796057507
+      ],
+      "delay_s": 1.04,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          205
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999847069448876,
+      "pass": true
+    },
+    {
+      "case": "arc",
+      "seed": 5,
+      "land": true,
+      "rise_s": 1.2,
+      "speed_at_glide": 0.15676284245653624,
+      "held_ticks": 153,
+      "peak": 0.9877842418361205,
+      "along": 0.8151184143571564,
+      "yaw": -1.1556569418827876,
+      "delta": 0.9877842418361205,
+      "entry": [
+        0.006034744531810254,
+        0.004775466024991151
+      ],
+      "delay_s": 4.12,
+      "events": [
+        [
+          "WAIT",
+          "GETUP",
+          21
+        ],
+        [
+          "GETUP",
+          "SETTLE",
+          131
+        ],
+        [
+          "SETTLE",
+          "STAND",
+          14
+        ],
+        [
+          "STAND",
+          "PREP",
+          61
+        ],
+        [
+          "PREP",
+          "RISE",
+          44
+        ],
+        [
+          "RISE",
+          "GLIDE",
+          60
+        ],
+        [
+          "GLIDE",
+          "LAND",
+          359
+        ],
+        [
+          "LAND",
+          "RETURN",
+          150
+        ],
+        [
+          "RETURN",
+          "STAND",
+          20
+        ]
+      ],
+      "fault": "",
+      "end": "STAND",
+      "up": 0.9999846176493414,
+      "pass": true
+    }
+  ]
+}
