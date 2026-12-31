@@ -1,0 +1,399 @@
+{
+  "scope": "SIM_ONLY",
+  "promotable": false,
+  "parent": "6dd593acf9028d9e390d266f5d801d7cc5ccddc3a5dd65d886efa930fe4390a5",
+  "deploy": "12f3f64113794c141e89e2d13709e96291090abfdeaccbdc59c9753a321921bd",
+  "count": 10,
+  "policies": [
+    {
+      "clip": 94,
+      "name": "Q2Q_back360",
+      "policy_id": "am-dr-94-r2-e9",
+      "sha": "4e900554da769dffdf37e3d94f8edfc9f60546a39cc6062558ac6a02f6cbba79",
+      "epoch": 9,
+      "parent": "6dd593acf9028d9e390d266f5d801d7cc5ccddc3a5dd65d886efa930fe4390a5",
+      "reference": "c74c75f5b0fbc116c95d5fbae461657df2d43022f12ea050766d2143a8d393e4",
+      "promotable": false,
+      "sim_only": true,
+      "run": "run2/94",
+      "result": {
+        "before": {
+          "n": 128,
+          "ok": 70,
+          "passive": 11,
+          "full": 117,
+          "xy": 0.3541689642858486,
+          "z": 0.06621568993483405,
+          "cost": 5.1744815933874175
+        },
+        "after": {
+          "n": 128,
+          "ok": 75,
+          "passive": 8,
+          "full": 120,
+          "xy": 0.33539641696647576,
+          "z": 0.05956833437888599,
+          "cost": 4.623026708298192
+        },
+        "wins": 8,
+        "losses": 3,
+        "paired_xy_delta": -0.03372884783668046
+      },
+      "envelope_failures": [
+        0,
+        0
+      ]
+    },
+    {
+      "clip": 95,
+      "name": "Q2Q_back360_twist180_approx",
+      "policy_id": "am-dr-95-r9-e6",
+      "sha": "0f8a13a7bee288adff8845c4ab98909fd04fe0c1f62a6d101434bad1c3e8ebb4",
+      "epoch": 6,
+      "parent": "6dd593acf9028d9e390d266f5d801d7cc5ccddc3a5dd65d886efa930fe4390a5",
+      "reference": "39b70a4a9b72f2e16515732190a35e2a69dfcea5878f71f8c5a48357c57013f0",
+      "promotable": false,
+      "sim_only": true,
+      "run": "run9/95",
+      "result": {
+        "before": {
+          "n": 128,
+          "ok": 68,
+          "passive": 12,
+          "full": 116,
+          "xy": 0.3306253393683434,
+          "z": 0.02742996355292366,
+          "cost": 4.833256445455762
+        },
+        "after": {
+          "n": 128,
+          "ok": 70,
+          "passive": 12,
+          "full": 116,
+          "xy": 0.3281001198212953,
+          "z": 0.02641159896050378,
+          "cost": 4.736930355239846
+        },
+        "wins": 5,
+        "losses": 3,
+        "paired_xy_delta": -0.002525219547047982
+      },
+      "envelope_failures": [
+        15,
+        6
+      ]
+    },
+    {
+      "clip": 96,
+      "name": "Q2Q_back720",
+      "policy_id": "am-dr-96-r9-e3",
+      "sha": "6dff6381bdb21561a33026048d31483be7f8ff2286ca12b33605c102115e11d1",
+      "epoch": 3,
+      "parent": "6dd593acf9028d9e390d266f5d801d7cc5ccddc3a5dd65d886efa930fe4390a5",
+      "reference": "0cf4230a737133f9e320c6086a395298a8a4a0672602e09d52349bf738ed58d9",
+      "promotable": false,
+      "sim_only": true,
+      "run": "run9/96",
+      "result": {
+        "before": {
+          "n": 128,
+          "ok": 52,
+          "passive": 10,
+          "full": 118,
+          "xy": 0.48842962653892336,
+          "z": 0.06923150228536377,
+          "cost": 6.114980281799275
+        },
+        "after": {
+          "n": 128,
+          "ok": 54,
+          "passive": 10,
+          "full": 118,
+          "xy": 0.4810188224690527,
+          "z": 0.05211015752495006,
+          "cost": 5.768922162174816
+        },
+        "wins": 2,
+        "losses": 0,
+        "paired_xy_delta": -0.007410804069870629
+      },
+      "envelope_failures": [
+        0,
+        0
+      ]
+    },
+    {
+      "clip": 97,
+      "name": "Q2Q_front360",
+      "policy_id": "am-dr-97-r4-e6",
+      "sha": "30926487c58b3899b70259bb8f91bcc5f9438c37a1e7d9d0704e6391938c56cf",
+      "epoch": 6,
+      "parent": "6dd593acf9028d9e390d266f5d801d7cc5ccddc3a5dd65d886efa930fe4390a5",
+      "reference": "c5c758b3f59591cdd8b701742b530708bdef069c60d2f3e96717710700bb995e",
+      "promotable": false,
+      "sim_only": true,
+      "run": "run4/97",
+      "result": {
+        "before": {
+          "n": 128,
+          "ok": 60,
+          "passive": 4,
+          "full": 124,
+          "xy": 0.390051638865031,
+          "z": 0.03408480821081381,
+          "cost": 4.772719641534687
+        },
+        "after": {
+          "n": 128,
+          "ok": 76,
+          "passive": 4,
+          "full": 124,
+          "xy": 0.3082153115917605,
+          "z": 0.03380942464084585,
+          "cost": 3.9219393528647593
+        },
+        "wins": 19,
+        "losses": 3,
+        "paired_xy_delta": -0.08183632727327049
+      },
+      "envelope_failures": [
+        23,
+        16
+      ]
+    },
+    {
+      "clip": 98,
+      "name": "Q2Q_front360_twist180_approx",
+      "policy_id": "am-dr-98-r4-e6",
+      "sha": "e5904170d08840e8ccf28c0d8a9703989ebecf9536719bba78617f9232cf4f28",
+      "epoch": 6,
+      "parent": "6dd593acf9028d9e390d266f5d801d7cc5ccddc3a5dd65d886efa930fe4390a5",
+      "reference": "c4b55772d9e9d108ac92f347ce0ea87aaa8ebbbe6d1b6efabb5aa724d13bf728",
+      "promotable": false,
+      "sim_only": true,
+      "run": "run4/98",
+      "result": {
+        "before": {
+          "n": 128,
+          "ok": 78,
+          "passive": 11,
+          "full": 117,
+          "xy": 0.3086225478312253,
+          "z": 0.06167551481997094,
+          "cost": 4.811678394393722
+        },
+        "after": {
+          "n": 128,
+          "ok": 84,
+          "passive": 10,
+          "full": 118,
+          "xy": 0.2562082509453476,
+          "z": 0.06176546482487007,
+          "cost": 4.351441896577597
+        },
+        "wins": 6,
+        "losses": 0,
+        "paired_xy_delta": -0.054370491277948955
+      },
+      "envelope_failures": [
+        0,
+        0
+      ]
+    },
+    {
+      "clip": 100,
+      "name": "Q2Q_jump",
+      "policy_id": "am-dr-100-r6-e3",
+      "sha": "ecc9eb0c88346c21d68c0acb9bef5ad2334a08b778ac37efcb5cd1391c40c445",
+      "epoch": 3,
+      "parent": "6dd593acf9028d9e390d266f5d801d7cc5ccddc3a5dd65d886efa930fe4390a5",
+      "reference": "327260ef6a70367f1673b04c0865d92c44c8be4a4bcd0009e23554e16b60caa5",
+      "promotable": false,
+      "sim_only": true,
+      "run": "run6/100",
+      "result": {
+        "before": {
+          "n": 128,
+          "ok": 110,
+          "passive": 5,
+          "full": 123,
+          "xy": 0.15399354370787172,
+          "z": 0.025565045420929862,
+          "cost": 2.0631254167337687
+        },
+        "after": {
+          "n": 128,
+          "ok": 113,
+          "passive": 5,
+          "full": 123,
+          "xy": 0.164952316066414,
+          "z": 0.02719072979578977,
+          "cost": 2.022102229842674
+        },
+        "wins": 4,
+        "losses": 1,
+        "paired_xy_delta": 0.01287278692774925
+      },
+      "envelope_failures": [
+        0,
+        0
+      ]
+    },
+    {
+      "clip": 101,
+      "name": "Q2Q_jump_yaw180",
+      "policy_id": "am-dr-101-r5-e3",
+      "sha": "f171493a1bac39cb3dacc8e8046ac4d7fce1e04bb9515f52e93c8a4676bbd8ec",
+      "epoch": 3,
+      "parent": "6dd593acf9028d9e390d266f5d801d7cc5ccddc3a5dd65d886efa930fe4390a5",
+      "reference": "b018a7e67653b6adcad38af47cd15061283f007fa6f41cad160bcc52f3e795ec",
+      "promotable": false,
+      "sim_only": true,
+      "run": "run5/101",
+      "result": {
+        "before": {
+          "n": 128,
+          "ok": 92,
+          "passive": 5,
+          "full": 123,
+          "xy": 0.19604991336696365,
+          "z": 0.022814630544712063,
+          "cost": 2.7538625086780635
+        },
+        "after": {
+          "n": 128,
+          "ok": 100,
+          "passive": 5,
+          "full": 123,
+          "xy": 0.2009683073983824,
+          "z": 0.024486593446985002,
+          "cost": 2.575469311770069
+        },
+        "wins": 14,
+        "losses": 6,
+        "paired_xy_delta": 0.004918394031418716
+      },
+      "envelope_failures": [
+        0,
+        0
+      ]
+    },
+    {
+      "clip": 102,
+      "name": "Q2Q_jump_yaw360",
+      "policy_id": "am-dr-102-r4-e9",
+      "sha": "f40951c1662a8042cb32e453a3fdef5a66261ca23b05efc41866060854710211",
+      "epoch": 9,
+      "parent": "6dd593acf9028d9e390d266f5d801d7cc5ccddc3a5dd65d886efa930fe4390a5",
+      "reference": "7f71d33adb9b941988f035e5245c041e662c172c773b219f25a4a3d8a3ee2cb4",
+      "promotable": false,
+      "sim_only": true,
+      "run": "run4/102",
+      "result": {
+        "before": {
+          "n": 128,
+          "ok": 79,
+          "passive": 12,
+          "full": 116,
+          "xy": 0.2730686243236962,
+          "z": 0.029590227068649028,
+          "cost": 4.121731435989578
+        },
+        "after": {
+          "n": 128,
+          "ok": 85,
+          "passive": 12,
+          "full": 116,
+          "xy": 0.24540151748128236,
+          "z": 0.03359823207734737,
+          "cost": 3.919850615692222
+        },
+        "wins": 9,
+        "losses": 3,
+        "paired_xy_delta": -0.031080869077944013
+      },
+      "envelope_failures": [
+        0,
+        0
+      ]
+    },
+    {
+      "clip": 103,
+      "name": "Q2Q_left360",
+      "policy_id": "am-dr-103-r2-e9",
+      "sha": "7df35f0d8da34fad1e6b609065a428d2c3985f09c3954c9dd4d9680320cfa099",
+      "epoch": 9,
+      "parent": "6dd593acf9028d9e390d266f5d801d7cc5ccddc3a5dd65d886efa930fe4390a5",
+      "reference": "0feb6670e8f2af8d4ebea7073c98f2e776353d5e944b5ddabfbe1ede28843637",
+      "promotable": false,
+      "sim_only": true,
+      "run": "run2/103",
+      "result": {
+        "before": {
+          "n": 128,
+          "ok": 64,
+          "passive": 19,
+          "full": 109,
+          "xy": 0.38502832378884394,
+          "z": 0.040717596518483994,
+          "cost": 5.675834411444926
+        },
+        "after": {
+          "n": 128,
+          "ok": 67,
+          "passive": 18,
+          "full": 110,
+          "xy": 0.35106705965230883,
+          "z": 0.03898980478616654,
+          "cost": 5.398353991295311
+        },
+        "wins": 4,
+        "losses": 1,
+        "paired_xy_delta": -0.02936408695769359
+      },
+      "envelope_failures": [
+        0,
+        0
+      ]
+    },
+    {
+      "clip": 104,
+      "name": "Q2Q_right360",
+      "policy_id": "am-dr-104-r2-e6",
+      "sha": "809a3565820e1d42cb626bd45c88c704170dd5b4b38d1f292247155bd3ed7a15",
+      "epoch": 6,
+      "parent": "6dd593acf9028d9e390d266f5d801d7cc5ccddc3a5dd65d886efa930fe4390a5",
+      "reference": "493a4d9a829f9fcdd9ce771937d74980fbb5108e9ac9103c346285e0b876bf9c",
+      "promotable": false,
+      "sim_only": true,
+      "run": "run2/104",
+      "result": {
+        "before": {
+          "n": 128,
+          "ok": 70,
+          "passive": 21,
+          "full": 107,
+          "xy": 0.3386337452061672,
+          "z": 0.04077093486935547,
+          "cost": 5.4525608345844585
+        },
+        "after": {
+          "n": 128,
+          "ok": 75,
+          "passive": 19,
+          "full": 109,
+          "xy": 0.3092748183648732,
+          "z": 0.03531627344276505,
+          "cost": 5.035362623722875
+        },
+        "wins": 8,
+        "losses": 3,
+        "paired_xy_delta": -0.0339733514858976
+      },
+      "envelope_failures": [
+        0,
+        0
+      ]
+    }
+  ]
+}

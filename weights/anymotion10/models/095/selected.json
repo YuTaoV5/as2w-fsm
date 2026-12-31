@@ -1,0 +1,11 @@
+{
+ "clip": 95,
+ "name": "Q2Q_back360_twist180_approx",
+ "policy_id": "am-dr-95-r9-e6",
+ "sha": "0f8a13a7bee288adff8845c4ab98909fd04fe0c1f62a6d101434bad1c3e8ebb4",
+ "epoch": 6,
+ "parent": "6dd593acf9028d9e390d266f5d801d7cc5ccddc3a5dd65d886efa930fe4390a5",
+ "reference": "39b70a4a9b72f2e16515732190a35e2a69dfcea5878f71f8c5a48357c57013f0",
+ "promotable": false,
+ "sim_only": true
+}

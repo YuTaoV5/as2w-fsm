@@ -1,0 +1,11 @@
+{
+ "clip": 102,
+ "name": "Q2Q_jump_yaw360",
+ "policy_id": "am-dr-102-r4-e9",
+ "sha": "f40951c1662a8042cb32e453a3fdef5a66261ca23b05efc41866060854710211",
+ "epoch": 9,
+ "parent": "6dd593acf9028d9e390d266f5d801d7cc5ccddc3a5dd65d886efa930fe4390a5",
+ "reference": "7f71d33adb9b941988f035e5245c041e662c172c773b219f25a4a3d8a3ee2cb4",
+ "promotable": false,
+ "sim_only": true
+}

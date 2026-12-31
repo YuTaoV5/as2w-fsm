@@ -1,0 +1,14 @@
+Checksum OK: 65
+Linux-7.0.0-44-generic-x86_64-with-glibc2.39 x86_64 3.12.16 ORT 1.26.0 numpy 2.5.5 PyYAML 6.0.3
+{"clip": 94, "id": "am-dr-94-r2-e9", "frames": 155, "samples": 1400, "obs": 0.0, "action": 0.0, "raw_leg_q": 0.0, "raw_wheel_dq": 0.0, "gains": 0.0}
+{"clip": 95, "id": "am-dr-95-r9-e6", "frames": 159, "samples": 1416, "obs": 0.0, "action": 0.0, "raw_leg_q": 0.0, "raw_wheel_dq": 0.0, "gains": 0.0}
+{"clip": 96, "id": "am-dr-96-r9-e3", "frames": 162, "samples": 1428, "obs": 0.0, "action": 0.0, "raw_leg_q": 0.0, "raw_wheel_dq": 0.0, "gains": 0.0}
+{"clip": 97, "id": "am-dr-97-r4-e6", "frames": 158, "samples": 1412, "obs": 0.0, "action": 0.0, "raw_leg_q": 0.0, "raw_wheel_dq": 0.0, "gains": 0.0}
+{"clip": 98, "id": "am-dr-98-r4-e6", "frames": 167, "samples": 1448, "obs": 0.0, "action": 0.0, "raw_leg_q": 0.0, "raw_wheel_dq": 0.0, "gains": 0.0}
+{"clip": 100, "id": "am-dr-100-r6-e3", "frames": 129, "samples": 1296, "obs": 0.0, "action": 0.0, "raw_leg_q": 0.0, "raw_wheel_dq": 0.0, "gains": 0.0}
+{"clip": 101, "id": "am-dr-101-r5-e3", "frames": 141, "samples": 1344, "obs": 0.0, "action": 0.0, "raw_leg_q": 0.0, "raw_wheel_dq": 0.0, "gains": 0.0}
+{"clip": 102, "id": "am-dr-102-r4-e9", "frames": 161, "samples": 1424, "obs": 0.0, "action": 0.0, "raw_leg_q": 0.0, "raw_wheel_dq": 0.0, "gains": 0.0}
+{"clip": 103, "id": "am-dr-103-r2-e9", "frames": 147, "samples": 1368, "obs": 0.0, "action": 0.0, "raw_leg_q": 0.0, "raw_wheel_dq": 0.0, "gains": 0.0}
+{"clip": 104, "id": "am-dr-104-r2-e6", "frames": 147, "samples": 1368, "obs": 0.0, "action": 0.0, "raw_leg_q": 0.0, "raw_wheel_dq": 0.0, "gains": 0.0}
+Negative checks OK: id, status, actor/ref mismatch, height, quaternion, order, latch, shape, NaN and three tracking guards
+OFFLINE PASS 10 clips 1526 frames 13904 substeps. FIELD HOLD

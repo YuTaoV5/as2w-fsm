@@ -1,6 +1,0 @@
-[run] 启动 unified_fsm.py --legacy-as2w --headless --no-gamepad --script FLATWALK:1.0,FACTORY_STAND:0.5
-[legacy] new FSM → 老 AS2-W 引擎 /home/robot/as2w_fsm：old FSM viewer：合一模型 v449/F160 + AnyMotion (Y+编号+Enter / 手柄 R2+方向+L2 或 R3)  [AnyMotion v0.1.0/old-plant 1.25 ms torque; 合一模型 v449/F160 old plant; 统一手柄层: R2=AnyMotion, R3=F160, △=getup; 新 FSM F160-native 正常模式不受影响]
-[run] 启动 as2w_fsm.py --headless --no-gamepad --script FLATWALK:1.0,FACTORY_STAND:0.5 --unified-pad
-[smoke] {"state": "FLATWALK", "req": "FLATWALK", "z": 0.4539, "upright": 0.9999, "status": "v449-L28-D6 soft-gate 342/16 kp55/2 wheelkd1 mem"}
-[smoke] {"state": "FACTORY_STAND", "req": "FACTORY_STAND", "z": 0.4457, "upright": 0.9999, "status": "official stand kp200/kd4"}
-[{"state": "FLATWALK", "req": "FLATWALK", "z": 0.4539, "upright": 0.9999, "status": "v449-L28-D6 soft-gate 342/16 kp55/2 wheelkd1 mem"}, {"state": "FACTORY_STAND", "req": "FACTORY_STAND", "z": 0.4457, "upright": 0.9999, "status": "official stand kp200/kd4"}]

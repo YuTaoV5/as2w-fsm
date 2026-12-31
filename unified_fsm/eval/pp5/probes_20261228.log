@@ -1,5 +1,0 @@
-[model] -> HIM-D04-032-PP5 (PP5 稳定优先高度过渡 composite; high=D04 s032 0a7eb835… + stable=D01 dag2 a3d905fe… + slow=D03 ppo_0100 019d7961…; 三模型共享同一342历史(high observer)，实际融合动作回填 last_action; pp5.py SHA 19d95955… 原样; HIM342 合同同 D04: leg .25/wheel 10/alpha1.0/无 cap/soft; legs 55/2 wheels kd2; 满W→vx0.80; z×0.5→0.40; vy±0.40; wz±1.00; NO-CLAMP 轮±1000; 无航向/步态时钟/地图/接触真值/未来指令后处理; 仅 local IMU/关节/操作者命令; 研究非候选/不可真机; HOLD/SIM_ONLY) [PP5 zip f743b754…]
-flat-fullW3s cmd (0.8, 0.0, 0.0) dx 2.53 vx_med 0.88 up_min 1.0 z_med 0.453 state F160WALK lim (False, [-1000.0, 1000.0])
-shared history prev==last True obs.last_a==prev True T.mode pp5 yaw_scale 0.78 steps 150
-[model] -> HIM-D04-032-PP5 (PP5 稳定优先高度过渡 composite; high=D04 s032 0a7eb835… + stable=D01 dag2 a3d905fe… + slow=D03 ppo_0100 019d7961…; 三模型共享同一342历史(high observer)，实际融合动作回填 last_action; pp5.py SHA 19d95955… 原样; HIM342 合同同 D04: leg .25/wheel 10/alpha1.0/无 cap/soft; legs 55/2 wheels kd2; 满W→vx0.80; z×0.5→0.40; vy±0.40; wz±1.00; NO-CLAMP 轮±1000; 无航向/步态时钟/地图/接触真值/未来指令后处理; 仅 local IMU/关节/操作者命令; 研究非候选/不可真机; HOLD/SIM_ONLY) [PP5 zip f743b754…]
-flat full2s then zero1.5s: state F160WALK zero_dx 0.109 vx 0.006 up 1.0 z 0.454

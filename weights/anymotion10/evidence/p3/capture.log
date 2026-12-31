@@ -1,0 +1,85 @@
+inputs.sha256 330 verified
+bank.sha256 11 verified
+records.sha256 418 verified
+10 policies [94, 95, 96, 97, 98, 100, 101, 102, 103, 104] success, wins/losses, PASSIVE, envelope {'test': [743, 799, 79, 23, 110, 103, 38, 22], 'audit': [771, 826, 83, 28, 91, 89, 44, 30]}
+[SIM_ONLY] DR policies ['Q2Q_back360', 'Q2Q_back360_twist180_approx', 'Q2Q_back720', 'Q2Q_front360', 'Q2Q_front360_twist180_approx', 'Q2Q_jump', 'Q2Q_jump_yaw180', 'Q2Q_jump_yaw360', 'Q2Q_left360', 'Q2Q_right360']
+[AnyMotion] Q2Q_back360 armed on flat (am-dr-94-r2-e9)
+[model] -> FACTORY_STAND (AnyMotion finished)  [hold DEFAULT_POS kp200/kd4]
+[AnyMotion] Q2Q_back360 -> FACTORY_STAND pass=True [{"clip": "Q2Q_back360", "ref_turn": 360.0000217395596, "drot": -0.4822076785428636, "ori_max": 7.977202977876907, "ori_end": 1.2662683293941546, "z_max": 0.06019798374862284, "xy_end": 0.006923815272414465, "q_mean": 1.745792654218704, "max_dz_m": 0.08736565663669044, "max_xy_m": 0.35, "full": true, "task_success": true, "failed_at": -1, "steps": 155, "clip_frames": 156, "pmsm": {"max_tau_ratio": 1.0, "max_pmsm_env": 0.5917, "pct_env_over_1": 0.0}, "env_peak": 0.5916854878878453}]
+[model] -> H3D 2250 (AnyMotion complete) H3-SIM-r01-h3d-2250-f160-shared-r1 560/16 50 Hz
+[model] re-attached from stand: -> h3d_2250 (operator-selected weight; pilot history/EMA reset; no lane reset; stick=(+0.00,+0.00,+0.00); FSM F160WALK)
+CAPTURE 94 am-dr-94-r2-e9 155 1400 [-0.15  0.6  -1.2   0.    0.15  0.6  -1.2   0.   -0.15  0.6  -1.2   0.
+  0.15  0.6  -1.2   0.  ] [200. 200. 200.  -0. 200. 200. 200.  -0. 200. 200. 200.  -0. 200. 200.
+ 200.  -0.] [4. 4. 4. 2. 4. 4. 4. 2. 4. 4. 4. 2. 4. 4. 4. 2.]
+[AnyMotion] Q2Q_back360_twist180_approx armed on flat (am-dr-95-r9-e6)
+[model] -> FACTORY_STAND (AnyMotion finished)  [hold DEFAULT_POS kp200/kd4]
+[AnyMotion] Q2Q_back360_twist180_approx -> FACTORY_STAND pass=True [{"clip": "Q2Q_back360_twist180_approx", "ref_turn": 292.1210276954822, "drot": -8.57378879876256, "ori_max": 8.540447821064786, "ori_end": 0.4110958269243064, "z_max": 0.02000349842390059, "xy_end": 0.07139845645155236, "q_mean": 1.730887722901607, "max_dz_m": 0.08736565663669044, "max_xy_m": 0.35, "full": true, "task_success": true, "failed_at": -1, "steps": 159, "clip_frames": 160, "pmsm": {"max_tau_ratio": 1.0, "max_pmsm_env": 0.9711, "pct_env_over_1": 0.0}, "env_peak": 0.971149335493988}]
+[model] -> H3D 2250 (AnyMotion complete) H3-SIM-r01-h3d-2250-f160-shared-r1 560/16 50 Hz
+[model] re-attached from stand: -> h3d_2250 (operator-selected weight; pilot history/EMA reset; no lane reset; stick=(+0.00,+0.00,+0.00); FSM F160WALK)
+CAPTURE 95 am-dr-95-r9-e6 159 1416 [-0.15  0.6  -1.2   0.    0.15  0.6  -1.2   0.   -0.15  0.6  -1.2   0.
+  0.15  0.6  -1.2   0.  ] [200. 200. 200.  -0. 200. 200. 200.  -0. 200. 200. 200.  -0. 200. 200.
+ 200.  -0.] [4. 4. 4. 2. 4. 4. 4. 2. 4. 4. 4. 2. 4. 4. 4. 2.]
+[AnyMotion] Q2Q_back720 armed on flat (am-dr-96-r9-e3)
+[model] -> FACTORY_STAND (AnyMotion finished)  [hold DEFAULT_POS kp200/kd4]
+[AnyMotion] Q2Q_back720 -> FACTORY_STAND pass=True [{"clip": "Q2Q_back720", "ref_turn": 720.0015444835087, "drot": -0.17483900864130125, "ori_max": 6.63297276330788, "ori_end": 1.2185879074605486, "z_max": 0.05164085183683703, "xy_end": 0.05196776453712683, "q_mean": 1.970421557328691, "max_dz_m": 0.08736565663669044, "max_xy_m": 0.35, "full": true, "task_success": true, "failed_at": -1, "steps": 162, "clip_frames": 163, "pmsm": {"max_tau_ratio": 1.0, "max_pmsm_env": 0.8603, "pct_env_over_1": 0.0}, "env_peak": 0.8602622082116445}]
+[model] -> H3D 2250 (AnyMotion complete) H3-SIM-r01-h3d-2250-f160-shared-r1 560/16 50 Hz
+[model] re-attached from stand: -> h3d_2250 (operator-selected weight; pilot history/EMA reset; no lane reset; stick=(+0.00,+0.00,+0.00); FSM F160WALK)
+CAPTURE 96 am-dr-96-r9-e3 162 1428 [-0.15  0.6  -1.2   0.    0.15  0.6  -1.2   0.   -0.15  0.6  -1.2   0.
+  0.15  0.6  -1.2   0.  ] [200. 200. 200.  -0. 200. 200. 200.  -0. 200. 200. 200.  -0. 200. 200.
+ 200.  -0.] [4. 4. 4. 2. 4. 4. 4. 2. 4. 4. 4. 2. 4. 4. 4. 2.]
+[AnyMotion] Q2Q_front360 armed on flat (am-dr-97-r4-e6)
+[model] -> FACTORY_STAND (AnyMotion finished)  [hold DEFAULT_POS kp200/kd4]
+[AnyMotion] Q2Q_front360 -> FACTORY_STAND pass=True [{"clip": "Q2Q_front360", "ref_turn": 359.9942949690243, "drot": 0.22287068188958736, "ori_max": 3.9039981234913466, "ori_end": 1.5147395109137203, "z_max": 0.03237525576566774, "xy_end": 0.06231166590848804, "q_mean": 1.5819341821231352, "max_dz_m": 0.08736565663669044, "max_xy_m": 0.35, "full": true, "task_success": true, "failed_at": -1, "steps": 158, "clip_frames": 159, "pmsm": {"max_tau_ratio": 1.0, "max_pmsm_env": 0.8545, "pct_env_over_1": 0.0}, "env_peak": 0.8544561574635734}]
+[model] -> H3D 2250 (AnyMotion complete) H3-SIM-r01-h3d-2250-f160-shared-r1 560/16 50 Hz
+[model] re-attached from stand: -> h3d_2250 (operator-selected weight; pilot history/EMA reset; no lane reset; stick=(+0.00,+0.00,+0.00); FSM F160WALK)
+CAPTURE 97 am-dr-97-r4-e6 158 1412 [-0.15  0.6  -1.2   0.    0.15  0.6  -1.2   0.   -0.15  0.6  -1.2   0.
+  0.15  0.6  -1.2   0.  ] [200. 200. 200.  -0. 200. 200. 200.  -0. 200. 200. 200.  -0. 200. 200.
+ 200.  -0.] [4. 4. 4. 2. 4. 4. 4. 2. 4. 4. 4. 2. 4. 4. 4. 2.]
+[AnyMotion] Q2Q_front360_twist180_approx armed on flat (am-dr-98-r4-e6)
+[model] -> FACTORY_STAND (AnyMotion finished)  [hold DEFAULT_POS kp200/kd4]
+[AnyMotion] Q2Q_front360_twist180_approx -> FACTORY_STAND pass=True [{"clip": "Q2Q_front360_twist180_approx", "ref_turn": 298.29184761590204, "drot": -2.663591336846911, "ori_max": 9.640055634696086, "ori_end": 1.1716776008685867, "z_max": 0.060537067298367, "xy_end": 0.10484676075904838, "q_mean": 2.1704890247835302, "max_dz_m": 0.08736565663669044, "max_xy_m": 0.35, "full": true, "task_success": true, "failed_at": -1, "steps": 167, "clip_frames": 168, "pmsm": {"max_tau_ratio": 1.0, "max_pmsm_env": 0.9154, "pct_env_over_1": 0.0}, "env_peak": 0.9154294486480508}]
+[model] -> H3D 2250 (AnyMotion complete) H3-SIM-r01-h3d-2250-f160-shared-r1 560/16 50 Hz
+[model] re-attached from stand: -> h3d_2250 (operator-selected weight; pilot history/EMA reset; no lane reset; stick=(+0.00,+0.00,+0.00); FSM F160WALK)
+CAPTURE 98 am-dr-98-r4-e6 167 1448 [-0.15  0.6  -1.2   0.    0.15  0.6  -1.2   0.   -0.15  0.6  -1.2   0.
+  0.15  0.6  -1.2   0.  ] [200. 200. 200.  -0. 200. 200. 200.  -0. 200. 200. 200.  -0. 200. 200.
+ 200.  -0.] [4. 4. 4. 2. 4. 4. 4. 2. 4. 4. 4. 2. 4. 4. 4. 2.]
+[AnyMotion] Q2Q_jump armed on flat (am-dr-100-r6-e3)
+[model] -> FACTORY_STAND (AnyMotion finished)  [hold DEFAULT_POS kp200/kd4]
+[AnyMotion] Q2Q_jump -> FACTORY_STAND pass=True [{"clip": "Q2Q_jump", "ref_turn": 0.0001354854722834841, "drot": 0.5164582726282084, "ori_max": 2.0714810539838897, "ori_end": 0.3668847136272656, "z_max": 0.014059345003319346, "xy_end": 0.031956585424302235, "q_mean": 1.3874839649255972, "max_dz_m": 0.08736565663669044, "max_xy_m": 0.35, "full": true, "task_success": true, "failed_at": -1, "steps": 129, "clip_frames": 130, "pmsm": {"max_tau_ratio": 0.5549, "max_pmsm_env": 0.5991, "pct_env_over_1": 0.0}, "env_peak": 0.5990629025685587}]
+[model] -> H3D 2250 (AnyMotion complete) H3-SIM-r01-h3d-2250-f160-shared-r1 560/16 50 Hz
+[model] re-attached from stand: -> h3d_2250 (operator-selected weight; pilot history/EMA reset; no lane reset; stick=(+0.00,+0.00,+0.00); FSM F160WALK)
+CAPTURE 100 am-dr-100-r6-e3 129 1296 [-0.15  0.6  -1.2   0.    0.15  0.6  -1.2   0.   -0.15  0.6  -1.2   0.
+  0.15  0.6  -1.2   0.  ] [200. 200. 200.  -0. 200. 200. 200.  -0. 200. 200. 200.  -0. 200. 200.
+ 200.  -0.] [4. 4. 4. 2. 4. 4. 4. 2. 4. 4. 4. 2. 4. 4. 4. 2.]
+[AnyMotion] Q2Q_jump_yaw180 armed on flat (am-dr-101-r5-e3)
+[model] -> FACTORY_STAND (AnyMotion finished)  [hold DEFAULT_POS kp200/kd4]
+[AnyMotion] Q2Q_jump_yaw180 -> FACTORY_STAND pass=True [{"clip": "Q2Q_jump_yaw180", "ref_turn": 181.01575521720318, "drot": 1.7778334588998923, "ori_max": 8.54207336306001, "ori_end": 1.0434415486626163, "z_max": 0.018846113421252725, "xy_end": 0.004107564793699738, "q_mean": 1.684556018003185, "max_dz_m": 0.08736565663669044, "max_xy_m": 0.35, "full": true, "task_success": true, "failed_at": -1, "steps": 141, "clip_frames": 142, "pmsm": {"max_tau_ratio": 1.0, "max_pmsm_env": 1.0, "pct_env_over_1": 0.0}, "env_peak": 1.0}]
+[model] -> H3D 2250 (AnyMotion complete) H3-SIM-r01-h3d-2250-f160-shared-r1 560/16 50 Hz
+[model] re-attached from stand: -> h3d_2250 (operator-selected weight; pilot history/EMA reset; no lane reset; stick=(+0.00,+0.00,+0.00); FSM F160WALK)
+CAPTURE 101 am-dr-101-r5-e3 141 1344 [-0.15  0.6  -1.2   0.    0.15  0.6  -1.2   0.   -0.15  0.6  -1.2   0.
+  0.15  0.6  -1.2   0.  ] [200. 200. 200.  -0. 200. 200. 200.  -0. 200. 200. 200.  -0. 200. 200.
+ 200.  -0.] [4. 4. 4. 2. 4. 4. 4. 2. 4. 4. 4. 2. 4. 4. 4. 2.]
+[AnyMotion] Q2Q_jump_yaw360 armed on flat (am-dr-102-r4-e9)
+[model] -> FACTORY_STAND (AnyMotion finished)  [hold DEFAULT_POS kp200/kd4]
+[AnyMotion] Q2Q_jump_yaw360 -> FACTORY_STAND pass=True [{"clip": "Q2Q_jump_yaw360", "ref_turn": 368.89927064220836, "drot": 1.274019517050318, "ori_max": 11.10426718238317, "ori_end": 1.0660336980621328, "z_max": 0.027055800176787298, "xy_end": 0.017038378662708492, "q_mean": 2.5457425999228236, "max_dz_m": 0.08736565663669044, "max_xy_m": 0.35, "full": true, "task_success": true, "failed_at": -1, "steps": 161, "clip_frames": 162, "pmsm": {"max_tau_ratio": 1.0, "max_pmsm_env": 1.0, "pct_env_over_1": 0.0}, "env_peak": 0.9999999999999999}]
+[model] -> H3D 2250 (AnyMotion complete) H3-SIM-r01-h3d-2250-f160-shared-r1 560/16 50 Hz
+[model] re-attached from stand: -> h3d_2250 (operator-selected weight; pilot history/EMA reset; no lane reset; stick=(+0.00,+0.00,+0.00); FSM F160WALK)
+CAPTURE 102 am-dr-102-r4-e9 161 1424 [-0.15  0.6  -1.2   0.    0.15  0.6  -1.2   0.   -0.15  0.6  -1.2   0.
+  0.15  0.6  -1.2   0.  ] [200. 200. 200.  -0. 200. 200. 200.  -0. 200. 200. 200.  -0. 200. 200.
+ 200.  -0.] [4. 4. 4. 2. 4. 4. 4. 2. 4. 4. 4. 2. 4. 4. 4. 2.]
+[AnyMotion] Q2Q_left360 armed on flat (am-dr-103-r2-e9)
+[model] -> FACTORY_STAND (AnyMotion finished)  [hold DEFAULT_POS kp200/kd4]
+[AnyMotion] Q2Q_left360 -> FACTORY_STAND pass=True [{"clip": "Q2Q_left360", "ref_turn": 359.95736179279345, "drot": -0.2434351187942823, "ori_max": 8.731287507381394, "ori_end": 0.3917321388581608, "z_max": 0.03429684049030113, "xy_end": 0.25198654244696866, "q_mean": 1.9780815557610651, "max_dz_m": 0.08736565663669044, "max_xy_m": 0.35, "full": true, "task_success": true, "failed_at": -1, "steps": 147, "clip_frames": 148, "pmsm": {"max_tau_ratio": 1.0, "max_pmsm_env": 0.5966, "pct_env_over_1": 0.0}, "env_peak": 0.59661126810728}]
+[model] -> H3D 2250 (AnyMotion complete) H3-SIM-r01-h3d-2250-f160-shared-r1 560/16 50 Hz
+[model] re-attached from stand: -> h3d_2250 (operator-selected weight; pilot history/EMA reset; no lane reset; stick=(+0.00,+0.00,+0.00); FSM F160WALK)
+CAPTURE 103 am-dr-103-r2-e9 147 1368 [-0.15  0.6  -1.2   0.    0.15  0.6  -1.2   0.   -0.15  0.6  -1.2   0.
+  0.15  0.6  -1.2   0.  ] [200. 200. 200.  -0. 200. 200. 200.  -0. 200. 200. 200.  -0. 200. 200.
+ 200.  -0.] [4. 4. 4. 2. 4. 4. 4. 2. 4. 4. 4. 2. 4. 4. 4. 2.]
+[AnyMotion] Q2Q_right360 armed on flat (am-dr-104-r2-e6)
+[model] -> FACTORY_STAND (AnyMotion finished)  [hold DEFAULT_POS kp200/kd4]
+[AnyMotion] Q2Q_right360 -> FACTORY_STAND pass=True [{"clip": "Q2Q_right360", "ref_turn": 359.95737696599025, "drot": 0.03565836671966378, "ori_max": 6.32626872952045, "ori_end": 0.5541019352946799, "z_max": 0.030139194004078274, "xy_end": 0.1884017620386618, "q_mean": 1.778799440478711, "max_dz_m": 0.08736565663669044, "max_xy_m": 0.35, "full": true, "task_success": true, "failed_at": -1, "steps": 147, "clip_frames": 148, "pmsm": {"max_tau_ratio": 1.0, "max_pmsm_env": 0.638, "pct_env_over_1": 0.0}, "env_peak": 0.6380378532981766}]
+[model] -> H3D 2250 (AnyMotion complete) H3-SIM-r01-h3d-2250-f160-shared-r1 560/16 50 Hz
+[model] re-attached from stand: -> h3d_2250 (operator-selected weight; pilot history/EMA reset; no lane reset; stick=(+0.00,+0.00,+0.00); FSM F160WALK)
+CAPTURE 104 am-dr-104-r2-e6 147 1368 [-0.15  0.6  -1.2   0.    0.15  0.6  -1.2   0.   -0.15  0.6  -1.2   0.
+  0.15  0.6  -1.2   0.  ] [200. 200. 200.  -0. 200. 200. 200.  -0. 200. 200. 200.  -0. 200. 200.
+ 200.  -0.] [4. 4. 4. 2. 4. 4. 4. 2. 4. 4. 4. 2. 4. 4. 4. 2.]

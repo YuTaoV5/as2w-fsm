@@ -1,0 +1,11 @@
+{
+  "interface": "WLAN",
+  "workstation_ip": "",
+  "orin_ip": "",
+  "workstation_ssid": "",
+  "orin_ssid": "",
+  "robot_peer": "",
+  "robot_source": "",
+  "known_hosts_alias": "",
+  "ed25519_sha256": ""
+}

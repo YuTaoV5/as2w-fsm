@@ -1,0 +1,246 @@
+{
+  "schema": "as2w-anymotion-orin-v1",
+  "sim_only": true,
+  "hardware_enabled": false,
+  "promotable": false,
+  "release_status": "HOLD",
+  "source_manifest_sha256": "2e33bca6a3bb90dfd873e15a9761b879aa16a0c0051c77d15f82aff21c594207",
+  "parent_onnx_sha256": "6dd593acf9028d9e390d266f5d801d7cc5ccddc3a5dd65d886efa930fe4390a5",
+  "release_sha256": "12f3f64113794c141e89e2d13709e96291090abfdeaccbdc59c9753a321921bd",
+  "parent_pt_sha256_from_archive": "54b1a48d4c0f4cfd089890fe2c9403bfd0ee779cfdb29e308d4782b9d64f09e1",
+  "specialist_export": "ONNX direct update of dec.8.weight; no specialist PT",
+  "map_sha256": "f33fcae4d72e353efdb3d9b727b131fa72965890b9c5f97be14b1d58c3de598c",
+  "archive_runtime_sha256": "38e8d16dec1b8ff396237433c2fb5e22caec51fc2bf5d7a65977253e3194b93a",
+  "factory_reference_source_sha256": "c1977317b9d1f92abcd49e0137af1d51d88abeb7b422ad1faf8751518bb20bbe",
+  "factory_reference_plus1_sha256": "dfb2bab5f626f5aae5094508002ce68e5a1df80d732997ae23e43d98081620d1",
+  "observation": [
+    {
+      "slice": [
+        0,
+        16
+      ],
+      "name": "q - default_q",
+      "note": "q of all 16 joints in policy order FL,FR,RL,RR x hip,thigh,calf,foot; wheel q entries forced to 0; default_q wheel entries are 0"
+    },
+    {
+      "slice": [
+        16,
+        32
+      ],
+      "name": "dq",
+      "note": "joint velocities, same order, raw motor dq (rad/s)"
+    },
+    {
+      "slice": [
+        32,
+        35
+      ],
+      "name": "gyro_body",
+      "note": "angular velocity in body frame, rad/s"
+    },
+    {
+      "slice": [
+        35,
+        38
+      ],
+      "name": "gravity_body",
+      "note": "-R[2,:] i.e. negative third row of body-to-world rotation matrix"
+    },
+    {
+      "slice": [
+        38,
+        54
+      ],
+      "name": "a_prev",
+      "note": "previous raw policy action (16), zeros before first inference"
+    },
+    {
+      "slice": [
+        54,
+        60
+      ],
+      "name": "relative_rotation_6d",
+      "note": "(R^T @ R_ref[f])[:, :2].reshape(6) - first two columns, row-major"
+    },
+    {
+      "slice": [],
+      "name": "goal_input",
+      "note": "separate 1x470 input = 10 future frames x 47; taken verbatim from reference bin columns 0..469 for frame f. Not recomputed on robot."
+    }
+  ],
+  "actual_runtime_flags": {
+    "derivation": "Training/eval code: TrackSim... TrackingSim.__init__(eval_mode=True) sets self.randomize=(not eval_mode if randomize is None else randomize)=False; DomainRandomizer(eval_mode=True).startup() and reset() are no-ops for joint_offset/com; export_web._rollout_cpu is the official CPU deployment reference and uses the same flags.",
+    "obs_randomization": false,
+    "obs_noise_halfwidths_if_randomized": {
+      "joint_pos": 0.01,
+      "joint_vel": 0.5,
+      "ang_vel": 0.2,
+      "gravity": 0.05,
+      "ref_ori": 0.05
+    },
+    "joint_offset_dq0": "zeros(16) (xi joint_offset stays at its torch.zeros init in eval mode)",
+    "pd_gain_scale": 1.0,
+    "mass_scale": 1.0,
+    "action_delay_substeps": 0,
+    "friction": 1.0,
+    "control": {
+      "physics_dt": 0.005,
+      "decimation": 4,
+      "control_dt": 0.02,
+      "strategy_rate_hz": 50.0,
+      "pmsm_rate_hz": 200.0
+    },
+    "pmsm_clip": true,
+    "motor_knee": 0.7,
+    "action_clipping": "legs: none; wheels: target velocity alpha*action clipped to +/-velocity_limit (98.47 rad/s); PMSM clip is applied per 5 ms subtask from the measured q/dq",
+    "a_prev_initial": "zeros(16)",
+    "history_initial": "np.repeat(first_obs[None], 10, axis=0)",
+    "history_update": "drop oldest, append newest obs each 20 ms control tick",
+    "termination_training": {
+      "height_m": 0.095,
+      "tilt": 0.8,
+      "ori_rad": 0.6
+    }
+  },
+  "deploy_order": [
+    "FL_hip",
+    "FL_thigh",
+    "FL_calf",
+    "FL_foot",
+    "FR_hip",
+    "FR_thigh",
+    "FR_calf",
+    "FR_foot",
+    "RL_hip",
+    "RL_thigh",
+    "RL_calf",
+    "RL_foot",
+    "RR_hip",
+    "RR_thigh",
+    "RR_calf",
+    "RR_foot"
+  ],
+  "dds_slot_by_policy_index": [
+    3,
+    4,
+    5,
+    13,
+    0,
+    1,
+    2,
+    12,
+    9,
+    10,
+    11,
+    15,
+    6,
+    7,
+    8,
+    14
+  ],
+  "dds_state_sign": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "dds_command_sign": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "transition": {
+    "stand": [
+      -0.15,
+      0.6,
+      -1.2,
+      0.0,
+      0.15,
+      0.6,
+      -1.2,
+      0.0,
+      -0.15,
+      0.6,
+      -1.2,
+      0.0,
+      0.15,
+      0.6,
+      -1.2,
+      0.0
+    ],
+    "stand_kp": [
+      200.0,
+      200.0,
+      200.0,
+      -0.0,
+      200.0,
+      200.0,
+      200.0,
+      -0.0,
+      200.0,
+      200.0,
+      200.0,
+      -0.0,
+      200.0,
+      200.0,
+      200.0,
+      -0.0
+    ],
+    "stand_kd": [
+      4.0,
+      4.0,
+      4.0,
+      2.0,
+      4.0,
+      4.0,
+      4.0,
+      2.0,
+      4.0,
+      4.0,
+      4.0,
+      2.0,
+      4.0,
+      4.0,
+      4.0,
+      2.0
+    ],
+    "prepare_ticks": 55,
+    "prepare_blend_ticks": 45,
+    "prepare_gain_ticks": 30,
+    "return_ticks": 140,
+    "return_blend_ticks": 60,
+    "wheel_stop_ticks": 5,
+    "stand_gain_ticks": 20,
+    "hip_pulse_ticks": 40
+  },
+  "source_code_hashes": {
+    "frozen/tools/anymotion_core.py": "ff6fc1b841a43358b4c975b9ccb585f529624d470ce88d88357320cb3d5481c2",
+    "frozen/unified_fsm/anymotion_single.py": "131ab016646f99bc2ef99c6e3bc698a85ee61d9bd65ddb2620bbe49dbf8c0657",
+    "frozen/unified_fsm/unified_fsm.py": "bca2b07ffa15d77b974fb37de8b4f6c1ceacf41c41af3a875770bb4591fb78b8"
+  }
+}

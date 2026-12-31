@@ -1,0 +1,12 @@
+{
+  "id": "dr199",
+  "driver": "flip",
+  "label": "后空翻",
+  "weights": "weights/dr199/policy.onnx",
+  "config": "config/policies/dr199/deploy.yaml",
+  "input": "obs[1,57]",
+  "output": "action",
+  "entry": "STAND",
+  "state": "FLIP",
+  "button": "L1+R1+Y"
+}

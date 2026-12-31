@@ -1,0 +1,119 @@
+{
+  "models": [
+    {
+      "id": "model_2250",
+      "label": "平地行走",
+      "inputs": "560",
+      "sha": "86072186e56beaeb964f182f3492f741b4ddad2e09608400c17f4a53272234d0",
+      "selectable": true,
+      "contract": "d6f00b239395b550b07d49a3556ce717f2e01f00c3ddb0c8da58d2c43a73c7e1"
+    },
+    {
+      "id": "rise_v64",
+      "label": "四足转双足",
+      "inputs": "53",
+      "sha": "17fcd5a46c0a1933f623cf5cc51a32bddc97fbe27ba773681aba6393a48fd6f2",
+      "selectable": false,
+      "contract": "9f7e3c6a2e239f18ba45b1b70afc2395692b9bd74462ce8081d409b97b6cacb5"
+    },
+    {
+      "id": "glide_d",
+      "label": "双足滑行",
+      "inputs": "50 + 500 + 3",
+      "sha": "bce541f1d7e2cc0bd5692625a1f0cf90075fb3701fe0a1c61b53e941cfffb35d",
+      "selectable": false,
+      "contract": "18f11f23dfc23f47d648d1b3dc8d8681bef2218876f599ec47a7421f6e585ac6"
+    },
+    {
+      "id": "land_mode2",
+      "label": "双足转四足",
+      "inputs": "53",
+      "sha": "72728bad68ae1552c22bb55151e3362018a04d37ff3c53e24cfa6dae3beb15e3",
+      "selectable": false,
+      "contract": "209d11661bf152e72a7560208449f2e217c081fde773489db2e5b14c126b3e32"
+    },
+    {
+      "id": "dr199",
+      "label": "后空翻",
+      "inputs": "57",
+      "sha": "f4211ff0bdf18ee4c0874eb71f2d9c83ce62c3fe7f2c11e5af0f1da2b07813f3",
+      "selectable": false,
+      "contract": "f94a8507c702fcec6ff590adb981aeb6146761ea8fe58c2ada4682a601620433"
+    },
+    {
+      "id": "am094",
+      "label": "后空翻",
+      "inputs": "10 × 60 + 470",
+      "sha": "4e900554da769dffdf37e3d94f8edfc9f60546a39cc6062558ac6a02f6cbba79",
+      "contract": "e445e92ae8f580b07327176677af5cc63c9780ec0432a72fbfc1809954f2f4bd",
+      "selectable": false
+    },
+    {
+      "id": "am096",
+      "label": "后空翻两周",
+      "inputs": "10 × 60 + 470",
+      "sha": "6dff6381bdb21561a33026048d31483be7f8ff2286ca12b33605c102115e11d1",
+      "contract": "e445e92ae8f580b07327176677af5cc63c9780ec0432a72fbfc1809954f2f4bd",
+      "selectable": false
+    },
+    {
+      "id": "am097",
+      "label": "前空翻",
+      "inputs": "10 × 60 + 470",
+      "sha": "30926487c58b3899b70259bb8f91bcc5f9438c37a1e7d9d0704e6391938c56cf",
+      "contract": "e445e92ae8f580b07327176677af5cc63c9780ec0432a72fbfc1809954f2f4bd",
+      "selectable": false
+    },
+    {
+      "id": "am100",
+      "label": "原地跳跃",
+      "inputs": "10 × 60 + 470",
+      "sha": "ecc9eb0c88346c21d68c0acb9bef5ad2334a08b778ac37efcb5cd1391c40c445",
+      "contract": "e445e92ae8f580b07327176677af5cc63c9780ec0432a72fbfc1809954f2f4bd",
+      "selectable": false
+    },
+    {
+      "id": "am101",
+      "label": "跳转 180°",
+      "inputs": "10 × 60 + 470",
+      "sha": "f171493a1bac39cb3dacc8e8046ac4d7fce1e04bb9515f52e93c8a4676bbd8ec",
+      "contract": "e445e92ae8f580b07327176677af5cc63c9780ec0432a72fbfc1809954f2f4bd",
+      "selectable": false
+    },
+    {
+      "id": "am103",
+      "label": "左侧翻",
+      "inputs": "10 × 60 + 470",
+      "sha": "7df35f0d8da34fad1e6b609065a428d2c3985f09c3954c9dd4d9680320cfa099",
+      "contract": "e445e92ae8f580b07327176677af5cc63c9780ec0432a72fbfc1809954f2f4bd",
+      "selectable": false
+    },
+    {
+      "id": "am104",
+      "label": "右侧翻",
+      "inputs": "10 × 60 + 470",
+      "sha": "809a3565820e1d42cb626bd45c88c704170dd5b4b38d1f292247155bd3ed7a15",
+      "contract": "e445e92ae8f580b07327176677af5cc63c9780ec0432a72fbfc1809954f2f4bd",
+      "selectable": false
+    }
+  ],
+  "ranges": [
+    [
+      -1.0,
+      3.0
+    ],
+    [
+      -0.6,
+      0.6
+    ],
+    [
+      -1.5,
+      1.5
+    ]
+  ],
+  "zero": 0.1,
+  "fsm": "f598def0aa27dfca066a654724dbef1fe93d760928e8e23e1be53c8da566b30e",
+  "sim": "7c10d9a6e6cb3c3e6bc4d460d4cc191d879e5125fb64916f5b8ba116d54dd65c",
+  "flags": "fc205dbc7b4c0ff661a316df25822afe21a0f34f8aaf48dfb6e28be672a10458",
+  "simulator": "c2127b8366aeab50eec1592bc9e12fb83f0a0b8c95857dc5658cfda689dcb281"
+}

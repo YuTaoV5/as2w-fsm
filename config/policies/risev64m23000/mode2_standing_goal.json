@@ -1,0 +1,119 @@
+{
+  "version": "V6.6-B-mode2-standing-direct-v5.2-hip-outward-quick-rise",
+  "source_version": "V6.6-front-thigh-refinement",
+  "source_variant": "rear-mirror2",
+  "source_manifest_sha256": "492b174f4df2fd825b7973065f19f8f0c6caaabec6fd8bf77fdaf98428b18fdf",
+  "pose_selection": {
+    "front_knee_joint_deg": -80.38173358089512,
+    "rear_knee_inner_deg": 123.0,
+    "alignment": "Nominal center of mass above the rear axle. Front axle target stays on base sagittal zero, within its 1 cm band at the reference pose.",
+    "calibration": {
+      "model": "assets/as2w/scene.xml",
+      "sagittal_offsets_m": [
+        0.00761690056171267,
+        -0.018999999999966835
+      ],
+      "com_vs_rear_axle_sagittal_m": -2.6897974787539648e-14,
+      "body_tilt_deg": 0.2072521537980204
+    }
+  },
+  "joint_order": [
+    "FR_hip", "FR_thigh", "FR_calf",
+    "FL_hip", "FL_thigh", "FL_calf",
+    "RR_hip", "RR_thigh", "RR_calf",
+    "RL_hip", "RL_thigh", "RL_calf"
+  ],
+  "goal_joint_pos_rad": [
+    0.0, 2.2499903918037076, -1.4029259094475115,
+    0.0, 2.2499903918037076, -1.4029259094475115,
+    0.0, 2.1249048223706186, -0.9948376736367679,
+    0.0, 2.1249048223706186, -0.9948376736367679
+  ],
+  "root_pose_wxyz": [
+    0.02372323440955973, -3.3066622016908465e-06, 0.6699924322899088,
+    0.7058267388612773, -4.936907467804278e-05, -0.7083845070661923,
+    -4.919081746296822e-05
+  ],
+  "body_height_m": 0.6699924322899088,
+  "front_wheel_center_height_m": [
+    0.5581064226196657, 0.5581064226196658
+  ],
+  "rear_wheel_center_height_m": [
+    0.08600001037000003, 0.08600001037000005
+  ],
+  "wheel_center_span_target_m": 0.44,
+  "sagittal_alignment": {
+    "target_m": [
+      0.0,
+      -0.019
+    ],
+    "deadband_m": 0.01,
+    "huber_scale_m": 0.02,
+    "front": {
+      "weight": 0.36,
+      "cap_per_s": 2.4
+    },
+    "rear": {
+      "weight": 0.24,
+      "cap_per_s": 1.5
+    }
+  },
+  "rear_hip_roll_cost": {
+    "excess_cutoff_deg": 4.0,
+    "excess_cap_deg": 50.0,
+    "excess_per_deg": 0.05,
+    "mirror_deadband_deg": 3.0,
+    "mirror_huber_scale_deg": 2.0,
+    "mirror_per_deg": 0.006,
+    "mirror_cap_per_s": 0.6
+  },
+  "hip_outward_cost": {
+    "start_deg": 2.0,
+    "linear_from_deg": 3.0,
+    "max_scored_deg": 50.0,
+    "front_per_deg": 0.06,
+    "rear_per_deg": 0.22
+  },
+  "rise_tempo": {
+    "standing_reward_delay_s": 1.0,
+    "early_pitch_rate_deg_s": 170.0,
+    "near_upright_pitch_rate_deg_s": 90.0,
+    "pitch_taper_start_tilt_deg": 65.0,
+    "pitch_taper_end_tilt_deg": 15.0,
+    "pitch_huber_scale_deg_s": 40.0,
+    "pitch_cost_weight": 4.0,
+    "pitch_cost_cap_per_s": 18.0,
+    "front_load_initial_fraction": 0.25,
+    "front_load_relaxed_tilt_deg": 85.0,
+    "front_load_full_tilt_deg": 60.0,
+    "early_lift_bonus": 0.3,
+    "settled_bonus": 1.2,
+    "settled_bonus_full_until_s": 0.80,
+    "settled_bonus_taper_end_s": 1.10,
+    "settled_bonus_late_fraction": 0.60,
+    "settled_hold_s": 0.24,
+    "settled_pitch_rate_deg_s": 35.0
+  },
+  "rise_progress": {
+    "earliest_s": 0.50,
+    "latest_s": 0.70,
+    "end_s": 0.90,
+    "huber_scale": 0.10,
+    "weight": 1.5,
+    "cap_per_s": 12.0
+  },
+  "standing_correction": {
+    "sagittal_tilt": {
+      "deadband_deg": 2.0,
+      "huber_scale_deg": 2.0,
+      "weight": 0.8,
+      "cap_per_s": 2.0
+    },
+    "front_thigh": {
+      "deadband_fraction": 0.03,
+      "huber_scale_fraction": 0.02,
+      "weight": 0.10,
+      "cap_per_joint_s": 0.6
+    }
+  }
+}

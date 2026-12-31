@@ -1,0 +1,8 @@
+{
+  "checkpoint": "model_5600.pt",
+  "checkpoint_sha256": "8512b502dc84bdffc177df025220ab482e4229e4d7a2c352b01cae4d68027ad8",
+  "onnx_sha256": "72728bad68ae1552c22bb55151e3362018a04d37ff3c53e24cfa6dae3beb15e3",
+  "completed_updates": 5600,
+  "source_run": "local-GPU1-mode2-landing-v13-4700to5700-RNfW9d",
+  "contract_sha256": "8022d7aa7280639f6de985544505f93f40b510aa039217ccff9d4fe56f6c3420"
+}

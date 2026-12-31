@@ -1,0 +1,4 @@
+export CYCLONEDDS_HOME="$PWD/core" PYTHONNOUSERSITE=1 OPENBLAS_NUM_THREADS=1 PYTHONDONTWRITEBYTECODE=1
+export PYTHONPATH="$PWD/py:$PWD"
+export LD_LIBRARY_PATH="$PWD/core/lib:$HOME/as2w_orin/deps/onnxruntime-linux-aarch64-1.22.0/lib"
+unset CYCLONEDDS_URI

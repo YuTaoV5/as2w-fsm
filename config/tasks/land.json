@@ -1,0 +1,12 @@
+{
+  "id": "land_mode2",
+  "driver": "land",
+  "label": "双足转四足",
+  "weights": "weights/landmode2/policy.onnx",
+  "config": "config/policies/landmode2/deploy.yaml",
+  "input": "observation[1,53]",
+  "output": "raw_action",
+  "entry": "GLIDE",
+  "state": "LAND",
+  "button": "Y"
+}

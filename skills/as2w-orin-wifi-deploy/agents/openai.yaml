@@ -1,0 +1,4 @@
+interface:
+  display_name: "AS2-W Orin 无线部署与状态机排障"
+  short_description: "核对无线 SSH、SDK 部署快照、GLIDE-R2 和 AM7 动作及断线日志"
+  default_prompt: "用 $as2w-orin-wifi-deploy 核对 r08 目标版本和现场日志，区分已构建、已上传、只读检查与实际动作，先报告不一致和待核项。"

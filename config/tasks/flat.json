@@ -1,0 +1,12 @@
+{
+  "id": "model_2250",
+  "driver": "flat",
+  "label": "平地行走",
+  "weights": "weights/flat/exported/policy.onnx",
+  "config": "config/releases/{profile}/deploy.yaml",
+  "input": "obs[1,560]",
+  "output": "actions",
+  "entry": "STAND",
+  "state": "FLAT",
+  "button": "B"
+}

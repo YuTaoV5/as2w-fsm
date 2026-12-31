@@ -1,0 +1,36 @@
+{
+  "policy_id": "H3D-2251-R08-FSM03-AM7-HW01",
+  "release_kind": "field_hardware_candidate",
+  "runtime": {
+    "field_session.py": "c1e24abd85b152f9f44648e0a4ca10aea22ba0a1606abc5c6ba9c8b417971419",
+    "fsm.py": "912133cc2f788008b90652769ea8fa53f795d16f8221e064bdb2c4dc03ed41f6",
+    "handover.py": "447bae19209f8a6cc07051ee8ef445919e0682b21766ce8d08c3d0cd740a4434",
+    "policy.py": "b651ea3d394faaec4bf16d3f918d257330736267748f08ab839370bdb4d48a4c",
+    "pose.py": "6bcbb78c5795a76edd2788f2185c6fb9d672419a910e4692088dcdb93c464bf1",
+    "damping.py": "b4e7233d3aba1d535b9add4d4e5daa4d5c1d3532d55ac55e47407a590955aa67",
+    "cadence.py": "24132b490e32f3ada7737b654b8acae434e874a03ff30eb190ca53f6d5e493d3",
+    "sdk_read.py": "1cd84cf00400dbcdfd9b5e20cbc2d91b3f6cf92092d074aba616f526d3ad8d5e",
+    "hg_command.py": "6307f58396041fe7952d4c3bb1e4b7feddcba713597bee8c86b3f8109adb9ae1",
+    "stream.py": "58b90de691c22744a6c1850de84130621c270bde792e8d03e0a8c5cf6f97614e",
+    "net.py": "102dec1d553a39faecc08ede05919c879fdd52a055c3f268eb85e36da6bbdd7f",
+    "check_dds.py": "b8255a6679581b5cc455b18e28aeb0aa6eb7ee68d7251e14764d916bb4bef3b3",
+    "release_check.py": "83a086715ddc7bad2a17243142557d2ceb4bab7c48db66c8b3aec6b281d509e4",
+    "env.sh": "6e17e409cbc5b175a6ab5e1f0553bea905e8c8b08cc3b952ab17cbc2e4c7c317",
+    "down_raw.txt": "30a41b13a0bb247db2bab08f7751a66e2a41a5207044283d50a3d14d02faf89f",
+    "glide_d.onnx": "bce541f1d7e2cc0bd5692625a1f0cf90075fb3701fe0a1c61b53e941cfffb35d",
+    "assets.json": "752ac2f0b79f785e7b7493a3754e1b4ee993de77da099a29fa611f374b529529",
+    "am7.py": "6fd91709fbb29feb3d64d4a20035054c851203a7933543214349f4aa5fd90729",
+    "anymotion_preview.py": "e7fc67832b5239db56302d76424fa9b6f4ce354c60a07379bed0e6a0c49d153a"
+  },
+  "accepted_scopes": [
+    "am7"
+  ],
+  "entry": "field_session.py",
+  "orin_dir": "/home/unitree/as2w_r08_fsm03_am7_hw_20261231",
+  "contract_sha256": "a422d86faa36dc479c5721bb321d9800149296dae8e810b9510901fb7a13a79b",
+  "assets_sha256": "752ac2f0b79f785e7b7493a3754e1b4ee993de77da099a29fa611f374b529529",
+  "field_transport_sha256": "c1e24abd85b152f9f44648e0a4ca10aea22ba0a1606abc5c6ba9c8b417971419",
+  "map_sha256": "f33fcae4d72e353efdb3d9b727b131fa72965890b9c5f97be14b1d58c3de598c",
+  "parent_policy_id": "H3D-2251-R08-FSM03-GLIDE-R2",
+  "status": "FIELD_CANDIDATE"
+}

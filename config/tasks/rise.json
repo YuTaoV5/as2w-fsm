@@ -1,0 +1,12 @@
+{
+  "id": "rise_v64",
+  "driver": "rise",
+  "label": "四足转双足",
+  "weights": "weights/risev64m23000/policy.onnx",
+  "config": "config/policies/risev64m23000/deploy.yaml",
+  "input": "observation[1,53]",
+  "output": "action",
+  "entry": "PREP",
+  "state": "RISE",
+  "button": "L1+B"
+}

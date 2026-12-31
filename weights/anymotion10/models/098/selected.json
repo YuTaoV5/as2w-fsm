@@ -1,0 +1,11 @@
+{
+ "clip": 98,
+ "name": "Q2Q_front360_twist180_approx",
+ "policy_id": "am-dr-98-r4-e6",
+ "sha": "e5904170d08840e8ccf28c0d8a9703989ebecf9536719bba78617f9232cf4f28",
+ "epoch": 6,
+ "parent": "6dd593acf9028d9e390d266f5d801d7cc5ccddc3a5dd65d886efa930fe4390a5",
+ "reference": "c4b55772d9e9d108ac92f347ce0ea87aaa8ebbbe6d1b6efabb5aa724d13bf728",
+ "promotable": false,
+ "sim_only": true
+}

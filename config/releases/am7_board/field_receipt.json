@@ -1,0 +1,10 @@
+{
+  "policy_id": "H3D-2251-R08-FSM03-AM7-HW01",
+  "scope": "am7",
+  "result": "PASS",
+  "orin_release_sha256": "0d25d9810e3b2928a1a386e33b71f273b9b5cf529cd59628597794ce7da12660",
+  "contract_sha256": "8f3f1378dd3011017ec046638a67855c85411466c3b06e272594e4272617861c",
+  "kind": "hardware_candidate_deployment_preflight",
+  "date": "2026-12-31",
+  "note": "PASS = AM7 hardware-candidate build + exact SHA pinning + offline evidence. Height guard removed by user decision. Not a real-robot motion acceptance."
+}

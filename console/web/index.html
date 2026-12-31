@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="key" content="__CONSOLE_KEY__"><title>AS2-W Console · 状态机</title>
+<link rel="stylesheet" href="/style.css"><script defer src="/ui.js"></script>
+</head>
+<body>
+<header><div class="frame bar">
+  <strong class="brand"><svg width="36" height="28" viewBox="0 0 44 32" fill="none" stroke="currentColor" stroke-width="3.3"><path d="M5 20 13 7h22l5 7H16l-5 8m15-8 7 8M14 4h11"/><circle cx="9" cy="25" r="4"/><circle cx="35" cy="25" r="4"/></svg> AS2-W <span>Console</span></strong>
+  <span class="divide">/</span><span class="hdrText">FSM03 &nbsp; 调试工作台</span>
+  <span class="push"></span><div id="connection" class="connection">正在连接</div><span class="guard">无电机输出</span>
+</div></header>
+<main class="frame">
+  <div class="ribbon"><h1>状态机</h1><span id="scope">正在获取记录…</span>
+    <span class="push"></span><div class="switch" id="mode"><button data-mode="log" class="selected">日志与回放</button><button data-mode="sim">模拟遥控器</button></div>
+  </div>
+  <div class="layout"><section class="left">
+    <article class="card graph">
+      <div class="row"><div><small id="source">记录状态</small><div id="state">—</div></div><div class="push"></div><div id="hint"></div></div>
+      <div id="map"></div>
+      <div class="row legend"><i></i>当前节点<i class="past"></i>已访问<span class="push"></span><span id="graphNote">现场记录不应用草稿按键</span></div>
+    </article>
+    <article id="log" class="card">
+      <div class="row"><h2>遥测回放</h2><span class="push"></span><select id="trace" aria-label="选择日志"></select><button id="follow">跟随最新</button></div>
+      <div class="kv" id="facts"></div>
+      <div class="row"><small>轮速峰值 · rad/s</small><span class="push"></span><small id="stamp"></small></div>
+      <svg id="chart" viewBox="0 0 640 58" preserveAspectRatio="none"></svg>
+      <div class="row"><button id="play">播放</button><input id="seek" type="range" aria-label="记录位置" min="0" max="0" value="0"><span id="counter"></span></div>
+      <div id="statusLine" class="note"></div>
+      <div class="row probe"><span id="keySample">未选记录</span><button id="tryKey">用草稿解析</button></div>
+      <p id="decoded" hidden></p>
+      <div class="row"><h3>状态切换与异常</h3><span class="push"></span><button class="link" id="exportLog">导出当前视图</button></div>
+      <div id="events"></div>
+    </article>
+    <article id="sim" class="card" hidden>
+      <div class="row"><h2>模拟遥控器</h2><span class="push"></span><small>本机 MuJoCo · 不下发</small></div>
+      <p>选择要试的按键。每次从固定初始姿态运行完整流程，包含所需的前置按键。</p>
+      <div id="combos"></div>
+      <div class="sliders" id="axes"></div>
+      <div class="row"><label><input type="checkbox" id="full"><span id="fullLabel">按住全速键</span></label><button class="link" id="zero">摇杆回中</button><span class="push"></span><label>种子 <select id="seed"></select></label></div>
+      <div class="kv" id="preview"></div><p id="route"></p>
+      <button class="primary wide" id="test">运行本机仿真</button>
+      <div id="outcome" aria-live="polite"></div>
+    </article>
+  </section>
+  <aside class="card">
+    <div class="row"><h2>调试配置</h2><span class="push"></span><span class="rev" id="rev"></span></div>
+    <input type="text" id="name" aria-label="版本名称" maxlength="40">
+    <nav id="tabs"><button data-tab="limits" class="selected">速度</button><button data-tab="keys">按键</button><button data-tab="models">权重</button><button data-tab="history">版本</button></nav>
+    <div id="limits" class="tab">
+      <h3>平地指令包络</h3>
+      <div class="sliders" id="pct"></div>
+      <div class="row check"><label><input type="checkbox" id="boost">按住 <b id="boostKey">R1</b> 恢复全速，松开复原</label></div>
+      <p id="range"></p>
+      <hr><h3>平地轮速目标</h3>
+      <div class="sliders" id="wheelScale"></div>
+      <p>单独缩放四轮模型输出。100% 保持原值，全速键只改变指令包络。</p>
+      <hr><h3>摇杆</h3><div class="sliders" id="dead"></div>
+    </div>
+    <div id="keys" class="tab" hidden><p>按键提交时按完整组合匹配。每个组合只能分配一次，X 固定为停止。</p><div id="bindings"></div></div>
+    <div id="models" class="tab" hidden>
+      <h3>平地试跑权重</h3><select id="model"></select>
+      <p>在 weights/custom 放入同合同权重，用 manage.py register-flat 注册。模型文件保留在本机。</p>
+      <div id="inventory"></div>
+    </div>
+    <div id="history" class="tab" hidden>
+      <p>选择历史版本载入草稿，保存后切换当前调试配置。现场发布文件不变。</p>
+      <div id="historyList"></div>
+      <div class="row"><button id="export">导出草稿</button><button id="import">导入 JSON</button><input id="file" type="file" accept=".json" hidden></div>
+      <hr><div class="row"><h3>来源核对</h3><span class="push"></span><button id="refresh">重新核对</button></div><div id="builds"></div>
+    </div>
+    <div class="foot">
+      <div id="message" role="status"></div>
+      <div class="row"><button id="reset">恢复默认</button><button id="undo">撤销编辑</button><button class="primary" id="save">保存新版本</button></div>
+      <small id="where">仅用于调试，不会修改实机控制器。</small>
+    </div>
+  </aside></div>
+  <footer>AS2-W / FSM03 &nbsp; · &nbsp; 50 Hz 策略 &nbsp; · &nbsp; 记录回放及离线仿真 <button class="link" id="close">关闭调试服务</button><span id="version"></span></footer>
+</main>
+</body></html>

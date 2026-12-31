@@ -1,0 +1,301 @@
+schema: as2w-anymotion-deploy-v1
+sim_only: true
+hardware_enabled: false
+promotable: false
+release_status: HOLD
+clip_id: 98
+policy_id: am-dr-98-r4-e6
+motion: Q2Q_front360_twist180_approx
+model: policy.onnx
+model_sha256: e5904170d08840e8ccf28c0d8a9703989ebecf9536719bba78617f9232cf4f28
+reference: reference.bin
+reference_sha256: c4b55772d9e9d108ac92f347ce0ea87aaa8ebbbe6d1b6efabb5aa724d13bf728
+reference_frames: 168
+policy_ticks: 167
+reference_layout:
+  dtype: float32_le
+  columns:
+  - name: goal
+    size: 470
+  - name: ref_root_pos
+    size: 3
+  - name: ref_root_quat_wxyz
+    size: 4
+  - name: ref_root_v_world
+    size: 3
+  - name: ref_root_w_world
+    size: 3
+  - name: ref_q
+    size: 16
+  - name: ref_qd
+    size: 16
+  row_size: 515
+inputs:
+  obs_hist:
+  - 1
+  - 10
+  - 60
+  goal:
+  - 1
+  - 470
+outputs:
+  action:
+  - 1
+  - 16
+tensor_dtype: float32
+joint_names:
+- FL_hip
+- FL_thigh
+- FL_calf
+- FL_foot
+- FR_hip
+- FR_thigh
+- FR_calf
+- FR_foot
+- RL_hip
+- RL_thigh
+- RL_calf
+- RL_foot
+- RR_hip
+- RR_thigh
+- RR_calf
+- RR_foot
+dds_slot_by_policy_index:
+- 3
+- 4
+- 5
+- 13
+- 0
+- 1
+- 2
+- 12
+- 9
+- 10
+- 11
+- 15
+- 6
+- 7
+- 8
+- 14
+dds_state_sign:
+- 1
+- 1
+- 1
+- 1
+- 1
+- 1
+- 1
+- 1
+- 1
+- 1
+- 1
+- 1
+- 1
+- 1
+- 1
+- 1
+dds_command_sign:
+- 1
+- 1
+- 1
+- 1
+- 1
+- 1
+- 1
+- 1
+- 1
+- 1
+- 1
+- 1
+- 1
+- 1
+- 1
+- 1
+zero_dds:
+- 0
+- 0
+- 0
+- 0
+- 0
+- 0
+- 0
+- 0
+- 0
+- 0
+- 0
+- 0
+- 0
+- 0
+- 0
+- 0
+map_sha256: f33fcae4d72e353efdb3d9b727b131fa72965890b9c5f97be14b1d58c3de598c
+timing:
+  physics_dt: 0.005
+  decimation: 4
+  control_dt: 0.02
+  reference_fps: 50.0
+action:
+  default_q:
+  - 0.0
+  - 0.9
+  - -1.8
+  - 0.0
+  - 0.0
+  - 0.9
+  - -1.8
+  - 0.0
+  - 0.0
+  - 0.9
+  - -1.8
+  - 0.0
+  - 0.0
+  - 0.9
+  - -1.8
+  - 0.0
+  action_scale:
+  - 0.1461363225610641
+  - 0.1461363225610641
+  - 0.1499820152600395
+  - 11.641443538998836
+  - 0.1461363225610641
+  - 0.1461363225610641
+  - 0.1499820152600395
+  - 11.641443538998836
+  - 0.1461363225610641
+  - 0.1461363225610641
+  - 0.1499820152600395
+  - 11.641443538998836
+  - 0.1461363225610641
+  - 0.1461363225610641
+  - 0.1499820152600395
+  - 11.641443538998836
+  velocity_limit:
+  - null
+  - null
+  - null
+  - 98.47
+  - null
+  - null
+  - null
+  - 98.47
+  - null
+  - null
+  - null
+  - 98.47
+  - null
+  - null
+  - null
+  - 98.47
+  joint_velocity_limit:
+  - 25.0
+  - 25.0
+  - 16.67
+  - 98.47
+  - 25.0
+  - 25.0
+  - 16.67
+  - 98.47
+  - 25.0
+  - 25.0
+  - 16.67
+  - 98.47
+  - 25.0
+  - 25.0
+  - 16.67
+  - 98.47
+  kp:
+  - 102.64388577132932
+  - 102.64388577132932
+  - 150.01798689655823
+  - 0.0
+  - 102.64388577132932
+  - 102.64388577132932
+  - 150.01798689655823
+  - 0.0
+  - 102.64388577132932
+  - 102.64388577132932
+  - 150.01798689655823
+  - 0.0
+  - 102.64388577132932
+  - 102.64388577132932
+  - 150.01798689655823
+  - 0.0
+  kd:
+  - 6.534512719466769
+  - 6.534512719466769
+  - 9.55044166691297
+  - 0.5
+  - 6.534512719466769
+  - 6.534512719466769
+  - 9.55044166691297
+  - 0.5
+  - 6.534512719466769
+  - 6.534512719466769
+  - 9.55044166691297
+  - 0.5
+  - 6.534512719466769
+  - 6.534512719466769
+  - 9.55044166691297
+  - 0.5
+  effort_limit:
+  - 60.0
+  - 60.0
+  - 90.0
+  - 15.0
+  - 60.0
+  - 60.0
+  - 90.0
+  - 15.0
+  - 60.0
+  - 60.0
+  - 90.0
+  - 15.0
+  - 60.0
+  - 60.0
+  - 90.0
+  - 15.0
+  pmsm_clip: true
+  motor_knee: 0.7
+velocity_joints:
+- FL_foot_joint
+- FR_foot_joint
+- RL_foot_joint
+- RR_foot_joint
+termination:
+  height_m: 0.095
+  tilt: 0.8
+  ori_rad: 0.6
+actual_runtime_flags:
+  derivation: 'Training/eval code: TrackSim... TrackingSim.__init__(eval_mode=True) sets self.randomize=(not eval_mode
+    if randomize is None else randomize)=False; DomainRandomizer(eval_mode=True).startup() and reset() are no-ops
+    for joint_offset/com; export_web._rollout_cpu is the official CPU deployment reference and uses the same flags.'
+  obs_randomization: false
+  obs_noise_halfwidths_if_randomized:
+    joint_pos: 0.01
+    joint_vel: 0.5
+    ang_vel: 0.2
+    gravity: 0.05
+    ref_ori: 0.05
+  joint_offset_dq0: zeros(16) (xi joint_offset stays at its torch.zeros init in eval mode)
+  pd_gain_scale: 1.0
+  mass_scale: 1.0
+  action_delay_substeps: 0
+  friction: 1.0
+  control:
+    physics_dt: 0.005
+    decimation: 4
+    control_dt: 0.02
+    strategy_rate_hz: 50.0
+    pmsm_rate_hz: 200.0
+  pmsm_clip: true
+  motor_knee: 0.7
+  action_clipping: 'legs: none; wheels: target velocity alpha*action clipped to +/-velocity_limit (98.47 rad/s);
+    PMSM clip is applied per 5 ms subtask from the measured q/dq'
+  a_prev_initial: zeros(16)
+  history_initial: np.repeat(first_obs[None], 10, axis=0)
+  history_update: drop oldest, append newest obs each 20 ms control tick
+  termination_training:
+    height_m: 0.095
+    tilt: 0.8
+    ori_rad: 0.6
+

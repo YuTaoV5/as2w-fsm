@@ -1,0 +1,894 @@
+{
+  "schema": "as2w-mode2-landing-v1.3",
+  "actor_dim": 53,
+  "critic_dim": 60,
+  "action_dim": 16,
+  "actor_hidden": [
+    512,
+    256,
+    128
+  ],
+  "critic_hidden": [
+    512,
+    256,
+    128
+  ],
+  "activation": "elu",
+  "actor_history_frames": 0,
+  "actor_phase_inputs": 0,
+  "command": [
+    0.0,
+    0.0,
+    0.0
+  ],
+  "runtime_teacher": null,
+  "action_mixing": false,
+  "control_dt_s": 0.02,
+  "physics_dt_s": 0.002,
+  "leg_pd": [
+    40.0,
+    1.0
+  ],
+  "wheel_pd": [
+    0.0,
+    1.0
+  ],
+  "action_scale": [
+    0.25,
+    5.0
+  ],
+  "physical_solver_joint_speed_limit": "1e6; URDF outward torque guard remains",
+  "bank_sha256": "59c87505c79a4ca38a02d8a127c63ea22e9cc6a692e1aaa2ea0f5f6dd7528bd9",
+  "bank_split": "train",
+  "bank_source_model_sha256": "0133b28bce01d9a5803be8578826735651849d2af9bcabbca90735309a091818",
+  "bank_source_role": "Mode2 glide V1.1-3000 closed-loop takeover states",
+  "transition_bank_sha256": null,
+  "transition_probability": 0.0,
+  "transition_source_model_sha256": null,
+  "unvalidated_transition_probe": false,
+  "yaw_randomization": true,
+  "bank_ordered": false,
+  "observation_noise": true,
+  "wheel_speed_soft_threshold_rad_s": 15.0,
+  "wheel_difference_soft_threshold_rad_s": 2.0,
+  "rear_unload_immediate_termination": false,
+  "reward_scale": 1.0,
+  "reward_gamma": 0.999,
+  "v6_teacher_relative_leg_cost_disabled": true,
+  "collision_lookup_sha256": "468cc841a733e1a3c4dc8b8b29ed7adc0a222a84da9b9737c107c241098dc819",
+  "static_geometry_conservative_margin_m": 0.0035,
+  "implementation_sha256": {
+    "src/as2w_sim/landing_direct_v7.py": "abaa8fbf45adc8b1477452d1c72dc9645e03a55177f3e263e77c9df0b8081090",
+    "src/as2w_sim/landing_v7_contract.py": "6754c24a716fd47f6723a5e9d5b83355d01216d287e38ff98024c7ddda910b2c",
+    "src/as2w_sim/landing_v7_runner.py": "8655bab82e4ac5577f1361c9963356438e43942b0d06b571049e79c928ab4be6",
+    "src/as2w_sim/landing_v7_finite.py": "1f542161308999dbe8eb3608862ae6cb5ba2bf94878999f445cb621bc8546476",
+    "src/as2w_sim/landing_reward_v1.py": "cf08864512332a74f79dc23725e29914e4052e7cf6574e79bd71e89de031f654",
+    "src/as2w_sim/landing_reward_v2.py": "121a529462aace48fcc5aee0bfa9372d336be9a0b17ede3a5da81d9f92ee4703",
+    "src/as2w_sim/landing_reward_v3.py": "d0a021e06fe5c9ff92105a70b43352194a9d67912c1265b393d64782082974f4",
+    "src/as2w_sim/landing_reward_v4.py": "b7b31575365d883f4349982d67111c24a683cd8d46f4dda2e55e7e0cbe0e3a91",
+    "src/as2w_sim/landing_reward_v5.py": "60a0870614ae165d47b2622788d50a4136ba92b4d1449914380a32490bf22721",
+    "src/as2w_sim/landing_reward_v5b.py": "0702eae310bf36df1cc8260c4b38bfc6d2162791f1f767ed6f10f59c4e261990",
+    "src/as2w_sim/landing_reward_v6.py": "328cc6c08f17cb67cd50fbfa5c3ce2762f63a94e250dfc15a2d64c415c9dadb4",
+    "src/as2w_sim/landing_v6_geometry.py": "c712686731244b83c8bedb2970cee2a842e56da585d2659dce5adb659bc5470d",
+    "src/as2w_sim/biped_task.py": "eb96a16db524f228db9fd8505dd558afffc4b3a6c8d4996383e51afcb372caf4",
+    "src/as2w_sim/rise_task.py": "0d70548aa239dfe5ffa951053428514b36ed61344baaa6f114f3cab0f5484d23",
+    "src/as2w_sim/robot.py": "c0b551ddd80258cc7c20b7781cfa932c3d0894cf9d6f616b7d81f0221d6e390d",
+    "src/as2w_sim/isaac_robot.py": "c9be666c204316528288a53c63bc08698006e5030c8e523d4adf0c7fb25d089d",
+    "src/as2w_sim/isaac_contacts.py": "e7115be1788dd0cfd93c330615ded8a95c036180d1e73eb2c0657ad18e763909",
+    "scripts/train_landing_v7.py": "b4825c833c5931290fd002e2a4ea28dd16f43007d8fe6398b6fa6def41117b80",
+    "src/as2w_start2end/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "src/as2w_start2end/control.py": "cbec504f0f8fb0ab68a2543731659b7aed7e5822686f8cbd0d967c42f9c86b8e",
+    "src/as2w_start2end/env.py": "823545627681b1989e3f9d825a02a47de7dd6f3a213e34caed78a039ea44437b",
+    "src/as2w_start2end/grounded_start.py": "5aa8321affb79fe4deb8daa22f0bbb67230321e08e07b9f4760f5fe6f1133601",
+    "src/as2w_start2end/pose_randomization.py": "bd08311a27c2b3225aa32bbf22b46480334b3972b7ee42e4b59692656ebb44f0",
+    "src/as2w_start2end/post_rise_balance.py": "7b0355825a4bee2362b8dbe235d84063aa5a5d8bec691422db21c1d375a17384",
+    "src/as2w_start2end/randomization.py": "f4d121565b475fbef3144361a6f79015b6a64ad106ca8fee8fb5404399ec9a0f",
+    "src/as2w_start2end/reward_core.py": "4293781aab265ab78508d658b89d55cdefdcca5ffc286ea725903fed9438369f",
+    "src/as2w_start2end/runner.py": "487fa1518f8a34095c6511e5c3e7eb6b5ca5758a4630260db2bd6669da59b635",
+    "src/as2w_start2end/supported_rise.py": "84746b424c6bbcbf597b295467912f5548870c956b22b3cfc82339c938df351e",
+    "src/as2w_start2end/symmetry.py": "8a2a648cc365630dcc9cc626f2741d82074ced32b7fe90e9bae12a4628b18bee",
+    "src/as2w_start2end/zero_speed.py": "1ca5ebd7d2a1a191f798e6e5568c1ed18341de2cbd5b987760a23a22a0402392",
+    "src/as2w_sim/landing_direct_v8.py": "bb64f54beeefe1f0bb304ba3a715decfaf62bf2f0d5eef83dca10c859dfb3363",
+    "src/as2w_sim/landing_reward_v8.py": "b74a40f7d34998bb449d2d9bd9196e321ad27fd6aed7f057214f68a745d949d5",
+    "src/as2w_sim/landing_v8_contract.py": "db49a54804db400b3afe78ee3435af46612806af323aed23df04d5f003a453ee",
+    "src/as2w_sim/landing_v8_runner.py": "32c8ccf8c46c2aeef3d56987b3eeb8fd05a4f2a65d11691447f1a748d2ef1a33",
+    "scripts/train_landing_v8.py": "fe3b3788157325cd23c9b6096b5b36282ad66dabd174cba9bf36f75ee3a682a4",
+    "src/as2w_sim/landing_direct_v9.py": "5e909ddbaf13267abac199ab5ba44e86ead57852dcf96c68bb928e01d9b8757c",
+    "src/as2w_sim/landing_reward_v9.py": "19a249a8515e7727bc90056c86c5a66ab21f1b85f5df4edf54a8c2be63edc628",
+    "src/as2w_sim/landing_v9_runner.py": "17a66b769e628710450f622a9f4beba60d5e2eb24047f70ab7553011038aacd5",
+    "scripts/train_landing_v9.py": "1950d5a16743243fa8db0fb8c603ae238292c80b2d6f75123301afcfb0e52462",
+    "src/as2w_sim/landing_direct_v10.py": "929d3fed3fa4431f0c9601901ddbe7686b0dfa3fac2562e54ba9a95efe9009c3",
+    "src/as2w_sim/landing_reward_v10.py": "f727faf4cc40a2e35cffed3c8884d87001613c4f51d2574b145cc8c57ea703e7",
+    "src/as2w_sim/landing_v10_runner.py": "0e2747c53af05e90b9e24cc1b5b38a8b5b3d91f1547f0f7db04cfd6c4b10a141",
+    "scripts/train_landing_v10.py": "a43489edaa1fbf118928a46e9ba05fcdd86c8dc85274860c2aa138cf5fb0c766",
+    "src/as2w_sim/landing_direct_v11.py": "5a68c9adae31d9684d96ee2dc56a9440faf7b28b252183837774716f20d773c2",
+    "src/as2w_sim/landing_reward_v11.py": "3fef45bafad98b7f79f4e39d9f603b8780e535b1a317d562991a44adaeb7b886",
+    "src/as2w_sim/landing_v11_runner.py": "a8471d389197c206206b23b49d9c6eec2f60450553e4a4558668833c7a041150",
+    "scripts/train_landing_v11.py": "6503e38d1af0da495d8555fa933464edd1d32e023be43e2a6ad5959109d9f197",
+    "src/as2w_sim/landing_reward_v12.py": "6fe4dc39dd6efc79ce2d779a070d68362bb68b9643084375a436dbc4b6f83d56",
+    "src/as2w_sim/landing_direct_v12.py": "f03e694300f04ccd30d5d42811c7b04f626bb4117ac5004480b2d4368174e723",
+    "src/as2w_sim/landing_v12_runner.py": "e072a2d74bdfc4a037838af0a4f304f1f9c0ca38947a9a9c1a675e3e3d3642f4",
+    "scripts/train_landing_v12.py": "4ee88c50f3eaa4e4d498faa716b30876e77fa2dcbb79bdcde6d3f065dfb4e0f0",
+    "src/as2w_sim/landing_reward_v13.py": "44ed396a0237d0deb2b0b8f10a2d69f12a6fdc2ea2fe72121cc61f31506e5140",
+    "src/as2w_sim/landing_direct_v13.py": "dfe70e95f1cf268a8d48185a953027edd01459a8e68e11e8dd635b9802019630",
+    "src/as2w_sim/landing_v13_policy.py": "4cf5128eaf27d099a6770532f5f534710c96881d8ef488e93b8fdff53b3b38ef",
+    "src/as2w_sim/landing_v13_runner.py": "46d80f96593913958ce010bfa9709efa5e8ed4be2103b06269976b0d4ba38bc1",
+    "scripts/train_landing_v13.py": "e957eddf360111ec186de2b8a7e956a97253b6f51eadc3f8a711864d6b607905",
+    "src/as2w_sim/landing_reward_v14.py": "7cda261327212bb86b2c4275f04c34433b7988f0fd2cd9006bd4e0a76b5787df",
+    "src/as2w_sim/landing_direct_v14.py": "021ef110eadc9fe799bbf8ffa2da38e3f7e4430ec19f1f986a3229a7bebbe624",
+    "src/as2w_sim/landing_v14_runner.py": "015bdfff0114a3a867034eb2e14663b5335763fe308fdc676d3b4c26780cd274",
+    "scripts/train_landing_v14.py": "10efe0df9b3cb8c9321ae381ef282b3c206c5e83c23a3dcf432b4fcf2208c357",
+    "src/as2w_sim/landing_reward_v15.py": "e42fbe89c0fe3a355f26f9a039eca8da84554a54fbb62613e74ee869f009331d",
+    "src/as2w_sim/landing_direct_v15.py": "c572090fa96a398d277b723d0af1eadd61b87787d3b3731c9461046ba75d3209",
+    "src/as2w_sim/landing_v15_runner.py": "103aa33ff701eef4a8654fac0c6ea8785677f9e9f667cd8c287001601294f423",
+    "scripts/train_landing_v15.py": "79eb1e91da65b79932da5b3777ddd89200cc8f22426e045344e4c934acb6ec48",
+    "src/as2w_sim/landing_direct_v15_optimized.py": "d1b54bc72bd2437ae532148d781b899778494a4e6cbd5dd57f43ddf93973f6e9",
+    "src/as2w_sim/landing_contact_accumulator.py": "db40d0fe76612dc8c78452a0710938be4c44f95cedd2e941183140f55fcf709d",
+    "src/as2w_sim/landing_wheel_ground_fz.py": "34b8b338acf5826c9745c76c621fb607097280c7d2226332e56a2e31490a357b",
+    "src/as2w_sim/landing_direct_v16.py": "1cb18c36b446ba0ccc42de06c39e414ff897ccd5b633d1ec63941449a407c31b",
+    "src/as2w_sim/landing_reward_v16.py": "966b521443184f9bf818ccf956d2d802a354a95cf57137571763f4cd241f46d1",
+    "scripts/train_landing_v16.py": "e85ca5fb8ee02b420389760cfb537a30fcfb866bb6faaba6fa00506711aeb9fe",
+    "src/as2w_sim/landing_direct_v17.py": "674e9b1572d975dbe4c317e055ef1e03bc86d66273905a8b450fc27227c3f705",
+    "src/as2w_sim/landing_reward_v17.py": "7bc42d7c16040915d6be0be411ca28eba110c632c218c39ff6dad6be740cf539",
+    "scripts/train_landing_v17.py": "62c061e31e483e64e0cc2d9d8cc95afbcd7cd9fda41a2411fa84dd1c71cd37bd",
+    "src/as2w_sim/landing_reward_18b_4.py": "2d7bcda845e6155e1e9da9ff6f3c484f9756f41b1bf5112238616171970e306e",
+    "src/as2w_sim/landing_direct_18b_4.py": "4719f9c646ac83da17dcca3ee5571b1f241fcacadd3b7a80692955adc19ba3e7",
+    "scripts/train_landing_18b_4.py": "994a5f462ca75252f8ee97497732e2471255abcb2beaad4013ae87e8bc62f272",
+    "scripts/train_landing_18b_5.py": "c7ee51bedccbb2b0f189d44a1f4d2c3ef0f3fcc57aa05eacd56a8eceb495bee8",
+    "src/as2w_sim/landing_reward_18b_5.py": "e125e888396976b375f8b674e3cb2cf1efd799fce738bc2d8fc500775b4da552",
+    "src/as2w_sim/landing_direct_18b_5.py": "d67bb23e4f182ea02a3f5a5b7de165768fc4bf4ef883029eb5f3620a211df1c0",
+    "scripts/train_landing_18b_6.py": "e80dce8d45345b34b03d576668879aa218fe89bb21b64e2beb69f20622200765",
+    "src/as2w_sim/landing_reward_18b_6.py": "f8d55117ce8b2c92d96c07a8f385204e4fca2ed294e15040bcfda245d36d379d",
+    "src/as2w_sim/landing_direct_18b_6.py": "7f1d4a0af9bbee7428fa412a4fabcc56a30d0751799ce9fedeaa2d16811f7738",
+    "scripts/train_landing_18b_7.py": "4438659f57e19d8eea3bce235412a1dfdaa43589743acf9f8c699cf766445c5e",
+    "src/as2w_sim/landing_reward_18b_7.py": "a0cde726c1e2013361a0d84e06a1d5c9f90c8dc7ca80181e05cc519238b7adbc",
+    "src/as2w_sim/landing_direct_18b_7.py": "85cad0363bf88259374095ffb5c24a70ee51a02b3282436c875752760ac0c2b7",
+    "src/as2w_sim/landing_direct_18b_8.py": "f03695537b3e891b39f667de638f3c35f087cd10753c40460acd4f65ca62855e",
+    "src/as2w_sim/landing_reward_18b_8.py": "02608e199885b60c4c43718a4f8544c00a4dcf24e514dac1c19cd4137f7b3f9c",
+    "src/as2w_sim/landing_reward_18b_9.py": "b6b5eb013510d99864643a634f588b0f290acddbbcce6c347e6acd6dd1326c49",
+    "src/as2w_sim/landing_direct_18b_9.py": "e8372981e9552841733c78cf24da248af90f978c83ee96bc60c3ad096c46d81a",
+    "src/as2w_sim/landing_dr.py": "3273e6458d7f130143c6ff365334b77920f1b825098b219e2e18dfef372b83a7",
+    "src/as2w_sim/landing_direct_18b_9_dr.py": "1691475e50aca74a61bbbda80eb74ca490fb1b1bd7766c1e82749f8ee98a0c0b",
+    "src/as2w_sim/landing_direct_19a_1.py": "2921c72cbbef140b9b77ef92aef8b616381b271aacf866308c2bdef78aa67183",
+    "src/as2w_sim/landing_reward_19a_1.py": "2bcf88382d383357965c1183efd9dc7c336ec743bc98616cccb86dfb89d8ea11",
+    "scripts/train_landing_19a_1.py": "baf4b54babec0dc276c0a1066ebf558b886f74251b51dd094fc80f5fa0e7b44f",
+    "src/as2w_sim/landing_reward_19a_2.py": "5c38f71e66f565cbcc21adaaba0cdf8c7d23cb62016993909e4b4e3cae56f79b",
+    "src/as2w_sim/landing_reward_19a_3.py": "4a051157e2055de6f666bb67ea5049005d1a71cdc212fef9d1753d76f8ef87d0",
+    "src/as2w_sim/landing_direct_19a_3.py": "c4bf122f145dab572981db0f94df86bee7d78bc9b122294bd60a7284da1c91d3",
+    "scripts/eval_landing_19a_3.py": "99ffd57486a07c870e08196be07b44c9b8e4dc7e1f71b947aeb0ecfd3db3ccb4",
+    "src/as2w_sim/landing_direct_19a_4.py": "07236d974f4de3ab538ef23dd8cbb990c21854ece7db54d4d4d1f664ee8b58d1",
+    "src/as2w_sim/landing_reward_19a_4.py": "c7e56b7199fc6ed3a464cab3c1546104886495eca75297f0c08d79e9487ee932",
+    "src/as2w_sim/landing_reward_19a_5.py": "b5829c36ec65a8c0adcbcd81c980ad9bff335010c61dea03938a26c01dd7278b",
+    "src/as2w_sim/landing_direct_19a_5.py": "d58826f4a92873aa281cd0dbed16d87323554d3ad5094e591d12e941e6ea351d",
+    "src/as2w_sim/landing_reward_19a_6.py": "fe84edeffe208afd1b729892c3eccaf0bb240a3fd881a7d930bfb6c40404f324",
+    "src/as2w_sim/landing_direct_19a_6.py": "fcaa50440d285b4fe75e226e815aed553bec4d2f2fce823ee78e87ae4639826b",
+    "src/as2w_sim/landing_direct_19a_7.py": "d895d1c9af9fbd8e58d569ae79758288ac1d57d26fed05e5a07ee025d5b1f419",
+    "src/as2w_sim/landing_reward_19a_7.py": "c5910deeb272c5ff9809d7e6fb2282ba5ae9cf8db173dc0057dbdfb948a97078",
+    "src/as2w_sim/landing_direct_19a_8.py": "46f0ba01ad5b6f1b3dacbe5dc4361aac74d5158a5f9cd537b52336251be3a0c7",
+    "src/as2w_sim/landing_reward_19a_8.py": "1b6952a4492c1ed3db78bfeda84a4dd92ccd61ac7596b39c0b1a5c3af796084b",
+    "src/as2w_sim/landing_reward_19a_9.py": "3cb4c9d9f002043569e55737ef5d650d0bef220047d53998a1e22c7547e99866",
+    "src/as2w_sim/landing_direct_19a_9.py": "3f58fcc5908193ed730960670e176cf185c7ae3190ea28fd9d03de66753fdfc0",
+    "src/as2w_sim/landing_reward_19a_10.py": "4bd3dac160a14cbad2a215ca9a644f7bc98982b80b8cddf18e88cdf9aa9c9024",
+    "src/as2w_sim/landing_direct_19a_10.py": "9891c8c92cd35ce6e2ff9f9e287aabc6d66becfb37a042c3891e384c8df211d7"
+  },
+  "physical_sha256": {
+    "assets/as2w/as2w_isaac.urdf": "a4d113c0972b3aac1f55f6793b91af70a84cf0dbb4fe2410e9e753554e0a74c5",
+    "assets/as2w/source/as2w.urdf": "05da624085b16c91a9223b77872d568d97c44e480d29f3ce6933a9554bfb7d2c",
+    "assets/ground/default_environment.usd": "8a21c317d638d33a4e6c20c958a7ed8f4d8c5195efd7e20f1b85178b4a15638a",
+    "config/robot.json": "1f9e8eb358b8414a3e5339f277b6ad4b748dcb3a3217512f7d50790b1e6568f0",
+    "config/collision.json": "ba3e33e8460a54b6ece4160780cd79688ea6f089d68cb3befde5b741fd4e664f",
+    "config/start2end/as2w_reference.json": "0e74e9528866287b4441dc2a52b5224d043183f133a1044b30197b3a4945d241",
+    "assets/as2w/source/meshes/FL_calf.STL": "71008347735a23bfa4417dc0f5f62fd626948efde064f9d09236ee5fde6cedc7",
+    "assets/as2w/source/meshes/FL_foot.STL": "1d61dc09b8bd6f35cc77fa8a12added46e5a8798827ada1e62c47c0ccd9d5c63",
+    "assets/as2w/source/meshes/FL_hip.STL": "3de163f0c75a6fa3e9c53d2b6775694497a248dc7882a6926fc9091615b43e71",
+    "assets/as2w/source/meshes/FL_thigh.STL": "15496ac2b46c1898fc4bdb3e6805a17fe9e64f6a8f9a03a191fcf25b2fee6ccb",
+    "assets/as2w/source/meshes/FR_calf.STL": "e2947d60e0fd6164f471399f282109078abb1541b7d1720603450f77bd5b2b7a",
+    "assets/as2w/source/meshes/FR_foot.STL": "47eed0dee9eb8550760667c4a1957c7de6306e4533fb4c51c9de8ecb72e37198",
+    "assets/as2w/source/meshes/FR_hip.STL": "8084544d9acc8c8b4ee3ee0671259ae57f3dbb88139a0dbc94f3dc59fb2c5bb8",
+    "assets/as2w/source/meshes/FR_thigh.STL": "33a8f48f36db7673463ae7cc38471f2667dcff6287bbe993d7e05cfc298d6a8b",
+    "assets/as2w/source/meshes/JT128.STL": "f3b6322bcaa018bf1909c0cf13dcac1d96cde0a9d11e0765a1870eb7cda9f3df",
+    "assets/as2w/source/meshes/RL_calf.STL": "ee3ee88469c72322b3f87463620a45a1b8ea1386e84b12b12f3cb15966da83a8",
+    "assets/as2w/source/meshes/RL_foot.STL": "7d174564f5b39598ce0c00c6a9928862d2188c61bef5a76ad160f8c39e713a93",
+    "assets/as2w/source/meshes/RL_hip.STL": "7ef0c03ec67237e91fafd01276208cbc170050bf2ee2a3907b25c4d204478642",
+    "assets/as2w/source/meshes/RL_thigh.STL": "b934ff692ce0fec03689f821ece8cf8ffefc935c87ac8eeed52c030f30a83bad",
+    "assets/as2w/source/meshes/RR_calf.STL": "7efdf4496da96206f1f633c0d4f5c81c1d6f7918ca646192bb29844328f809f3",
+    "assets/as2w/source/meshes/RR_foot.STL": "133ff0182f72ac6cd20c8bd19d15b8c8166eaa3e3539dc0f40c376077de95f39",
+    "assets/as2w/source/meshes/RR_hip.STL": "989a2cbd34850546c783e98cf01c65b2b1d7834b9ec5a9bfa905e7408a0d078f",
+    "assets/as2w/source/meshes/RR_thigh.STL": "829ec88f0a2868ec06e1238b0e015e46e25a0d258f34c148d5e8d2bac35a2ec4",
+    "assets/as2w/source/meshes/base_link.STL": "361ed7d19f9ce5a41076da700282913f4646097bad5611aab83e7fc715a48289"
+  },
+  "reset_source": "V1.1-3000 unloaded and mass-matched loaded, two issued targets",
+  "actor_initialization": "19a.10-31800, first-layer bias coordinate conversion",
+  "rear_calf_capsule": {
+    "radius_m": 0.0551,
+    "local_z_m": [
+      -0.2515,
+      0.0322
+    ],
+    "soft_warning_m": 0.08,
+    "physics_sample_s": 0.002
+  },
+  "success_reward": 0.0,
+  "active_cost_names": [
+    "rear_wheel",
+    "rear_actual_diff",
+    "rear_calf_gap_v8",
+    "front_wheel_width_v8",
+    "rear_wheel_width_v8",
+    "target_change_v8",
+    "yaw_rate_world_v8",
+    "height_low_v9",
+    "rear_wheels_only_19a8",
+    "rear_target_approach_v16",
+    "rear_speed_after_front_contact_v16",
+    "weak_rear_support_v16",
+    "settling_angular_v17",
+    "settling_front_wheel_v17",
+    "precontact_rear_support_height_18b5",
+    "rear_support_at_front_approach_18b6",
+    "rear_hip_precontact_reverse_18b7",
+    "loaded_anchor_drift_v19",
+    "precontact_thigh_rate_19a1",
+    "FR_roll_error",
+    "FR_thigh_error",
+    "FR_knee_error",
+    "FL_roll_error",
+    "FL_thigh_error",
+    "FL_knee_error",
+    "RR_roll_error",
+    "RR_thigh_error",
+    "RR_knee_error",
+    "RL_roll_error",
+    "RL_thigh_error",
+    "RL_knee_error",
+    "horizontal_speed_bands",
+    "body_pitch_rate_90_19a6",
+    "body_pitch_error_19a4",
+    "body_height_error_19a4",
+    "body_pitch_peak_over200_19a7",
+    "body_height_high_19a8",
+    "FR_roll_peak_19a9",
+    "FL_roll_peak_19a9",
+    "approach_horizontal_travel_19a10",
+    "post_touch_horizontal_travel_19a10",
+    "rear_axle_backward_peak_v12",
+    "front_knee_fold_peak_v13",
+    "front_thigh_reverse_peak_v13"
+  ],
+  "active_event_names": [
+    "descent_angle",
+    "rear_support_RR",
+    "rear_support_RL",
+    "quad_load",
+    "height",
+    "level",
+    "speed",
+    "angular_speed",
+    "yaw",
+    "position",
+    "width_front",
+    "width_rear",
+    "wheel_axis",
+    "leg_gap",
+    "FR_roll",
+    "FR_thigh",
+    "FR_knee",
+    "FL_roll",
+    "FL_thigh",
+    "FL_knee",
+    "RR_roll",
+    "RR_thigh",
+    "RR_knee",
+    "RL_roll",
+    "RL_thigh",
+    "RL_knee",
+    "loaded_rear_shank",
+    "new_slow_descent_19a7",
+    "failure",
+    "handoff_hip_roll_19a9",
+    "handoff_hip_pitch_19a9",
+    "handoff_knee_pitch_19a9",
+    "handoff_body_level_19a9",
+    "handoff_height_19a9",
+    "handoff_horizontal_speed_19a9",
+    "handoff_angular_speed_19a9"
+  ],
+  "legacy_reward_ledger_stepped": false,
+  "retained_legacy_reward_exceptions": [
+    "rear_wheel",
+    "rear_actual_diff"
+  ],
+  "quad_height_target_m": 0.424,
+  "quad_height_sigma_m2": 0.05,
+  "quad_orientation_sigma_rad2": 0.04,
+  "height_low_soft_threshold_m": 0.38,
+  "height_soft_thresholds_terminate": false,
+  "quad_reward_mode": "four-wheel target from first landing-policy step",
+  "wheel_speed_gate": "shared V16 rear handoff schedule; front settling in V17-B",
+  "quad_height_reward_scale": 0.6,
+  "height_low_cost_scale": 4.0,
+  "physical_failure_base_penalty": 12.0,
+  "front_limb_extension_reward": false,
+  "parent_reward_variant": "B",
+  "front_wheel_action_mask": [],
+  "effective_action_dim": 16,
+  "front_wheel_control": "learned velocity targets on both front wheels",
+  "quad_support": {
+    "per_wheel_min_weight_fraction": 0.05,
+    "total_min_weight_fraction": 0.4,
+    "enter_samples": 20,
+    "exit_wheel_below_n": 2.0,
+    "exit_samples": 40,
+    "sample_dt_s": 0.002,
+    "termination": false,
+    "actor_phase_input": false
+  },
+  "quad_pose_target_actual_rad": [
+    0.0,
+    0.65,
+    -1.3,
+    0.0,
+    0.65,
+    -1.3,
+    0.0,
+    0.65,
+    -1.3,
+    0.0,
+    0.65,
+    -1.3
+  ],
+  "quad_pose_pair_reduction": "independent per-leg",
+  "height_high_cost_rate": 0.0,
+  "height_low_cost_rate": 4.0,
+  "quad_orientation_rate": 1.8,
+  "posture_reference": "actual reset bank joint positions blended to quadruped goal by pitch and both-front-wheel clearance",
+  "actor_phase_input": false,
+  "sampling_optimization": {
+    "unused_contact_views_skipped": [
+      "all_contacts",
+      "self_FR_foot",
+      "self_FL_foot",
+      "self_RR_foot",
+      "self_RL_foot"
+    ],
+    "record_wheel_slip": false,
+    "fast_contact_collection": {
+      "sample_period_s": 0.002,
+      "illegal_force_threshold_n": 2.0,
+      "illegal_window_substeps": 10,
+      "wheel_ground_fz_samples": 10
+    }
+  },
+  "touchdown_settings": {
+    "front_contact_n": 2.0,
+    "front_contact_samples": 3,
+    "rear_target_approach_m": 0.3,
+    "rear_target_full_m": 0.12,
+    "rear_target_deadband_rad_s": 4.0,
+    "rear_target_scale_rad_s": 3.0,
+    "rear_target_rate_per_wheel": 0.7,
+    "rear_speed_schedule_ms": [
+      0.0,
+      25.0,
+      50.0,
+      80.0
+    ],
+    "rear_speed_schedule_rad_s": [
+      15.0,
+      10.0,
+      5.0,
+      2.0
+    ],
+    "rear_speed_rate_per_wheel": 0.2,
+    "rear_support_ms": 100.0,
+    "rear_support_n": 12.753,
+    "rear_support_rate": 2.0,
+    "front_effort_approach_m": 0.2,
+    "front_effort_full_m": 0.08,
+    "front_effort_hold_ms": 80.0,
+    "front_effort_restore_ms": 140.0
+  },
+  "front_touchdown_effort_nm": 15.0,
+  "settling_speed_enabled": true,
+  "bearing_guidance": "Confirmed 40 ms four-wheel support plus current load, 1-10s, 0.90/s",
+  "settling_guidance": {
+    "tilt_deg": 15.0,
+    "both_control_steps_required": true,
+    "ramp_s": 0.12,
+    "front_speed_delay_s": 0.08,
+    "angular_deadband_rad_s": [
+      1.0,
+      0.5
+    ],
+    "angular_rate": 0.35,
+    "front_stable_wheel_deadband_rad_s": 1.0,
+    "front_stable_confirm_s": 0.2
+  },
+  "rear_support_height_18b5": {
+    "initial_fraction": 0.8,
+    "scale_fraction": 0.12,
+    "episode_cap": 0.55,
+    "reduction": "mean of per-side new peaks",
+    "front_confirm_s": 0.04,
+    "front_load_per_wheel_fraction": 0.05,
+    "shape": "cap*x/(1+x) on deficit"
+  },
+  "rear_support_at_front_approach_18b6": {
+    "approach_distance_m": 0.1,
+    "approach_share": 0.4,
+    "first_contact_n": 2.0,
+    "target_initial_fraction": 0.75,
+    "huber_scale": 0.2,
+    "huber_cap": 2.0,
+    "weight": 0.6,
+    "pair_reduction": "mean of ipsilateral rear hip-to-axle scores",
+    "progress": "per front wheel lifetime maximum, complete at first contact and clear on reset",
+    "sampling": "2 ms progress increments, rear height interpolated between control endpoints"
+  },
+  "rear_hip_precontact_reverse_18b7": {
+    "quantity": "new peak of reopening from running minimum, per hip until same-side first front touch",
+    "free_deg": 2.0,
+    "full_deg": 18.0,
+    "cap": 0.8,
+    "reduction": "mean of the two sides"
+  },
+  "retired_rewards": [
+    "progress",
+    "body_angle_progress_v17",
+    "front_contact_side_award",
+    "front_contact_pair_award",
+    "front_contact_refund"
+  ],
+  "front_constraint": "hard",
+  "front_constraint_settings": {
+    "limit_rad_s": 2.0,
+    "active": "at control-step start until four wheels confirmed for 40ms",
+    "penalty_per_rad_s_per_second": 0.0,
+    "penalty_reduction": "2ms postintegration per-wheel absolute excess averaged over both wheels"
+  },
+  "landing_randomization": {
+    "robot_friction": [
+      0.6,
+      1.0
+    ],
+    "friction_buckets": 64,
+    "all_link_mass_inertia_scale": [
+      0.9,
+      1.1
+    ],
+    "base_com_halfwidth_m": [
+      0.01,
+      0.005,
+      0.005
+    ],
+    "physical_resample": "per environment at construction",
+    "reset_angle_scale": [
+      0.95,
+      1.05
+    ],
+    "reset_gain_scale": [
+      0.95,
+      1.05
+    ],
+    "gain_scope": "independent leg Kp, leg and wheel Kd; wheel Kp=0",
+    "reset_resample": "per joint per episode; perturb bank angle and preserve rear clearances"
+  },
+  "policy_controlled_axes": 16,
+  "tempo": {
+    "hold_delay_s": 1.0,
+    "hold_ramp_s": 0.2,
+    "ramp_from": "later of first confirmation and 1 s",
+    "speed_limit_deg_s": 90.0,
+    "huber_scale_deg_s": 40.0,
+    "cost_weight": 4.0,
+    "cap_per_s": null,
+    "first_confirmation_award": 0.0,
+    "once_settled_award": 0.0,
+    "quantity": "absolute wrapped body pitch rate",
+    "scope": "all substeps, 0-10s",
+    "sample_dt_s": 0.002
+  },
+  "station_keeping": {
+    "anchor_after_load_s": 0.2,
+    "free_m": 0.02,
+    "full_m": 0.1,
+    "cap_per_s": 0.4
+  },
+  "rear_support_19a1": {
+    "hip_angle": "directed body +X to hip->knee in hip-pitch plane; degrees = 90 + q_thigh",
+    "rate_free_deg_s": 300.0,
+    "rate_scale_deg_s": 150.0,
+    "rate_weight": 0.8,
+    "rate_cap_per_s": 3.0
+  },
+  "hold_rate_caps": {
+    "descent_angle": 0.12,
+    "rear_support_RR": 0.05,
+    "rear_support_RL": 0.05,
+    "quad_load": 0.9,
+    "height": 0.35,
+    "level": 0.45,
+    "speed": 0.12,
+    "angular_speed": 0.1,
+    "yaw": 0.05,
+    "position": 0.12,
+    "width_front": 0.08,
+    "width_rear": 0.08,
+    "wheel_axis": 0.04,
+    "leg_gap": 0.04,
+    "FR_roll": 0.5,
+    "FR_thigh": 0.4,
+    "FR_knee": 0.4,
+    "FL_roll": 0.5,
+    "FL_thigh": 0.4,
+    "FL_knee": 0.4,
+    "RR_roll": 0.5,
+    "RR_thigh": 0.4,
+    "RR_knee": 0.4,
+    "RL_roll": 0.5,
+    "RL_thigh": 0.4,
+    "RL_knee": 0.4,
+    "loaded_rear_shank": 0.1
+  },
+  "success_tail": 0.0,
+  "horizon_s": 10.0,
+  "success_termination": false,
+  "normal_timeout_cost": 0.0,
+  "progress_accounting": "current state times duration",
+  "joint_hold": {
+    "roll_absolute_deg": 3.0,
+    "pitch_relative": 0.05,
+    "inclusive": true,
+    "law": "linear from full at target to zero at band edge"
+  },
+  "roll_hold": "0-10s, per side 0.50/s",
+  "joint_error": {
+    "targets_rad": [
+      0.65,
+      -1.3
+    ],
+    "soft_relative": [
+      0.05,
+      0.1
+    ],
+    "high_above": 0.1,
+    "rate": "0.40/s times relative_error_cost after first confirmed four-wheel load"
+  },
+  "posture_timing": "pitch, height and eight thigh/knee holds 1-10s regardless of load",
+  "horizontal_speed": {
+    "quantity": "root world XY norm, m/s",
+    "reward_below": 0.005,
+    "soft_to": 0.02,
+    "cost_scope": "base after first confirmation; double during current bearing",
+    "max_cost_per_s": 4.0,
+    "base_max_per_s": 2.0,
+    "loaded_multiplier": 2.0
+  },
+  "level_measure": "body pitch",
+  "geometry_reward_removed": [
+    "front_stagger",
+    "wheelbase"
+  ],
+  "roll_error": {
+    "target_deg": 0.0,
+    "soft_absolute_deg": [
+      3.0,
+      5.0
+    ],
+    "heavy_above_deg": 5.0,
+    "soft_max_per_s": 0.22499999999999998,
+    "asymptotic_max_per_s": 1.5,
+    "heavy_half_excess_deg": 5.0,
+    "scope": "whole episode; ramp from 12 to 3 cm higher-front-wheel clearance, full from first front touch through terminal control step",
+    "phase_base_rate_per_hip_s": 0.5,
+    "phase_max_rate_per_hip_s": 1.5,
+    "sample_s": 0.002
+  },
+  "graded_body_hold": {
+    "scope": "1-10s rewards and costs; legacy height cost is low side only",
+    "positive": "linear from full at target to zero at band edge",
+    "pitch_deg": [
+      0.0,
+      3.0,
+      5.0,
+      10.0
+    ],
+    "pitch_rates": [
+      0.45,
+      0.0,
+      -0.0675,
+      -0.225
+    ],
+    "pitch_heavy_limit": -0.45,
+    "pitch_heavy_half_excess_deg": 5.0,
+    "height_target_m": 0.424,
+    "height_abs_error_m": [
+      0.0,
+      0.02,
+      0.04
+    ],
+    "height_rates": [
+      0.35,
+      0.0,
+      -0.0525
+    ],
+    "height_heavy_limit": -0.35,
+    "height_heavy_half_excess_m": 0.02
+  },
+  "wheel_track": {
+    "target_m": 0.44,
+    "radius_m": 0.03,
+    "positive_rate_per_axle": 0.08,
+    "cost_rate_front_rear": [
+      0.4,
+      0.3
+    ],
+    "cost": "all steps, Huber(excess/.03)"
+  },
+  "loaded_rear_shank": {
+    "cap_per_s": 0.1,
+    "range_deg": [
+      45.0,
+      65.0,
+      75.0
+    ],
+    "transition": "smoothstep",
+    "active": "first second until first front touch; rear load required"
+  },
+  "slow_pitch_progress": {
+    "points_per_new_degree": 0.04,
+    "full_below_deg_s": 80.0,
+    "zero_at_deg_s": 90.0,
+    "scope": "new episode minimum down to horizontal, strictly before first front contact"
+  },
+  "pitch_peak_cost": {
+    "threshold_deg_s": 200.0,
+    "scale_deg_s": 40.0,
+    "huber_weight": 4.0,
+    "scope": "increment of all-episode peak cost, 2ms samples, both directions"
+  },
+  "staged_stall_cost": {
+    "light_end_s": 1.0,
+    "high_body": {
+      "free_below_m": 0.444,
+      "full_at_m": 0.5,
+      "rate_points_per_s": [
+        0.1,
+        0.9
+      ],
+      "sample": "root link height at control-step end"
+    },
+    "rear_wheels_only": {
+      "rate_points_per_s": [
+        0.05,
+        1.5
+      ],
+      "wheel_load_fraction": 0.05,
+      "total_rear_load_fraction": 0.4,
+      "fraction_of": "26 kg * 9.81",
+      "sample": "2 ms; neither front wheel carries threshold load and both rear wheels carry it"
+    },
+    "replaces": [
+      "both_front_air_v11",
+      "positive-height-error half of body_height_error_19a4"
+    ],
+    "physical_failure_step_eligible": false
+  },
+  "joint_hold_rear_only": {
+    "terms": [
+      "FR_roll",
+      "FR_thigh",
+      "FR_knee",
+      "FL_roll",
+      "FL_thigh",
+      "FL_knee",
+      "RR_roll",
+      "RR_thigh",
+      "RR_knee",
+      "RL_roll",
+      "RL_thigh",
+      "RL_knee"
+    ],
+    "scope": "positive holds are zero on rear-only support samples; scale by eligible 2 ms sample fraction",
+    "support_definition": "same as staged_stall_cost.rear_wheels_only",
+    "error_costs": "same as 19a.7"
+  },
+  "front_roll_peak_19a9": {
+    "free_deg": 5.0,
+    "full_deg": 10.0,
+    "cap_points_per_front_hip": 0.5,
+    "scope": "measured roll before first front touch and before both front wheels reach 12 cm clearance",
+    "sample_s": 0.002,
+    "accounting": "charge only the increment of each hip's running peak cost"
+  },
+  "handoff": {
+    "confirmation_s": 0.04,
+    "per_wheel_gt_bw": 0.05,
+    "total_gt_bw": 0.4,
+    "score_at": "first confirmation control step with physical failure taking precedence",
+    "end": "10 s time limit or physical failure",
+    "joint_center_rad": [
+      0.0,
+      0.65,
+      -1.3
+    ],
+    "joint_band_rad": [
+      0.05235987755982989,
+      0.0325,
+      0.065
+    ],
+    "absolute_pitch_and_side_band_deg": 3.0,
+    "height_target_m": 0.424,
+    "height_band_m": 0.02,
+    "horizontal_speed_m_s": 0.02,
+    "angular_speed_rad_s": 0.35,
+    "score": "signed budget * (2/(1+normalized_error^2) - 1), average across joints; zero event score outside the event, full debit on loss of endpoint load",
+    "budgets_points": {
+      "hip_roll": 0.8,
+      "hip_pitch": 1.2,
+      "knee_pitch": 1.2,
+      "body_level": 1.2,
+      "height": 0.6,
+      "horizontal_speed": 1.5,
+      "angular_speed": 1.5
+    },
+    "reference": "current four-wheel nominal pose"
+  },
+  "touchdown_horizontal_travel": {
+    "speed_signal": "world XY norm of root-link velocity at the end of the control step",
+    "phase_sample_s": 0.002,
+    "first_touch": "earliest front-wheel vertical ground force >2 N in the episode",
+    "cost": "points_per_m times the time integral of excess horizontal speed, weighted by phase",
+    "approach": {
+      "start_clearance_m": 0.2,
+      "full_clearance_m": 0.06,
+      "free_m_s": 0.25,
+      "points_per_m": 8.0,
+      "clearance": "lower front wheel at start of physics sample; smoothstep",
+      "end": "before the first front contact sample"
+    },
+    "early_braking": {
+      "free_m_s": 0.02,
+      "points_per_m": 12.0,
+      "fade_start_s": 0.3,
+      "end_s": 0.5,
+      "scope": "from the first front contact sample; continues across unloading",
+      "fade": "smoothstep"
+    }
+  },
+  "task": "AS2W-Mode2-Landing-v1.3",
+  "parent_reward_schema": "landing-19a.10-reduced-slide",
+  "entry_pose": {
+    "source_commit": "7deed1e",
+    "source_file": "config/start2end/mode2_standing_goal.json",
+    "source_sha256": "c375ed35aeeb6e9a814bf33a6d671d313fcbc7b6005a04cf94839b2c4eb97197",
+    "joint_order": [
+      "FR_hip",
+      "FR_thigh",
+      "FR_calf",
+      "FL_hip",
+      "FL_thigh",
+      "FL_calf",
+      "RR_hip",
+      "RR_thigh",
+      "RR_calf",
+      "RL_hip",
+      "RL_thigh",
+      "RL_calf"
+    ],
+    "goal_joint_pos_rad": [
+      0.0,
+      2.2499903918037076,
+      -1.4029259094475115,
+      0.0,
+      2.2499903918037076,
+      -1.4029259094475115,
+      0.0,
+      2.1249048223706186,
+      -0.9948376736367679,
+      0.0,
+      2.1249048223706186,
+      -0.9948376736367679
+    ],
+    "root_pose_wxyz": [
+      0.02372323440955973,
+      -3.3066622016908465e-06,
+      0.6699924322899088,
+      0.7058267388612773,
+      -4.936907467804278e-05,
+      -0.7083845070661923,
+      -4.919081746296822e-05
+    ],
+    "wheel_center_span_target_m": 0.44,
+    "static_leg_effort_nm": [
+      0.011387022656334117,
+      0.544324976961265,
+      -2.048564855346068,
+      -0.01138702265633431,
+      0.5443265890063144,
+      -2.0485632433010186,
+      -0.062427347599293234,
+      -1.7146772044830236,
+      10.239115998275333,
+      0.062236154849243136,
+      -1.7081412387449402,
+      10.209015071928711
+    ]
+  },
+  "entry_pose_sha256": "1a5088f4f1e3df3d8f7bd17b8c38b3e5c1538e718321e181722038526b53774f",
+  "task_implementation_sha256": "fe22cba9831e0b79393f185c059d2d7a4351221777a0911d59c0ac0aa4ac049b",
+  "observation_joint_center_rad": [
+    0.0,
+    2.2499903918037076,
+    -1.4029259094475115,
+    0.0,
+    2.2499903918037076,
+    -1.4029259094475115,
+    0.0,
+    2.1249048223706186,
+    -0.9948376736367679,
+    0.0,
+    2.1249048223706186,
+    -0.9948376736367679
+  ],
+  "parent_landing_sha256": "88dd46dd592e5f3a9c915e1c2b4a712e9f3ef22bd354b28783a554c9bd248c57",
+  "backpack": {
+    "fraction": 0.3,
+    "mass_uniform_kg": [
+      1.5,
+      3.0
+    ],
+    "box_size_m": [
+      0.24,
+      0.16,
+      0.07
+    ],
+    "center_in_base_link_m": [
+      0.015,
+      0.0,
+      0.148
+    ],
+    "bank_sha256": "34379de859e837c28758eeb68c79d011f280984377a6a306722bd8f815929a04",
+    "glide_sha256": "0133b28bce01d9a5803be8578826735651849d2af9bcabbca90735309a091818",
+    "sampling": "train: 30% fixed, uniform over stratified box masses; eval: all held-out states",
+    "implementation_sha256": "8420fa4deec8a935ab84b0c3d802a3aebb05cae378f9ff9e6a60decdfac901ea"
+  },
+  "rear_axle_travel": {
+    "reference": "reset rear wheel midpoint, projected onto reset heading",
+    "scope": "whole episode, positive increments of peak backward cost",
+    "sample_s": 0.02,
+    "free_m": 0.15,
+    "knee_m": 0.3,
+    "points_per_m": [
+      4.0,
+      12.0
+    ],
+    "implementation_sha256": {
+      "landing_v12.py": "fe7908c041a4e8897d6fa3e9d4201b0a6c6186d5814ace1730ad689bd1690a62",
+      "rollback_v12.py": "36362dba6a03243ecdd8859d6ded0bacf17db9e8596c3b33c69674ec56850ae6"
+    }
+  },
+  "front_joint_peaks": {
+    "reference": "actual reset joint positions, knee decrease and thigh increase",
+    "scope": "before first front contact, per-side smoothstep peak increments averaged",
+    "sample_s": 0.002,
+    "touch_gt_n": 2.0,
+    "free_deg": 5.0,
+    "full_deg": [
+      25.0,
+      20.0
+    ],
+    "caps": [
+      1.5,
+      0.8
+    ],
+    "costs": [
+      "front_knee_fold_peak_v13",
+      "front_thigh_reverse_peak_v13"
+    ],
+    "implementation_sha256": {
+      "landing_v13.py": "1cf70784d7b7c775db317f711a8ef682e1f93d6426855372e4793e478f30b4be",
+      "front_peak_v13.py": "69c5a28cbb7553182bb9962594007a5e720ccabd364d8b070c1fa54b3067f33f"
+    }
+  }
+}

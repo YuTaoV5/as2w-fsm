@@ -1,0 +1,34 @@
+{
+  "policy_id": "H3D-2251-R08-FSM03-GLIDE-R2",
+  "release_kind": "field_hardware_candidate",
+  "runtime": {
+    "field_session.py": "6f63ac45f8d9af4342f47408d9a869cf6bf73b44738116f90ba47d993544883c",
+    "fsm.py": "912133cc2f788008b90652769ea8fa53f795d16f8221e064bdb2c4dc03ed41f6",
+    "handover.py": "447bae19209f8a6cc07051ee8ef445919e0682b21766ce8d08c3d0cd740a4434",
+    "policy.py": "b651ea3d394faaec4bf16d3f918d257330736267748f08ab839370bdb4d48a4c",
+    "pose.py": "6bcbb78c5795a76edd2788f2185c6fb9d672419a910e4692088dcdb93c464bf1",
+    "damping.py": "b4e7233d3aba1d535b9add4d4e5daa4d5c1d3532d55ac55e47407a590955aa67",
+    "cadence.py": "67d3f131f1ee2f3407c3395307182422e79b7e7dbfe8a030d9a84340a18cb9a7",
+    "sdk_read.py": "1cd84cf00400dbcdfd9b5e20cbc2d91b3f6cf92092d074aba616f526d3ad8d5e",
+    "hg_command.py": "6307f58396041fe7952d4c3bb1e4b7feddcba713597bee8c86b3f8109adb9ae1",
+    "stream.py": "58b90de691c22744a6c1850de84130621c270bde792e8d03e0a8c5cf6f97614e",
+    "net.py": "0bd3f8caed12351dcd7403ea44a9db76a97423a6ab5893f20a77eb3ce726fffa",
+    "check_dds.py": "b8255a6679581b5cc455b18e28aeb0aa6eb7ee68d7251e14764d916bb4bef3b3",
+    "release_check.py": "31e2ea0f8cf47efdd45cfa1296b342b8f638e4a382bb7b8f38cefba6a9e18b07",
+    "env.sh": "9619df29cbd27dff91c061bf169686c7a9e339107ebf00d626bdb9de8be5937a",
+    "down_raw.txt": "30a41b13a0bb247db2bab08f7751a66e2a41a5207044283d50a3d14d02faf89f",
+    "glide_d.onnx": "bce541f1d7e2cc0bd5692625a1f0cf90075fb3701fe0a1c61b53e941cfffb35d",
+    "assets.json": "e167c9780f2f419d90c971876aaea1ad24810a6c08ecb1b448d51f5a67f7b367"
+  },
+  "accepted_scopes": [
+    "fsm"
+  ],
+  "entry": "field_session.py",
+  "orin_dir": "/home/unitree/as2w_r08_fsm03_glide_r2_20261231",
+  "contract_sha256": "d10d5ab54d92869c0d84f497011f74aa209d8bd1ce8c490092a6ff998da9066f",
+  "assets_sha256": "e167c9780f2f419d90c971876aaea1ad24810a6c08ecb1b448d51f5a67f7b367",
+  "field_transport_sha256": "6f63ac45f8d9af4342f47408d9a869cf6bf73b44738116f90ba47d993544883c",
+  "parent_sha256": "1ff86fa618844b65b9c955477075f0d787de8b490da715ee3a52c183d75a60fe",
+  "source_sim_contract_sha256": "0a312e295a86cc221f87a5b3e67ff3591092820db06be16fa0b59a3bd78ef820",
+  "status": "FIELD_CANDIDATE"
+}

@@ -1,0 +1,320 @@
+[
+  {
+    "index": 0,
+    "name": "gyro_b_x",
+    "scale": 0.25,
+    "source": "base-frame angular velocity in rad/s"
+  },
+  {
+    "index": 1,
+    "name": "gyro_b_y",
+    "scale": 0.25,
+    "source": "base-frame angular velocity in rad/s"
+  },
+  {
+    "index": 2,
+    "name": "gyro_b_z",
+    "scale": 0.25,
+    "source": "base-frame angular velocity in rad/s"
+  },
+  {
+    "index": 3,
+    "name": "gravity_b_x",
+    "scale": 1.0,
+    "source": "rotation of world unit gravity into base frame"
+  },
+  {
+    "index": 4,
+    "name": "gravity_b_y",
+    "scale": 1.0,
+    "source": "rotation of world unit gravity into base frame"
+  },
+  {
+    "index": 5,
+    "name": "gravity_b_z",
+    "scale": 1.0,
+    "source": "rotation of world unit gravity into base frame"
+  },
+  {
+    "index": 6,
+    "name": "vx_zero",
+    "scale": 2.0,
+    "source": "literal zero m/s"
+  },
+  {
+    "index": 7,
+    "name": "vy_zero",
+    "scale": 2.0,
+    "source": "literal zero m/s"
+  },
+  {
+    "index": 8,
+    "name": "wz_zero",
+    "scale": 0.25,
+    "source": "literal zero rad/s"
+  },
+  {
+    "index": 9,
+    "name": "FR_hip_q_minus_ref",
+    "scale": 1.0,
+    "source": "leg encoder position in rad minus q_input_reference"
+  },
+  {
+    "index": 10,
+    "name": "FR_thigh_q_minus_ref",
+    "scale": 1.0,
+    "source": "leg encoder position in rad minus q_input_reference"
+  },
+  {
+    "index": 11,
+    "name": "FR_calf_q_minus_ref",
+    "scale": 1.0,
+    "source": "leg encoder position in rad minus q_input_reference"
+  },
+  {
+    "index": 12,
+    "name": "FL_hip_q_minus_ref",
+    "scale": 1.0,
+    "source": "leg encoder position in rad minus q_input_reference"
+  },
+  {
+    "index": 13,
+    "name": "FL_thigh_q_minus_ref",
+    "scale": 1.0,
+    "source": "leg encoder position in rad minus q_input_reference"
+  },
+  {
+    "index": 14,
+    "name": "FL_calf_q_minus_ref",
+    "scale": 1.0,
+    "source": "leg encoder position in rad minus q_input_reference"
+  },
+  {
+    "index": 15,
+    "name": "RR_hip_q_minus_ref",
+    "scale": 1.0,
+    "source": "leg encoder position in rad minus q_input_reference"
+  },
+  {
+    "index": 16,
+    "name": "RR_thigh_q_minus_ref",
+    "scale": 1.0,
+    "source": "leg encoder position in rad minus q_input_reference"
+  },
+  {
+    "index": 17,
+    "name": "RR_calf_q_minus_ref",
+    "scale": 1.0,
+    "source": "leg encoder position in rad minus q_input_reference"
+  },
+  {
+    "index": 18,
+    "name": "RL_hip_q_minus_ref",
+    "scale": 1.0,
+    "source": "leg encoder position in rad minus q_input_reference"
+  },
+  {
+    "index": 19,
+    "name": "RL_thigh_q_minus_ref",
+    "scale": 1.0,
+    "source": "leg encoder position in rad minus q_input_reference"
+  },
+  {
+    "index": 20,
+    "name": "RL_calf_q_minus_ref",
+    "scale": 1.0,
+    "source": "leg encoder position in rad minus q_input_reference"
+  },
+  {
+    "index": 21,
+    "name": "FR_hip_dq",
+    "scale": 0.05,
+    "source": "all encoder velocities in rad/s, including front wheels"
+  },
+  {
+    "index": 22,
+    "name": "FR_thigh_dq",
+    "scale": 0.05,
+    "source": "all encoder velocities in rad/s, including front wheels"
+  },
+  {
+    "index": 23,
+    "name": "FR_calf_dq",
+    "scale": 0.05,
+    "source": "all encoder velocities in rad/s, including front wheels"
+  },
+  {
+    "index": 24,
+    "name": "FL_hip_dq",
+    "scale": 0.05,
+    "source": "all encoder velocities in rad/s, including front wheels"
+  },
+  {
+    "index": 25,
+    "name": "FL_thigh_dq",
+    "scale": 0.05,
+    "source": "all encoder velocities in rad/s, including front wheels"
+  },
+  {
+    "index": 26,
+    "name": "FL_calf_dq",
+    "scale": 0.05,
+    "source": "all encoder velocities in rad/s, including front wheels"
+  },
+  {
+    "index": 27,
+    "name": "RR_hip_dq",
+    "scale": 0.05,
+    "source": "all encoder velocities in rad/s, including front wheels"
+  },
+  {
+    "index": 28,
+    "name": "RR_thigh_dq",
+    "scale": 0.05,
+    "source": "all encoder velocities in rad/s, including front wheels"
+  },
+  {
+    "index": 29,
+    "name": "RR_calf_dq",
+    "scale": 0.05,
+    "source": "all encoder velocities in rad/s, including front wheels"
+  },
+  {
+    "index": 30,
+    "name": "RL_hip_dq",
+    "scale": 0.05,
+    "source": "all encoder velocities in rad/s, including front wheels"
+  },
+  {
+    "index": 31,
+    "name": "RL_thigh_dq",
+    "scale": 0.05,
+    "source": "all encoder velocities in rad/s, including front wheels"
+  },
+  {
+    "index": 32,
+    "name": "RL_calf_dq",
+    "scale": 0.05,
+    "source": "all encoder velocities in rad/s, including front wheels"
+  },
+  {
+    "index": 33,
+    "name": "FR_foot_dq",
+    "scale": 0.05,
+    "source": "all encoder velocities in rad/s, including front wheels"
+  },
+  {
+    "index": 34,
+    "name": "FL_foot_dq",
+    "scale": 0.05,
+    "source": "all encoder velocities in rad/s, including front wheels"
+  },
+  {
+    "index": 35,
+    "name": "RR_foot_dq",
+    "scale": 0.05,
+    "source": "all encoder velocities in rad/s, including front wheels"
+  },
+  {
+    "index": 36,
+    "name": "RL_foot_dq",
+    "scale": 0.05,
+    "source": "all encoder velocities in rad/s, including front wheels"
+  },
+  {
+    "index": 37,
+    "name": "FR_hip_prev_wrapped",
+    "scale": 1.0,
+    "source": "previous raw action clipped to ±100 with channels 12/13 set to zero"
+  },
+  {
+    "index": 38,
+    "name": "FR_thigh_prev_wrapped",
+    "scale": 1.0,
+    "source": "previous raw action clipped to ±100 with channels 12/13 set to zero"
+  },
+  {
+    "index": 39,
+    "name": "FR_calf_prev_wrapped",
+    "scale": 1.0,
+    "source": "previous raw action clipped to ±100 with channels 12/13 set to zero"
+  },
+  {
+    "index": 40,
+    "name": "FL_hip_prev_wrapped",
+    "scale": 1.0,
+    "source": "previous raw action clipped to ±100 with channels 12/13 set to zero"
+  },
+  {
+    "index": 41,
+    "name": "FL_thigh_prev_wrapped",
+    "scale": 1.0,
+    "source": "previous raw action clipped to ±100 with channels 12/13 set to zero"
+  },
+  {
+    "index": 42,
+    "name": "FL_calf_prev_wrapped",
+    "scale": 1.0,
+    "source": "previous raw action clipped to ±100 with channels 12/13 set to zero"
+  },
+  {
+    "index": 43,
+    "name": "RR_hip_prev_wrapped",
+    "scale": 1.0,
+    "source": "previous raw action clipped to ±100 with channels 12/13 set to zero"
+  },
+  {
+    "index": 44,
+    "name": "RR_thigh_prev_wrapped",
+    "scale": 1.0,
+    "source": "previous raw action clipped to ±100 with channels 12/13 set to zero"
+  },
+  {
+    "index": 45,
+    "name": "RR_calf_prev_wrapped",
+    "scale": 1.0,
+    "source": "previous raw action clipped to ±100 with channels 12/13 set to zero"
+  },
+  {
+    "index": 46,
+    "name": "RL_hip_prev_wrapped",
+    "scale": 1.0,
+    "source": "previous raw action clipped to ±100 with channels 12/13 set to zero"
+  },
+  {
+    "index": 47,
+    "name": "RL_thigh_prev_wrapped",
+    "scale": 1.0,
+    "source": "previous raw action clipped to ±100 with channels 12/13 set to zero"
+  },
+  {
+    "index": 48,
+    "name": "RL_calf_prev_wrapped",
+    "scale": 1.0,
+    "source": "previous raw action clipped to ±100 with channels 12/13 set to zero"
+  },
+  {
+    "index": 49,
+    "name": "FR_foot_prev_wrapped",
+    "scale": 1.0,
+    "source": "previous raw action clipped to ±100 with channels 12/13 set to zero"
+  },
+  {
+    "index": 50,
+    "name": "FL_foot_prev_wrapped",
+    "scale": 1.0,
+    "source": "previous raw action clipped to ±100 with channels 12/13 set to zero"
+  },
+  {
+    "index": 51,
+    "name": "RR_foot_prev_wrapped",
+    "scale": 1.0,
+    "source": "previous raw action clipped to ±100 with channels 12/13 set to zero"
+  },
+  {
+    "index": 52,
+    "name": "RL_foot_prev_wrapped",
+    "scale": 1.0,
+    "source": "previous raw action clipped to ±100 with channels 12/13 set to zero"
+  }
+]
